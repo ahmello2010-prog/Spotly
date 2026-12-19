@@ -1,0 +1,17 @@
+{
+  "framework": null,
+  "installCommand": "echo 'Skipping install for static build'",
+  "buildCommand": "node scripts/build.js",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/outing", "destination": "/outing.html" }
+  ],
+  "headers": [
+    {
+      "source": "/data/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}

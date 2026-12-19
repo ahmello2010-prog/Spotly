@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check js/script.js && node --check js/outing.js",
+    "build": "node --check server.js && node --check js/script.js && node --check js/outing.js && node scripts/build.js",
     "lint": "node --check server.js && node --check js/script.js && node --check js/outing.js"
   },
   "dependencies": {
