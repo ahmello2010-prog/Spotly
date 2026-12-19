@@ -1,0 +1,425 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-19T22:11:03Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "node",
+      "id": 892939513,
+      "lat": 29.9607719,
+      "lon": 31.0602808,
+      "tags": {
+        "amenity": "cinema",
+        "name": "سينما دريم",
+        "name:ar": "سينما دريم",
+        "name:en": "Cinema Dream"
+      }
+    },
+    {
+      "type": "node",
+      "id": 892939516,
+      "lat": 29.9599404,
+      "lon": 31.0600387,
+      "tags": {
+        "amenity": "cafe",
+        "name": "توتي كافيه",
+        "name:ar": "توتي كافيه",
+        "name:en": "Tuti Cafe"
+      }
+    },
+    {
+      "type": "node",
+      "id": 900133150,
+      "lat": 29.9569432,
+      "lon": 31.057323,
+      "tags": {
+        "alt_name": "كي أف سي",
+        "amenity": "restaurant",
+        "name": "كي أف سي",
+        "name:ar": "كي أف سي",
+        "name:en": "KFC"
+      }
+    },
+    {
+      "type": "node",
+      "id": 902597168,
+      "lat": 29.9568871,
+      "lon": 31.0569821,
+      "tags": {
+        "amenity": "cafe",
+        "name": "أون ذا رن دريملاند",
+        "name:ar": "أون ذا رن دريملاند",
+        "name:en": "On The Run Dreamland"
+      }
+    },
+    {
+      "type": "node",
+      "id": 975769575,
+      "lat": 29.9704302,
+      "lon": 31.0184126,
+      "tags": {
+        "amenity": "cinema",
+        "name": "Vox Cinema",
+        "operator": "Mallof Egypt",
+        "payment:cash": "yes",
+        "payment:credit_cards": "yes",
+        "payment:debit_cards": "yes"
+      }
+    },
+    {
+      "type": "node",
+      "id": 4620690993,
+      "lat": 29.9587138,
+      "lon": 31.0893443,
+      "tags": {
+        "amenity": "cafe",
+        "cuisine": "sandwich;breakfast;cake;tea;coffee_shop;donut;chicken;diner",
+        "internet_access": "wlan",
+        "name": "Kanaka Cafe",
+        "opening_hours": "24/7"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5290596637,
+      "lat": 29.9581042,
+      "lon": 31.0892516,
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "egyptian",
+        "name": "Osta Basha",
+        "opening_hours": "Mo-Su 10:00-22:00"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5292045103,
+      "lat": 29.959646,
+      "lon": 31.0894577,
+      "tags": {
+        "amenity": "cafe",
+        "name": "El-Ahwa"
+      }
+    },
+    {
+      "type": "node",
+      "id": 5292326867,
+      "lat": 29.9598664,
+      "lon": 31.0924333,
+      "tags": {
+        "amenity": "fast_food",
+        "cuisine": "egyptian;pizza;burger;crepe",
+        "name": "El-Embrator"
+      }
+    },
+    {
+      "type": "node",
+      "id": 6477771217,
+      "lat": 29.9525607,
+      "lon": 31.0993466,
+      "tags": {
+        "addr:country": "EG",
+        "addr:district": "كفر نصار",
+        "addr:district:en": "Kafr Nassar",
+        "addr:housenumber": "107",
+        "addr:neighbourhood": "منطقة ص",
+        "addr:neighbourhood:en": "Area R",
+        "addr:postcode": "12559",
+        "addr:province": "الجيزة",
+        "addr:province:en": "El Giza",
+        "addr:street": "شارع مينا",
+        "addr:street:en": "Meena Street",
+        "addr:subdistrict": "حدائق الأهرام",
+        "addr:subdistrict:en": "Pyramids Gardens",
+        "amenity": "cafe",
+        "cuisine": "coffee_shop",
+        "name": "بن العمدة",
+        "name:ar": "Elomda Coffee",
+        "name:en": "Elomda Coffee",
+        "opening_hours": "Mo-Su 11:00-22:00"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8253209481,
+      "lat": 29.9567075,
+      "lon": 31.1032121,
+      "tags": {
+        "addr:housenumber": "50",
+        "addr:street": "2",
+        "amenity": "cafe",
+        "name": "Sun City"
+      }
+    },
+    {
+      "type": "node",
+      "id": 8272372011,
+      "lat": 29.9566869,
+      "lon": 31.1033273,
+      "tags": {
+        "amenity": "cafe",
+        "name": "Sun city"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9107049976,
+      "lat": 29.9764098,
+      "lon": 31.0334917,
+      "tags": {
+        "leisure": "park",
+        "name": "Flower Resort 2 Park",
+        "name:ar": "حديقة منطقة فلاور ريزورت 2",
+        "operator": "Dreamland"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9107094990,
+      "lat": 29.9779147,
+      "lon": 31.0345005,
+      "tags": {
+        "leisure": "park",
+        "name": "Flower Resort 2 Swimming Pool",
+        "name:ar": "حمام السباحة الخاص بمنطقة فلاور ريزورت 2",
+        "name:en": "Flower Resort 2 Swimming Pool"
+      }
+    },
+    {
+      "type": "node",
+      "id": 9601095815,
+      "lat": 29.9127223,
+      "lon": 31.058728,
+      "tags": {
+        "name": "مول 1",
+        "name:ar": "مول 1",
+        "name:en": "Mall 1",
+        "shop": "mall"
+      }
+    },
+    {
+      "type": "node",
+      "id": 12796374201,
+      "lat": 29.9526998,
+      "lon": 31.0903007,
+      "tags": {
+        "addr:street": "شارع وجيه الصاوي",
+        "amenity": "restaurant",
+        "name": "دكتور فرن"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14105441345,
+      "lat": 29.9725325,
+      "lon": 31.0162399,
+      "tags": {
+        "addr:city": "مدينة 6 أكتوبر - القاهرة - مصر",
+        "addr:street": "طريق الواحات",
+        "air_conditioning": "yes",
+        "amenity": "restaurant",
+        "branch": "Mall of Egypt",
+        "brand": "Buffalo Burger",
+        "contact:facebook": "https://www.facebook.com/BuffaloBurger",
+        "contact:instagram": "https://www.instagram.com/buffalo_burger",
+        "cuisine": "burger;sandwich;chicken;american",
+        "delivery": "yes",
+        "description": "طعم البرجر الأمريكي الأصلي بمكونات فاخرة ولمسة مصرية ملهاش حل بنقدملك ألذ برجر، فرايد تشيكن، مشويات، وتشكيلة واسعة ومتنوعة من الساندوتشات اللي تحبها. نورنا في أقرب فرع ليك من بين أكثر من 50 فرعاً في كل أنحاء مصر",
+        "diet:chicken": "yes",
+        "diet:halal": "yes",
+        "diet:meat": "yes",
+        "indoor_seating": "yes",
+        "name": "Buffalo Burger - Mall of Egypt",
+        "name:arz": "بافلو برجر مول مصر",
+        "nat_name": "Buffalo Burger",
+        "opening_hours": "Mo-Su 11:00-24:00",
+        "outdoor_seating": "yes",
+        "payment:account_cards": "yes",
+        "payment:app": "yes",
+        "payment:apple_pay": "yes",
+        "payment:cards": "yes",
+        "payment:cash": "yes",
+        "payment:credit_cards": "yes",
+        "payment:debit_cards": "yes",
+        "payment:visa": "yes",
+        "payment:visa_debit": "yes",
+        "phone": "19914",
+        "short_name": "بافلو مول مصر",
+        "takeaway": "yes",
+        "toilets": "yes",
+        "website": "https://buffaloburger.com/",
+        "website:menu": "https://buffaloburger.com/menu"
+      }
+    },
+    {
+      "type": "node",
+      "id": 14118704890,
+      "lat": 29.9724637,
+      "lon": 31.016208,
+      "tags": {
+        "addr:city": "مدينة 6 أكتوبر - القاهرة - مصر",
+        "addr:postcode": "31",
+        "addr:street": "طريق الواحات",
+        "air_conditioning": "yes",
+        "amenity": "restaurant",
+        "branch": "Roma Pizza to Go",
+        "brand": "Roma Pizza to Go",
+        "contact:facebook": "https://www.facebook.com/romapizza2go",
+        "contact:instagram": "https://www.instagram.com/roma_pizza",
+        "cuisine": "pizza",
+        "delivery": "yes",
+        "description": "بيتزا إيطالي بمكونات بريميم ونكهة مصرية مميزة بنقدم تشكيلة متنوعة من البيتزا (دجاج، لحوم، سي فود، ونباتي)، بالإضافة للمقبلات، الـ Pizza Bar، وبيتزا يانكي (Yankee Pizza).",
+        "diet:halal": "yes",
+        "diet:organic": "yes",
+        "loc_name": "بيتزا روما",
+        "mobile": "15667",
+        "name": "Roma Pizza to Go - Mall of Egypt",
+        "opening_hours": "11:00Am - 3:00Am",
+        "organic": "only",
+        "outdoor_seating": "yes",
+        "payment:account_cards": "yes",
+        "payment:app": "yes",
+        "payment:apple_pay": "yes",
+        "payment:cards": "yes",
+        "payment:cash": "yes",
+        "payment:credit_cards": "yes",
+        "payment:debit_cards": "yes",
+        "phone": "15667",
+        "takeaway": "yes",
+        "toilets": "yes",
+        "website": "https://roma2go.com",
+        "website:menu": "https://buffaloburger.com/branches/all/home"
+      }
+    },
+    {
+      "type": "way",
+      "id": 76374592,
+      "center": {
+        "lat": 29.9670759,
+        "lon": 31.0596458
+      },
+      "tags": {
+        "name": "دريم بارك",
+        "name:ar": "دريم بارك",
+        "name:en": "Dream Park",
+        "tourism": "theme_park",
+        "wikidata": "Q12211738",
+        "wikimedia_commons": "Category:Dream Park",
+        "wikipedia": "ar:دريم بارك"
+      }
+    },
+    {
+      "type": "way",
+      "id": 76402086,
+      "center": {
+        "lat": 29.9627712,
+        "lon": 31.0247729
+      },
+      "tags": {
+        "leisure": "park",
+        "name": "ماجيك لاند",
+        "name:ar": "ماجيك لاند",
+        "name:en": "Magic Land"
+      }
+    },
+    {
+      "type": "way",
+      "id": 83811548,
+      "center": {
+        "lat": 29.9721001,
+        "lon": 31.0177253
+      },
+      "tags": {
+        "addr:city": "مدينة 6 أكتوبر - القاهرة - مصر",
+        "addr:street": "Giza- Al Wahat Al Baharia",
+        "contact:facebook": "https://www.facebook.com/MallOfEgypt",
+        "contact:instagram": "https://www.instagram.com/mallofegypt/",
+        "contact:twitter": "https://www.twitter.com/mallofegypt",
+        "email": "info.moeg@maf.ae",
+        "name": "مول مصر",
+        "name:ar": "مول مصر",
+        "name:en": "Mall of Egypt",
+        "operator": "ماجد الفطيم",
+        "phone": "+20 2 3612 0084",
+        "shop": "mall",
+        "website": "https://www.mallofegypt.com/",
+        "wheelchair": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 895494944,
+      "center": {
+        "lat": 29.976443,
+        "lon": 31.0334952
+      },
+      "tags": {
+        "access": "private",
+        "addr:city": "مدينة 6 أكتوبر",
+        "addr:housenumber": "1",
+        "addr:postcode": "3294501",
+        "addr:street": "Magnolia Drive مسار الماجنوليا",
+        "leisure": "park",
+        "name": "Flower Resort Park",
+        "opening_hours": "24/7",
+        "operator": "Dreamland"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1327564165,
+      "center": {
+        "lat": 29.9580325,
+        "lon": 31.0636064
+      },
+      "tags": {
+        "amenity": "fast_food",
+        "brand": "Hardee's",
+        "brand:wikidata": "Q1585088",
+        "building": "commercial",
+        "check_date": "2024-10-23",
+        "cuisine": "burger",
+        "name": "Hardee's",
+        "takeaway": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1327564167,
+      "center": {
+        "lat": 29.9579504,
+        "lon": 31.0632841
+      },
+      "tags": {
+        "amenity": "fast_food",
+        "brand": "دانكن",
+        "brand:ar": "دانكن",
+        "brand:en": "Dunkin'",
+        "brand:wikidata": "Q847743",
+        "building": "commercial",
+        "check_date": "2024-10-23",
+        "cuisine": "donut;coffee_shop",
+        "name": "دانكن دونتس",
+        "name:ar": "دانكن دونتس",
+        "name:en": "Dunkin' Donuts",
+        "takeaway": "yes"
+      }
+    },
+    {
+      "type": "way",
+      "id": 1444034124,
+      "center": {
+        "lat": 29.9179631,
+        "lon": 31.0799522
+      },
+      "tags": {
+        "building": "yes",
+        "name": "مول بداية ۲",
+        "shop": "mall"
+      }
+    }
+  ]
+}
