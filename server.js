@@ -9,14 +9,25 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
 
-// Serve only the static web asset directories and index.html
+// Serve only the static web asset directories and HTML pages
 app.use("/css", express.static(path.join(__dirname, "css")));
 app.use("/js", express.static(path.join(__dirname, "js")));
 app.use("/img", express.static(path.join(__dirname, "img")));
-app.use("/data", express.static(path.join(__dirname, "data")));
+app.use(
+  "/data",
+  express.static(path.join(__dirname, "data"), {
+    setHeaders: (res) => {
+      res.setHeader("Cache-Control", "no-store");
+    },
+  }),
+);
 
-app.get("/", (_req, res) => {
+app.get(["/", "/index.html"], (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
+});
+
+app.get(["/outing.html", "/outing"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "outing.html"));
 });
 
 app.get(/.*/, (_req, res) => {

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>اكتشف خروجات — WHAT'S THE PLAN?</title>
+<meta name="description" content="استكشف أماكن الخروج في حدائق أكتوبر و6 أكتوبر بتصنيفات وأسعار تقديرية متحدثة تلقائيًا من OpenStreetMap.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/outing.css">
+</head>
+
+<body class="outing-body">
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="index.html" aria-label="العودة للرئيسية">
+      <span class="brand__dot" aria-hidden="true"></span>
+      <span class="brand__text">WHAT'S THE PLAN?</span>
+    </a>
+    <a class="back-link" href="index.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+      </svg>
+      <span>الرئيسية</span>
+    </a>
+  </div>
+</header>
+
+<main class="outings-page">
+  <section class="outings-hero">
+    <div class="outings-container">
+      <div class="outings-hero__top">
+        <div>
+          <h1 class="outings-title">
+            اكتشف <span class="outings-title__hl">خروجات
+              <svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M4 13 C 55 3, 130 5, 196 8" fill="none" stroke="#ffc21a" stroke-width="7" stroke-linecap="round"/>
+              </svg>
+            </span>
+          </h1>
+          <p class="outings-subtitle" id="places-summary">جاري تحميل الأماكن المتاحة…</p>
+        </div>
+
+        <button class="refresh-btn" id="refresh-btn" type="button" title="تحديث القائمة من ملف الأماكن">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <path d="M21 3v6h-6"/>
+          </svg>
+          <span>تحديث الأماكن</span>
+        </button>
+      </div>
+
+      <div class="controls">
+        <div class="search-box">
+          <svg class="search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-box__input"
+            placeholder="دوّر باسم المكان، العنوان، أو نوع الأكل…"
+            autocomplete="off"
+          >
+        </div>
+
+        <div class="filter-bar" id="filter-bar" role="tablist" aria-label="تصفية حسب التصنيف"></div>
+      </div>
+
+      <div class="controls-meta">
+        <p class="results-count" id="results-count"></p>
+        <label class="toggle-private">
+          <input type="checkbox" id="hide-private" checked>
+          <span>إخفاء الأماكن الخاصة</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <section class="outings-container outings-content" aria-live="polite">
+    <div class="state-box" id="loading-state">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>بنحمّللك أماكن الخروج دلوقتي…</p>
+    </div>
+
+    <div class="state-box state-box--error" id="error-state" hidden>
+      <h2>حصلت مشكلة في تحميل الأماكن</h2>
+      <p id="error-message">تأكد إن ملف <code>data/places.json</code> موجود ومُتاح، وجرب تاني.</p>
+      <button class="retry-btn" id="retry-btn" type="button">حاول تاني</button>
+    </div>
+
+    <div class="state-box" id="empty-state" hidden>
+      <h2>ملقيناش أماكن مطابقة</h2>
+      <p>جرب تغيّر كلمة البحث أو تختار تصنيف تاني.</p>
+      <button class="retry-btn" id="reset-filters-btn" type="button">عرض كل الأماكن</button>
+    </div>
+
+    <div class="places-grid" id="places-grid"></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="outings-container site-footer__inner">
+    <p>كل الأسعار المعروضة <strong>تقديرية للفرد</strong>، وبتتحدث تلقائيًا من <code>data/places.json</code>.</p>
+    <p class="site-footer__brand">WHAT'S THE PLAN? — خروجات أكتر.. حيرة أقل.</p>
+  </div>
+</footer>
+
+<script src="js/outing.js" defer></script>
+</body>
+</html>
