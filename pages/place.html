@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تفاصيل المكان — WHAT'S THE PLAN?</title>
-<meta name="description" content="تفاصيل المكان والتقييم والسعر التقديري ورابط فتح الموقع في Google Maps.">
+<meta name="description" content="تفاصيل المكان والتقييم والتكلفة المتوقعة وموقعه على خريطة تفاعلية مجانية بـ OpenStreetMap.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 
 <link rel="stylesheet" href="../css/style.css">
 <link rel="stylesheet" href="../css/outing.css">
@@ -40,7 +41,7 @@
 
     <div class="state-box state-box--error" id="detail-error" hidden>
       <h2>المكان مش موجود أو البيانات لسه مش جاهزة</h2>
-      <p id="detail-error-msg">اتأكد إن الرابط صحيح وإن ملف <code>data/places.json</code> تم توليده.</p>
+      <p id="detail-error-msg">اتأكد إن الرابط صحيح وإن ملف <code>data/places.json</code> متاح.</p>
       <a class="retry-btn" href="../outing.html" style="display:inline-block;text-decoration:none;">ارجع لكل الأماكن</a>
     </div>
 
@@ -50,11 +51,13 @@
 
 <footer class="site-footer">
   <div class="outings-container site-footer__inner">
-    <p>بيانات الأماكن من <strong>Google Maps</strong> · كل الأسعار <strong>تقديرية للفرد</strong>.</p>
+    <p>البيانات تُجلب لحظيًا ومجانًا من <strong>OpenStreetMap / Overpass API</strong> · الخريطة عبر <strong>Leaflet.js</strong>.</p>
     <p class="site-footer__brand">WHAT'S THE PLAN? — خروجات أكتر.. حيرة أقل.</p>
   </div>
 </footer>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script src="../js/overpass.js" defer></script>
 <script src="../js/place.js" defer></script>
 </body>
 </html>

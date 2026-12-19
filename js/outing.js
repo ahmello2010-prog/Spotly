@@ -1,48 +1,63 @@
-/* ===== WHAT'S THE PLAN? — Dynamic Outings Loader (Google Places data/places.json) ===== */
+/* ===== WHAT'S THE PLAN? — Dynamic Location-Based Outings Controller ===== */
 (() => {
-  const DATA_URL = "data/places.json";
-
-  const CATEGORY_META = {
-    all: { label: "الكل", order: 0 },
-    cafe: { label: "كافيهات", order: 1 },
-    restaurant: { label: "مطاعم", order: 2 },
-    fast_food: { label: "فاست فود", order: 3 },
-    cinema: { label: "سينمات", order: 4 },
-    entertainment: { label: "ملاهي وألعاب", order: 5 },
-    park: { label: "حدائق", order: 6 },
-    mall: { label: "مولات", order: 7 },
-  };
-
-  const CATEGORY_ICONS = {
-    cafe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
-    restaurant: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`,
-    fast_food: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 0 1 18 0Z"/><path d="M2 15h20"/><path d="M4 19h16a2 2 0 0 0 2-2v-2H2v2a2 2 0 0 0 2 2Z"/></svg>`,
-    cinema: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/></svg>`,
-    entertainment: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 5.88L21 8.8l-4.5 4.38 1.06 6.2L12 16.45l-5.56 2.93 1.06-6.2L3 8.8l6.1-.92Z"/></svg>`,
-    park: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"/><path d="M12 3a5 5 0 0 0-4.9 6A4 4 0 0 0 8 17h8a4 4 0 0 0 .9-8A5 5 0 0 0 12 3Z"/></svg>`,
-    mall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
-  };
+  const FAVORITES_KEY = "wtp_favorites";
+  const api = window.WTPOverpass;
+  if (!api) return;
 
   const state = {
+    userLocation: null, // { lat, lng, label, isManual }
+    radiusKm: 5,
     places: [],
     activeCategory: "all",
     search: "",
+    favoritesOnly: false,
+    favorites: loadFavorites(),
+    map: null,
+    userLayer: null,
+    markersLayer: null,
+    markersById: new Map(),
+    generatedPlans: [],
+    lastFetchMeta: null,
   };
 
   const els = {
     summary: document.getElementById("places-summary"),
-    updated: document.getElementById("data-updated"),
+    locationPanel: document.getElementById("location-panel"),
+    locationStatus: document.getElementById("location-status"),
+    locateBtn: document.getElementById("locate-btn"),
+    idleLocateBtn: document.getElementById("idle-locate-btn"),
+    manualSelect: document.getElementById("manual-area-select"),
+    manualWrap: document.getElementById("manual-area-wrap"),
+    radiusBtns: [...document.querySelectorAll("[data-radius]")],
     filterBar: document.getElementById("filter-bar"),
     searchInput: document.getElementById("search-input"),
+    favFilterBtn: document.getElementById("fav-filter-btn"),
+    favCount: document.getElementById("fav-count"),
+    clearAllBtn: document.getElementById("clear-all-btn"),
     resultsCount: document.getElementById("results-count"),
+    cacheNote: document.getElementById("cache-note"),
+    mapCount: document.getElementById("map-count"),
+    mapEl: document.getElementById("places-map"),
+    mapFallback: document.getElementById("map-fallback"),
     grid: document.getElementById("places-grid"),
+    idle: document.getElementById("idle-state"),
     loading: document.getElementById("loading-state"),
+    loadingText: document.getElementById("loading-text"),
     error: document.getElementById("error-state"),
     errorMessage: document.getElementById("error-message"),
     empty: document.getElementById("empty-state"),
     refreshBtn: document.getElementById("refresh-btn"),
     retryBtn: document.getElementById("retry-btn"),
     resetBtn: document.getElementById("reset-filters-btn"),
+    plannerForm: document.getElementById("planner-form"),
+    planBudget: document.getElementById("plan-budget"),
+    planPeople: document.getElementById("plan-people"),
+    planType: document.getElementById("plan-type"),
+    planDistance: document.getElementById("plan-distance"),
+    planStops: document.getElementById("plan-stops"),
+    plansGrid: document.getElementById("plans-grid"),
+    savedPlansWrap: document.getElementById("saved-plans-wrap"),
+    savedPlansGrid: document.getElementById("saved-plans-grid"),
   };
 
   const escapeHtml = (value) =>
@@ -53,16 +68,32 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
-  const getCategoryLabel = (cat) => CATEGORY_META[cat]?.label || cat;
+  const getCategoryLabel = (cat) => api.CATEGORY_META[cat]?.label || cat;
+  const getCategoryColor = (cat) => api.CATEGORY_META[cat]?.color || "#14224a";
 
-  function formatPrice(range) {
-    if (!range || typeof range.min !== "number" || typeof range.max !== "number") {
-      return "السعر غير متاح";
+  function loadFavorites() {
+    try {
+      const raw = localStorage.getItem(FAVORITES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch {
+      return new Set();
     }
-    if (range.min === 0 && range.max === 0) return "مجاني";
-    if (range.min === 0) return `مجاني – ${range.max} ج.م / فرد`;
-    if (range.min === range.max) return `${range.min} ج.م / فرد`;
-    return `${range.min} – ${range.max} ج.م / فرد`;
+  }
+
+  function persistFavorites() {
+    try {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify([...state.favorites]));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function toggleFavorite(placeId) {
+    if (state.favorites.has(placeId)) state.favorites.delete(placeId);
+    else state.favorites.add(placeId);
+    persistFavorites();
+    render();
   }
 
   function safeUrl(raw) {
@@ -75,62 +106,184 @@
     }
   }
 
-  function buildGoogleMapsUrl(place) {
-    const direct = safeUrl(place.google_maps_url);
-    if (direct) return direct;
-    if (typeof place.lat === "number" && typeof place.lng === "number") {
-      const query = encodeURIComponent(`${place.lat},${place.lng}`);
-      const placeId = place.id ? `&query_place_id=${encodeURIComponent(place.id)}` : "";
-      return `https://www.google.com/maps/search/?api=1&query=${query}${placeId}`;
-    }
-    return null;
+  function setViewState(mode, message) {
+    els.idle.hidden = mode !== "idle";
+    els.loading.hidden = mode !== "loading";
+    els.error.hidden = mode !== "error";
+    els.empty.hidden = mode !== "empty";
+    if (mode === "loading" && message) els.loadingText.textContent = message;
+    if (mode === "error" && message) els.errorMessage.textContent = message;
+    if (mode !== "results") els.grid.innerHTML = "";
   }
 
-  function formatArabicDate(isoString) {
-    if (!isoString) return null;
-    const date = new Date(isoString);
-    if (Number.isNaN(date.getTime())) return null;
-    return date.toLocaleDateString("ar-EG", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
+  function setLocationStatus(text, tone = "info") {
+    els.locationStatus.textContent = text;
+    els.locationPanel.classList.toggle("is-warn", tone === "warn");
+    els.locationPanel.classList.toggle("is-ready", tone === "ready");
+    els.manualWrap.classList.toggle("is-highlighted", tone === "warn");
+  }
+
+  function populateManualAreas() {
+    els.manualSelect.innerHTML =
+      `<option value="">اختر مدينة / منطقة…</option>` +
+      api.MANUAL_AREAS.map(
+        (a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.label)}</option>`,
+      ).join("");
+  }
+
+  function updateRadiusButtons() {
+    els.radiusBtns.forEach((btn) => {
+      const r = Number(btn.getAttribute("data-radius"));
+      btn.classList.toggle("is-active", r === state.radiusKm);
     });
+    if (els.planDistance) els.planDistance.value = String(state.radiusKm);
   }
 
-  function renderLastUpdated() {
-    const timestamps = state.places
-      .map((p) => p.fetched_at)
-      .filter(Boolean)
-      .map((ts) => new Date(ts).getTime())
-      .filter((ms) => !Number.isNaN(ms));
-
-    if (!timestamps.length) {
-      els.updated.hidden = true;
-      return;
+  /* ---------- Interactive Leaflet + OpenStreetMap ---------- */
+  function ensureMap() {
+    if (state.map) return state.map;
+    if (!window.L || !els.mapEl) {
+      els.mapEl.hidden = true;
+      els.mapFallback.hidden = false;
+      return null;
     }
 
-    const latest = new Date(Math.max(...timestamps)).toISOString();
-    const formatted = formatArabicDate(latest);
-    if (!formatted) {
-      els.updated.hidden = true;
-      return;
+    try {
+      const map = window.L.map(els.mapEl, { scrollWheelZoom: false }).setView(
+        [30.015, 31.18],
+        11,
+      );
+      window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution:
+          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+      }).addTo(map);
+
+      state.userLayer = window.L.layerGroup().addTo(map);
+      state.markersLayer = window.L.layerGroup().addTo(map);
+      state.map = map;
+      els.mapFallback.hidden = true;
+      return map;
+    } catch {
+      els.mapEl.hidden = true;
+      els.mapFallback.hidden = false;
+      return null;
     }
-    els.updated.textContent = `آخر تحديث للداتا: ${formatted}`;
-    els.updated.hidden = false;
   }
 
+  function highlightCard(placeId) {
+    const safeId = CSS.escape(placeId);
+    const card = els.grid.querySelector(`[data-place-card="${safeId}"]`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "center" });
+    card.classList.remove("is-highlighted");
+    void card.offsetWidth;
+    card.classList.add("is-highlighted");
+    setTimeout(() => card.classList.remove("is-highlighted"), 2000);
+  }
+
+  function updateMap(places) {
+    const map = ensureMap();
+    if (!map || !state.userLayer || !state.markersLayer) return;
+
+    state.userLayer.clearLayers();
+    state.markersLayer.clearLayers();
+    state.markersById.clear();
+
+    const bounds = [];
+
+    if (state.userLocation) {
+      const { lat, lng, label } = state.userLocation;
+      const userIcon = window.L.divIcon({
+        className: "wtp-user-marker",
+        html: `<span class="wtp-user-dot"></span><span class="wtp-user-pulse"></span>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      });
+
+      window.L.circle([lat, lng], {
+        radius: state.radiusKm * 1000,
+        color: "#0fb6da",
+        weight: 2,
+        fillColor: "#19c8e6",
+        fillOpacity: 0.08,
+      }).addTo(state.userLayer);
+
+      window.L.marker([lat, lng], { icon: userIcon, zIndexOffset: 1000 })
+        .bindPopup(`<div class="map-popup" dir="rtl"><strong>${escapeHtml(label || "موقعك الحالي")}</strong><p class="map-popup__loc">نطاق البحث: ${state.radiusKm} كم</p></div>`)
+        .addTo(state.userLayer);
+
+      bounds.push([lat, lng]);
+    }
+
+    places.forEach((place) => {
+      if (typeof place.lat !== "number" || typeof place.lng !== "number") return;
+      const color = getCategoryColor(place.category);
+      const markerIcon = window.L.divIcon({
+        className: "wtp-marker",
+        html: `<span class="wtp-marker__pin" style="background:${color}"></span>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11],
+        popupAnchor: [0, -11],
+      });
+
+      const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
+      const dirUrl = api.buildDirectionsUrl(place, state.userLocation);
+      const distText = api.formatDistance(place.distance_km);
+
+      const popupEl = document.createElement("div");
+      popupEl.className = "map-popup";
+      popupEl.setAttribute("dir", "rtl");
+      popupEl.innerHTML = `
+        <div class="map-popup__top">
+          <span class="map-popup__cat">${escapeHtml(place.subcategory || getCategoryLabel(place.category))}</span>
+          <span class="map-popup__dist">${escapeHtml(distText)}</span>
+        </div>
+        <h3 class="map-popup__title">${escapeHtml(place.name)}</h3>
+        ${place.address ? `<p class="map-popup__loc">${escapeHtml(place.address)}</p>` : ""}
+        <div class="map-popup__actions">
+          <button type="button" class="map-popup__btn" data-jump-card="${escapeHtml(place.id)}">عرض البطاقة</button>
+          <a class="map-popup__link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
+          ${dirUrl ? `<a class="map-popup__link map-popup__link--alt" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">الاتجاهات</a>` : ""}
+        </div>
+      `;
+
+      popupEl.addEventListener("click", (e) => {
+        const jumpBtn = e.target.closest("[data-jump-card]");
+        if (jumpBtn) highlightCard(jumpBtn.getAttribute("data-jump-card"));
+      });
+
+      const marker = window.L.marker([place.lat, place.lng], { icon: markerIcon }).bindPopup(popupEl);
+      state.markersLayer.addLayer(marker);
+      state.markersById.set(place.id, marker);
+      bounds.push([place.lat, place.lng]);
+    });
+
+    els.mapCount.textContent = state.userLocation
+      ? `${places.length} مكان حقيقي ضمن ${state.radiusKm} كم — اضغط على أي علامة للتفاصيل`
+      : "حدد موقعك أو اختار منطقة لعرض الأماكن القريبة على الخريطة";
+
+    if (bounds.length === 1) {
+      map.setView(bounds[0], 13);
+    } else if (bounds.length > 1) {
+      map.fitBounds(bounds, { padding: [32, 32], maxZoom: 15 });
+    }
+  }
+
+  /* ---------- Filtering & Rendering ---------- */
   function getFilteredPlaces() {
     const query = state.search.trim().toLowerCase();
     return state.places.filter((place) => {
-      if (state.activeCategory !== "all" && place.category !== state.activeCategory) {
-        return false;
-      }
+      if (state.favoritesOnly && !state.favorites.has(place.id)) return false;
+      if (state.activeCategory !== "all" && place.category !== state.activeCategory) return false;
       if (!query) return true;
       const haystack = [
         place.name,
-        place.address,
-        place.category,
+        place.name_en,
+        place.subcategory,
         getCategoryLabel(place.category),
+        place.address,
+        place.cuisine,
       ]
         .filter(Boolean)
         .join(" ")
@@ -145,11 +298,9 @@
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
 
-    const categories = Object.keys(counts).sort((a, b) => {
-      const orderA = CATEGORY_META[a]?.order ?? 99;
-      const orderB = CATEGORY_META[b]?.order ?? 99;
-      return orderA - orderB || a.localeCompare(b);
-    });
+    const categories = Object.keys(api.CATEGORY_META).filter(
+      (cat) => cat === "all" || counts[cat] > 0,
+    );
 
     if (state.activeCategory !== "all" && !counts[state.activeCategory]) {
       state.activeCategory = "all";
@@ -161,89 +312,74 @@
         return `
           <button type="button" class="filter-chip ${active}" data-category="${escapeHtml(cat)}" role="tab" aria-selected="${cat === state.activeCategory}">
             <span>${escapeHtml(getCategoryLabel(cat))}</span>
-            <span class="filter-chip__count">${counts[cat]}</span>
+            <span class="filter-chip__count">${counts[cat] || 0}</span>
           </button>
         `;
       })
       .join("");
-  }
 
-  function renderRating(place) {
-    if (typeof place.rating !== "number") return "";
-    const countText =
-      typeof place.rating_count === "number"
-        ? ` (${place.rating_count.toLocaleString("ar-EG")} تقييم)`
-        : "";
-    return `
-      <span class="rating-badge" aria-label="التقييم ${escapeHtml(place.rating)} من 5">
-        <span aria-hidden="true">★</span>
-        <span>${escapeHtml(place.rating.toFixed(1))}${escapeHtml(countText)}</span>
-      </span>
-    `;
+    els.favCount.textContent = String(state.favorites.size);
+    els.favFilterBtn.classList.toggle("is-active", state.favoritesOnly);
+    els.favFilterBtn.setAttribute("aria-pressed", String(state.favoritesOnly));
+    els.clearAllBtn.hidden =
+      state.activeCategory === "all" && !state.search.trim() && !state.favoritesOnly;
   }
 
   function renderCard(place) {
-    const title = place.name || "مكان بدون اسم";
-    const cat = place.category || "cafe";
-    const icon = CATEGORY_ICONS[cat] || CATEGORY_ICONS.cafe;
-    const ratingHtml = renderRating(place);
-
-    const metaItems = [];
-    if (place.address) {
-      metaItems.push(`
-        <li>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-          <span>${escapeHtml(place.address)}</span>
-        </li>
-      `);
-    }
-    if (place.opening_hours) {
-      const shortHours = String(place.opening_hours).split("|")[0].trim();
-      metaItems.push(`
-        <li>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span>${escapeHtml(shortHours)}</span>
-        </li>
-      `);
-    }
-    if (place.phone) {
-      const telHref = `tel:${String(place.phone).replace(/[^\d+]/g, "")}`;
-      metaItems.push(`
-        <li>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
-          <a href="${escapeHtml(telHref)}" dir="ltr">${escapeHtml(place.phone)}</a>
-        </li>
-      `);
-    }
-
+    const isFav = state.favorites.has(place.id);
     const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
-    const mapsUrl = buildGoogleMapsUrl(place);
+    const dirUrl = api.buildDirectionsUrl(place, state.userLocation);
+    const distText = api.formatDistance(place.distance_km);
 
     return `
-      <article class="place-card">
-        <div class="place-card__banner place-card__banner--${escapeHtml(cat)}">
-          <div class="place-card__top-row">
-            <span class="cat-badge">${escapeHtml(getCategoryLabel(cat))}</span>
-            ${ratingHtml}
+      <article class="place-card" data-place-card="${escapeHtml(place.id)}">
+        <div class="place-card__media">
+          <img src="${escapeHtml(place.image)}" alt="${escapeHtml(place.name)}" loading="lazy">
+          <div class="place-card__overlay">
+            <span class="cat-badge">${escapeHtml(place.subcategory || getCategoryLabel(place.category))}</span>
+            <div class="overlay-right">
+              <span class="distance-badge">${escapeHtml(distText)}</span>
+              <button
+                type="button"
+                class="fav-btn ${isFav ? "is-saved" : ""}"
+                data-fav-id="${escapeHtml(place.id)}"
+                aria-label="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}"
+                aria-pressed="${isFav}"
+              >♥</button>
+            </div>
           </div>
-          <div class="place-card__icon-wrap" aria-hidden="true">${icon}</div>
         </div>
 
         <div class="place-card__body">
-          <h2 class="place-card__title">${escapeHtml(title)}</h2>
+          <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
+          ${place.name_en ? `<p class="place-card__alt-name" dir="ltr">${escapeHtml(place.name_en)}</p>` : ""}
 
-          <div class="price-row">
-            <span class="price-row__value">${escapeHtml(formatPrice(place.estimated_price_per_person))}</span>
-            <span class="price-row__note">تقديري</span>
-          </div>
+          <ul class="meta-list">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>${escapeHtml(place.address || "العنوان غير متاح على الخريطة")}</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>${escapeHtml(place.opening_hours || "مواعيد العمل غير متاحة")}</span>
+            </li>
+            ${
+              place.phone
+                ? `<li>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+                    <a href="tel:${escapeHtml(String(place.phone).replace(/[^\d+]/g, ""))}" dir="ltr">${escapeHtml(place.phone)}</a>
+                  </li>`
+                : ""
+            }
+          </ul>
 
-          ${metaItems.length ? `<ul class="meta-list">${metaItems.join("")}</ul>` : ""}
+          <p class="data-honesty-note">السعر والتقييم غير متاحين من OpenStreetMap${place.access_private ? " · دخول خاص" : ""}.</p>
 
           <div class="place-card__footer">
             <a class="card-link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
             ${
-              mapsUrl
-                ? `<a class="card-link card-link--secondary" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps</a>`
+              dirUrl
+                ? `<a class="card-link card-link--secondary" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">الاتجاهات</a>`
                 : ""
             }
           </div>
@@ -254,55 +390,240 @@
 
   function render() {
     renderFilters();
-    renderLastUpdated();
-    const filtered = getFilteredPlaces();
+    if (!state.userLocation) {
+      els.resultsCount.textContent = "";
+      els.cacheNote.hidden = true;
+      updateMap([]);
+      return;
+    }
 
-    els.summary.textContent = `متاح حالياً ${state.places.length} مكان من Google Maps (أي تحديث جديد في data/places.json بيظهر هنا فورًا).`;
+    const filtered = getFilteredPlaces();
     els.resultsCount.textContent =
       filtered.length === state.places.length
-        ? `عرض ${filtered.length} مكان`
-        : `عرض ${filtered.length} من ${state.places.length} مكان`;
+        ? `مرتّبة من الأقرب للأبعد — ${filtered.length} مكان`
+        : `عرض ${filtered.length} من ${state.places.length} مكان (من الأقرب للأبعد)`;
 
-    if (filtered.length === 0) {
-      els.grid.innerHTML = "";
-      els.empty.hidden = false;
+    if (state.lastFetchMeta) {
+      els.cacheNote.textContent = state.lastFetchMeta.fromCache
+        ? "محمّلة من الذاكرة المؤقتة لتسريع العرض"
+        : "نتائج محدّثة مباشرة من OpenStreetMap";
+      els.cacheNote.hidden = false;
+    }
+
+    if (state.places.length === 0) {
+      setViewState("empty");
+    } else if (filtered.length === 0) {
+      setViewState("empty");
     } else {
-      els.empty.hidden = true;
+      setViewState("results");
       els.grid.innerHTML = filtered.map(renderCard).join("");
     }
+
+    updateMap(filtered);
   }
 
-  async function loadPlaces() {
-    els.loading.hidden = false;
-    els.error.hidden = true;
-    els.empty.hidden = true;
-    els.grid.innerHTML = "";
+  /* ---------- Data Fetching ---------- */
+  async function loadNearby({ forceRefresh = false } = {}) {
+    if (!state.userLocation) {
+      setViewState("idle");
+      return;
+    }
+
+    setViewState(
+      "loading",
+      `بنبحث عن أماكن حقيقية ضمن ${state.radiusKm} كم حوالين ${state.userLocation.label}…`,
+    );
     els.refreshBtn.disabled = true;
 
     try {
-      const response = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-      const data = await response.json();
-      if (!Array.isArray(data)) {
-        throw new Error("صيغة ملف data/places.json غير متوقعة");
-      }
-      state.places = data;
-      els.loading.hidden = true;
+      const result = await api.fetchNearbyPlaces(
+        state.userLocation.lat,
+        state.userLocation.lng,
+        state.radiusKm,
+        { forceRefresh },
+      );
+      state.places = result.places;
+      state.lastFetchMeta = { fromCache: result.fromCache, fetchedAt: result.fetchedAt };
+      els.summary.textContent = `لقينا ${result.places.length} مكان حقيقي ضمن ${state.radiusKm} كم من ${state.userLocation.label}.`;
       render();
     } catch (err) {
-      els.loading.hidden = true;
-      els.error.hidden = false;
-      els.updated.hidden = true;
-      els.summary.textContent = "تعذر تحميل قائمة الأماكن حالياً.";
-      els.errorMessage.innerHTML =
-        `لسه مفيش ملف <code>data/places.json</code> متاح (${escapeHtml(err.message)}). ` +
-        `شغّل <code>scripts/fetch_google_places.py</code> وبعدها <code>scripts/build_places.py</code>.`;
+      state.places = [];
+      updateMap([]);
+      setViewState("error", err.message || "تعذر جلب الأماكن القريبة حاليًا.");
+      els.summary.textContent = "تعذر الاتصال بخدمة البحث عن الأماكن مؤقتًا.";
     } finally {
       els.refreshBtn.disabled = false;
     }
   }
+
+  function applyLocation(lat, lng, label, isManual) {
+    state.userLocation = { lat, lng, label, isManual };
+    setLocationStatus(
+      isManual
+        ? `يتم البحث حول المنطقة المختارة يدويًا: ${label} (نطاق ${state.radiusKm} كم).`
+        : `تم تحديد موقعك بنجاح (${label}) — عرض الأماكن ضمن ${state.radiusKm} كم.`,
+      "ready",
+    );
+    loadNearby();
+  }
+
+  function requestUserLocation() {
+    if (!navigator.geolocation) {
+      setLocationStatus(
+        "المتصفح لا يدعم تحديد الموقع التلقائي — من فضلك اختار المدينة/المنطقة يدويًا من القائمة.",
+        "warn",
+      );
+      setViewState("idle");
+      return;
+    }
+
+    setLocationStatus("جاري طلب إذن الموقع الجغرافي وتحديد مكانك…", "info");
+    setViewState("loading", "بنحدد موقعك الحالي عبر المتصفح…");
+    els.locateBtn.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        els.locateBtn.disabled = false;
+        els.manualSelect.value = "";
+        applyLocation(
+          pos.coords.latitude,
+          pos.coords.longitude,
+          "موقعك الحالي",
+          false,
+        );
+      },
+      (err) => {
+        els.locateBtn.disabled = false;
+        let msg =
+          "تعذر تحديد موقعك — تقدر تختار المدينة أو المنطقة يدويًا من القائمة عشان تشوف الأماكن حواليك.";
+        if (err.code === err.PERMISSION_DENIED) {
+          msg =
+            "تم رفض إذن الموقع (احترمنا اختيارك). اختار المدينة أو المنطقة يدويًا من القائمة عشان نعرضلك الأماكن حواليك.";
+        } else if (err.code === err.TIMEOUT) {
+          msg =
+            "انتهى وقت تحديد الموقع — جرب مرة أخرى أو اختار المدينة/المنطقة يدويًا.";
+        }
+        setLocationStatus(msg, "warn");
+        if (!state.userLocation) setViewState("idle");
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+    );
+  }
+
+  /* ---------- Planner UI ---------- */
+  function renderPlanCard(plan, isSavedView = false) {
+    const shareText = window.WTPPlanner.formatPlanShareText(plan);
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    const budgetClass = plan.overBudget ? "plan-badge--warn" : "plan-badge--ok";
+    const budgetLabel = plan.overBudget
+      ? `تقدير تقريبي أعلى من الميزانية (~${plan.estimatedGroupCost} / ${plan.budgetTotal} ج.م)`
+      : `تقدير تقريبي ضمن الميزانية (~${plan.estimatedGroupCost} / ${plan.budgetTotal} ج.م)`;
+
+    const stopsHtml = plan.stops
+      .map((stop, idx) => {
+        const legNote =
+          idx > 0 && typeof plan.legs?.[idx - 1] === "number"
+            ? `<span class="stop-leg">يبعد ~${plan.legs[idx - 1]} كم عن المحطة السابقة</span>`
+            : `<span class="stop-leg">يبعد ${api.formatDistance(stop.distance_km)} عن موقعك</span>`;
+        return `
+          <li class="plan-stop">
+            <span class="plan-stop__num">${idx + 1}</span>
+            <div class="plan-stop__info">
+              <a href="pages/place.html?id=${encodeURIComponent(stop.id)}">${escapeHtml(stop.name)}</a>
+              <p>${escapeHtml(stop.subcategory || getCategoryLabel(stop.category))} · السعر غير متوفر من المصدر</p>
+              ${legNote}
+            </div>
+          </li>
+        `;
+      })
+      .join("");
+
+    const altHtml =
+      Array.isArray(plan.alternatives) && plan.alternatives.length
+        ? `<div class="plan-alts">
+            <strong>بدائل قريبة أوفر (تقدير فئة فقط):</strong>
+            <ul>
+              ${plan.alternatives
+                .map(
+                  (alt) =>
+                    `<li>بدل <b>${escapeHtml(alt.replaceName)}</b> جرب <b>${escapeHtml(alt.withPlace.name)}</b></li>`,
+                )
+                .join("")}
+            </ul>
+          </div>`
+        : "";
+
+    return `
+      <article class="plan-card">
+        <div class="plan-card__head">
+          <div>
+            <h3 class="plan-card__title">${escapeHtml(plan.title)}</h3>
+            <p class="plan-card__sub">${escapeHtml(plan.subtitle)}</p>
+          </div>
+          <span class="plan-badge ${budgetClass}">${escapeHtml(budgetLabel)}</span>
+        </div>
+
+        <div class="plan-stats">
+          <span>المدة: ~${escapeHtml(plan.totalDurationHours)} س</span>
+          <span>المسافة بين المحطات: ~${escapeHtml(plan.totalDistanceKm)} كم</span>
+          <span>${escapeHtml(plan.people)} أشخاص</span>
+        </div>
+
+        <ol class="plan-stops">${stopsHtml}</ol>
+        ${altHtml}
+
+        <div class="plan-actions">
+          ${
+            isSavedView
+              ? `<button type="button" class="card-link card-link--secondary" data-delete-plan="${escapeHtml(plan.savedId)}">حذف</button>`
+              : `<button type="button" class="card-link" data-save-plan-id="${escapeHtml(plan.id)}">احفظ الخطة</button>`
+          }
+          <a class="card-link card-link--secondary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">شارك واتساب</a>
+          <button type="button" class="card-link card-link--secondary" data-copy-plan="${escapeHtml(shareText)}">نسخ</button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderSavedPlans() {
+    if (!window.WTPPlanner) return;
+    const saved = window.WTPPlanner.loadSavedPlans();
+    if (!saved.length) {
+      els.savedPlansWrap.hidden = true;
+      els.savedPlansGrid.innerHTML = "";
+      return;
+    }
+    els.savedPlansWrap.hidden = false;
+    els.savedPlansGrid.innerHTML = saved.map((p) => renderPlanCard(p, true)).join("");
+  }
+
+  /* ---------- Events ---------- */
+  els.locateBtn.addEventListener("click", requestUserLocation);
+  els.idleLocateBtn.addEventListener("click", requestUserLocation);
+
+  els.manualSelect.addEventListener("change", () => {
+    const selected = api.MANUAL_AREAS.find((a) => a.id === els.manualSelect.value);
+    if (!selected) return;
+    applyLocation(selected.lat, selected.lng, selected.label, true);
+  });
+
+  els.radiusBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = Number(btn.getAttribute("data-radius"));
+      if (next === state.radiusKm) return;
+      state.radiusKm = next;
+      updateRadiusButtons();
+      if (state.userLocation) {
+        setLocationStatus(
+          state.userLocation.isManual
+            ? `يتم البحث حول المنطقة المختارة يدويًا: ${state.userLocation.label} (نطاق ${state.radiusKm} كم).`
+            : `تم تحديد موقعك بنجاح — عرض الأماكن ضمن ${state.radiusKm} كم.`,
+          "ready",
+        );
+        loadNearby();
+      }
+    });
+  });
 
   els.filterBar.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-category]");
@@ -311,19 +632,135 @@
     render();
   });
 
+  els.grid.addEventListener("click", (e) => {
+    const favBtn = e.target.closest("[data-fav-id]");
+    if (favBtn) toggleFavorite(favBtn.getAttribute("data-fav-id"));
+  });
+
   els.searchInput.addEventListener("input", () => {
     state.search = els.searchInput.value;
     render();
   });
 
-  els.refreshBtn.addEventListener("click", loadPlaces);
-  els.retryBtn.addEventListener("click", loadPlaces);
-  els.resetBtn.addEventListener("click", () => {
-    state.activeCategory = "all";
-    state.search = "";
-    els.searchInput.value = "";
+  els.favFilterBtn.addEventListener("click", () => {
+    state.favoritesOnly = !state.favoritesOnly;
     render();
   });
 
-  loadPlaces();
+  const resetFilters = () => {
+    state.activeCategory = "all";
+    state.search = "";
+    state.favoritesOnly = false;
+    els.searchInput.value = "";
+    render();
+  };
+  els.clearAllBtn.addEventListener("click", resetFilters);
+  els.resetBtn.addEventListener("click", resetFilters);
+
+  els.refreshBtn.addEventListener("click", () => loadNearby({ forceRefresh: true }));
+  els.retryBtn.addEventListener("click", () => loadNearby({ forceRefresh: true }));
+
+  els.plannerForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!state.userLocation || !state.places.length) {
+      els.plansGrid.innerHTML = `<p class="section-note">حدد موقعك الأول أو اختار منطقة يدويًا عشان نقدر نقترحلك خطة من الأماكن القريبة منك.</p>`;
+      return;
+    }
+    const maxDist = Number(els.planDistance.value) || state.radiusKm;
+    if (maxDist > state.radiusKm) {
+      state.radiusKm = maxDist;
+      updateRadiusButtons();
+      loadNearby().then(() => runPlanner(maxDist));
+      return;
+    }
+    runPlanner(maxDist);
+  });
+
+  function runPlanner(maxDist) {
+    state.generatedPlans = window.WTPPlanner.generatePlans(
+      state.places,
+      state.userLocation,
+      {
+        budget: els.planBudget.value,
+        people: els.planPeople.value,
+        type: els.planType.value,
+        maxDistanceKm: maxDist,
+        stops: els.planStops.value,
+      },
+    );
+    if (!state.generatedPlans.length) {
+      els.plansGrid.innerHTML = `<p class="section-note">مفيش أماكن كافية في نطاق ${maxDist} كم — جرب توسّع المسافة إلى 10 أو 20 كم.</p>`;
+      return;
+    }
+    els.plansGrid.innerHTML = state.generatedPlans
+      .map((p) => renderPlanCard(p, false))
+      .join("");
+  }
+
+  function handlePlanActions(container) {
+    container.addEventListener("click", async (e) => {
+      const saveBtn = e.target.closest("[data-save-plan-id]");
+      if (saveBtn) {
+        const found = state.generatedPlans.find(
+          (p) => p.id === saveBtn.getAttribute("data-save-plan-id"),
+        );
+        if (found) {
+          window.WTPPlanner.savePlan(found);
+          saveBtn.textContent = "تم الحفظ ✓";
+          renderSavedPlans();
+        }
+        return;
+      }
+
+      const deleteBtn = e.target.closest("[data-delete-plan]");
+      if (deleteBtn) {
+        window.WTPPlanner.deleteSavedPlan(deleteBtn.getAttribute("data-delete-plan"));
+        renderSavedPlans();
+        return;
+      }
+
+      const copyBtn = e.target.closest("[data-copy-plan]");
+      if (copyBtn && navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(copyBtn.getAttribute("data-copy-plan") || "");
+          const orig = copyBtn.textContent;
+          copyBtn.textContent = "تم النسخ ✓";
+          setTimeout(() => {
+            copyBtn.textContent = orig;
+          }, 1500);
+        } catch {
+          // Ignore clipboard errors
+        }
+      }
+    });
+  }
+
+  handlePlanActions(els.plansGrid);
+  handlePlanActions(els.savedPlansGrid);
+
+  /* ---------- Init ---------- */
+  populateManualAreas();
+  updateRadiusButtons();
+  ensureMap();
+  renderFilters();
+  renderSavedPlans();
+
+  // Trigger Geolocation politely on load if browser supports it and user hasn't explicitly denied before
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions
+      .query({ name: "geolocation" })
+      .then((perm) => {
+        if (perm.state === "denied") {
+          setLocationStatus(
+            "إذن الموقع مرفوض حاليًا في المتصفح — اختار المدينة أو المنطقة يدويًا من القائمة لاكتشاف الأماكن القريبة.",
+            "warn",
+          );
+        } else {
+          requestUserLocation();
+        }
+      })
+      .catch(() => requestUserLocation());
+  } else {
+    requestUserLocation();
+  }
 })();

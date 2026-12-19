@@ -1,26 +1,7 @@
-/* ===== WHAT'S THE PLAN? — Place Details Page (Google Maps static link, no browser key) ===== */
+/* ===== WHAT'S THE PLAN? — Live Place Details (OSM / Overpass + Leaflet) ===== */
 (() => {
-  const DATA_URL = "../data/places.json";
-
-  const CATEGORY_META = {
-    cafe: "كافيهات",
-    restaurant: "مطاعم",
-    fast_food: "فاست فود",
-    cinema: "سينمات",
-    entertainment: "ملاهي وألعاب",
-    park: "حدائق",
-    mall: "مولات",
-  };
-
-  const CATEGORY_ICONS = {
-    cafe: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>`,
-    restaurant: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`,
-    fast_food: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 0 1 18 0Z"/><path d="M2 15h20"/><path d="M4 19h16a2 2 0 0 0 2-2v-2H2v2a2 2 0 0 0 2 2Z"/></svg>`,
-    cinema: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M2 9h5M17 9h5M2 15h5M17 15h5"/></svg>`,
-    entertainment: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 5.88L21 8.8l-4.5 4.38 1.06 6.2L12 16.45l-5.56 2.93 1.06-6.2L3 8.8l6.1-.92Z"/></svg>`,
-    park: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-7"/><path d="M12 3a5 5 0 0 0-4.9 6A4 4 0 0 0 8 17h8a4 4 0 0 0 .9-8A5 5 0 0 0 12 3Z"/></svg>`,
-    mall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
-  };
+  const FAVORITES_KEY = "wtp_favorites";
+  const api = window.WTPOverpass;
 
   const els = {
     loading: document.getElementById("detail-loading"),
@@ -37,6 +18,24 @@
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#39;");
 
+  function loadFavorites() {
+    try {
+      const raw = localStorage.getItem(FAVORITES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function saveFavorites(set) {
+    try {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify([...set]));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   function safeUrl(raw) {
     if (!raw || typeof raw !== "string") return null;
     try {
@@ -47,109 +46,125 @@
     }
   }
 
-  function buildGoogleMapsUrl(place) {
-    const direct = safeUrl(place.google_maps_url);
-    if (direct) return direct;
-    if (typeof place.lat === "number" && typeof place.lng === "number") {
-      const query = encodeURIComponent(`${place.lat},${place.lng}`);
-      const placeId = place.id ? `&query_place_id=${encodeURIComponent(place.id)}` : "";
-      return `https://www.google.com/maps/search/?api=1&query=${query}${placeId}`;
+  function initDetailMap(place, userLocation, catColor) {
+    const mapEl = document.getElementById("detail-map");
+    if (!mapEl) return;
+    if (!window.L || typeof place.lat !== "number" || typeof place.lng !== "number") {
+      mapEl.innerHTML = `<p class="detail-map-fallback">الخريطة غير متاحة مؤقتًا — يمكنك فتح الاتجاهات مباشرة على Google Maps.</p>`;
+      return;
     }
-    return null;
-  }
 
-  function formatPrice(range) {
-    if (!range || typeof range.min !== "number" || typeof range.max !== "number") {
-      return "السعر غير متاح";
-    }
-    if (range.min === 0 && range.max === 0) return "مجاني";
-    if (range.min === 0) return `مجاني – ${range.max} ج.م / فرد`;
-    if (range.min === range.max) return `${range.min} ج.م / فرد`;
-    return `${range.min} – ${range.max} ج.م / فرد`;
-  }
+    const map = window.L.map(mapEl, { scrollWheelZoom: false }).setView(
+      [place.lat, place.lng],
+      15,
+    );
+    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+    }).addTo(map);
 
-  function formatArabicDate(isoString) {
-    if (!isoString) return null;
-    const date = new Date(isoString);
-    if (Number.isNaN(date.getTime())) return null;
-    return date.toLocaleDateString("ar-EG", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
+    const bounds = [[place.lat, place.lng]];
+    const placeIcon = window.L.divIcon({
+      className: "wtp-marker",
+      html: `<span class="wtp-marker__pin" style="background:${catColor}"></span>`,
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
+      popupAnchor: [0, -14],
     });
+    window.L.marker([place.lat, place.lng], { icon: placeIcon })
+      .addTo(map)
+      .bindPopup(`<strong>${escapeHtml(place.name)}</strong>`)
+      .openPopup();
+
+    if (
+      userLocation &&
+      typeof userLocation.lat === "number" &&
+      typeof userLocation.lng === "number"
+    ) {
+      const userIcon = window.L.divIcon({
+        className: "wtp-user-marker",
+        html: `<span class="wtp-user-dot"></span><span class="wtp-user-pulse"></span>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+      });
+      window.L.marker([userLocation.lat, userLocation.lng], { icon: userIcon })
+        .addTo(map)
+        .bindPopup("موقعك الحالي");
+      bounds.push([userLocation.lat, userLocation.lng]);
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+    }
   }
 
   function renderPlace(place) {
     document.title = `${place.name} — WHAT'S THE PLAN?`;
-    const cat = place.category || "cafe";
-    const catLabel = CATEGORY_META[cat] || cat;
-    const icon = CATEGORY_ICONS[cat] || CATEGORY_ICONS.cafe;
-    const mapsUrl = buildGoogleMapsUrl(place);
+    const meta = api.CATEGORY_META[place.category] || { label: place.category, color: "#14224a" };
+    const userLocation = api.getSessionUserLocation();
+    const distKm =
+      typeof place.distance_km === "number"
+        ? place.distance_km
+        : userLocation
+          ? api.haversineKm(userLocation, place)
+          : null;
+    const distText = typeof distKm === "number" ? api.formatDistance(distKm) : null;
+    const dirUrl = api.buildDirectionsUrl(place, userLocation);
     const websiteUrl = safeUrl(place.website);
-    const updatedDate = formatArabicDate(place.fetched_at);
+    const favs = loadFavorites();
+    const isFav = favs.has(place.id);
+    const cover = `../${(place.image || `img/categories/${place.category}.svg`).replace(/^\/+/, "")}`;
 
-    const ratingHtml =
-      typeof place.rating === "number"
-        ? `
-          <span class="rating-badge rating-badge--lg">
-            <span aria-hidden="true">★</span>
-            <span>${escapeHtml(place.rating.toFixed(1))}${
-              typeof place.rating_count === "number"
-                ? ` (${escapeHtml(place.rating_count.toLocaleString("ar-EG"))} مراجعة)`
-                : ""
-            }</span>
-          </span>
-        `
-        : "";
-
-    const infoRows = [];
-    if (place.address) {
-      infoRows.push(`<div class="detail-row"><dt>العنوان</dt><dd>${escapeHtml(place.address)}</dd></div>`);
-    }
+    const rows = [];
+    if (distText) rows.push(`<div class="detail-row"><dt>المسافة منك</dt><dd>${escapeHtml(distText)}</dd></div>`);
+    rows.push(
+      `<div class="detail-row"><dt>العنوان</dt><dd>${escapeHtml(place.address || "غير متاح على OpenStreetMap")}</dd></div>`,
+    );
+    rows.push(
+      `<div class="detail-row"><dt>مواعيد العمل</dt><dd>${escapeHtml(place.opening_hours || "غير متاحة من المصدر")}</dd></div>`,
+    );
+    rows.push(
+      `<div class="detail-row"><dt>الأسعار والتقييم</dt><dd>غير متوفرين من OpenStreetMap (لا نعرض أي معلومات غير مؤكدة).</dd></div>`,
+    );
     if (place.phone) {
-      const telHref = `tel:${String(place.phone).replace(/[^\d+]/g, "")}`;
-      infoRows.push(
-        `<div class="detail-row"><dt>التليفون</dt><dd><a href="${escapeHtml(telHref)}" dir="ltr">${escapeHtml(place.phone)}</a></dd></div>`,
+      rows.push(
+        `<div class="detail-row"><dt>التليفون</dt><dd><a href="tel:${escapeHtml(String(place.phone).replace(/[^\d+]/g, ""))}" dir="ltr">${escapeHtml(place.phone)}</a></dd></div>`,
       );
     }
-    if (place.opening_hours) {
-      const hoursList = String(place.opening_hours)
-        .split("|")
-        .map((line) => line.trim())
-        .filter(Boolean)
-        .map((line) => `<li>${escapeHtml(line)}</li>`)
-        .join("");
-      infoRows.push(`<div class="detail-row"><dt>مواعيد العمل</dt><dd><ul class="hours-list">${hoursList}</ul></dd></div>`);
+    if (place.cuisine) {
+      rows.push(`<div class="detail-row"><dt>نوع الأكل</dt><dd>${escapeHtml(place.cuisine)}</dd></div>`);
     }
-    if (updatedDate) {
-      infoRows.push(`<div class="detail-row"><dt>آخر تحديث للداتا</dt><dd>${escapeHtml(updatedDate)}</dd></div>`);
+    if (place.access_private) {
+      rows.push(`<div class="detail-row"><dt>ملاحظة</dt><dd>هذا المكان مسجل كدخول خاص (private) على الخريطة.</dd></div>`);
     }
 
     els.card.innerHTML = `
-      <div class="place-detail__banner place-card__banner--${escapeHtml(cat)}">
-        <div class="place-card__top-row">
-          <span class="cat-badge">${escapeHtml(catLabel)}</span>
-          ${ratingHtml}
+      <div class="place-detail__media">
+        <img src="${escapeHtml(cover)}" alt="${escapeHtml(place.name)}">
+        <div class="place-card__overlay">
+          <span class="cat-badge">${escapeHtml(place.subcategory || meta.label)}</span>
+          <div class="overlay-right">
+            ${distText ? `<span class="distance-badge">${escapeHtml(distText)}</span>` : ""}
+            <button type="button" id="detail-fav-btn" class="fav-btn ${isFav ? "is-saved" : ""}" aria-pressed="${isFav}" aria-label="حفظ في المفضلة">♥</button>
+          </div>
         </div>
-        <div class="place-detail__icon" aria-hidden="true">${icon}</div>
       </div>
 
       <div class="place-detail__body">
         <h1 class="place-detail__title">${escapeHtml(place.name)}</h1>
+        ${place.name_en ? `<p class="place-card__alt-name" dir="ltr" style="margin-top:-12px">${escapeHtml(place.name_en)}</p>` : ""}
 
-        <div class="price-row price-row--lg">
-          <span class="price-row__value">${escapeHtml(formatPrice(place.estimated_price_per_person))}</span>
-          <span class="price-row__note">تقديري</span>
+        <dl class="detail-list">${rows.join("")}</dl>
+
+        <div class="detail-map-section">
+          <h2 class="detail-map-title">المكان على الخريطة (OpenStreetMap)</h2>
+          <div id="detail-map" class="detail-map"></div>
         </div>
-
-        ${infoRows.length ? `<dl class="detail-list">${infoRows.join("")}</dl>` : ""}
 
         <div class="detail-actions">
           ${
-            mapsUrl
-              ? `<a class="btn-google-maps" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer">
+            dirUrl
+              ? `<a class="btn-google-maps" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                  <span>افتح في Google Maps</span>
+                  <span>الاتجاهات على Google Maps</span>
                 </a>`
               : ""
           }
@@ -158,15 +173,30 @@
               ? `<a class="btn-secondary-detail" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">الموقع الإلكتروني</a>`
               : ""
           }
+          <a class="btn-secondary-detail" href="../outing.html">العودة للنتائج</a>
         </div>
       </div>
     `;
 
     els.loading.hidden = true;
     els.card.hidden = false;
+
+    const favBtn = document.getElementById("detail-fav-btn");
+    favBtn?.addEventListener("click", () => {
+      const next = loadFavorites();
+      if (next.has(place.id)) next.delete(place.id);
+      else next.add(place.id);
+      saveFavorites(next);
+      const saved = next.has(place.id);
+      favBtn.classList.toggle("is-saved", saved);
+      favBtn.setAttribute("aria-pressed", String(saved));
+    });
+
+    initDetailMap(place, userLocation, meta.color);
   }
 
   async function init() {
+    if (!api) return;
     const params = new URLSearchParams(window.location.search);
     const placeId = params.get("id");
     if (!placeId) {
@@ -176,22 +206,25 @@
       return;
     }
 
+    const cached = api.getSessionPlace(placeId);
+    if (cached) {
+      renderPlace(cached);
+      return;
+    }
+
     try {
-      const response = await fetch(`${DATA_URL}?t=${Date.now()}`, { cache: "no-store" });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const places = await response.json();
-      const found = Array.isArray(places) ? places.find((p) => p.id === placeId) : null;
-      if (!found) {
+      const fetched = await api.fetchPlaceById(placeId);
+      if (!fetched) {
         els.loading.hidden = true;
         els.error.hidden = false;
-        els.errorMsg.textContent = "لم نتمكن من العثور على هذا المكان في data/places.json.";
+        els.errorMsg.textContent = "لم يتم العثور على هذا المكان في OpenStreetMap.";
         return;
       }
-      renderPlace(found);
+      renderPlace(fetched);
     } catch (err) {
       els.loading.hidden = true;
       els.error.hidden = false;
-      els.errorMsg.textContent = `تعذر تحميل بيانات المكان (${err.message}).`;
+      els.errorMsg.textContent = err.message || "تعذر تحميل بيانات المكان حاليًا.";
     }
   }
 
