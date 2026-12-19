@@ -1,0 +1,547 @@
+[
+  {
+    "id": "node/5292045103",
+    "name": "El-Ahwa",
+    "name_ar": "El-Ahwa",
+    "category": "cafe",
+    "subcategory": "cafe",
+    "lat": 29.959646,
+    "lng": 31.0894577,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 80,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "node/4620690993",
+    "name": "Kanaka Cafe",
+    "name_ar": "Kanaka Cafe",
+    "category": "cafe",
+    "subcategory": "sandwich",
+    "lat": 29.9587138,
+    "lng": 31.0893443,
+    "address": null,
+    "phone": null,
+    "opening_hours": "24/7",
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 80,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": [
+      "sandwich",
+      "breakfast",
+      "cake",
+      "tea",
+      "coffee_shop",
+      "donut",
+      "chicken",
+      "diner",
+      "wifi",
+      "24/7"
+    ]
+  },
+  {
+    "id": "node/8253209481",
+    "name": "Sun City",
+    "name_ar": "Sun City",
+    "category": "cafe",
+    "subcategory": "cafe",
+    "lat": 29.9567075,
+    "lng": 31.1032121,
+    "address": "50 2",
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 80,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "node/8272372011",
+    "name": "Sun city",
+    "name_ar": "Sun city",
+    "category": "cafe",
+    "subcategory": "cafe",
+    "lat": 29.9566869,
+    "lng": 31.1033273,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 80,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "node/902597168",
+    "name": "أون ذا رن دريملاند",
+    "name_ar": "أون ذا رن دريملاند",
+    "category": "cafe",
+    "subcategory": "cafe",
+    "lat": 29.9568871,
+    "lng": 31.0569821,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 80,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "node/6477771217",
+    "name": "بن العمدة",
+    "name_ar": "بن العمدة",
+    "category": "cafe",
+    "subcategory": "coffee_shop",
+    "lat": 29.9525607,
+    "lng": 31.0993466,
+    "address": "107 شارع مينا، منطقة ص، حدائق الأهرام، كفر نصار، الجيزة",
+    "phone": null,
+    "opening_hours": "Mo-Su 11:00-22:00",
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 80,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": [
+      "coffee_shop"
+    ]
+  },
+  {
+    "id": "node/892939516",
+    "name": "توتي كافيه",
+    "name_ar": "توتي كافيه",
+    "category": "cafe",
+    "subcategory": "cafe",
+    "lat": 29.9599404,
+    "lng": 31.0600387,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 80,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "node/975769575",
+    "name": "Vox Cinema",
+    "name_ar": "Vox Cinema",
+    "category": "cinema",
+    "subcategory": "cinema",
+    "lat": 29.9704302,
+    "lng": 31.0184126,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 150,
+      "max": 300
+    },
+    "price_source": "estimated",
+    "tags": [
+      "cash",
+      "cards"
+    ]
+  },
+  {
+    "id": "node/892939513",
+    "name": "سينما دريم",
+    "name_ar": "سينما دريم",
+    "category": "cinema",
+    "subcategory": "cinema",
+    "lat": 29.9607719,
+    "lng": 31.0602808,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 150,
+      "max": 300
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "way/76374592",
+    "name": "دريم بارك",
+    "name_ar": "دريم بارك",
+    "category": "entertainment",
+    "subcategory": "theme_park",
+    "lat": 29.9670759,
+    "lng": 31.0596458,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 100,
+      "max": 400
+    },
+    "price_source": "estimated",
+    "tags": [
+      "theme_park"
+    ]
+  },
+  {
+    "id": "node/5292326867",
+    "name": "El-Embrator",
+    "name_ar": "El-Embrator",
+    "category": "fast_food",
+    "subcategory": "egyptian",
+    "lat": 29.9598664,
+    "lng": 31.0924333,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 70,
+      "max": 180
+    },
+    "price_source": "estimated",
+    "tags": [
+      "egyptian",
+      "pizza",
+      "burger",
+      "crepe"
+    ]
+  },
+  {
+    "id": "way/1327564165",
+    "name": "Hardee's",
+    "name_ar": "Hardee's",
+    "category": "fast_food",
+    "subcategory": "burger",
+    "lat": 29.9580325,
+    "lng": 31.0636064,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 70,
+      "max": 180
+    },
+    "price_source": "estimated",
+    "tags": [
+      "burger",
+      "takeaway",
+      "chain"
+    ]
+  },
+  {
+    "id": "way/1327564167",
+    "name": "دانكن دونتس",
+    "name_ar": "دانكن دونتس",
+    "category": "fast_food",
+    "subcategory": "donut",
+    "lat": 29.9579504,
+    "lng": 31.0632841,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 70,
+      "max": 180
+    },
+    "price_source": "estimated",
+    "tags": [
+      "donut",
+      "coffee_shop",
+      "takeaway",
+      "chain"
+    ]
+  },
+  {
+    "id": "node/9601095815",
+    "name": "مول 1",
+    "name_ar": "مول 1",
+    "category": "mall",
+    "subcategory": "mall",
+    "lat": 29.9127223,
+    "lng": 31.058728,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 0,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "way/1444034124",
+    "name": "مول بداية ۲",
+    "name_ar": "مول بداية ۲",
+    "category": "mall",
+    "subcategory": "mall",
+    "lat": 29.9179631,
+    "lng": 31.0799522,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 0,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "way/83811548",
+    "name": "مول مصر",
+    "name_ar": "مول مصر",
+    "category": "mall",
+    "subcategory": "mall",
+    "lat": 29.9721001,
+    "lng": 31.0177253,
+    "address": "Giza- Al Wahat Al Baharia، مدينة 6 أكتوبر - القاهرة - مصر",
+    "phone": "+20 2 3612 0084",
+    "opening_hours": null,
+    "website": "https://www.mallofegypt.com/",
+    "estimated_price_per_person": {
+      "min": 0,
+      "max": 200
+    },
+    "price_source": "estimated",
+    "tags": [
+      "wheelchair_accessible"
+    ]
+  },
+  {
+    "id": "way/895494944",
+    "name": "Flower Resort Park",
+    "name_ar": "Flower Resort Park",
+    "category": "park",
+    "subcategory": "park",
+    "lat": 29.976443,
+    "lng": 31.0334952,
+    "address": "1 Magnolia Drive مسار الماجنوليا، مدينة 6 أكتوبر",
+    "phone": null,
+    "opening_hours": "24/7",
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 0,
+      "max": 50
+    },
+    "price_source": "estimated",
+    "tags": [
+      "24/7",
+      "private"
+    ]
+  },
+  {
+    "id": "node/9107049976",
+    "name": "Flower Resort 2 Park",
+    "name_ar": "حديقة منطقة فلاور ريزورت 2",
+    "category": "park",
+    "subcategory": "park",
+    "lat": 29.9764098,
+    "lng": 31.0334917,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 0,
+      "max": 50
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "node/9107094990",
+    "name": "Flower Resort 2 Swimming Pool",
+    "name_ar": "حمام السباحة الخاص بمنطقة فلاور ريزورت 2",
+    "category": "park",
+    "subcategory": "park",
+    "lat": 29.9779147,
+    "lng": 31.0345005,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 0,
+      "max": 50
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "way/76402086",
+    "name": "ماجيك لاند",
+    "name_ar": "ماجيك لاند",
+    "category": "park",
+    "subcategory": "park",
+    "lat": 29.9627712,
+    "lng": 31.0247729,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 0,
+      "max": 50
+    },
+    "price_source": "estimated",
+    "tags": []
+  },
+  {
+    "id": "node/5290596637",
+    "name": "Osta Basha",
+    "name_ar": "Osta Basha",
+    "category": "restaurant",
+    "subcategory": "popular",
+    "lat": 29.9581042,
+    "lng": 31.0892516,
+    "address": null,
+    "phone": null,
+    "opening_hours": "Mo-Su 10:00-22:00",
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 60,
+      "max": 150
+    },
+    "price_source": "estimated",
+    "tags": [
+      "egyptian",
+      "popular"
+    ]
+  },
+  {
+    "id": "node/14105441345",
+    "name": "Buffalo Burger - Mall of Egypt",
+    "name_ar": "بافلو برجر مول مصر",
+    "category": "restaurant",
+    "subcategory": "mid_range",
+    "lat": 29.9725325,
+    "lng": 31.0162399,
+    "address": "طريق الواحات، مدينة 6 أكتوبر - القاهرة - مصر",
+    "phone": "19914",
+    "opening_hours": "Mo-Su 11:00-24:00",
+    "website": "https://buffaloburger.com/",
+    "estimated_price_per_person": {
+      "min": 150,
+      "max": 350
+    },
+    "price_source": "estimated",
+    "tags": [
+      "burger",
+      "sandwich",
+      "chicken",
+      "american",
+      "mid_range",
+      "takeaway",
+      "delivery",
+      "indoor_seating",
+      "outdoor_seating",
+      "air_conditioning",
+      "halal",
+      "cash",
+      "cards",
+      "chain"
+    ]
+  },
+  {
+    "id": "node/14118704890",
+    "name": "Roma Pizza to Go - Mall of Egypt",
+    "name_ar": "بيتزا روما",
+    "category": "restaurant",
+    "subcategory": "mid_range",
+    "lat": 29.9724637,
+    "lng": 31.016208,
+    "address": "طريق الواحات، مدينة 6 أكتوبر - القاهرة - مصر",
+    "phone": "15667",
+    "opening_hours": "11:00Am - 3:00Am",
+    "website": "https://roma2go.com",
+    "estimated_price_per_person": {
+      "min": 150,
+      "max": 350
+    },
+    "price_source": "estimated",
+    "tags": [
+      "pizza",
+      "mid_range",
+      "takeaway",
+      "delivery",
+      "outdoor_seating",
+      "air_conditioning",
+      "halal",
+      "cash",
+      "cards",
+      "chain"
+    ]
+  },
+  {
+    "id": "node/12796374201",
+    "name": "دكتور فرن",
+    "name_ar": "دكتور فرن",
+    "category": "restaurant",
+    "subcategory": "mid_range",
+    "lat": 29.9526998,
+    "lng": 31.0903007,
+    "address": "شارع وجيه الصاوي",
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 150,
+      "max": 350
+    },
+    "price_source": "estimated",
+    "tags": [
+      "mid_range"
+    ]
+  },
+  {
+    "id": "node/900133150",
+    "name": "كي أف سي",
+    "name_ar": "كي أف سي",
+    "category": "restaurant",
+    "subcategory": "mid_range",
+    "lat": 29.9569432,
+    "lng": 31.057323,
+    "address": null,
+    "phone": null,
+    "opening_hours": null,
+    "website": null,
+    "estimated_price_per_person": {
+      "min": 150,
+      "max": 350
+    },
+    "price_source": "estimated",
+    "tags": [
+      "mid_range"
+    ]
+  }
+]
