@@ -649,3 +649,219 @@
   color: var(--navy);
   font-weight: 800;
 }
+
+/* ---------- rating & updated date ---------- */
+.data-updated {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--turquoise-2);
+}
+
+.rating-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--navy);
+  box-shadow: 0 2px 8px rgba(20, 34, 74, 0.14);
+}
+
+.rating-badge > span:first-child {
+  color: #f59e0b;
+}
+
+.rating-badge--lg {
+  font-size: 0.9rem;
+  padding: 6px 14px;
+}
+
+/* ---------- place detail page ---------- */
+.place-detail-wrap {
+  padding-block: clamp(24px, 4vw, 48px) clamp(40px, 6vw, 64px);
+}
+
+.place-detail-card {
+  max-width: 780px;
+  margin-inline: auto;
+  background: var(--white);
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid rgba(20, 34, 74, 0.08);
+  box-shadow: 0 18px 40px -24px rgba(20, 34, 74, 0.34);
+}
+
+.place-detail__banner {
+  position: relative;
+  min-height: 200px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: var(--white);
+  overflow: hidden;
+}
+
+.place-detail__banner::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: -40px;
+  bottom: -60px;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.place-detail__icon {
+  position: relative;
+  z-index: 1;
+  width: 72px;
+  height: 72px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.place-detail__icon svg {
+  width: 38px;
+  height: 38px;
+}
+
+.place-detail__body {
+  padding: clamp(20px, 4vw, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.place-detail__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 3.6vw, 2.3rem);
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--navy);
+}
+
+.price-row--lg {
+  padding: 14px 16px;
+}
+
+.price-row--lg .price-row__value {
+  font-size: 1.15rem;
+}
+
+.detail-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(20, 34, 74, 0.12);
+}
+
+.detail-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.detail-row dt {
+  font-weight: 800;
+  color: var(--navy);
+  font-size: 0.92rem;
+}
+
+.detail-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--navy-soft);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.detail-row a {
+  color: var(--turquoise-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.hours-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 6px;
+}
+
+.btn-google-maps {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  border-radius: 14px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 1rem;
+  color: var(--white);
+  background: linear-gradient(180deg, #2fd6f2 0%, var(--turquoise-2) 100%);
+  box-shadow: 0 10px 22px -12px rgba(15, 182, 218, 0.78);
+  transition: transform 0.18s ease;
+}
+
+.btn-google-maps svg {
+  width: 20px;
+  height: 20px;
+}
+
+.btn-google-maps:hover {
+  transform: translateY(-2px);
+}
+
+.btn-secondary-detail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 20px;
+  border-radius: 14px;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--navy);
+  background: rgba(20, 34, 74, 0.08);
+}
+
+.btn-secondary-detail:hover {
+  background: rgba(25, 200, 230, 0.16);
+}
+
+@media (max-width: 520px) {
+  .detail-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .btn-google-maps,
+  .btn-secondary-detail {
+    width: 100%;
+  }
+}

@@ -8,7 +8,7 @@ const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 
 const STATIC_FILES = ["index.html", "outing.html"];
-const STATIC_DIRS = ["css", "js", "img", "data"];
+const STATIC_DIRS = ["css", "js", "img", "pages", "data"];
 
 // Clean previous build output
 fs.rmSync(distDir, { recursive: true, force: true });

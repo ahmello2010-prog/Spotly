@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>اكتشف خروجات — WHAT'S THE PLAN?</title>
-<meta name="description" content="استكشف أماكن الخروج في حدائق أكتوبر و6 أكتوبر بتصنيفات وأسعار تقديرية متحدثة تلقائيًا من OpenStreetMap.">
+<meta name="description" content="استكشف أماكن الخروج في حدائق أكتوبر و6 أكتوبر بتصنيفات وتقييمات وأسعار تقديرية من Google Maps.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,6 +44,7 @@
             </span>
           </h1>
           <p class="outings-subtitle" id="places-summary">جاري تحميل الأماكن المتاحة…</p>
+          <p class="data-updated" id="data-updated" hidden></p>
         </div>
 
         <button class="refresh-btn" id="refresh-btn" type="button" title="تحديث القائمة من ملف الأماكن">
@@ -65,7 +66,7 @@
             type="search"
             id="search-input"
             class="search-box__input"
-            placeholder="دوّر باسم المكان، العنوان، أو نوع الأكل…"
+            placeholder="دوّر باسم المكان أو العنوان أو التصنيف…"
             autocomplete="off"
           >
         </div>
@@ -75,10 +76,6 @@
 
       <div class="controls-meta">
         <p class="results-count" id="results-count"></p>
-        <label class="toggle-private">
-          <input type="checkbox" id="hide-private" checked>
-          <span>إخفاء الأماكن الخاصة</span>
-        </label>
       </div>
     </div>
   </section>
@@ -90,8 +87,8 @@
     </div>
 
     <div class="state-box state-box--error" id="error-state" hidden>
-      <h2>حصلت مشكلة في تحميل الأماكن</h2>
-      <p id="error-message">تأكد إن ملف <code>data/places.json</code> موجود ومُتاح، وجرب تاني.</p>
+      <h2>ملف الأماكن غير جاهز بعد</h2>
+      <p id="error-message">شغّل <code>scripts/fetch_google_places.py</code> ثم <code>scripts/build_places.py</code> لتوليد <code>data/places.json</code>.</p>
       <button class="retry-btn" id="retry-btn" type="button">حاول تاني</button>
     </div>
 
@@ -107,7 +104,7 @@
 
 <footer class="site-footer">
   <div class="outings-container site-footer__inner">
-    <p>كل الأسعار المعروضة <strong>تقديرية للفرد</strong>، وبتتحدث تلقائيًا من <code>data/places.json</code>.</p>
+    <p>بيانات الأماكن من <strong>Google Maps</strong> · كل الأسعار <strong>تقديرية للفرد</strong>.</p>
     <p class="site-footer__brand">WHAT'S THE PLAN? — خروجات أكتر.. حيرة أقل.</p>
   </div>
 </footer>

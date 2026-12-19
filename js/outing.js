@@ -1,4 +1,4 @@
-/* ===== WHAT'S THE PLAN? — Dynamic Outings Loader (data/places.json) ===== */
+/* ===== WHAT'S THE PLAN? — Dynamic Outings Loader (Google Places data/places.json) ===== */
 (() => {
   const DATA_URL = "data/places.json";
 
@@ -23,52 +23,17 @@
     mall: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
   };
 
-  const TAG_LABELS_AR = {
-    egyptian: "أكل مصري",
-    popular: "شعبي",
-    mid_range: "متوسط",
-    burger: "برجر",
-    pizza: "بيتزا",
-    chicken: "فراخ",
-    sandwich: "ساندوتشات",
-    american: "أمريكي",
-    crepe: "كريب",
-    donut: "دونتس",
-    cake: "كيك",
-    breakfast: "فطار",
-    tea: "شاي",
-    coffee_shop: "قهوة",
-    diner: "داينر",
-    wifi: "واي فاي",
-    "24/7": "مفتوح 24 ساعة",
-    takeaway: "تيك أواي",
-    delivery: "دليفري",
-    indoor_seating: "جلسة داخلية",
-    outdoor_seating: "جلسة خارجية",
-    air_conditioning: "تكييف",
-    wheelchair_accessible: "مناسب للكراسي المتحركة",
-    halal: "حلال",
-    cash: "كاش",
-    cards: "فيزا/كروت",
-    chain: "سلسلة مشهورة",
-    theme_park: "ملاهي",
-    bowling_alley: "بولينج",
-    escape_game: "Escape Room",
-    private: "دخول خاص",
-  };
-
   const state = {
     places: [],
     activeCategory: "all",
     search: "",
-    hidePrivate: true,
   };
 
   const els = {
     summary: document.getElementById("places-summary"),
+    updated: document.getElementById("data-updated"),
     filterBar: document.getElementById("filter-bar"),
     searchInput: document.getElementById("search-input"),
-    hidePrivate: document.getElementById("hide-private"),
     resultsCount: document.getElementById("results-count"),
     grid: document.getElementById("places-grid"),
     loading: document.getElementById("loading-state"),
@@ -89,23 +54,14 @@
       .replace(/'/g, "&#39;");
 
   const getCategoryLabel = (cat) => CATEGORY_META[cat]?.label || cat;
-  const getTagLabel = (tag) => TAG_LABELS_AR[tag] || tag;
-
-  const isPrivatePlace = (place) => Array.isArray(place.tags) && place.tags.includes("private");
 
   function formatPrice(range) {
     if (!range || typeof range.min !== "number" || typeof range.max !== "number") {
       return "السعر غير متاح";
     }
-    if (range.min === 0 && range.max === 0) {
-      return "مجاني";
-    }
-    if (range.min === 0) {
-      return `مجاني – ${range.max} ج.م / فرد`;
-    }
-    if (range.min === range.max) {
-      return `${range.min} ج.م / فرد`;
-    }
+    if (range.min === 0 && range.max === 0) return "مجاني";
+    if (range.min === 0) return `مجاني – ${range.max} ج.م / فرد`;
+    if (range.min === range.max) return `${range.min} ج.م / فرد`;
     return `${range.min} – ${range.max} ج.م / فرد`;
   }
 
@@ -119,25 +75,62 @@
     }
   }
 
-  function getBasePlaces() {
-    return state.hidePrivate ? state.places.filter((p) => !isPrivatePlace(p)) : state.places;
+  function buildGoogleMapsUrl(place) {
+    const direct = safeUrl(place.google_maps_url);
+    if (direct) return direct;
+    if (typeof place.lat === "number" && typeof place.lng === "number") {
+      const query = encodeURIComponent(`${place.lat},${place.lng}`);
+      const placeId = place.id ? `&query_place_id=${encodeURIComponent(place.id)}` : "";
+      return `https://www.google.com/maps/search/?api=1&query=${query}${placeId}`;
+    }
+    return null;
+  }
+
+  function formatArabicDate(isoString) {
+    if (!isoString) return null;
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return null;
+    return date.toLocaleDateString("ar-EG", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  }
+
+  function renderLastUpdated() {
+    const timestamps = state.places
+      .map((p) => p.fetched_at)
+      .filter(Boolean)
+      .map((ts) => new Date(ts).getTime())
+      .filter((ms) => !Number.isNaN(ms));
+
+    if (!timestamps.length) {
+      els.updated.hidden = true;
+      return;
+    }
+
+    const latest = new Date(Math.max(...timestamps)).toISOString();
+    const formatted = formatArabicDate(latest);
+    if (!formatted) {
+      els.updated.hidden = true;
+      return;
+    }
+    els.updated.textContent = `آخر تحديث للداتا: ${formatted}`;
+    els.updated.hidden = false;
   }
 
   function getFilteredPlaces() {
     const query = state.search.trim().toLowerCase();
-    return getBasePlaces().filter((place) => {
+    return state.places.filter((place) => {
       if (state.activeCategory !== "all" && place.category !== state.activeCategory) {
         return false;
       }
       if (!query) return true;
       const haystack = [
         place.name,
-        place.name_ar,
         place.address,
         place.category,
         getCategoryLabel(place.category),
-        place.subcategory,
-        ...(Array.isArray(place.tags) ? place.tags.flatMap((t) => [t, getTagLabel(t)]) : []),
       ]
         .filter(Boolean)
         .join(" ")
@@ -147,9 +140,8 @@
   }
 
   function renderFilters() {
-    const base = getBasePlaces();
-    const counts = { all: base.length };
-    base.forEach((p) => {
+    const counts = { all: state.places.length };
+    state.places.forEach((p) => {
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
 
@@ -176,12 +168,25 @@
       .join("");
   }
 
+  function renderRating(place) {
+    if (typeof place.rating !== "number") return "";
+    const countText =
+      typeof place.rating_count === "number"
+        ? ` (${place.rating_count.toLocaleString("ar-EG")} تقييم)`
+        : "";
+    return `
+      <span class="rating-badge" aria-label="التقييم ${escapeHtml(place.rating)} من 5">
+        <span aria-hidden="true">★</span>
+        <span>${escapeHtml(place.rating.toFixed(1))}${escapeHtml(countText)}</span>
+      </span>
+    `;
+  }
+
   function renderCard(place) {
-    const title = place.name_ar || place.name || "مكان بدون اسم";
-    const altName = place.name && place.name_ar && place.name !== place.name_ar ? place.name : null;
+    const title = place.name || "مكان بدون اسم";
     const cat = place.category || "cafe";
     const icon = CATEGORY_ICONS[cat] || CATEGORY_ICONS.cafe;
-    const privateTag = isPrivatePlace(place);
+    const ratingHtml = renderRating(place);
 
     const metaItems = [];
     if (place.address) {
@@ -193,10 +198,11 @@
       `);
     }
     if (place.opening_hours) {
+      const shortHours = String(place.opening_hours).split("|")[0].trim();
       metaItems.push(`
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
-          <span dir="ltr">${escapeHtml(place.opening_hours)}</span>
+          <span>${escapeHtml(shortHours)}</span>
         </li>
       `);
     }
@@ -210,35 +216,21 @@
       `);
     }
 
-    const visibleTags = (Array.isArray(place.tags) ? place.tags : [])
-      .filter((t) => t !== "private" && t !== "mid_range")
-      .slice(0, 4);
-
-    const tagsHtml = visibleTags.length
-      ? `<div class="tag-list">${visibleTags
-          .map((t) => `<span class="tag-chip">${escapeHtml(getTagLabel(t))}</span>`)
-          .join("")}</div>`
-      : "";
-
-    const mapUrl =
-      typeof place.lat === "number" && typeof place.lng === "number"
-        ? `https://www.openstreetmap.org/?mlat=${encodeURIComponent(place.lat)}&mlon=${encodeURIComponent(place.lng)}#map=17/${encodeURIComponent(place.lat)}/${encodeURIComponent(place.lng)}`
-        : null;
-    const websiteUrl = safeUrl(place.website);
+    const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
+    const mapsUrl = buildGoogleMapsUrl(place);
 
     return `
       <article class="place-card">
         <div class="place-card__banner place-card__banner--${escapeHtml(cat)}">
           <div class="place-card__top-row">
             <span class="cat-badge">${escapeHtml(getCategoryLabel(cat))}</span>
-            ${privateTag ? `<span class="private-badge">دخول خاص</span>` : ""}
+            ${ratingHtml}
           </div>
           <div class="place-card__icon-wrap" aria-hidden="true">${icon}</div>
         </div>
 
         <div class="place-card__body">
           <h2 class="place-card__title">${escapeHtml(title)}</h2>
-          ${altName ? `<p class="place-card__alt-name" dir="ltr">${escapeHtml(altName)}</p>` : ""}
 
           <div class="price-row">
             <span class="price-row__value">${escapeHtml(formatPrice(place.estimated_price_per_person))}</span>
@@ -246,17 +238,12 @@
           </div>
 
           ${metaItems.length ? `<ul class="meta-list">${metaItems.join("")}</ul>` : ""}
-          ${tagsHtml}
 
           <div class="place-card__footer">
+            <a class="card-link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
             ${
-              mapUrl
-                ? `<a class="card-link" href="${escapeHtml(mapUrl)}" target="_blank" rel="noopener noreferrer">المكان على الخريطة</a>`
-                : ""
-            }
-            ${
-              websiteUrl
-                ? `<a class="card-link card-link--secondary" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">الموقع</a>`
+              mapsUrl
+                ? `<a class="card-link card-link--secondary" href="${escapeHtml(mapsUrl)}" target="_blank" rel="noopener noreferrer">Google Maps</a>`
                 : ""
             }
           </div>
@@ -267,14 +254,14 @@
 
   function render() {
     renderFilters();
-    const baseCount = getBasePlaces().length;
+    renderLastUpdated();
     const filtered = getFilteredPlaces();
 
-    els.summary.textContent = `متاح حالياً ${state.places.length} مكان متحدث تلقائيًا من data/places.json (أي مكان جديد بيتضاف بيظهر هنا فورًا).`;
+    els.summary.textContent = `متاح حالياً ${state.places.length} مكان من Google Maps (أي تحديث جديد في data/places.json بيظهر هنا فورًا).`;
     els.resultsCount.textContent =
-      filtered.length === baseCount
+      filtered.length === state.places.length
         ? `عرض ${filtered.length} مكان`
-        : `عرض ${filtered.length} من ${baseCount} مكان`;
+        : `عرض ${filtered.length} من ${state.places.length} مكان`;
 
     if (filtered.length === 0) {
       els.grid.innerHTML = "";
@@ -307,8 +294,11 @@
     } catch (err) {
       els.loading.hidden = true;
       els.error.hidden = false;
+      els.updated.hidden = true;
       els.summary.textContent = "تعذر تحميل قائمة الأماكن حالياً.";
-      els.errorMessage.textContent = `حصل خطأ أثناء قراءة data/places.json (${err.message}).`;
+      els.errorMessage.innerHTML =
+        `لسه مفيش ملف <code>data/places.json</code> متاح (${escapeHtml(err.message)}). ` +
+        `شغّل <code>scripts/fetch_google_places.py</code> وبعدها <code>scripts/build_places.py</code>.`;
     } finally {
       els.refreshBtn.disabled = false;
     }
@@ -323,11 +313,6 @@
 
   els.searchInput.addEventListener("input", () => {
     state.search = els.searchInput.value;
-    render();
-  });
-
-  els.hidePrivate.addEventListener("change", () => {
-    state.hidePrivate = els.hidePrivate.checked;
     render();
   });
 

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تفاصيل المكان — WHAT'S THE PLAN?</title>
+<meta name="description" content="تفاصيل المكان والتقييم والسعر التقديري ورابط فتح الموقع في Google Maps.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="../css/style.css">
+<link rel="stylesheet" href="../css/outing.css">
+</head>
+
+<body class="outing-body">
+
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="../index.html" aria-label="العودة للرئيسية">
+      <span class="brand__dot" aria-hidden="true"></span>
+      <span class="brand__text">WHAT'S THE PLAN?</span>
+    </a>
+    <a class="back-link" href="../outing.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+      </svg>
+      <span>كل الخروجات</span>
+    </a>
+  </div>
+</header>
+
+<main class="outings-page">
+  <section class="outings-container place-detail-wrap" aria-live="polite">
+    <div class="state-box" id="detail-loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>جاري تحميل تفاصيل المكان…</p>
+    </div>
+
+    <div class="state-box state-box--error" id="detail-error" hidden>
+      <h2>المكان مش موجود أو البيانات لسه مش جاهزة</h2>
+      <p id="detail-error-msg">اتأكد إن الرابط صحيح وإن ملف <code>data/places.json</code> تم توليده.</p>
+      <a class="retry-btn" href="../outing.html" style="display:inline-block;text-decoration:none;">ارجع لكل الأماكن</a>
+    </div>
+
+    <article class="place-detail-card" id="detail-card" hidden></article>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="outings-container site-footer__inner">
+    <p>بيانات الأماكن من <strong>Google Maps</strong> · كل الأسعار <strong>تقديرية للفرد</strong>.</p>
+    <p class="site-footer__brand">WHAT'S THE PLAN? — خروجات أكتر.. حيرة أقل.</p>
+  </div>
+</footer>
+
+<script src="../js/place.js" defer></script>
+</body>
+</html>
