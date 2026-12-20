@@ -61,11 +61,19 @@
       sequence: ["mall", "cinema", "restaurant"],
       altCategories: ["theater", "cafe", "park", "attraction", "sports"],
     },
+    {
+      id: "theater",
+      title: "ليلة مسرح وعروض حية",
+      subtitle: "دار أوبرا أو مسرح تمثيل أو عرائس أو ستاند أب مع كافيه ومطعم قريب",
+      sequence: ["theater", "cafe", "restaurant"],
+      altCategories: ["attraction", "park", "mall"],
+    },
   ];
 
   const OUTING_TYPE_BOOST = {
     friends: ["entertainment", "restaurant", "cafe", "cinema", "theater"],
     date: ["park", "cafe", "restaurant", "attraction", "theater"],
+    theater: ["theater", "cafe", "restaurant"],
     budget: ["park", "attraction", "cafe", "restaurant"],
     adventure: ["entertainment", "sports", "attraction", "park"],
     food: ["restaurant", "cafe", "mall"],

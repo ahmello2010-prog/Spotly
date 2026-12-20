@@ -1,6 +1,6 @@
 /* ===== WHAT'S THE PLAN? — Live OpenStreetMap / Overpass Discovery Service ===== */
 (() => {
-  const CACHE_KEY = "wtp_osm_cache_v4";
+  const CACHE_KEY = "wtp_osm_cache_v5";
   const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
@@ -83,10 +83,11 @@
     return [
       "[out:json][timeout:30];",
       "(",
-      `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|food_court|ice_cream|marketplace)$"]${around};`,
+      `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|concert_hall|music_venue|food_court|ice_cream|marketplace)$"]${around};`,
       `  nwr["leisure"~"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium|water_park|playground)$"]${around};`,
       `  nwr["tourism"~"^(theme_park|attraction|museum|viewpoint|zoo|aquarium)$"]${around};`,
       `  nwr["shop"~"^(mall|department_store|shopping_centre)$"]${around};`,
+      `  nwr["building"="theatre"]["name"]${around};`,
       `  nwr["building"~"^(retail|commercial)$"]["name"]${around};`,
       `  nwr["historic"="monument"]${around};`,
       ");",
@@ -129,8 +130,44 @@
     if (amenity === "fast_food") return { category: "restaurant", subcategory: "فاست فود" };
     if (amenity === "restaurant") return { category: "restaurant", subcategory: "مطعم" };
     if (amenity === "cinema") return { category: "cinema", subcategory: "سينما" };
-    if (amenity === "theatre") return { category: "theater", subcategory: "مسرح" };
-    if (amenity === "arts_centre") return { category: "theater", subcategory: "مركز ثقافي / مسرح" };
+    if (
+      amenity === "theatre" ||
+      amenity === "arts_centre" ||
+      amenity === "concert_hall" ||
+      amenity === "music_venue" ||
+      (building === "theatre" && !amenity && !shop)
+    ) {
+      const text = [
+        tags["name:ar"],
+        tags.name,
+        tags["name:en"],
+        tags["theatre:type"],
+        tags["theatre:genre"],
+        tags.description,
+      ]
+        .filter(Boolean)
+        .join(" ");
+      // استبعاد قاعات الأفراح إذا كانت موسومة بالخطأ ضمن القاعات/المراكز
+      if (/(أفراح|افراح|wedding|banquet)/i.test(text) && amenity !== "theatre") {
+        return null;
+      }
+      if (/(أوبرا|اوبرا|\bopera\b)/i.test(text)) {
+        return { category: "theater", subcategory: "دار أوبرا" };
+      }
+      if (/(عرائس|دمى|دميه|دمية|ماريونيت|أراجوز|اراجوز|\bpuppet|\bmarionette)/i.test(text)) {
+        return { category: "theater", subcategory: "مسرح عرائس ودمى" };
+      }
+      if (/(ستاند\s*أب|ستاند\s*اب|ستانداب|كوميد|\bstand[\s-]?up\b|\bcomedy\b)/i.test(text)) {
+        return { category: "theater", subcategory: "ستاند أب كوميدي" };
+      }
+      if (amenity === "concert_hall" || amenity === "music_venue") {
+        return { category: "theater", subcategory: "مسرح عروض وحفلات" };
+      }
+      if (amenity === "arts_centre") {
+        return { category: "theater", subcategory: "مركز ثقافي / فنون" };
+      }
+      return { category: "theater", subcategory: "مسرح تمثيل وعروض" };
+    }
     if (amenity === "marketplace") return { category: "mall", subcategory: "سوق / مركز تجاري" };
     if (shop === "mall" || shop === "shopping_centre") return { category: "mall", subcategory: "مول" };
     if (shop === "department_store") return { category: "mall", subcategory: "متجر كبير / مول" };
@@ -264,6 +301,8 @@
     );
     const hasExtra = Boolean(
       cleanText(tags.cuisine) ||
+        cleanText(tags["theatre:type"]) ||
+        cleanText(tags["theatre:genre"]) ||
         cleanText(tags.description) ||
         cleanText(tags["description:ar"]) ||
         cleanText(tags["description:en"]) ||
