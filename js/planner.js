@@ -110,9 +110,15 @@
       const costPenalty = roughCost <= maxPerStop ? roughCost / Math.max(maxPerStop, 1) * 0.45 : 2.5;
       const prefBonus = preferredCats.includes(place.category) ? 1.2 : 0;
       const detailsBonus = (place.opening_hours ? 0.15 : 0) + (place.address ? 0.15 : 0);
+      const verifyBonus =
+        place.verification?.level === "high"
+          ? 0.6
+          : place.verification?.level === "medium"
+            ? 0.25
+            : -0.6;
       return {
         place,
-        score: prefBonus + detailsBonus - dist * 0.45 - costPenalty,
+        score: prefBonus + detailsBonus + verifyBonus - dist * 0.45 - costPenalty,
       };
     });
 

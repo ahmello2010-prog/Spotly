@@ -119,9 +119,18 @@
       </div>
 
       <div class="controls-meta">
-        <p class="results-count" id="results-count"></p>
-        <p class="cache-note" id="cache-note" hidden></p>
-        <button class="text-reset-btn" id="clear-all-btn" type="button" hidden>مسح البحث والتصنيف</button>
+        <div class="controls-meta__right">
+          <p class="results-count" id="results-count"></p>
+          <p class="cache-note" id="cache-note" hidden></p>
+        </div>
+        <div class="controls-meta__actions">
+          <label class="toggle-verify" title="يُخفي العلامات الناقصة أو غير المؤكدة مثل العلامات التي لا تحتوي سوى على اسم بدون عنوان أو مواعيد أو مرجع">
+            <input type="checkbox" id="verified-only-toggle" checked>
+            <span>الموثّقة فقط (إخفاء غير المؤكدة)</span>
+          </label>
+          <button class="text-reset-btn" id="restore-hidden-btn" type="button" hidden>استعادة المخفية</button>
+          <button class="text-reset-btn" id="clear-all-btn" type="button" hidden>مسح البحث والتصنيف</button>
+        </div>
       </div>
     </div>
   </section>

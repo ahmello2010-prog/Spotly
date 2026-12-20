@@ -1,6 +1,7 @@
 /* ===== WHAT'S THE PLAN? — Live OpenStreetMap / Overpass Discovery Service ===== */
 (() => {
-  const CACHE_KEY = "wtp_osm_cache_v1";
+  const CACHE_KEY = "wtp_osm_cache_v2";
+  const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
   const CACHE_TTL_MS = 25 * 60 * 1000; // 25 دقيقة لتقليل الطلبات وتحسين السرعة
@@ -151,6 +152,191 @@
     return parts.length ? parts.join("، ") : null;
   }
 
+  const INVALID_NAME_RE =
+    /^(test|asdf|xxx|null|none|n\/a|temp|unknown|unnamed|todo|foo|bar|بدون اسم|غير معروف|مكان|محل|نقطة|\d+|[^\p{L}\p{N}]+)$/iu;
+  const LIFECYCLE_PREFIX_RE = /^(disused|abandoned|razed|demolished|removed|was|destroyed):/i;
+  const ENGLISH_LETTERS_RE = /[a-zA-Z]{2,}/;
+  const ARABIC_RE = /[\u0600-\u06FF]/;
+  const WEAK_LANDMARK_NAME_RE =
+    /(^|\s)(relief|roundabout|junction|circle|intersection|entrance|exit|gate|statue|memorial|ميدان|دوار|صينية|مدخل|مخرج|بوابة|تمثال|لوحة)(\s|$)/i;
+
+  function evaluateVerification(el, cls) {
+    const tags = el.tags || {};
+    const keys = Object.keys(tags);
+    const reasons = [];
+    const missing = [];
+    const rejectedReasons = [];
+
+    // 1) استبعاد صارم للحالات غير الصالحة كخروجات أو المغلقة أو الخاصة
+    if (["private", "no", "residents", "military"].includes(tags.access)) {
+      rejectedReasons.push("دخول خاص أو مقيد");
+    }
+    if (keys.some((k) => LIFECYCLE_PREFIX_RE.test(k))) {
+      rejectedReasons.push("مكان مغلق أو مهجور");
+    }
+    if (tags.construction || tags.proposed || tags.opening_hours === "off") {
+      rejectedReasons.push("تحت الإنشاء أو غير متاح");
+    }
+    if (tags.amenity === "grave_yard") {
+      rejectedReasons.push("مقبرة وليس مكان خروج");
+    }
+    if (tags.tourism === "artwork" || tags.tourism === "information" || tags.tourism === "yes") {
+      rejectedReasons.push("علامة فنية أو معلوماتية فقط");
+    }
+    if (tags.leisure === "swimming_pool" && (tags.swimming_pool === "private" || /الخاص|كمبوند/i.test(tags.name || ""))) {
+      rejectedReasons.push("حمام سباحة خاص");
+    }
+
+    const arName = cleanText(tags["name:ar"]) || cleanText(tags["name:arz"]);
+    const enName = cleanText(tags["name:en"]);
+    const baseName = cleanText(tags.name);
+    const displayName = arName || baseName || enName;
+    if (!displayName || displayName.length < 2 || INVALID_NAME_RE.test(displayName.trim())) {
+      rejectedReasons.push("اسم غير واضح أو تجريبي");
+    }
+
+    // 2) تقييم الأدلة الحقيقية الموثّقة داخل بيانات OpenStreetMap
+    const hasWiki = Boolean(
+      cleanText(tags.wikidata) ||
+        cleanText(tags["brand:wikidata"]) ||
+        cleanText(tags.wikipedia) ||
+        cleanText(tags["brand:wikipedia"]),
+    );
+    const hasWeb = Boolean(
+      cleanText(tags.website) ||
+        cleanText(tags["contact:website"]) ||
+        cleanText(tags["contact:facebook"]) ||
+        cleanText(tags["contact:instagram"]) ||
+        cleanText(tags["website:menu"]),
+    );
+    const hasPhone = Boolean(
+      cleanText(tags.phone) || cleanText(tags["contact:phone"]) || cleanText(tags.mobile),
+    );
+    const hasHours = Boolean(cleanText(tags.opening_hours));
+    const hasStreetAddr = Boolean(cleanText(tags["addr:full"]) || cleanText(tags["addr:street"]));
+    const hasAreaAddr = Boolean(
+      cleanText(tags["addr:city"]) ||
+        cleanText(tags["addr:district"]) ||
+        cleanText(tags["addr:neighbourhood"]) ||
+        cleanText(tags["addr:subdistrict"]),
+    );
+    const hasCheckDate = Boolean(
+      cleanText(tags.check_date) ||
+        cleanText(tags["check_date:opening_hours"]) ||
+        cleanText(tags["survey:date"]),
+    );
+    const hasBrandOrOp = Boolean(cleanText(tags.brand) || cleanText(tags.operator));
+    const hasHeritage = Boolean(
+      cleanText(tags.heritage) ||
+        cleanText(tags["historic:civilization"]) ||
+        cleanText(tags.archaeological_site),
+    );
+    const hasExtra = Boolean(
+      cleanText(tags.cuisine) ||
+        cleanText(tags.description) ||
+        cleanText(tags["description:ar"]) ||
+        cleanText(tags["description:en"]) ||
+        cleanText(tags.wikimedia_commons) ||
+        cleanText(tags.image),
+    );
+    const hasBilingual = Boolean(
+      (arName || (baseName && ARABIC_RE.test(baseName))) &&
+        (enName || (baseName && ENGLISH_LETTERS_RE.test(baseName))),
+    );
+
+    let score = 0;
+    if (hasWiki) {
+      score += 3;
+      reasons.push("مرجع رسمي (Wikidata/Wikipedia)");
+    }
+    if (hasWeb) {
+      score += 2;
+      reasons.push("موقع أو حساب رسمي");
+    } else {
+      missing.push("موقع إلكتروني");
+    }
+    if (hasPhone) {
+      score += 2;
+      reasons.push("رقم تليفون");
+    } else {
+      missing.push("رقم تليفون");
+    }
+    if (hasHours) {
+      score += 2;
+      reasons.push("مواعيد عمل");
+    } else {
+      missing.push("مواعيد عمل");
+    }
+    if (hasStreetAddr) {
+      score += 2;
+      reasons.push("عنوان تفصيلي");
+    } else if (hasAreaAddr) {
+      score += 1;
+      reasons.push("المدينة/المنطقة");
+      missing.push("عنوان تفصيلي");
+    } else {
+      missing.push("عنوان");
+    }
+    if (hasCheckDate) {
+      score += 2;
+      reasons.push("مراجعة ميدانية حديثة");
+    }
+    if (hasBrandOrOp) {
+      score += 1;
+      reasons.push("علامة أو جهة تشغيل");
+    }
+    if (hasHeritage) {
+      score += 1;
+      reasons.push("توثيق تراثي/أثري");
+    }
+    if (hasExtra) {
+      score += 1;
+      reasons.push("وصف أو تفاصيل إضافية");
+    }
+    if (hasBilingual) {
+      score += 1;
+      reasons.push("اسم عربي وإنجليزي");
+    }
+
+    // المعالم السياحية والمنحوتات أكثر عرضة للعلامات الكاذبة (مثل The World Relief)، لذلك نطبق معيارًا أشد
+    const isRiskyLandmark =
+      cls.category === "attraction" &&
+      (tags.tourism === "attraction" || tags.tourism === "viewpoint" || tags.historic === "monument");
+    const hasConcreteProof =
+      hasWiki || hasWeb || hasPhone || hasHours || hasStreetAddr || hasCheckDate || hasHeritage || hasBrandOrOp;
+    const looksLikeLandmarkOnly =
+      isRiskyLandmark && WEAK_LANDMARK_NAME_RE.test(displayName || "") && !hasWiki && !hasWeb && !hasHours;
+
+    const minScore = isRiskyLandmark ? 2 : 1;
+    const hardRejected = rejectedReasons.length > 0 || looksLikeLandmarkOnly;
+    if (looksLikeLandmarkOnly) {
+      rejectedReasons.push("يبدو كمعلم طريق/مجسم غير موثّق كخروجة");
+    }
+
+    const verified = !hardRejected && score >= minScore && (!isRiskyLandmark || hasConcreteProof);
+    const level = hardRejected ? "rejected" : !verified ? "low" : score >= 4 ? "high" : "medium";
+    const label =
+      level === "high"
+        ? "موثّق ببيانات قوية"
+        : level === "medium"
+          ? "بيانات متوسطة"
+          : level === "low"
+            ? "بيانات محدودة (غير مؤكد)"
+            : "مستبعد";
+
+    return {
+      score,
+      maxScore: 12,
+      level,
+      label,
+      verified,
+      hardRejected,
+      reasons,
+      missing: missing.slice(0, 4),
+      rejectedReasons,
+    };
+  }
+
   function normalizeElement(el, userLocation) {
     const tags = el.tags || {};
     const name = pickName(tags);
@@ -162,6 +348,9 @@
 
     const cls = classifyElement(tags);
     if (!cls) return null;
+
+    const verification = evaluateVerification(el, cls);
+    if (verification.hardRejected) return null;
 
     const distanceKm = userLocation
       ? haversineKm(userLocation, { lat, lng })
@@ -182,11 +371,17 @@
         cleanText(tags.phone) ||
         cleanText(tags["contact:phone"]) ||
         cleanText(tags.mobile),
-      website: cleanText(tags.website) || cleanText(tags["contact:website"]),
+      website:
+        cleanText(tags.website) ||
+        cleanText(tags["contact:website"]) ||
+        cleanText(tags["contact:facebook"]) ||
+        cleanText(tags["contact:instagram"]),
       access_private: tags.access === "private",
       distance_km: typeof distanceKm === "number" ? Number(distanceKm.toFixed(2)) : null,
       image: `img/categories/${cls.category}.svg`,
       source: "OpenStreetMap",
+      osm_url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
+      verification,
     };
   }
 
@@ -348,6 +543,36 @@
     return `https://www.google.com/maps/dir/?api=1${origin}&destination=${dest}`;
   }
 
+  function loadHiddenPlaces() {
+    try {
+      const raw = localStorage.getItem(HIDDEN_PLACES_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function hidePlace(id) {
+    const set = loadHiddenPlaces();
+    set.add(String(id));
+    try {
+      localStorage.setItem(HIDDEN_PLACES_KEY, JSON.stringify([...set]));
+    } catch {
+      // Ignore storage errors
+    }
+    return set;
+  }
+
+  function restoreHiddenPlaces() {
+    try {
+      localStorage.removeItem(HIDDEN_PLACES_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    return new Set();
+  }
+
   window.WTPOverpass = {
     MANUAL_AREAS,
     CATEGORY_META,
@@ -359,5 +584,8 @@
     getSessionUserLocation,
     saveSessionState,
     buildDirectionsUrl,
+    loadHiddenPlaces,
+    hidePlace,
+    restoreHiddenPlaces,
   };
 })();

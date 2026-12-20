@@ -11,7 +11,9 @@
     activeCategory: "all",
     search: "",
     favoritesOnly: false,
+    verifiedOnly: true,
     favorites: loadFavorites(),
+    hiddenPlaces: api.loadHiddenPlaces(),
     map: null,
     userLayer: null,
     markersLayer: null,
@@ -34,6 +36,8 @@
     favFilterBtn: document.getElementById("fav-filter-btn"),
     favCount: document.getElementById("fav-count"),
     clearAllBtn: document.getElementById("clear-all-btn"),
+    verifiedToggle: document.getElementById("verified-only-toggle"),
+    restoreHiddenBtn: document.getElementById("restore-hidden-btn"),
     resultsCount: document.getElementById("results-count"),
     cacheNote: document.getElementById("cache-note"),
     mapCount: document.getElementById("map-count"),
@@ -230,6 +234,10 @@
       const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
       const dirUrl = api.buildDirectionsUrl(place, state.userLocation);
       const distText = api.formatDistance(place.distance_km);
+      const v = place.verification;
+      const vBadge = v
+        ? `<span class="verify-pill verify-pill--${escapeHtml(v.level)}">${escapeHtml(v.label)}</span>`
+        : "";
 
       const popupEl = document.createElement("div");
       popupEl.className = "map-popup";
@@ -240,6 +248,7 @@
           <span class="map-popup__dist">${escapeHtml(distText)}</span>
         </div>
         <h3 class="map-popup__title">${escapeHtml(place.name)}</h3>
+        ${vBadge ? `<div style="margin:4px 0">${vBadge}</div>` : ""}
         ${place.address ? `<p class="map-popup__loc">${escapeHtml(place.address)}</p>` : ""}
         <div class="map-popup__actions">
           <button type="button" class="map-popup__btn" data-jump-card="${escapeHtml(place.id)}">عرض البطاقة</button>
@@ -271,9 +280,17 @@
   }
 
   /* ---------- Filtering & Rendering ---------- */
+  function getEligiblePlaces() {
+    return state.places.filter((place) => {
+      if (state.hiddenPlaces.has(place.id)) return false;
+      if (state.verifiedOnly && place.verification && !place.verification.verified) return false;
+      return true;
+    });
+  }
+
   function getFilteredPlaces() {
     const query = state.search.trim().toLowerCase();
-    return state.places.filter((place) => {
+    return getEligiblePlaces().filter((place) => {
       if (state.favoritesOnly && !state.favorites.has(place.id)) return false;
       if (state.activeCategory !== "all" && place.category !== state.activeCategory) return false;
       if (!query) return true;
@@ -293,8 +310,9 @@
   }
 
   function renderFilters() {
-    const counts = { all: state.places.length };
-    state.places.forEach((p) => {
+    const eligible = getEligiblePlaces();
+    const counts = { all: eligible.length };
+    eligible.forEach((p) => {
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
 
@@ -321,6 +339,10 @@
     els.favCount.textContent = String(state.favorites.size);
     els.favFilterBtn.classList.toggle("is-active", state.favoritesOnly);
     els.favFilterBtn.setAttribute("aria-pressed", String(state.favoritesOnly));
+    if (els.restoreHiddenBtn) {
+      els.restoreHiddenBtn.hidden = state.hiddenPlaces.size === 0;
+      els.restoreHiddenBtn.textContent = `استعادة المخفية (${state.hiddenPlaces.size})`;
+    }
     els.clearAllBtn.hidden =
       state.activeCategory === "all" && !state.search.trim() && !state.favoritesOnly;
   }
@@ -330,6 +352,14 @@
     const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
     const dirUrl = api.buildDirectionsUrl(place, state.userLocation);
     const distText = api.formatDistance(place.distance_km);
+
+    const v = place.verification;
+    const verifyBadgeHtml = v
+      ? `<div class="verify-row">
+          <span class="verify-pill verify-pill--${escapeHtml(v.level)}">${escapeHtml(v.label)}</span>
+          ${v.reasons?.length ? `<span class="verify-reasons">${escapeHtml(v.reasons.slice(0, 3).join(" · "))}</span>` : `<span class="verify-reasons">لا توجد بيانات تحقق كافية — راجع Google Maps</span>`}
+        </div>`
+      : "";
 
     return `
       <article class="place-card" data-place-card="${escapeHtml(place.id)}">
@@ -353,6 +383,7 @@
         <div class="place-card__body">
           <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
           ${place.name_en ? `<p class="place-card__alt-name" dir="ltr">${escapeHtml(place.name_en)}</p>` : ""}
+          ${verifyBadgeHtml}
 
           <ul class="meta-list">
             <li>
@@ -382,6 +413,7 @@
                 ? `<a class="card-link card-link--secondary" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">الاتجاهات</a>`
                 : ""
             }
+            <button type="button" class="report-hide-btn" data-hide-id="${escapeHtml(place.id)}" title="إخفاء هذا المكان محليًا إذا كان غير صحيح أو وهميًا">إخفاء</button>
           </div>
         </div>
       </article>
@@ -397,11 +429,16 @@
       return;
     }
 
+    const eligible = getEligiblePlaces();
     const filtered = getFilteredPlaces();
+    const excludedCount = state.places.length - eligible.length;
+    const excludedSuffix =
+      excludedCount > 0 ? ` (تم إخفاء ${excludedCount} عنصر غير مؤكد أو مخفي يدويًا)` : "";
+
     els.resultsCount.textContent =
-      filtered.length === state.places.length
-        ? `مرتّبة من الأقرب للأبعد — ${filtered.length} مكان`
-        : `عرض ${filtered.length} من ${state.places.length} مكان (من الأقرب للأبعد)`;
+      filtered.length === eligible.length
+        ? `مرتّبة من الأقرب للأبعد — ${filtered.length} مكان${excludedSuffix}`
+        : `عرض ${filtered.length} من ${eligible.length} مكان${excludedSuffix}`;
 
     if (state.lastFetchMeta) {
       els.cacheNote.textContent = state.lastFetchMeta.fromCache
@@ -410,9 +447,7 @@
       els.cacheNote.hidden = false;
     }
 
-    if (state.places.length === 0) {
-      setViewState("empty");
-    } else if (filtered.length === 0) {
+    if (filtered.length === 0) {
       setViewState("empty");
     } else {
       setViewState("results");
@@ -634,8 +669,31 @@
 
   els.grid.addEventListener("click", (e) => {
     const favBtn = e.target.closest("[data-fav-id]");
-    if (favBtn) toggleFavorite(favBtn.getAttribute("data-fav-id"));
+    if (favBtn) {
+      toggleFavorite(favBtn.getAttribute("data-fav-id"));
+      return;
+    }
+    const hideBtn = e.target.closest("[data-hide-id]");
+    if (hideBtn) {
+      const id = hideBtn.getAttribute("data-hide-id");
+      state.hiddenPlaces = api.hidePlace(id);
+      render();
+    }
   });
+
+  if (els.verifiedToggle) {
+    els.verifiedToggle.addEventListener("change", () => {
+      state.verifiedOnly = els.verifiedToggle.checked;
+      render();
+    });
+  }
+
+  if (els.restoreHiddenBtn) {
+    els.restoreHiddenBtn.addEventListener("click", () => {
+      state.hiddenPlaces = api.restoreHiddenPlaces();
+      render();
+    });
+  }
 
   els.searchInput.addEventListener("input", () => {
     state.search = els.searchInput.value;
@@ -662,8 +720,8 @@
 
   els.plannerForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!state.userLocation || !state.places.length) {
-      els.plansGrid.innerHTML = `<p class="section-note">حدد موقعك الأول أو اختار منطقة يدويًا عشان نقدر نقترحلك خطة من الأماكن القريبة منك.</p>`;
+    if (!state.userLocation || !getEligiblePlaces().length) {
+      els.plansGrid.innerHTML = `<p class="section-note">حدد موقعك الأول أو اختار منطقة يدويًا عشان نقدر نقترحلك خطة من الأماكن القريبة الموثّقة.</p>`;
       return;
     }
     const maxDist = Number(els.planDistance.value) || state.radiusKm;
@@ -678,7 +736,7 @@
 
   function runPlanner(maxDist) {
     state.generatedPlans = window.WTPPlanner.generatePlans(
-      state.places,
+      getEligiblePlaces(),
       state.userLocation,
       {
         budget: els.planBudget.value,

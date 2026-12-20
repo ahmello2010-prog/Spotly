@@ -136,6 +136,27 @@
       rows.push(`<div class="detail-row"><dt>ملاحظة</dt><dd>هذا المكان مسجل كدخول خاص (private) على الخريطة.</dd></div>`);
     }
 
+    const v = place.verification;
+    const osmUrl = safeUrl(place.osm_url);
+    const verifyCardHtml = v
+      ? `<div class="verify-box verify-box--${escapeHtml(v.level)}">
+          <div class="verify-box__head">
+            <span class="verify-pill verify-pill--${escapeHtml(v.level)}">${escapeHtml(v.label)}</span>
+            <span class="verify-box__score">درجة الأدلة: ${escapeHtml(v.score)}</span>
+          </div>
+          ${
+            v.reasons?.length
+              ? `<p class="verify-box__line"><strong>أدلة التحقق:</strong> ${escapeHtml(v.reasons.join(" · "))}</p>`
+              : `<p class="verify-box__line">لا توجد أدلة تحقق كافية لهذا المكان على OpenStreetMap — يُنصح بالتأكد منه على Google Maps قبل الذهاب.</p>`
+          }
+          ${
+            v.missing?.length
+              ? `<p class="verify-box__line verify-box__missing"><strong>بيانات ناقصة:</strong> ${escapeHtml(v.missing.join(" · "))}</p>`
+              : ""
+          }
+        </div>`
+      : "";
+
     els.card.innerHTML = `
       <div class="place-detail__media">
         <img src="${escapeHtml(cover)}" alt="${escapeHtml(place.name)}">
@@ -151,6 +172,7 @@
       <div class="place-detail__body">
         <h1 class="place-detail__title">${escapeHtml(place.name)}</h1>
         ${place.name_en ? `<p class="place-card__alt-name" dir="ltr" style="margin-top:-12px">${escapeHtml(place.name_en)}</p>` : ""}
+        ${verifyCardHtml}
 
         <dl class="detail-list">${rows.join("")}</dl>
 
@@ -173,6 +195,12 @@
               ? `<a class="btn-secondary-detail" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">الموقع الإلكتروني</a>`
               : ""
           }
+          ${
+            osmUrl
+              ? `<a class="btn-secondary-detail" href="${escapeHtml(osmUrl)}" target="_blank" rel="noopener noreferrer">مراجعة المصدر على OSM</a>`
+              : ""
+          }
+          <button type="button" id="detail-hide-btn" class="btn-secondary-detail btn-report-hide">إبلاغ / إخفاء هذا المكان</button>
           <a class="btn-secondary-detail" href="../outing.html">العودة للنتائج</a>
         </div>
       </div>
@@ -190,6 +218,12 @@
       const saved = next.has(place.id);
       favBtn.classList.toggle("is-saved", saved);
       favBtn.setAttribute("aria-pressed", String(saved));
+    });
+
+    const hideBtn = document.getElementById("detail-hide-btn");
+    hideBtn?.addEventListener("click", () => {
+      api.hidePlace(place.id);
+      window.location.href = "../outing.html";
     });
 
     initDetailMap(place, userLocation, meta.color);
