@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node --check server.js && node --check js/script.js && node --check js/overpass.js && node --check js/planner.js && node --check js/outing.js && node --check js/place.js && node scripts/build.js",
-    "lint": "node --check server.js && node --check js/script.js && node --check js/overpass.js && node --check js/planner.js && node --check js/outing.js && node --check js/place.js"
+    "build": "node --check server.js && node --check js/script.js && node --check js/egypt-locations.js && node --check js/overpass.js && node --check js/planner.js && node --check js/outing.js && node --check js/place.js && node scripts/build.js",
+    "lint": "node --check server.js && node --check js/script.js && node --check js/egypt-locations.js && node --check js/overpass.js && node --check js/planner.js && node --check js/outing.js && node --check js/place.js"
   },
   "dependencies": {
     "express": "^5.3.0"

@@ -2,10 +2,15 @@
 (() => {
   const FAVORITES_KEY = "wtp_favorites";
   const api = window.WTPOverpass;
+  const egLoc = window.WTPEgyptLocations;
   if (!api) return;
 
   const state = {
     userLocation: null, // { lat, lng, label, isManual }
+    selectedGovId: null,
+    selectedAreaId: null,
+    currentGovAreas: [],
+    areaFetchToken: 0,
     radiusKm: 5,
     places: [],
     activeCategory: "all",
@@ -28,8 +33,20 @@
     locationStatus: document.getElementById("location-status"),
     locateBtn: document.getElementById("locate-btn"),
     idleLocateBtn: document.getElementById("idle-locate-btn"),
-    manualSelect: document.getElementById("manual-area-select"),
     manualWrap: document.getElementById("manual-area-wrap"),
+    pickerToggle: document.getElementById("location-picker-toggle"),
+    pickerSummary: document.getElementById("location-picker-summary"),
+    pickerPanel: document.getElementById("location-picker-panel"),
+    stepGov: document.getElementById("picker-step-gov"),
+    stepArea: document.getElementById("picker-step-area"),
+    govSearch: document.getElementById("gov-search-input"),
+    govList: document.getElementById("gov-list"),
+    backToGovBtn: document.getElementById("picker-back-to-gov"),
+    selectedGovTitle: document.getElementById("selected-gov-title"),
+    areasCountBadge: document.getElementById("areas-count-badge"),
+    areaSearch: document.getElementById("area-search-input"),
+    areasLoadingNote: document.getElementById("areas-loading-note"),
+    areaList: document.getElementById("area-list"),
     radiusBtns: [...document.querySelectorAll("[data-radius]")],
     filterBar: document.getElementById("filter-bar"),
     searchInput: document.getElementById("search-input"),
@@ -127,12 +144,103 @@
     els.manualWrap.classList.toggle("is-highlighted", tone === "warn");
   }
 
+  function normalizeAr(str) {
+    return egLoc?.normalizeArabic ? egLoc.normalizeArabic(str) : String(str || "").trim().toLowerCase();
+  }
+
+  function setPickerOpen(open) {
+    if (!els.pickerPanel || !els.pickerToggle) return;
+    els.pickerPanel.hidden = !open;
+    els.pickerToggle.setAttribute("aria-expanded", String(open));
+  }
+
+  function showGovStep() {
+    if (!els.stepGov || !els.stepArea) return;
+    els.stepGov.hidden = false;
+    els.stepArea.hidden = true;
+    renderGovList();
+  }
+
+  function renderGovList() {
+    if (!els.govList || !egLoc) return;
+    const q = normalizeAr(els.govSearch?.value || "");
+    const matches = egLoc.GOVERNORATES.filter((g) => !q || normalizeAr(g.name).includes(q));
+    if (!matches.length) {
+      els.govList.innerHTML = `<li class="picker-empty">مفيش محافظة مطابقة لبحثك</li>`;
+      return;
+    }
+    els.govList.innerHTML = matches
+      .map((gov) => {
+        const selected = gov.id === state.selectedGovId ? "is-selected" : "";
+        return `
+          <li class="picker-list__item" role="option" aria-selected="${gov.id === state.selectedGovId}">
+            <button type="button" class="picker-item-btn ${selected}" data-gov-id="${escapeHtml(gov.id)}">
+              <span>${escapeHtml(gov.name)}</span>
+              <span class="picker-item-meta">${gov.areas.length}+</span>
+            </button>
+          </li>
+        `;
+      })
+      .join("");
+  }
+
+  function renderAreaList() {
+    if (!els.areaList) return;
+    const q = normalizeAr(els.areaSearch?.value || "");
+    const matches = state.currentGovAreas.filter((a) => !q || normalizeAr(a.name).includes(q));
+    if (els.areasCountBadge) {
+      els.areasCountBadge.textContent = `${state.currentGovAreas.length} منطقة`;
+    }
+    if (!matches.length) {
+      els.areaList.innerHTML = `<li class="picker-empty">مفيش منطقة مطابقة داخل المحافظة</li>`;
+      return;
+    }
+    els.areaList.innerHTML = matches
+      .map((area) => {
+        const selected = area.id === state.selectedAreaId ? "is-selected" : "";
+        return `
+          <li class="picker-list__item" role="option" aria-selected="${area.id === state.selectedAreaId}">
+            <button type="button" class="picker-item-btn ${selected}" data-area-id="${escapeHtml(area.id)}">
+              <span>${escapeHtml(area.name)}</span>
+            </button>
+          </li>
+        `;
+      })
+      .join("");
+  }
+
+  async function selectGovernorate(govId) {
+    if (!egLoc) return;
+    const gov = egLoc.getGovernorateById(govId);
+    if (!gov) return;
+
+    state.selectedGovId = gov.id;
+    state.selectedAreaId = null;
+    state.currentGovAreas = [...gov.areas];
+    if (els.selectedGovTitle) els.selectedGovTitle.textContent = `مناطق محافظة ${gov.name}`;
+    if (els.areaSearch) els.areaSearch.value = "";
+    if (els.stepGov) els.stepGov.hidden = true;
+    if (els.stepArea) els.stepArea.hidden = false;
+    renderAreaList();
+
+    // جلب أكبر عدد ممكن من المناطق الحقيقية داخل المحافظة لحظيًا من OpenStreetMap مع الكاش
+    const token = ++state.areaFetchToken;
+    if (els.areasLoadingNote) els.areasLoadingNote.hidden = false;
+    try {
+      const merged = await egLoc.fetchOsmAreasForGov(gov);
+      if (token !== state.areaFetchToken) return;
+      state.currentGovAreas = merged;
+      renderAreaList();
+    } finally {
+      if (token === state.areaFetchToken && els.areasLoadingNote) {
+        els.areasLoadingNote.hidden = true;
+      }
+    }
+  }
+
   function populateManualAreas() {
-    els.manualSelect.innerHTML =
-      `<option value="">اختر مدينة / منطقة…</option>` +
-      api.MANUAL_AREAS.map(
-        (a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.label)}</option>`,
-      ).join("");
+    renderGovList();
+    showGovStep();
   }
 
   function updateRadiusButtons() {
@@ -519,7 +627,11 @@
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         els.locateBtn.disabled = false;
-        els.manualSelect.value = "";
+        state.selectedAreaId = null;
+        if (els.pickerSummary) {
+          els.pickerSummary.textContent = "اختر المحافظة والمنطقة يدويًا (27 محافظة)";
+        }
+        setPickerOpen(false);
         applyLocation(
           pos.coords.latitude,
           pos.coords.longitude,
@@ -530,16 +642,20 @@
       (err) => {
         els.locateBtn.disabled = false;
         let msg =
-          "تعذر تحديد موقعك — تقدر تختار المدينة أو المنطقة يدويًا من القائمة عشان تشوف الأماكن حواليك.";
+          "تعذر تحديد موقعك — اختار المحافظة والمنطقة يدويًا من القائمة بالأسفل عشان تشوف الأماكن حواليك.";
         if (err.code === err.PERMISSION_DENIED) {
           msg =
-            "تم رفض إذن الموقع (احترمنا اختيارك). اختار المدينة أو المنطقة يدويًا من القائمة عشان نعرضلك الأماكن حواليك.";
+            "تم رفض إذن الموقع (احترمنا اختيارك). اختار المحافظة والمنطقة يدويًا من القائمة بالأسفل.";
         } else if (err.code === err.TIMEOUT) {
           msg =
-            "انتهى وقت تحديد الموقع — جرب مرة أخرى أو اختار المدينة/المنطقة يدويًا.";
+            "انتهى وقت تحديد الموقع — جرب مرة أخرى أو اختار المحافظة والمنطقة يدويًا.";
         }
         setLocationStatus(msg, "warn");
-        if (!state.userLocation) setViewState("idle");
+        if (!state.userLocation) {
+          setViewState("idle");
+          showGovStep();
+          setPickerOpen(true);
+        }
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
@@ -636,11 +752,48 @@
   els.locateBtn.addEventListener("click", requestUserLocation);
   els.idleLocateBtn.addEventListener("click", requestUserLocation);
 
-  els.manualSelect.addEventListener("change", () => {
-    const selected = api.MANUAL_AREAS.find((a) => a.id === els.manualSelect.value);
-    if (!selected) return;
-    applyLocation(selected.lat, selected.lng, selected.label, true);
-  });
+  if (els.pickerToggle) {
+    els.pickerToggle.addEventListener("click", () => {
+      setPickerOpen(Boolean(els.pickerPanel?.hidden));
+    });
+  }
+
+  if (els.govSearch) {
+    els.govSearch.addEventListener("input", renderGovList);
+  }
+
+  if (els.areaSearch) {
+    els.areaSearch.addEventListener("input", renderAreaList);
+  }
+
+  if (els.backToGovBtn) {
+    els.backToGovBtn.addEventListener("click", showGovStep);
+  }
+
+  if (els.govList) {
+    els.govList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-gov-id]");
+      if (!btn) return;
+      selectGovernorate(btn.getAttribute("data-gov-id"));
+    });
+  }
+
+  if (els.areaList) {
+    els.areaList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-area-id]");
+      if (!btn) return;
+      const areaId = btn.getAttribute("data-area-id");
+      const area = state.currentGovAreas.find((a) => a.id === areaId);
+      const gov = egLoc?.getGovernorateById(state.selectedGovId);
+      if (!area || !gov) return;
+      state.selectedAreaId = area.id;
+      const fullLabel = `${area.name}، ${gov.name}`;
+      if (els.pickerSummary) els.pickerSummary.textContent = fullLabel;
+      renderAreaList();
+      setPickerOpen(false);
+      applyLocation(area.lat, area.lng, fullLabel, true);
+    });
+  }
 
   els.radiusBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
