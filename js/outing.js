@@ -75,6 +75,7 @@
     selectedAreaId: null,
     currentGovAreas: [],
     areaFetchToken: 0,
+    fetchToken: 0,
     radiusKm: 5,
     places: [],
     activeCategory: "all",
@@ -719,34 +720,64 @@
   /* ---------- Data Fetching ---------- */
   async function loadNearby({ forceRefresh = false } = {}) {
     if (!state.userLocation) {
+      state.fetchToken++;
+      state.places = [];
+      state.lastFetchMeta = null;
+      els.grid.innerHTML = "";
+      els.resultsCount.textContent = "";
+      els.cacheNote.hidden = true;
+      updateMap([]);
       setViewState("idle");
       return;
     }
 
+    const token = ++state.fetchToken;
+    const targetLocation = { ...state.userLocation };
+    const targetRadiusKm = state.radiusKm;
+
+    // نمسح النتائج القديمة فورًا حتى لا تظهر أماكن الموقع السابق أو الحالي أثناء البحث في محافظة أخرى
+    state.places = [];
+    state.lastFetchMeta = null;
+    els.grid.innerHTML = "";
+    els.resultsCount.textContent = "";
+    els.cacheNote.hidden = true;
+    updateMap([]);
+
     setViewState(
       "loading",
-      `بنبحث عن أماكن حقيقية ضمن ${state.radiusKm} كم حوالين ${state.userLocation.label}…`,
+      `بنبحث عن أماكن حقيقية ضمن ${targetRadiusKm} كم حوالين ${targetLocation.label}…`,
     );
     els.refreshBtn.disabled = true;
 
     try {
       const result = await api.fetchNearbyPlaces(
-        state.userLocation.lat,
-        state.userLocation.lng,
-        state.radiusKm,
+        targetLocation.lat,
+        targetLocation.lng,
+        targetRadiusKm,
         { forceRefresh },
       );
-      state.places = result.places;
+      // تجاهل أي استجابة قديمة وصلت بعد ما المستخدم غيّر المحافظة أو المنطقة
+      if (token !== state.fetchToken) return;
+
+      const strictPlaces = (result.places || []).filter((p) => {
+        const d = api.haversineKm(targetLocation, p);
+        return typeof d === "number" && d <= targetRadiusKm + 0.5;
+      });
+      state.places = strictPlaces;
       state.lastFetchMeta = { fromCache: result.fromCache, fetchedAt: result.fetchedAt };
-      els.summary.textContent = `لقينا ${result.places.length} مكان حقيقي ضمن ${state.radiusKm} كم من ${state.userLocation.label}.`;
+      if (api.saveSessionState) api.saveSessionState(strictPlaces, targetLocation);
+      els.summary.textContent = `لقينا ${strictPlaces.length} مكان حقيقي ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`;
       render();
     } catch (err) {
+      if (token !== state.fetchToken) return;
       state.places = [];
       updateMap([]);
       setViewState("error", err.message || "تعذر جلب الأماكن القريبة حاليًا.");
       els.summary.textContent = "تعذر الاتصال بخدمة البحث عن الأماكن مؤقتًا.";
     } finally {
-      els.refreshBtn.disabled = false;
+      if (token === state.fetchToken) {
+        els.refreshBtn.disabled = false;
+      }
     }
   }
 
@@ -786,7 +817,13 @@
         state.gpsLocation = gps;
         if (api.saveSessionGpsLocation) api.saveSessionGpsLocation(gps);
 
-        if (switchToGps || !state.userLocation?.isManual) {
+        const userAlreadyChoseManual =
+          Boolean(state.userLocation?.isManual) ||
+          Boolean(state.selectedGovId) ||
+          Boolean(state.selectedAreaId) ||
+          Boolean(confirmedManualSelection);
+
+        if (switchToGps || !userAlreadyChoseManual) {
           confirmedManualSelection = null;
           state.areaFetchToken++;
           state.selectedGovId = null;
@@ -797,13 +834,15 @@
           applyLocation(gps.lat, gps.lng, "موقعك الحالي", false);
           saveUserSelection();
         } else {
-          // المستخدم يبحث بالفعل في منطقة أخرى (مثل الإسكندرية) — نحتفظ بالبحث ونحدّث روابط الاتجاهات بموقعه الحقيقي
+          // المستخدم يبحث بالفعل في محافظة/منطقة أخرى — نحتفظ باختياره ونحدّث فقط موقعه الحقيقي لروابط الاتجاهات
           saveUserSelection();
-          setLocationStatus(
-            `عرض الأماكن داخل: ${state.userLocation.label} (نطاق ${state.radiusKm} كم) — تم حفظ موقعك الحالي لحساب المسار والمدة الفعلية على Google Maps.`,
-            "ready",
-          );
-          render();
+          if (state.userLocation?.isManual) {
+            setLocationStatus(
+              `عرض الأماكن داخل: ${state.userLocation.label} (نطاق ${state.radiusKm} كم) — تم حفظ موقعك الحالي لحساب المسار والمدة الفعلية على Google Maps.`,
+              "ready",
+            );
+            if (state.lastFetchMeta) render();
+          }
         }
       },
       (err) => {
