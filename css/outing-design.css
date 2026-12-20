@@ -236,7 +236,7 @@
 .outing-body .place-card__footer {
   margin-top: auto;
   border-top: 1px solid var(--line);
-  padding-top: 12px;
+  padding-top: 10px;
   gap: 8px;
 }
 
