@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ضيف مكان — WHAT'S THE PLAN?</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/outing.css">
+  <link rel="stylesheet" href="css/add.css">
+</head>
+<body class="outing-body add-page">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html"><span class="brand__dot" aria-hidden="true"></span><span>WHAT'S THE PLAN?</span></a>
+      <a class="back-link" href="index.html">العودة للرئيسية</a>
+    </div>
+  </header>
+  <main class="add-container">
+    <div class="add-intro">
+      <p class="add-eyebrow">دليل الخروجات</p>
+      <h1>ضيف <span>مكان</span></h1>
+      <p>تعرف مكان يستاهل الزيارة؟ شارك تفاصيله عشان نقدر نضيفه للدليل بعد المراجعة.</p>
+    </div>
+    <div class="add-layout">
+      <form id="add-form" class="add-form" novalidate>
+        <section class="add-section">
+          <div class="add-section__heading"><span class="step-number">01</span><div><h2>بيانات المكان</h2><p>ابدأ بالاسم والتصنيف ووسائل التواصل.</p></div></div>
+          <div class="add-fields">
+            <div class="field"><label for="name-ar">اسم المكان بالعربية <b>*</b></label><input id="name-ar" name="nameAr" required placeholder="مثال: كافيه وسط البلد"><small class="field-error" id="error-name-ar"></small></div>
+            <div class="field"><label for="name-en">الاسم بالإنجليزية <em>اختياري</em></label><input id="name-en" name="nameEn" dir="ltr" placeholder="Place name"><small class="field-error"></small></div>
+            <div class="field"><label for="category">التصنيف <b>*</b></label>
+              <select id="category" required>
+                <option value="">اختار التصنيف</option>
+                <option value="restaurant">مطاعم</option><option value="cafe">كافيهات</option>
+                <option value="park">حدائق ومتنزهات</option><option value="cinema">سينما</option>
+                <option value="theatre">مسارح</option><option value="mall">مراكز تسوق</option>
+                <option value="entertainment">أماكن ترفيهية</option><option value="attraction">معالم سياحية</option>
+                <option value="sports">أنشطة رياضية</option>
+              </select><small class="field-error" id="error-category"></small>
+            </div>
+            <div class="field"><label for="phone">رقم التليفون <b>*</b></label><input id="phone" type="tel" dir="ltr" required placeholder="01012345678"><small class="field-error" id="error-phone"></small></div>
+            <div class="field"><label for="website">رابط الموقع أو الصفحة <em>اختياري</em></label><input id="website" type="url" dir="ltr" placeholder="https://"><small class="field-error" id="error-website"></small></div>
+            <div class="field"><label for="hours">مواعيد العمل <em>اختياري</em></label><input id="hours" placeholder="مثال: يوميًا من 10 صباحًا لـ 11 مساءً"><small class="field-error"></small></div>
+          </div>
+        </section>
+        <section class="add-section">
+          <div class="add-section__heading"><span class="step-number">02</span><div><h2>موقع المكان</h2><p>اختار المحافظة والمنطقة وحدد النقطة على الخريطة.</p></div></div>
+          <div class="add-fields">
+            <div class="field"><label for="governorate">المحافظة <b>*</b></label><select id="governorate" required><option value="">اختار المحافظة</option></select><small class="field-error" id="error-governorate"></small></div>
+            <div class="field"><label for="area">المدينة أو المنطقة <b>*</b></label><select id="area" required disabled><option value="">اختار المحافظة أولًا</option></select><small class="field-error" id="error-area"></small></div>
+            <div class="field field--full"><label for="address">العنوان التفصيلي <b>*</b></label><textarea id="address" required rows="3" placeholder="الشارع، رقم المبنى، وأقرب علامة مميزة"></textarea><small class="field-error" id="error-address"></small></div>
+            <div class="field field--full">
+              <div class="map-label"><strong>نقطة المكان على الخريطة <b>*</b></strong><button id="gps-btn" class="add-secondary" type="button">استخدم موقعي الحالي</button></div>
+              <div id="add-map" aria-label="خريطة اختيار موقع المكان"></div>
+              <p class="field-hint" id="coordinates">اضغط على الخريطة لتحديد المكان، أو حرّك العلامة بعد وضعها.</p>
+              <small class="field-error" id="error-map"></small>
+            </div>
+          </div>
+        </section>
+        <section class="add-section">
+          <div class="add-section__heading"><span class="step-number">03</span><div><h2>صور المكان</h2><p>أضف صورتين على الأقل توضحان المكان.</p></div></div>
+          <label class="upload-zone" for="photos">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></svg>
+            <strong>اختار صور من جهازك</strong><span>JPG أو PNG أو WebP، حتى 5 ميجابايت للصورة · 5 صور كحد أقصى</span>
+          </label>
+          <input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple class="visually-hidden">
+          <small class="field-error" id="error-photos"></small>
+          <div class="photo-previews" id="photo-previews"></div>
+        </section>
+        <div class="add-actions"><button class="add-primary" type="submit">معاينة الطلب</button><a href="index.html">رجوع للرئيسية</a></div>
+        <div id="preview-result" class="preview-result" role="status" hidden></div>
+      </form>
+      <aside class="add-aside">
+        <h2>قبل ما تضيف مكان</h2>
+        <p>ساعدنا نخلي الدليل مفيد لكل الناس.</p>
+        <ul><li>اكتب الاسم المعروف للمكان.</li><li>حدد النقطة بدقة على الخريطة.</li><li>اختار صور واضحة للمكان نفسه.</li></ul>
+        <div class="aside-note">هذه معاينة شكلية للنموذج. الطلبات والصور لن تُرسل أو تُحفظ على الخادم حاليًا.</div>
+      </aside>
+    </div>
+  </main>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="js/egypt-locations.js" defer></script>
+  <script src="js/add.js" defer></script>
+</body>
+</html>

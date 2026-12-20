@@ -40,6 +40,18 @@ body { font-family: var(--font); color: var(--navy); background: var(--white); }
 /* ---------- content ---------- */
 .hero__content { position: relative; z-index: 2; }
 
+.hero__add-link {
+  display: inline-flex;
+  margin-top: 14px;
+  color: var(--navy);
+  font-weight: 800;
+  text-decoration: none;
+  border-bottom: 2px solid var(--yellow);
+}
+
+.hero__add-link:hover { color: #087a90; }
+.hero__add-link:focus-visible { outline: 3px solid var(--turquoise-2); outline-offset: 4px; }
+
 .hero__title {
   margin: 0;
   font-weight: 900;
