@@ -91,30 +91,53 @@
       window.L.marker([userLocation.lat, userLocation.lng], { icon: userIcon })
         .addTo(map)
         .bindPopup("موقعك الحالي");
+      window.L.polyline(
+        [
+          [userLocation.lat, userLocation.lng],
+          [place.lat, place.lng],
+        ],
+        { color: "#0fb6da", weight: 3, dashArray: "6 8", opacity: 0.85 },
+      ).addTo(map);
       bounds.push([userLocation.lat, userLocation.lng]);
-      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
     }
   }
 
   function renderPlace(place) {
     document.title = `${place.name} — WHAT'S THE PLAN?`;
     const meta = api.CATEGORY_META[place.category] || { label: place.category, color: "#14224a" };
-    const userLocation = api.getSessionUserLocation();
-    const distKm =
+    const gpsLocation = api.getSessionGpsLocation ? api.getSessionGpsLocation() : null;
+    const searchLocation = api.getSessionUserLocation();
+    const isDifferentArea =
+      Boolean(searchLocation) &&
+      (!gpsLocation || api.haversineKm(gpsLocation, searchLocation) > 1);
+    const localDistKm =
       typeof place.distance_km === "number"
         ? place.distance_km
-        : userLocation
-          ? api.haversineKm(userLocation, place)
+        : searchLocation
+          ? api.haversineKm(searchLocation, place)
           : null;
-    const distText = typeof distKm === "number" ? api.formatDistance(distKm) : null;
-    const dirUrl = api.buildDirectionsUrl(place, userLocation);
+    const gpsDistKm = gpsLocation ? api.haversineKm(gpsLocation, place) : null;
+    const distText = typeof localDistKm === "number" ? api.formatDistance(localDistKm) : null;
+    const gpsDistText = typeof gpsDistKm === "number" ? api.formatDistance(gpsDistKm) : null;
+    // دائمًا نفتح Google Maps من الموقع الحقيقي فقط (أو موقع الجهاز تلقائيًا لو مش متاح) لحساب الساعات الفعلية بدقة
+    const dirUrl = api.buildDirectionsUrl(place, gpsLocation);
     const websiteUrl = safeUrl(place.website);
     const favs = loadFavorites();
     const isFav = favs.has(place.id);
     const cover = `../${(place.image || `img/categories/${place.category}.svg`).replace(/^\/+/, "")}`;
 
     const rows = [];
-    if (distText) rows.push(`<div class="detail-row"><dt>المسافة منك</dt><dd>${escapeHtml(distText)}</dd></div>`);
+    if (isDifferentArea && gpsDistText) {
+      rows.push(
+        `<div class="detail-row"><dt>من موقعك الحالي</dt><dd>~${escapeHtml(gpsDistText)} (خط مستقيم) — اضغط زر الاتجاهات لحساب عدد الساعات والمسار الفعلي على Google Maps.</dd></div>`,
+      );
+    }
+    if (distText) {
+      rows.push(
+        `<div class="detail-row"><dt>${isDifferentArea ? "داخل المنطقة" : "المسافة منك"}</dt><dd>${escapeHtml(distText)}</dd></div>`,
+      );
+    }
     rows.push(
       `<div class="detail-row"><dt>العنوان</dt><dd>${escapeHtml(place.address || "غير متاح على OpenStreetMap")}</dd></div>`,
     );
@@ -186,7 +209,7 @@
             dirUrl
               ? `<a class="btn-google-maps" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                  <span>الاتجاهات على Google Maps</span>
+                  <span>${isDifferentArea ? "الاتجاهات من موقعك (Google Maps)" : "الاتجاهات على Google Maps"}</span>
                 </a>`
               : ""
           }
@@ -226,7 +249,7 @@
       window.location.href = "../outing.html";
     });
 
-    initDetailMap(place, userLocation, meta.color);
+    initDetailMap(place, gpsLocation, meta.color);
   }
 
   async function init() {

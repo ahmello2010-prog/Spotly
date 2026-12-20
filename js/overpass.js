@@ -4,6 +4,7 @@
   const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
+  const SESSION_GPS_KEY = "wtp_real_gps_session";
   const CACHE_TTL_MS = 25 * 60 * 1000; // 25 دقيقة لتقليل الطلبات وتحسين السرعة
   const MIRROR_TIMEOUT_MS = 22000;
 
@@ -483,6 +484,27 @@
     }
   }
 
+  function saveSessionGpsLocation(gps) {
+    try {
+      if (gps && typeof gps.lat === "number" && typeof gps.lng === "number") {
+        sessionStorage.setItem(SESSION_GPS_KEY, JSON.stringify(gps));
+      } else {
+        sessionStorage.removeItem(SESSION_GPS_KEY);
+      }
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function getSessionGpsLocation() {
+    try {
+      const raw = sessionStorage.getItem(SESSION_GPS_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  }
+
   async function fetchNearbyPlaces(lat, lng, radiusKm = 5, { forceRefresh = false } = {}) {
     const key = cacheKeyFor(lat, lng, radiusKm);
     const cache = readCacheMap();
@@ -582,6 +604,8 @@
     fetchPlaceById,
     getSessionPlace,
     getSessionUserLocation,
+    saveSessionGpsLocation,
+    getSessionGpsLocation,
     saveSessionState,
     buildDirectionsUrl,
     loadHiddenPlaces,

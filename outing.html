@@ -113,10 +113,10 @@
                 <button
                   type="button"
                   class="picker-toggle-btn"
-                  id="location-picker-toggle"
+                  id="gov-picker-toggle"
                   aria-expanded="false"
-                  aria-controls="location-picker-panel">
-                  <span id="location-picker-summary">اختر المحافظة والمنطقة يدويًا (27 محافظة)</span>
+                  aria-controls="picker-step-gov">
+                  <span id="gov-picker-summary">اختر المحافظة (27 محافظة)</span>
                   <svg
                     viewBox="0 0 24 24"
                     fill="none"
@@ -128,12 +128,41 @@
                     <path d="m6 9 6 6 6-6" />
                   </svg>
                 </button>
+
+                <button
+                  type="button"
+                  class="picker-toggle-btn picker-toggle-btn--area"
+                  id="area-picker-toggle"
+                  aria-expanded="false"
+                  aria-controls="picker-step-area"
+                  hidden>
+                  <span id="area-picker-summary">اختر المنطقة / المدينة</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  class="picker-clear-btn"
+                  id="clear-location-btn"
+                  hidden
+                  title="إلغاء البحث في هذه المنطقة والعودة لموقعك">
+                  <span>إلغاء ×</span>
+                </button>
               </div>
             </div>
 
-            <!-- Two-step Governorate -> Area Picker using <ul>/<li> -->
+            <!-- Cascading lists: BOTH hidden until user clicks; picking a gov opens its areas; picking an area closes both -->
             <div class="location-picker-panel" id="location-picker-panel" hidden>
-              <div class="picker-step" id="picker-step-gov">
+              <div class="picker-step" id="picker-step-gov" hidden>
                 <div class="picker-head">
                   <strong class="picker-title">1. اختار المحافظة (27 محافظة رسمية)</strong>
                   <input

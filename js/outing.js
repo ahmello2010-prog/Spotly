@@ -6,7 +6,8 @@
   if (!api) return;
 
   const state = {
-    userLocation: null, // { lat, lng, label, isManual }
+    gpsLocation: api.getSessionGpsLocation ? api.getSessionGpsLocation() : null, // موقع المستخدم الحقيقي (لا يُستبدل عند البحث في محافظة أخرى)
+    userLocation: null, // مركز البحث الحالي (قد يكون الموقع الحقيقي أو منطقة مختارة مثل الإسكندرية)
     selectedGovId: null,
     selectedAreaId: null,
     currentGovAreas: [],
@@ -34,8 +35,11 @@
     locateBtn: document.getElementById("locate-btn"),
     idleLocateBtn: document.getElementById("idle-locate-btn"),
     manualWrap: document.getElementById("manual-area-wrap"),
-    pickerToggle: document.getElementById("location-picker-toggle"),
-    pickerSummary: document.getElementById("location-picker-summary"),
+    govPickerToggle: document.getElementById("gov-picker-toggle"),
+    govPickerSummary: document.getElementById("gov-picker-summary"),
+    areaPickerToggle: document.getElementById("area-picker-toggle"),
+    areaPickerSummary: document.getElementById("area-picker-summary"),
+    clearLocationBtn: document.getElementById("clear-location-btn"),
     pickerPanel: document.getElementById("location-picker-panel"),
     stepGov: document.getElementById("picker-step-gov"),
     stepArea: document.getElementById("picker-step-area"),
@@ -148,17 +152,73 @@
     return egLoc?.normalizeArabic ? egLoc.normalizeArabic(str) : String(str || "").trim().toLowerCase();
   }
 
-  function setPickerOpen(open) {
-    if (!els.pickerPanel || !els.pickerToggle) return;
-    els.pickerPanel.hidden = !open;
-    els.pickerToggle.setAttribute("aria-expanded", String(open));
+  function isSearchingDifferentArea() {
+    if (!state.userLocation?.isManual) return false;
+    if (!state.gpsLocation) return true;
+    return api.haversineKm(state.gpsLocation, state.userLocation) > 1;
   }
 
-  function showGovStep() {
-    if (!els.stepGov || !els.stepArea) return;
-    els.stepGov.hidden = false;
-    els.stepArea.hidden = true;
+  // دائمًا نمرّر الموقع الحقيقي فقط لـ Google Maps (ولو مش متاح نسيب origin فارغ فيستخدم Google Maps موقع الجهاز تلقائيًا)
+  function getDirectionsOrigin() {
+    return state.gpsLocation || null;
+  }
+
+  function syncPickerButtons() {
+    const gov = egLoc?.getGovernorateById(state.selectedGovId);
+    const area = state.currentGovAreas.find((a) => a.id === state.selectedAreaId);
+
+    if (els.govPickerSummary) {
+      els.govPickerSummary.textContent = gov
+        ? `المحافظة: ${gov.name}`
+        : "اختر المحافظة (27 محافظة)";
+    }
+    if (els.govPickerToggle) {
+      els.govPickerToggle.classList.toggle("has-value", Boolean(gov));
+    }
+
+    if (els.areaPickerToggle) {
+      els.areaPickerToggle.hidden = !gov;
+      els.areaPickerToggle.classList.toggle("has-value", Boolean(area));
+    }
+    if (els.areaPickerSummary) {
+      els.areaPickerSummary.textContent = area
+        ? `المنطقة: ${area.name}`
+        : "اختر المنطقة / المدينة";
+    }
+
+    if (els.clearLocationBtn) {
+      els.clearLocationBtn.hidden = !gov && !area;
+    }
+  }
+
+  function closeAllPickers() {
+    if (els.pickerPanel) els.pickerPanel.hidden = true;
+    if (els.stepGov) els.stepGov.hidden = true;
+    if (els.stepArea) els.stepArea.hidden = true;
+    if (els.govPickerToggle) els.govPickerToggle.setAttribute("aria-expanded", "false");
+    if (els.areaPickerToggle) els.areaPickerToggle.setAttribute("aria-expanded", "false");
+  }
+
+  function openGovDropdown() {
+    if (els.pickerPanel) els.pickerPanel.hidden = false;
+    if (els.stepGov) els.stepGov.hidden = false;
+    if (els.stepArea) els.stepArea.hidden = true;
+    if (els.govPickerToggle) els.govPickerToggle.setAttribute("aria-expanded", "true");
+    if (els.areaPickerToggle) els.areaPickerToggle.setAttribute("aria-expanded", "false");
     renderGovList();
+  }
+
+  function openAreaDropdown() {
+    if (!state.selectedGovId) {
+      openGovDropdown();
+      return;
+    }
+    if (els.pickerPanel) els.pickerPanel.hidden = false;
+    if (els.stepGov) els.stepGov.hidden = true;
+    if (els.stepArea) els.stepArea.hidden = false;
+    if (els.govPickerToggle) els.govPickerToggle.setAttribute("aria-expanded", "false");
+    if (els.areaPickerToggle) els.areaPickerToggle.setAttribute("aria-expanded", "true");
+    renderAreaList();
   }
 
   function renderGovList() {
@@ -219,9 +279,8 @@
     state.currentGovAreas = [...gov.areas];
     if (els.selectedGovTitle) els.selectedGovTitle.textContent = `مناطق محافظة ${gov.name}`;
     if (els.areaSearch) els.areaSearch.value = "";
-    if (els.stepGov) els.stepGov.hidden = true;
-    if (els.stepArea) els.stepArea.hidden = false;
-    renderAreaList();
+    syncPickerButtons();
+    openAreaDropdown();
 
     // جلب أكبر عدد ممكن من المناطق الحقيقية داخل المحافظة لحظيًا من OpenStreetMap مع الكاش
     const token = ++state.areaFetchToken;
@@ -238,9 +297,39 @@
     }
   }
 
+  function clearManualSelection() {
+    state.selectedGovId = null;
+    state.selectedAreaId = null;
+    state.currentGovAreas = [];
+    if (els.govSearch) els.govSearch.value = "";
+    if (els.areaSearch) els.areaSearch.value = "";
+    closeAllPickers();
+    syncPickerButtons();
+
+    if (state.gpsLocation) {
+      applyLocation(
+        state.gpsLocation.lat,
+        state.gpsLocation.lng,
+        "موقعك الحالي",
+        false,
+      );
+    } else {
+      state.userLocation = null;
+      state.places = [];
+      setLocationStatus(
+        "تم إلغاء الاختيار. اضغط \"اكتشف أماكن قريبة مني\" أو اختر المحافظة للبحث في أي مكان في مصر.",
+        "info",
+      );
+      els.summary.textContent = "اسمح بالوصول لموقعك أو اختار منطقتك يدويًا لاكتشاف الأماكن الحقيقية حواليك.";
+      setViewState("idle");
+      render();
+    }
+  }
+
   function populateManualAreas() {
     renderGovList();
-    showGovStep();
+    syncPickerButtons();
+    closeAllPickers(); // كل القوائم مخفية افتراضيًا لحين ضغط المستخدم
   }
 
   function updateRadiusButtons() {
@@ -340,8 +429,12 @@
       });
 
       const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
-      const dirUrl = api.buildDirectionsUrl(place, state.userLocation);
+      const dirUrl = api.buildDirectionsUrl(place, getDirectionsOrigin());
       const distText = api.formatDistance(place.distance_km);
+      const fromGpsKm =
+        isSearchingDifferentArea() && state.gpsLocation
+          ? api.haversineKm(state.gpsLocation, place)
+          : null;
       const v = place.verification;
       const vBadge = v
         ? `<span class="verify-pill verify-pill--${escapeHtml(v.level)}">${escapeHtml(v.label)}</span>`
@@ -357,11 +450,12 @@
         </div>
         <h3 class="map-popup__title">${escapeHtml(place.name)}</h3>
         ${vBadge ? `<div style="margin:4px 0">${vBadge}</div>` : ""}
+        ${typeof fromGpsKm === "number" ? `<p class="map-popup__loc" style="color:#087a90">~${escapeHtml(api.formatDistance(fromGpsKm))} من موقعك الحالي</p>` : ""}
         ${place.address ? `<p class="map-popup__loc">${escapeHtml(place.address)}</p>` : ""}
         <div class="map-popup__actions">
           <button type="button" class="map-popup__btn" data-jump-card="${escapeHtml(place.id)}">عرض البطاقة</button>
           <a class="map-popup__link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
-          ${dirUrl ? `<a class="map-popup__link map-popup__link--alt" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">الاتجاهات</a>` : ""}
+          ${dirUrl ? `<a class="map-popup__link map-popup__link--alt" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">${isSearchingDifferentArea() ? "المسار من موقعك" : "الاتجاهات"}</a>` : ""}
         </div>
       `;
 
@@ -456,10 +550,11 @@
   }
 
   function renderCard(place) {
-    const isFav = state.favorites.has(place.id);
     const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
-    const dirUrl = api.buildDirectionsUrl(place, state.userLocation);
+    const differentArea = isSearchingDifferentArea();
     const distText = api.formatDistance(place.distance_km);
+    const fromGpsKm =
+      differentArea && state.gpsLocation ? api.haversineKm(state.gpsLocation, place) : null;
 
     const v = place.verification;
     const verifyBadgeHtml = v
@@ -467,6 +562,14 @@
           <span class="verify-pill verify-pill--${escapeHtml(v.level)}">${escapeHtml(v.label)}</span>
           ${v.reasons?.length ? `<span class="verify-reasons">${escapeHtml(v.reasons.slice(0, 3).join(" · "))}</span>` : `<span class="verify-reasons">لا توجد بيانات تحقق كافية — راجع Google Maps</span>`}
         </div>`
+      : "";
+
+    const gpsTripNoteHtml = differentArea
+      ? `<p class="gps-trip-note">${
+          typeof fromGpsKm === "number"
+            ? `~${escapeHtml(api.formatDistance(fromGpsKm))} من موقعك الحالي — افتح التفاصيل لحساب المسار والساعات.`
+            : `افتح التفاصيل لحساب المسار والساعات الفعلية من موقعك على Google Maps.`
+        }</p>`
       : "";
 
     return `
@@ -478,20 +581,14 @@
           <div class="place-card__heading">
             <span class="place-card__category">${escapeHtml(place.subcategory || getCategoryLabel(place.category))}</span>
             <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
-            <span class="place-card__distance">${escapeHtml(distText)}</span>
+            <span class="place-card__distance">${escapeHtml(differentArea ? `${distText} من ${state.userLocation?.label || "المنطقة"}` : distText)}</span>
           </div>
-          <button
-                type="button"
-                class="fav-btn ${isFav ? "is-saved" : ""}"
-                data-fav-id="${escapeHtml(place.id)}"
-                aria-label="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}"
-                aria-pressed="${isFav}"
-          >♥</button>
         </div>
 
         <div class="place-card__body">
           ${place.name_en ? `<p class="place-card__alt-name" dir="ltr">${escapeHtml(place.name_en)}</p>` : ""}
           ${verifyBadgeHtml}
+          ${gpsTripNoteHtml}
 
           <ul class="meta-list">
             <li>
@@ -516,12 +613,6 @@
 
           <div class="place-card__footer">
             <a class="card-link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
-            ${
-              dirUrl
-                ? `<a class="card-link card-link--secondary" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">الاتجاهات</a>`
-                : ""
-            }
-            <button type="button" class="report-hide-btn" data-hide-id="${escapeHtml(place.id)}" title="إخفاء هذا المكان محليًا إذا كان غير صحيح أو وهميًا">إخفاء</button>
           </div>
         </div>
       </article>
@@ -601,61 +692,70 @@
 
   function applyLocation(lat, lng, label, isManual) {
     state.userLocation = { lat, lng, label, isManual };
-    setLocationStatus(
-      isManual
-        ? `يتم البحث حول المنطقة المختارة يدويًا: ${label} (نطاق ${state.radiusKm} كم).`
-        : `تم تحديد موقعك بنجاح (${label}) — عرض الأماكن ضمن ${state.radiusKm} كم.`,
-      "ready",
-    );
+    const statusText = isManual
+      ? `عرض الأماكن داخل: ${label} (نطاق ${state.radiusKm} كم) — زر "الاتجاهات من موقعك" يفتح المسار والوقت الفعلي على Google Maps من موقعك الحالي.`
+      : `تم تحديد موقعك بنجاح (${label}) — عرض الأماكن ضمن ${state.radiusKm} كم.`;
+    setLocationStatus(statusText, "ready");
     loadNearby();
   }
 
-  function requestUserLocation() {
+  function requestUserLocation({ switchToGps = false } = {}) {
     if (!navigator.geolocation) {
       setLocationStatus(
-        "المتصفح لا يدعم تحديد الموقع التلقائي — من فضلك اختار المدينة/المنطقة يدويًا من القائمة.",
+        "المتصفح لا يدعم تحديد الموقع التلقائي — من فضلك اضغط \"اختر المحافظة\" للبحث يدويًا.",
         "warn",
       );
-      setViewState("idle");
+      if (!state.userLocation) setViewState("idle");
       return;
     }
 
     setLocationStatus("جاري طلب إذن الموقع الجغرافي وتحديد مكانك…", "info");
-    setViewState("loading", "بنحدد موقعك الحالي عبر المتصفح…");
+    if (!state.userLocation || switchToGps) {
+      setViewState("loading", "بنحدد موقعك الحالي عبر المتصفح…");
+    }
     els.locateBtn.disabled = true;
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         els.locateBtn.disabled = false;
-        state.selectedAreaId = null;
-        if (els.pickerSummary) {
-          els.pickerSummary.textContent = "اختر المحافظة والمنطقة يدويًا (27 محافظة)";
+        const gps = {
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude,
+          label: "موقعك الحالي",
+        };
+        state.gpsLocation = gps;
+        if (api.saveSessionGpsLocation) api.saveSessionGpsLocation(gps);
+
+        if (switchToGps || !state.userLocation?.isManual) {
+          state.selectedGovId = null;
+          state.selectedAreaId = null;
+          state.currentGovAreas = [];
+          closeAllPickers();
+          syncPickerButtons();
+          applyLocation(gps.lat, gps.lng, "موقعك الحالي", false);
+        } else {
+          // المستخدم يبحث بالفعل في منطقة أخرى (مثل الإسكندرية) — نحتفظ بالبحث ونحدّث روابط الاتجاهات بموقعه الحقيقي
+          setLocationStatus(
+            `عرض الأماكن داخل: ${state.userLocation.label} (نطاق ${state.radiusKm} كم) — تم حفظ موقعك الحالي لحساب المسار والمدة الفعلية على Google Maps.`,
+            "ready",
+          );
+          render();
         }
-        setPickerOpen(false);
-        applyLocation(
-          pos.coords.latitude,
-          pos.coords.longitude,
-          "موقعك الحالي",
-          false,
-        );
       },
       (err) => {
         els.locateBtn.disabled = false;
         let msg =
-          "تعذر تحديد موقعك — اختار المحافظة والمنطقة يدويًا من القائمة بالأسفل عشان تشوف الأماكن حواليك.";
+          "تعذر تحديد موقعك — اضغط \"اختر المحافظة\" للبحث في أي منطقة في مصر.";
         if (err.code === err.PERMISSION_DENIED) {
           msg =
-            "تم رفض إذن الموقع (احترمنا اختيارك). اختار المحافظة والمنطقة يدويًا من القائمة بالأسفل.";
+            "تم رفض إذن الموقع (احترمنا اختيارك). اضغط \"اختر المحافظة\" للبحث يدويًا.";
         } else if (err.code === err.TIMEOUT) {
           msg =
-            "انتهى وقت تحديد الموقع — جرب مرة أخرى أو اختار المحافظة والمنطقة يدويًا.";
+            "انتهى وقت تحديد الموقع — جرب مرة أخرى أو اضغط \"اختر المحافظة\" للبحث يدويًا.";
         }
         setLocationStatus(msg, "warn");
-        if (!state.userLocation) {
-          setViewState("idle");
-          showGovStep();
-          setPickerOpen(true);
-        }
+        // لا نفتح القوائم تلقائيًا — تظل مختفية حتى يضغط المستخدم بنفسه على زر اختيار المحافظة
+        if (!state.userLocation) setViewState("idle");
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
     );
@@ -749,13 +849,27 @@
   }
 
   /* ---------- Events ---------- */
-  els.locateBtn.addEventListener("click", requestUserLocation);
-  els.idleLocateBtn.addEventListener("click", requestUserLocation);
+  els.locateBtn.addEventListener("click", () => requestUserLocation({ switchToGps: true }));
+  els.idleLocateBtn.addEventListener("click", () => requestUserLocation({ switchToGps: true }));
 
-  if (els.pickerToggle) {
-    els.pickerToggle.addEventListener("click", () => {
-      setPickerOpen(Boolean(els.pickerPanel?.hidden));
+  if (els.govPickerToggle) {
+    els.govPickerToggle.addEventListener("click", () => {
+      const isOpen = els.govPickerToggle.getAttribute("aria-expanded") === "true";
+      if (isOpen) closeAllPickers();
+      else openGovDropdown();
     });
+  }
+
+  if (els.areaPickerToggle) {
+    els.areaPickerToggle.addEventListener("click", () => {
+      const isOpen = els.areaPickerToggle.getAttribute("aria-expanded") === "true";
+      if (isOpen) closeAllPickers();
+      else openAreaDropdown();
+    });
+  }
+
+  if (els.clearLocationBtn) {
+    els.clearLocationBtn.addEventListener("click", clearManualSelection);
   }
 
   if (els.govSearch) {
@@ -767,7 +881,7 @@
   }
 
   if (els.backToGovBtn) {
-    els.backToGovBtn.addEventListener("click", showGovStep);
+    els.backToGovBtn.addEventListener("click", openGovDropdown);
   }
 
   if (els.govList) {
@@ -788,9 +902,8 @@
       if (!area || !gov) return;
       state.selectedAreaId = area.id;
       const fullLabel = `${area.name}، ${gov.name}`;
-      if (els.pickerSummary) els.pickerSummary.textContent = fullLabel;
-      renderAreaList();
-      setPickerOpen(false);
+      syncPickerButtons();
+      closeAllPickers(); // تنغلق كل القوائم محتفظة باختيار المستخدم
       applyLocation(area.lat, area.lng, fullLabel, true);
     });
   }
