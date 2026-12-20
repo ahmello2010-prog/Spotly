@@ -38,11 +38,32 @@
 
   function safeUrl(raw) {
     if (!raw || typeof raw !== "string") return null;
+    const trimmed = raw.trim();
+    if (!trimmed || /\s/.test(trimmed) || trimmed.includes("@")) return null;
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed.replace(/^\/+/, "")}`;
     try {
-      const parsed = new URL(raw);
-      return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : null;
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+      if (!parsed.hostname || !parsed.hostname.includes(".") || parsed.hostname === "localhost") {
+        return null;
+      }
+      return parsed.href;
     } catch {
       return null;
+    }
+  }
+
+  function getWebsiteLabel(url) {
+    if (!url) return "الموقع الإلكتروني";
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      if (host.includes("facebook.com") || host.includes("fb.com")) return "صفحة فيسبوك";
+      if (host.includes("instagram.com")) return "حساب إنستجرام";
+      if (host.includes("tiktok.com")) return "حساب تيك توك";
+      if (host.includes("youtube.com") || host.includes("youtu.be")) return "قناة يوتيوب";
+      return "الموقع الإلكتروني";
+    } catch {
+      return "الموقع الإلكتروني";
     }
   }
 
@@ -165,7 +186,7 @@
     };
   }
 
-  async function fetchJsonWithTimeout(url, timeoutMs = 10000) {
+  async function fetchJsonWithTimeout(url, timeoutMs = 20000) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -529,7 +550,7 @@
           }
           ${
             websiteUrl
-              ? `<a class="btn-secondary-detail" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">الموقع الإلكتروني</a>`
+              ? `<a class="btn-secondary-detail" href="${escapeHtml(websiteUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(getWebsiteLabel(websiteUrl))}</a>`
               : ""
           }
           ${
@@ -540,6 +561,11 @@
           <button type="button" id="detail-hide-btn" class="btn-secondary-detail btn-report-hide">إبلاغ / إخفاء هذا المكان</button>
           <a class="btn-secondary-detail" href="../outing.html">العودة للنتائج</a>
         </div>
+        ${
+          websiteUrl
+            ? `<p class="gps-photos-status" style="margin-top:-6px">روابط المواقع مسجّلة من متطوعي OpenStreetMap وقد يتوقف بعضها مع الوقت — لو الرابط متعطل استخدم زر «بحث جوجل» بجانب اسم المكان.</p>`
+            : ""
+        }
       </div>
     `;
 

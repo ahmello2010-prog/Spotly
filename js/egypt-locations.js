@@ -2,7 +2,7 @@
 (() => {
   const AREAS_CACHE_KEY = "wtp_eg_areas_cache_v1";
   const AREAS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 أيام
-  const OVERPASS_TIMEOUT_MS = 18000;
+  const OVERPASS_TIMEOUT_MS = 40000;
   const OVERPASS_MIRRORS = [
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
     "https://overpass.private.coffee/api/interpreter",
@@ -635,7 +635,7 @@
 
     const [s, w, n, e] = gov.bbox;
     const query = [
-      `[out:json][timeout:18][bbox:${s},${w},${n},${e}];`,
+      `[out:json][timeout:35][bbox:${s},${w},${n},${e}];`,
       'node["place"~"^(city|town|suburb|quarter|neighbourhood|district)$"];',
       "out 220;",
     ].join("\n");

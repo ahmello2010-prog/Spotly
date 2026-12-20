@@ -1,12 +1,12 @@
 /* ===== WHAT'S THE PLAN? — Live OpenStreetMap / Overpass Discovery Service ===== */
 (() => {
-  const CACHE_KEY = "wtp_osm_cache_v5";
+  const CACHE_KEY = "wtp_osm_cache_v6";
   const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
   const SESSION_GPS_KEY = "wtp_real_gps_session";
   const CACHE_TTL_MS = 25 * 60 * 1000; // 25 دقيقة لتقليل الطلبات وتحسين السرعة
-  const MIRROR_TIMEOUT_MS = 25000;
+  const MIRROR_TIMEOUT_MS = 65000; // 65 ثانية لكل خادم لإتاحة وقت كافٍ في المناطق المزدحمة
 
   // مرايا Overpass API المجانية بالترتيب (أول مرآة بتدعم CORS وسريعة في الاختبار)
   const OVERPASS_MIRRORS = [
@@ -81,7 +81,7 @@
     const around = `(around:${r},${lat.toFixed(6)},${lng.toFixed(6)})`;
     // دمج الفلاتر بـ regex مع رفع الحد إلى 1200 حتى لا تسقط المولات والكافيهات القريبة في المناطق المزدحمة
     return [
-      "[out:json][timeout:30];",
+      "[out:json][timeout:60];",
       "(",
       `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|concert_hall|music_venue|food_court|ice_cream|marketplace)$"]${around};`,
       `  nwr["leisure"~"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium|water_park|playground)$"]${around};`,
@@ -147,10 +147,28 @@
       ]
         .filter(Boolean)
         .join(" ");
-      // استبعاد قاعات الأفراح إذا كانت موسومة بالخطأ ضمن القاعات/المراكز
-      if (/(أفراح|افراح|wedding|banquet)/i.test(text) && amenity !== "theatre") {
+
+      const NON_THEATER_RE =
+        /(أفراح|افراح|wedding|banquet|photo\s*club|photoclub|photography|فوتو|تصوير|كاميرا|gallery|جاليري|جالري|معرض|مجمع\s*الفنون|رسم|نحت|خزف|فخار|ورشة|ورشه|workshop|studio|استوديو|ستوديو|academy|أكاديمية|اكاديمية|معهد|مدرسة|مدرسه|school|atelier|أتيليه|اتيليه|cowork|كووركنج)/i;
+      const EXPLICIT_STAGE_RE =
+        /(ساقية|صاوي|sawy|مسرح|أوبرا|اوبرا|عرائس|دمى|دميه|دمية|ماريونيت|أراجوز|اراجوز|ستاند\s*أب|ستاند\s*اب|ستانداب|كوميد|قصر\s*ثقافة|قصر\s*الثقافة|theatre|theater|opera|puppet|marionette|comedy|stand[\s-]?up|stage|auditorium|room\s*art\s*space)/i;
+
+      // استبعاد نوادي التصوير والجاليريهات والورش والمعاهد وقاعات الأفراح من قسم المسارح
+      if (amenity !== "theatre" && building !== "theatre") {
+        if (NON_THEATER_RE.test(text)) return null;
+        if (
+          (amenity === "arts_centre" || amenity === "music_venue") &&
+          !EXPLICIT_STAGE_RE.test(text)
+        ) {
+          return null;
+        }
+        if (amenity === "concert_hall" && NON_THEATER_RE.test(text)) {
+          return null;
+        }
+      } else if (NON_THEATER_RE.test(text) && !EXPLICIT_STAGE_RE.test(text)) {
         return null;
       }
+
       if (/(أوبرا|اوبرا|\bopera\b)/i.test(text)) {
         return { category: "theater", subcategory: "دار أوبرا" };
       }
@@ -164,7 +182,7 @@
         return { category: "theater", subcategory: "مسرح عروض وحفلات" };
       }
       if (amenity === "arts_centre") {
-        return { category: "theater", subcategory: "مركز ثقافي / فنون" };
+        return { category: "theater", subcategory: "مركز ثقافي وعروض" };
       }
       return { category: "theater", subcategory: "مسرح تمثيل وعروض" };
     }
@@ -418,6 +436,39 @@
     };
   }
 
+  function normalizeWebsiteUrl(raw) {
+    const cleaned = cleanText(raw);
+    if (!cleaned) return null;
+    if (/\s/.test(cleaned) || cleaned.includes("@") || /^(none|null|n\/a|no|-)+$/i.test(cleaned)) {
+      return null;
+    }
+    const candidate = /^https?:\/\//i.test(cleaned) ? cleaned : `https://${cleaned.replace(/^\/+/, "")}`;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+      if (!parsed.hostname || !parsed.hostname.includes(".") || parsed.hostname === "localhost") {
+        return null;
+      }
+      return parsed.href;
+    } catch {
+      return null;
+    }
+  }
+
+  function pickValidWebsite(tags) {
+    const candidates = [
+      tags.website,
+      tags["contact:website"],
+      tags["contact:facebook"],
+      tags["contact:instagram"],
+    ];
+    for (const c of candidates) {
+      const url = normalizeWebsiteUrl(c);
+      if (url) return url;
+    }
+    return null;
+  }
+
   function normalizeElement(el, userLocation) {
     const tags = el.tags || {};
     const name = pickName(tags);
@@ -452,11 +503,7 @@
         cleanText(tags.phone) ||
         cleanText(tags["contact:phone"]) ||
         cleanText(tags.mobile),
-      website:
-        cleanText(tags.website) ||
-        cleanText(tags["contact:website"]) ||
-        cleanText(tags["contact:facebook"]) ||
-        cleanText(tags["contact:instagram"]),
+      website: pickValidWebsite(tags),
       access_private: tags.access === "private",
       distance_km: typeof distanceKm === "number" ? Number(distanceKm.toFixed(2)) : null,
       image: `img/categories/${cls.category}.svg`,
@@ -637,7 +684,7 @@
     const match = /^(node|way|relation)\/(\d+)$/.exec(String(osmId || ""));
     if (!match) return null;
     const [, type, num] = match;
-    const query = `[out:json][timeout:15];${type}(${num});out center tags;`;
+    const query = `[out:json][timeout:35];${type}(${num});out center tags;`;
     const payload = await postOverpass(query);
     const el = payload.elements?.[0];
     if (!el) return null;
