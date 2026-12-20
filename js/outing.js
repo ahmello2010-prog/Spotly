@@ -233,18 +233,32 @@
   function renderGovList() {
     if (!els.govList || !egLoc) return;
     const q = normalizeAr(els.govSearch?.value || "");
-    const matches = egLoc.GOVERNORATES.filter((g) => !q || normalizeAr(g.name).includes(q));
-    if (!matches.length) {
-      els.govList.innerHTML = `<li class="picker-empty">مفيش محافظة مطابقة لبحثك</li>`;
+    const entries = egLoc.GOVERNORATES.map((gov) => {
+      const govMatch = !q || normalizeAr(gov.name).includes(q);
+      const matchedArea = q && !govMatch
+        ? gov.areas.find((a) => normalizeAr(a.name).includes(q))
+        : null;
+      return { gov, govMatch, matchedArea };
+    }).filter((item) => item.govMatch || Boolean(item.matchedArea));
+
+    if (!entries.length) {
+      els.govList.innerHTML = `<li class="picker-empty">مفيش محافظة أو مدينة مطابقة لبحثك</li>`;
       return;
     }
-    els.govList.innerHTML = matches
-      .map((gov) => {
+    els.govList.innerHTML = entries
+      .map(({ gov, matchedArea }) => {
         const selected = gov.id === state.selectedGovId ? "is-selected" : "";
+        const hint = matchedArea
+          ? ` (${matchedArea.name})`
+          : gov.id === "red-sea"
+            ? " (الغردقة، الجونة…)"
+            : gov.id === "south-sinai"
+              ? " (شرم الشيخ، دهب…)"
+              : "";
         return `
           <li class="picker-list__item" role="option" aria-selected="${gov.id === state.selectedGovId}">
             <button type="button" class="picker-item-btn ${selected}" data-gov-id="${escapeHtml(gov.id)}">
-              <span>${escapeHtml(gov.name)}</span>
+              <span>${escapeHtml(gov.name)}${hint ? `<small style="display:block;font-size:0.72rem;font-weight:700;opacity:0.72">${escapeHtml(hint.trim())}</small>` : ""}</span>
               <span class="picker-item-meta">${gov.areas.length}+</span>
             </button>
           </li>

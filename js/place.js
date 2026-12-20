@@ -56,13 +56,39 @@
 
     const map = window.L.map(mapEl, { scrollWheelZoom: false }).setView(
       [place.lat, place.lng],
-      15,
+      16,
     );
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const streetLayer = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
     }).addTo(map);
+    const satelliteLayer = window.L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19,
+        attribution: "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics",
+      },
+    );
+
+    const toggleBtns = [...document.querySelectorAll("[data-map-mode]")];
+    toggleBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-map-mode");
+        toggleBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        if (mode === "satellite") {
+          if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
+          if (!map.hasLayer(satelliteLayer)) satelliteLayer.addTo(map);
+        } else {
+          if (map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
+          if (!map.hasLayer(streetLayer)) streetLayer.addTo(map);
+        }
+      });
+    });
 
     const bounds = [[place.lat, place.lng]];
     const placeIcon = window.L.divIcon({
@@ -101,6 +127,260 @@
       bounds.push([userLocation.lat, userLocation.lng]);
       map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
     }
+  }
+
+  /* ---------- Free GPS-based photos (OSM / Wikidata / Wikimedia Commons) ---------- */
+  const PHOTO_MIME_RE = /^image\/(jpeg|png|webp)$/i;
+  const COMMONS_API = "https://commons.wikimedia.org/w/api.php";
+
+  function cleanPhotoTitle(raw) {
+    return String(raw || "")
+      .replace(/^File:/i, "")
+      .replace(/\.(jpe?g|png|webp)$/i, "")
+      .replace(/_/g, " ")
+      .trim();
+  }
+
+  function mapCommonsPage(page, place, sourceLabel) {
+    const ii = page?.imageinfo?.[0];
+    if (!ii || !PHOTO_MIME_RE.test(ii.mime || "")) return null;
+    const thumb = safeUrl(ii.thumburl || ii.url);
+    const full = safeUrl(ii.url || ii.thumburl);
+    const pageUrl = safeUrl(ii.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title || "")}`);
+    if (!thumb || !full) return null;
+    const coord = page.coordinates?.[0];
+    const distKm =
+      coord && typeof coord.lat === "number" && typeof coord.lon === "number"
+        ? api.haversineKm(place, { lat: coord.lat, lng: coord.lon })
+        : null;
+    const license = ii.extmetadata?.LicenseShortName?.value || null;
+    return {
+      thumb,
+      full,
+      pageUrl,
+      title: cleanPhotoTitle(page.title),
+      distKm: typeof distKm === "number" ? distKm : null,
+      sourceLabel,
+      license,
+    };
+  }
+
+  async function fetchJsonWithTimeout(url, timeoutMs = 10000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { signal: controller.signal });
+      if (!res.ok) return null;
+      return await res.json();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function fetchCommonsByTitles(fileTitles, place, sourceLabel) {
+    if (!fileTitles.length) return [];
+    const params = new URLSearchParams({
+      action: "query",
+      titles: fileTitles.slice(0, 6).join("|"),
+      prop: "imageinfo|coordinates",
+      iiprop: "url|mime|extmetadata",
+      iiurlwidth: "640",
+      format: "json",
+      origin: "*",
+    });
+    const data = await fetchJsonWithTimeout(`${COMMONS_API}?${params.toString()}`);
+    const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+    return pages.map((p) => mapCommonsPage(p, place, sourceLabel)).filter(Boolean);
+  }
+
+  async function fetchCommonsByCategory(category, place) {
+    const catTitle = /^Category:/i.test(category) ? category : `Category:${category}`;
+    const params = new URLSearchParams({
+      action: "query",
+      generator: "categorymembers",
+      gcmtitle: catTitle,
+      gcmtype: "file",
+      gcmlimit: "6",
+      prop: "imageinfo|coordinates",
+      iiprop: "url|mime|extmetadata",
+      iiurlwidth: "640",
+      format: "json",
+      origin: "*",
+    });
+    const data = await fetchJsonWithTimeout(`${COMMONS_API}?${params.toString()}`);
+    const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+    return pages.map((p) => mapCommonsPage(p, place, "صور المكان على Wikimedia Commons")).filter(Boolean);
+  }
+
+  async function fetchWikidataImage(wikidataId, place) {
+    if (!/^Q\d+$/i.test(String(wikidataId || "").trim())) return [];
+    const id = String(wikidataId).trim().toUpperCase();
+    const data = await fetchJsonWithTimeout(
+      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(id)}&props=claims&format=json&origin=*`,
+    );
+    const claims = data?.entities?.[id]?.claims?.P18 || [];
+    const titles = claims
+      .map((c) => c?.mainsnak?.datavalue?.value)
+      .filter((v) => typeof v === "string" && v.trim())
+      .map((name) => `File:${name}`);
+    if (!titles.length) return [];
+    return fetchCommonsByTitles(titles, place, "صورة مرجعية من Wikidata");
+  }
+
+  async function fetchCommonsGeosearch(place, radiusMeters) {
+    const params = new URLSearchParams({
+      action: "query",
+      generator: "geosearch",
+      ggscoord: `${place.lat}|${place.lng}`,
+      ggsradius: String(radiusMeters),
+      ggsnamespace: "6",
+      ggslimit: "10",
+      prop: "imageinfo|coordinates",
+      iiprop: "url|mime|extmetadata",
+      iiurlwidth: "640",
+      format: "json",
+      origin: "*",
+    });
+    const data = await fetchJsonWithTimeout(`${COMMONS_API}?${params.toString()}`);
+    const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
+    return pages
+      .map((p) => mapCommonsPage(p, place, "صورة موثّقة بالـGPS"))
+      .filter(Boolean)
+      .sort((a, b) => (a.distKm ?? 99) - (b.distKm ?? 99));
+  }
+
+  async function loadPlacePhotos(place) {
+    const results = [];
+    const seen = new Set();
+    const pushUnique = (items) => {
+      for (const item of items) {
+        if (!item || seen.has(item.full)) continue;
+        seen.add(item.full);
+        results.push(item);
+      }
+    };
+
+    // 1) صورة مباشرة من OpenStreetMap إن وجدت
+    const directUrl = safeUrl(place.osm_image);
+    if (directUrl) {
+      pushUnique([
+        {
+          thumb: directUrl,
+          full: directUrl,
+          pageUrl: safeUrl(place.osm_url),
+          title: place.name,
+          distKm: 0,
+          sourceLabel: "صورة مسجّلة على OpenStreetMap",
+          license: null,
+        },
+      ]);
+    }
+
+    // 2) وسم Wikimedia Commons أو Wikidata المربوط بالمكان نفسه
+    const tasks = [];
+    if (place.wikimedia_commons) {
+      if (/^Category:/i.test(place.wikimedia_commons)) {
+        tasks.push(fetchCommonsByCategory(place.wikimedia_commons, place));
+      } else if (/^File:/i.test(place.wikimedia_commons)) {
+        tasks.push(fetchCommonsByTitles([place.wikimedia_commons], place, "صورة المكان على Wikimedia Commons"));
+      }
+    }
+    if (place.wikidata) {
+      tasks.push(fetchWikidataImage(place.wikidata, place));
+    }
+
+    if (tasks.length) {
+      const settled = await Promise.all(tasks);
+      settled.forEach(pushUnique);
+    }
+
+    // 3) صور قريبة مباشرة من إحداثيات GPS على Wikimedia Commons (نبدأ بـ 350 م ثم نوسع إلى 1000 م)
+    if (typeof place.lat === "number" && typeof place.lng === "number" && results.length < 6) {
+      const near = await fetchCommonsGeosearch(place, 350);
+      pushUnique(near);
+      if (results.length === 0) {
+        const wider = await fetchCommonsGeosearch(place, 1000);
+        pushUnique(wider);
+      }
+    }
+
+    return results.slice(0, 6);
+  }
+
+  function openPhotoLightbox(photo) {
+    const existing = document.getElementById("gps-photo-lightbox");
+    if (existing) existing.remove();
+    const overlay = document.createElement("div");
+    overlay.id = "gps-photo-lightbox";
+    overlay.className = "gps-lightbox";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.innerHTML = `
+      <div class="gps-lightbox__card">
+        <button type="button" class="gps-lightbox__close" aria-label="إغلاق الصورة">×</button>
+        <img class="gps-lightbox__img" src="${escapeHtml(photo.full)}" alt="${escapeHtml(photo.title)}">
+        <div class="gps-lightbox__meta">
+          <strong>${escapeHtml(photo.title)}</strong>
+          <span>${escapeHtml(photo.sourceLabel)}${typeof photo.distKm === "number" && photo.distKm > 0 ? ` · على بُعد ${escapeHtml(api.formatDistance(photo.distKm))}` : ""}${photo.license ? ` · ${escapeHtml(photo.license)}` : ""}</span>
+          ${photo.pageUrl ? `<a href="${escapeHtml(photo.pageUrl)}" target="_blank" rel="noopener noreferrer">فتح المصدر الأصلي</a>` : ""}
+        </div>
+      </div>
+    `;
+    const close = () => overlay.remove();
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay || e.target.closest(".gps-lightbox__close")) close();
+    });
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        close();
+        document.removeEventListener("keydown", onKey);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.appendChild(overlay);
+  }
+
+  async function renderGpsPhotos(place) {
+    const gridEl = document.getElementById("gps-photos-grid");
+    const statusEl = document.getElementById("gps-photos-status");
+    if (!gridEl || !statusEl) return;
+
+    const photos = await loadPlacePhotos(place);
+    if (!photos.length) {
+      statusEl.textContent =
+        "لا توجد صور حرة موثّقة بالـGPS على Wikimedia Commons قريبة من هذه النقطة حاليًا — يمكنك التبديل إلى وضع «قمر صناعي» على الخريطة بالأسفل أو فتح Google Street View للتأكد من شكل المكان.";
+      gridEl.hidden = true;
+      return;
+    }
+
+    const hasNearbyOnly = photos.every((p) => typeof p.distKm === "number" && p.distKm > 0.05);
+    statusEl.textContent = hasNearbyOnly
+      ? `تم العثور على ${photos.length} صور موثّقة قريبة من إحداثيات المكان (اضغط على أي صورة للتكبير):`
+      : `تم العثور على ${photos.length} صور حقيقية للمكان أو محيطه المباشر (اضغط للتكبير):`;
+
+    gridEl.innerHTML = photos
+      .map(
+        (photo, idx) => `
+          <button type="button" class="gps-photo-card" data-photo-idx="${idx}">
+            <img src="${escapeHtml(photo.thumb)}" alt="${escapeHtml(photo.title)}" loading="lazy">
+            <span class="gps-photo-card__caption">
+              <strong>${escapeHtml(photo.title || "صورة موثّقة")}</strong>
+              <span>${typeof photo.distKm === "number" ? (photo.distKm < 0.03 ? "نفس موقع المكان" : `على بُعد ${escapeHtml(api.formatDistance(photo.distKm))}`) : escapeHtml(photo.sourceLabel)}</span>
+            </span>
+          </button>
+        `,
+      )
+      .join("");
+    gridEl.hidden = false;
+
+    gridEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-photo-idx]");
+      if (!btn) return;
+      const photo = photos[Number(btn.getAttribute("data-photo-idx"))];
+      if (photo) openPhotoLightbox(photo);
+    });
   }
 
   function renderPlace(place) {
@@ -199,8 +479,27 @@
 
         <dl class="detail-list">${rows.join("")}</dl>
 
+        <div class="gps-photos-section" id="gps-photos-section">
+          <div class="gps-photos-head">
+            <h2 class="detail-map-title">صور قريبة من المكان (حسب GPS)</h2>
+            ${
+              typeof place.lat === "number" && typeof place.lng === "number"
+                ? `<a class="streetview-link" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${encodeURIComponent(`${place.lat},${place.lng}`)}" target="_blank" rel="noopener noreferrer">فتح Google Street View</a>`
+                : ""
+            }
+          </div>
+          <p class="gps-photos-status" id="gps-photos-status">جاري البحث عن صور حقيقية قريبة من إحداثيات المكان…</p>
+          <div class="gps-photos-grid" id="gps-photos-grid" hidden></div>
+        </div>
+
         <div class="detail-map-section">
-          <h2 class="detail-map-title">المكان على الخريطة (OpenStreetMap)</h2>
+          <div class="detail-map-head">
+            <h2 class="detail-map-title">المكان على الخريطة</h2>
+            <div class="detail-map-toggle" role="group" aria-label="وضع عرض الخريطة">
+              <button type="button" class="map-mode-btn is-active" data-map-mode="street" aria-pressed="true">شوارع</button>
+              <button type="button" class="map-mode-btn" data-map-mode="satellite" aria-pressed="false">قمر صناعي</button>
+            </div>
+          </div>
           <div id="detail-map" class="detail-map"></div>
         </div>
 
@@ -250,6 +549,7 @@
     });
 
     initDetailMap(place, gpsLocation, meta.color);
+    renderGpsPhotos(place);
   }
 
   async function init() {
