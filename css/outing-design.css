@@ -358,6 +358,25 @@
   }
 }
 
+.outing-body .picker-toggle-btn,
+.outing-body .picker-search,
+.outing-body .picker-item-btn {
+  border-color: var(--line);
+  border-radius: 10px;
+}
+
+.outing-body .location-picker-panel {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.outing-body .picker-item-btn:hover {
+  transform: none;
+  border-color: #9dbbc4;
+  background: #f2f9fb;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .outing-body .place-card {
     transition: none;
