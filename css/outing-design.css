@@ -396,6 +396,11 @@
   background: #fff;
 }
 
+/* Keep the cascading picker closed until JavaScript opens a step. */
+.outing-body .location-panel [hidden] {
+  display: none !important;
+}
+
 .outing-body .picker-item-btn:hover {
   transform: none;
   border-color: #9dbbc4;

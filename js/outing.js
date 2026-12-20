@@ -27,6 +27,7 @@
     generatedPlans: [],
     lastFetchMeta: null,
   };
+  let confirmedManualSelection = null;
 
   const els = {
     summary: document.getElementById("places-summary"),
@@ -192,6 +193,14 @@
   }
 
   function closeAllPickers() {
+    if (!state.selectedAreaId && confirmedManualSelection) {
+      state.areaFetchToken++;
+      state.selectedGovId = confirmedManualSelection.govId;
+      state.selectedAreaId = confirmedManualSelection.areaId;
+      state.currentGovAreas = confirmedManualSelection.areas;
+      if (els.areasLoadingNote) els.areasLoadingNote.hidden = true;
+      syncPickerButtons();
+    }
     if (els.pickerPanel) els.pickerPanel.hidden = true;
     if (els.stepGov) els.stepGov.hidden = true;
     if (els.stepArea) els.stepArea.hidden = true;
@@ -274,6 +283,12 @@
     const gov = egLoc.getGovernorateById(govId);
     if (!gov) return;
 
+    if (state.selectedGovId === gov.id) {
+      openAreaDropdown();
+      els.areaSearch?.focus();
+      return;
+    }
+
     state.selectedGovId = gov.id;
     state.selectedAreaId = null;
     state.currentGovAreas = [...gov.areas];
@@ -281,6 +296,7 @@
     if (els.areaSearch) els.areaSearch.value = "";
     syncPickerButtons();
     openAreaDropdown();
+    els.areaSearch?.focus();
 
     // جلب أكبر عدد ممكن من المناطق الحقيقية داخل المحافظة لحظيًا من OpenStreetMap مع الكاش
     const token = ++state.areaFetchToken;
@@ -298,6 +314,9 @@
   }
 
   function clearManualSelection() {
+    confirmedManualSelection = null;
+    state.areaFetchToken++;
+    if (els.areasLoadingNote) els.areasLoadingNote.hidden = true;
     state.selectedGovId = null;
     state.selectedAreaId = null;
     state.currentGovAreas = [];
@@ -681,6 +700,8 @@
         if (api.saveSessionGpsLocation) api.saveSessionGpsLocation(gps);
 
         if (switchToGps || !state.userLocation?.isManual) {
+          confirmedManualSelection = null;
+          state.areaFetchToken++;
           state.selectedGovId = null;
           state.selectedAreaId = null;
           state.currentGovAreas = [];
@@ -810,7 +831,10 @@
     els.govPickerToggle.addEventListener("click", () => {
       const isOpen = els.govPickerToggle.getAttribute("aria-expanded") === "true";
       if (isOpen) closeAllPickers();
-      else openGovDropdown();
+      else {
+        openGovDropdown();
+        els.govSearch?.focus();
+      }
     });
   }
 
@@ -818,7 +842,10 @@
     els.areaPickerToggle.addEventListener("click", () => {
       const isOpen = els.areaPickerToggle.getAttribute("aria-expanded") === "true";
       if (isOpen) closeAllPickers();
-      else openAreaDropdown();
+      else {
+        openAreaDropdown();
+        els.areaSearch?.focus();
+      }
     });
   }
 
@@ -855,12 +882,33 @@
       const gov = egLoc?.getGovernorateById(state.selectedGovId);
       if (!area || !gov) return;
       state.selectedAreaId = area.id;
+      confirmedManualSelection = {
+        govId: state.selectedGovId,
+        areaId: area.id,
+        areas: state.currentGovAreas,
+      };
       const fullLabel = `${area.name}، ${gov.name}`;
       syncPickerButtons();
       closeAllPickers(); // تنغلق كل القوائم محتفظة باختيار المستخدم
       applyLocation(area.lat, area.lng, fullLabel, true);
+      els.areaPickerToggle?.focus();
     });
   }
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !els.pickerPanel || els.pickerPanel.hidden) return;
+    const activeToggle = els.areaPickerToggle?.getAttribute("aria-expanded") === "true"
+      ? els.areaPickerToggle
+      : els.govPickerToggle;
+    closeAllPickers();
+    activeToggle?.focus();
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!els.pickerPanel || els.pickerPanel.hidden) return;
+    if (els.pickerPanel.contains(event.target) || els.manualWrap.contains(event.target)) return;
+    closeAllPickers();
+  });
 
   els.radiusBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
