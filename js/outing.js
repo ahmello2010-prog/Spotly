@@ -363,25 +363,25 @@
 
     return `
       <article class="place-card" data-place-card="${escapeHtml(place.id)}">
-        <div class="place-card__media">
-          <img src="${escapeHtml(place.image)}" alt="${escapeHtml(place.name)}" loading="lazy">
-          <div class="place-card__overlay">
-            <span class="cat-badge">${escapeHtml(place.subcategory || getCategoryLabel(place.category))}</span>
-            <div class="overlay-right">
-              <span class="distance-badge">${escapeHtml(distText)}</span>
-              <button
+        <div class="place-card__header">
+          <div class="place-card__media">
+            <img src="${escapeHtml(place.image)}" alt="" loading="lazy">
+          </div>
+          <div class="place-card__heading">
+            <span class="place-card__category">${escapeHtml(place.subcategory || getCategoryLabel(place.category))}</span>
+            <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
+            <span class="place-card__distance">${escapeHtml(distText)}</span>
+          </div>
+          <button
                 type="button"
                 class="fav-btn ${isFav ? "is-saved" : ""}"
                 data-fav-id="${escapeHtml(place.id)}"
                 aria-label="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}"
                 aria-pressed="${isFav}"
-              >♥</button>
-            </div>
-          </div>
+          >♥</button>
         </div>
 
         <div class="place-card__body">
-          <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
           ${place.name_en ? `<p class="place-card__alt-name" dir="ltr">${escapeHtml(place.name_en)}</p>` : ""}
           ${verifyBadgeHtml}
 

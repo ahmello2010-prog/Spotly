@@ -1,257 +1,330 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>اكتشف أماكن قريبة منك — WHAT'S THE PLAN?</title>
-<meta name="description" content="اكتشف مطاعم وكافيهات وحدائق وسينمات وأماكن ترفيهية حقيقية قريبة من موقعك الجغرافي مجانًا عبر OpenStreetMap وOverpass API.">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>اكتشف أماكن قريبة منك — WHAT'S THE PLAN?</title>
+    <meta
+      name="description"
+      content="اكتشف مطاعم وكافيهات وحدائق وسينمات وأماكن ترفيهية حقيقية قريبة من موقعك الجغرافي مجانًا عبر OpenStreetMap وOverpass API." />
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/outing.css">
-</head>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/outing.css" />
+    <link rel="stylesheet" href="css/outing-design.css" />
+  </head>
 
-<body class="outing-body">
-
-<header class="site-header">
-  <div class="site-header__inner">
-    <a class="brand" href="index.html" aria-label="العودة للرئيسية">
-      <span class="brand__dot" aria-hidden="true"></span>
-      <span class="brand__text">WHAT'S THE PLAN?</span>
-    </a>
-    <div class="header-actions">
-      <a class="nav-pill" href="#planner-section">خطّط خروجاتك</a>
-      <a class="back-link" href="index.html">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M5 12h14M13 6l6 6-6 6"/>
-        </svg>
-        <span>الرئيسية</span>
-      </a>
-    </div>
-  </div>
-</header>
-
-<main class="outings-page">
-  <section class="outings-hero">
-    <div class="outings-container">
-      <div class="outings-hero__top">
-        <div>
-          <h1 class="outings-title">
-            أماكن <span class="outings-title__hl">قريبة منك
-              <svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M4 13 C 55 3, 130 5, 196 8" fill="none" stroke="#ffc21a" stroke-width="7" stroke-linecap="round"/>
-              </svg>
-            </span>
-          </h1>
-          <p class="outings-subtitle" id="places-summary">اسمح بالوصول لموقعك أو اختار منطقتك يدويًا لاكتشاف الأماكن الحقيقية حواليك.</p>
-        </div>
-
-        <div class="hero-quick-btns">
-          <button class="fav-filter-btn" id="fav-filter-btn" type="button" aria-pressed="false">
-            <span aria-hidden="true">♥</span>
-            <span>المفضلة (<span id="fav-count">0</span>)</span>
-          </button>
-          <button class="refresh-btn" id="locate-btn" type="button">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+  <body class="outing-body">
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" aria-label="العودة للرئيسية">
+          <span class="brand__dot" aria-hidden="true"></span>
+          <span class="brand__text">WHAT'S THE PLAN?</span>
+        </a>
+        <div class="header-actions">
+          <a class="nav-pill" href="#planner-section">خطّط خروجاتك</a>
+          <a class="back-link" href="index.html">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
-            <span>اكتشف أماكن قريبة مني</span>
-          </button>
+            <span>الرئيسية</span>
+          </a>
         </div>
       </div>
+    </header>
 
-      <!-- Location permission explanation & manual area fallback -->
-      <div class="location-panel" id="location-panel" role="region" aria-label="إعداد الموقع الجغرافي">
-        <div class="location-panel__info">
-          <p class="location-panel__status" id="location-status">
-            السماح بموقعك الجغرافي بيخلينا نعرضلك أقرب الأماكن الحقيقية حواليك ونرتّبها من الأقرب للأبعد. موقعك بيتعالج داخل متصفحك فقط ولا يُحفظ على أي سيرفر.
-          </p>
-        </div>
+    <main class="outings-page">
+      <section class="outings-hero">
+        <div class="outings-container">
+          <div class="outings-hero__top">
+            <div>
+              <h1 class="outings-title">
+                أماكن
+                <span class="outings-title__hl"
+                  >قريبة منك
+                  <svg viewBox="0 0 200 18" preserveAspectRatio="none" aria-hidden="true">
+                    <path
+                      d="M4 13 C 55 3, 130 5, 196 8"
+                      fill="none"
+                      stroke="#ffc21a"
+                      stroke-width="7"
+                      stroke-linecap="round" />
+                  </svg>
+                </span>
+              </h1>
+              <p class="outings-subtitle" id="places-summary">
+                اسمح بالوصول لموقعك أو اختار منطقتك يدويًا لاكتشاف الأماكن الحقيقية حواليك.
+              </p>
+            </div>
 
-        <div class="location-panel__controls">
-          <div class="radius-group" role="group" aria-label="نطاق البحث">
-            <span class="radius-label">نطاق البحث:</span>
-            <button type="button" class="radius-btn is-active" data-radius="5">5 كم</button>
-            <button type="button" class="radius-btn" data-radius="10">10 كم</button>
-            <button type="button" class="radius-btn" data-radius="20">20 كم</button>
+            <div class="hero-quick-btns">
+              <button class="fav-filter-btn" id="fav-filter-btn" type="button" aria-pressed="false">
+                <span aria-hidden="true">♥</span>
+                <span>المفضلة (<span id="fav-count">0</span>)</span>
+              </button>
+              <button class="refresh-btn" id="locate-btn" type="button">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+                </svg>
+                <span>اكتشف أماكن قريبة مني</span>
+              </button>
+            </div>
           </div>
 
-          <div class="manual-area-wrap" id="manual-area-wrap">
-            <label for="manual-area-select">أو اختار المدينة/المنطقة يدويًا:</label>
-            <select id="manual-area-select" class="filter-select">
-              <option value="">اختر منطقة…</option>
-            </select>
+          <!-- Location permission explanation & manual area fallback -->
+          <div class="location-panel" id="location-panel" role="region" aria-label="إعداد الموقع الجغرافي">
+            <div class="location-panel__info">
+              <p class="location-panel__status" id="location-status">
+                السماح بموقعك الجغرافي بيخلينا نعرضلك أقرب الأماكن الحقيقية حواليك ونرتّبها من الأقرب للأبعد. موقعك
+                بيتعالج داخل متصفحك فقط ولا يُحفظ على أي سيرفر.
+              </p>
+            </div>
+
+            <div class="location-panel__controls">
+              <div class="radius-group" role="group" aria-label="نطاق البحث">
+                <span class="radius-label">نطاق البحث:</span>
+                <button type="button" class="radius-btn is-active" data-radius="5">5 كم</button>
+                <button type="button" class="radius-btn" data-radius="10">10 كم</button>
+                <button type="button" class="radius-btn" data-radius="20">20 كم</button>
+              </div>
+
+              <div class="manual-area-wrap" id="manual-area-wrap">
+                <label for="manual-area-select">أو اختار المدينة/المنطقة يدويًا:</label>
+                <select id="manual-area-select" class="filter-select">
+                  <option value="">اختر منطقة…</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls" style="margin-top: 16px">
+            <div class="controls-row controls-row--live">
+              <div class="search-box">
+                <svg
+                  class="search-box__icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="search-box__input"
+                  placeholder="دوّر باسم المكان أو النوع أو العنوان…"
+                  autocomplete="off" />
+              </div>
+
+              <button
+                class="refresh-btn refresh-btn--ghost"
+                id="refresh-btn"
+                type="button"
+                title="إعادة جلب الأماكن من OpenStreetMap">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+                <span>تحديث مباشر</span>
+              </button>
+            </div>
+
+            <div class="filter-bar" id="filter-bar" role="tablist" aria-label="تصفية حسب التصنيف"></div>
+          </div>
+
+          <div class="controls-meta">
+            <div class="controls-meta__right">
+              <p class="results-count" id="results-count"></p>
+              <p class="cache-note" id="cache-note" hidden></p>
+            </div>
+            <div class="controls-meta__actions">
+              <label
+                class="toggle-verify"
+                title="يُخفي العلامات الناقصة أو غير المؤكدة مثل العلامات التي لا تحتوي سوى على اسم بدون عنوان أو مواعيد أو مرجع">
+                <input type="checkbox" id="verified-only-toggle" checked />
+                <span>الموثّقة فقط (إخفاء غير المؤكدة)</span>
+              </label>
+              <button class="text-reset-btn" id="restore-hidden-btn" type="button" hidden>استعادة المخفية</button>
+              <button class="text-reset-btn" id="clear-all-btn" type="button" hidden>مسح البحث والتصنيف</button>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="controls" style="margin-top:16px">
-        <div class="controls-row controls-row--live">
-          <div class="search-box">
-            <svg class="search-box__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"/>
-              <path d="m20 20-3.5-3.5"/>
+      <!-- Places Grid -->
+      <section class="outings-container outings-content" aria-live="polite">
+        <div class="results-heading">
+          <p class="results-heading__eyebrow">دليل الخروجات</p>
+          <h2 class="section-title">الأماكن القريبة</h2>
+        </div>
+        <div class="state-box" id="idle-state">
+          <div class="idle-compass" aria-hidden="true">
+            <svg
+              viewBox="0 0 48 48"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="24" cy="24" r="18" />
+              <path d="m31 17-5 10-9 4 5-10 9-4Z" fill="#19c8e6" />
+              <path d="M24 6v4M24 38v4M6 24h4M38 24h4" />
             </svg>
-            <input
-              type="search"
-              id="search-input"
-              class="search-box__input"
-              placeholder="دوّر باسم المكان أو النوع أو العنوان…"
-              autocomplete="off"
-            >
+          </div>
+          <div class="idle-copy">
+            <h2>جاهزين نكتشف الأماكن حواليك؟</h2>
+            <p>حدد موقعك أو اختار منطقتك من القائمة بالأعلى عشان نعرضلك الأماكن القريبة.</p>
+          </div>
+          <button class="retry-btn" id="idle-locate-btn" type="button">اكتشف أماكن قريبة مني</button>
+        </div>
+
+        <div class="state-box" id="loading-state" hidden>
+          <div class="spinner" aria-hidden="true"></div>
+          <p id="loading-text">بنحدد موقعك ونبحث عن الأماكن القريبة…</p>
+        </div>
+
+        <div class="state-box state-box--error" id="error-state" hidden>
+          <h2>حصلت مشكلة في جلب الأماكن</h2>
+          <p id="error-message"></p>
+          <button class="retry-btn" id="retry-btn" type="button">حاول تاني</button>
+        </div>
+
+        <div class="state-box" id="empty-state" hidden>
+          <h2>ملقيناش أماكن مطابقة</h2>
+          <p>جرب توسّع نطاق البحث إلى 10 أو 20 كم، أو غيّر كلمة البحث/التصنيف.</p>
+          <button class="retry-btn" id="reset-filters-btn" type="button">عرض كل النتائج</button>
+        </div>
+
+        <div class="places-grid" id="places-grid"></div>
+      </section>
+
+      <!-- Interactive Leaflet + OpenStreetMap section -->
+      <section class="outings-container map-section" aria-label="خريطة أماكن الخروج">
+        <div class="section-head">
+          <h2 class="section-title">الخريطة التفاعلية</h2>
+          <p class="section-note" id="map-count">حدد موقعك أو اختار منطقة لعرض الأماكن القريبة على الخريطة</p>
+        </div>
+        <div class="map-frame">
+          <div id="places-map" class="places-map" role="region" aria-label="خريطة OpenStreetMap التفاعلية"></div>
+          <div class="map-fallback" id="map-fallback" hidden>
+            تعذر تحميل خرائط OpenStreetMap حاليًا — تقدر تتصفح النتائج بالأسفل أو تفتح الاتجاهات على Google Maps مباشرة.
+          </div>
+        </div>
+      </section>
+
+      <!-- Outing Plan Generator -->
+      <section class="outings-container planner-section" id="planner-section">
+        <div class="planner-box">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title">اقترحلي خطة خروجة من الأماكن القريبة</h2>
+              <p class="section-note">
+                اختر ميزانيتك ونوع الخروجة والمسافة وعدد الأشخاص لتجميع أماكن حقيقية قريبة منك في خطة واحدة. (الأسعار
+                الفعلية غير متوفرة من OpenStreetMap، لذلك يُعرض تقدير تقريبي للفئة فقط).
+              </p>
+            </div>
           </div>
 
-          <button class="refresh-btn refresh-btn--ghost" id="refresh-btn" type="button" title="إعادة جلب الأماكن من OpenStreetMap">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-              <path d="M21 3v6h-6"/>
-            </svg>
-            <span>تحديث مباشر</span>
-          </button>
+          <form class="planner-form" id="planner-form">
+            <label class="planner-field">
+              <span>الميزانية الكلية (ج.م)</span>
+              <input type="number" id="plan-budget" min="50" step="50" value="600" required />
+            </label>
+
+            <label class="planner-field">
+              <span>عدد الأشخاص</span>
+              <input type="number" id="plan-people" min="1" max="20" value="2" required />
+            </label>
+
+            <label class="planner-field">
+              <span>نوع الخروجة</span>
+              <select id="plan-type">
+                <option value="friends">أصحاب ولمّة</option>
+                <option value="date">خروجة هادية</option>
+                <option value="budget">ميزانية اقتصادية</option>
+                <option value="adventure">مغامرة وألعاب</option>
+                <option value="food">جولة أكل</option>
+                <option value="family">عائلية</option>
+                <option value="sports">نشاط رياضي</option>
+              </select>
+            </label>
+
+            <label class="planner-field">
+              <span>أقصى مسافة للحركة</span>
+              <select id="plan-distance">
+                <option value="5">5 كم</option>
+                <option value="10">10 كم</option>
+                <option value="20">20 كم</option>
+              </select>
+            </label>
+
+            <label class="planner-field">
+              <span>عدد المحطات</span>
+              <select id="plan-stops">
+                <option value="2">محطتين</option>
+                <option value="3" selected>3 محطات</option>
+                <option value="4">4 محطات</option>
+              </select>
+            </label>
+
+            <button class="planner-submit" type="submit">اقترحلي خطط قريبة</button>
+          </form>
+
+          <div class="plans-grid" id="plans-grid"></div>
+
+          <div class="saved-plans-wrap" id="saved-plans-wrap" hidden>
+            <h3 class="saved-plans-title">خططك المحفوظة</h3>
+            <div class="plans-grid" id="saved-plans-grid"></div>
+          </div>
         </div>
+      </section>
+    </main>
 
-        <div class="filter-bar" id="filter-bar" role="tablist" aria-label="تصفية حسب التصنيف"></div>
+    <footer class="site-footer">
+      <div class="outings-container site-footer__inner">
+        <p>
+          الأماكن تُجلب لحظيًا ومجانًا من <strong>OpenStreetMap / Overpass API</strong> · الخرائط عبر
+          <strong>Leaflet.js</strong> · بعض البيانات مثل الأسعار والصور قد لا تكون متوفرة من المصدر.
+        </p>
+        <p class="site-footer__brand">WHAT'S THE PLAN? — خروجات أكتر.. حيرة أقل.</p>
       </div>
+    </footer>
 
-      <div class="controls-meta">
-        <div class="controls-meta__right">
-          <p class="results-count" id="results-count"></p>
-          <p class="cache-note" id="cache-note" hidden></p>
-        </div>
-        <div class="controls-meta__actions">
-          <label class="toggle-verify" title="يُخفي العلامات الناقصة أو غير المؤكدة مثل العلامات التي لا تحتوي سوى على اسم بدون عنوان أو مواعيد أو مرجع">
-            <input type="checkbox" id="verified-only-toggle" checked>
-            <span>الموثّقة فقط (إخفاء غير المؤكدة)</span>
-          </label>
-          <button class="text-reset-btn" id="restore-hidden-btn" type="button" hidden>استعادة المخفية</button>
-          <button class="text-reset-btn" id="clear-all-btn" type="button" hidden>مسح البحث والتصنيف</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Interactive Leaflet + OpenStreetMap section -->
-  <section class="outings-container map-section" aria-label="خريطة أماكن الخروج">
-    <div class="section-head">
-      <h2 class="section-title">الخريطة التفاعلية</h2>
-      <p class="section-note" id="map-count">حدد موقعك أو اختار منطقة لعرض الأماكن القريبة على الخريطة</p>
-    </div>
-    <div class="map-frame">
-      <div id="places-map" class="places-map" role="region" aria-label="خريطة OpenStreetMap التفاعلية"></div>
-      <div class="map-fallback" id="map-fallback" hidden>
-        تعذر تحميل خرائط OpenStreetMap حاليًا — تقدر تتصفح النتائج بالأسفل أو تفتح الاتجاهات على Google Maps مباشرة.
-      </div>
-    </div>
-  </section>
-
-  <!-- Places Grid -->
-  <section class="outings-container outings-content" aria-live="polite">
-    <div class="state-box" id="idle-state">
-      <h2>جاهزين نكتشف الأماكن حواليك؟</h2>
-      <p>اضغط على <strong>"اكتشف أماكن قريبة مني"</strong> أو اختار منطقتك يدويًا من القائمة بالأعلى لعرض الأماكن الحقيقية من OpenStreetMap.</p>
-      <button class="retry-btn" id="idle-locate-btn" type="button">اكتشف أماكن قريبة مني</button>
-    </div>
-
-    <div class="state-box" id="loading-state" hidden>
-      <div class="spinner" aria-hidden="true"></div>
-      <p id="loading-text">بنحدد موقعك ونبحث عن الأماكن القريبة…</p>
-    </div>
-
-    <div class="state-box state-box--error" id="error-state" hidden>
-      <h2>حصلت مشكلة في جلب الأماكن</h2>
-      <p id="error-message"></p>
-      <button class="retry-btn" id="retry-btn" type="button">حاول تاني</button>
-    </div>
-
-    <div class="state-box" id="empty-state" hidden>
-      <h2>ملقيناش أماكن مطابقة</h2>
-      <p>جرب توسّع نطاق البحث إلى 10 أو 20 كم، أو غيّر كلمة البحث/التصنيف.</p>
-      <button class="retry-btn" id="reset-filters-btn" type="button">عرض كل النتائج</button>
-    </div>
-
-    <div class="places-grid" id="places-grid"></div>
-  </section>
-
-  <!-- Outing Plan Generator -->
-  <section class="outings-container planner-section" id="planner-section">
-    <div class="planner-box">
-      <div class="section-head">
-        <div>
-          <h2 class="section-title">اقترحلي خطة خروجة من الأماكن القريبة</h2>
-          <p class="section-note">اختر ميزانيتك ونوع الخروجة والمسافة وعدد الأشخاص لتجميع أماكن حقيقية قريبة منك في خطة واحدة. (الأسعار الفعلية غير متوفرة من OpenStreetMap، لذلك يُعرض تقدير تقريبي للفئة فقط).</p>
-        </div>
-      </div>
-
-      <form class="planner-form" id="planner-form">
-        <label class="planner-field">
-          <span>الميزانية الكلية (ج.م)</span>
-          <input type="number" id="plan-budget" min="50" step="50" value="600" required>
-        </label>
-
-        <label class="planner-field">
-          <span>عدد الأشخاص</span>
-          <input type="number" id="plan-people" min="1" max="20" value="2" required>
-        </label>
-
-        <label class="planner-field">
-          <span>نوع الخروجة</span>
-          <select id="plan-type">
-            <option value="friends">أصحاب ولمّة</option>
-            <option value="date">خروجة هادية</option>
-            <option value="budget">ميزانية اقتصادية</option>
-            <option value="adventure">مغامرة وألعاب</option>
-            <option value="food">جولة أكل</option>
-            <option value="family">عائلية</option>
-            <option value="sports">نشاط رياضي</option>
-          </select>
-        </label>
-
-        <label class="planner-field">
-          <span>أقصى مسافة للحركة</span>
-          <select id="plan-distance">
-            <option value="5">5 كم</option>
-            <option value="10">10 كم</option>
-            <option value="20">20 كم</option>
-          </select>
-        </label>
-
-        <label class="planner-field">
-          <span>عدد المحطات</span>
-          <select id="plan-stops">
-            <option value="2">محطتين</option>
-            <option value="3" selected>3 محطات</option>
-            <option value="4">4 محطات</option>
-          </select>
-        </label>
-
-        <button class="planner-submit" type="submit">اقترحلي خطط قريبة</button>
-      </form>
-
-      <div class="plans-grid" id="plans-grid"></div>
-
-      <div class="saved-plans-wrap" id="saved-plans-wrap" hidden>
-        <h3 class="saved-plans-title">خططك المحفوظة</h3>
-        <div class="plans-grid" id="saved-plans-grid"></div>
-      </div>
-    </div>
-  </section>
-</main>
-
-<footer class="site-footer">
-  <div class="outings-container site-footer__inner">
-    <p>الأماكن تُجلب لحظيًا ومجانًا من <strong>OpenStreetMap / Overpass API</strong> · الخرائط عبر <strong>Leaflet.js</strong> · بعض البيانات مثل الأسعار والصور قد لا تكون متوفرة من المصدر.</p>
-    <p class="site-footer__brand">WHAT'S THE PLAN? — خروجات أكتر.. حيرة أقل.</p>
-  </div>
-</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-<script src="js/overpass.js" defer></script>
-<script src="js/planner.js" defer></script>
-<script src="js/outing.js" defer></script>
-</body>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+    <script src="js/overpass.js" defer></script>
+    <script src="js/planner.js" defer></script>
+    <script src="js/outing.js" defer></script>
+  </body>
 </html>
