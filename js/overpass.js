@@ -1,12 +1,12 @@
 /* ===== WHAT'S THE PLAN? — Live OpenStreetMap / Overpass Discovery Service ===== */
 (() => {
-  const CACHE_KEY = "wtp_osm_cache_v2";
+  const CACHE_KEY = "wtp_osm_cache_v3";
   const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
   const SESSION_GPS_KEY = "wtp_real_gps_session";
   const CACHE_TTL_MS = 25 * 60 * 1000; // 25 دقيقة لتقليل الطلبات وتحسين السرعة
-  const MIRROR_TIMEOUT_MS = 22000;
+  const MIRROR_TIMEOUT_MS = 25000;
 
   // مرايا Overpass API المجانية بالترتيب (أول مرآة بتدعم CORS وسريعة في الاختبار)
   const OVERPASS_MIRRORS = [
@@ -78,17 +78,18 @@
   function buildOverpassQuery(lat, lng, radiusMeters) {
     const r = Math.round(radiusMeters);
     const around = `(around:${r},${lat.toFixed(6)},${lng.toFixed(6)})`;
-    // دمج الفلاتر بـ regex لتقليل زمن البحث من 19 مسحًا إلى 5 مسحات فقط
+    // دمج الفلاتر بـ regex مع رفع الحد إلى 1200 حتى لا تسقط المولات والكافيهات القريبة في المناطق المزدحمة
     return [
-      "[out:json][timeout:25];",
+      "[out:json][timeout:30];",
       "(",
-      `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema)$"]${around};`,
-      `  nwr["leisure"~"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium)$"]${around};`,
-      `  nwr["tourism"~"^(theme_park|attraction|museum|viewpoint)$"]${around};`,
-      `  nwr["shop"="mall"]${around};`,
+      `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema|food_court|ice_cream|marketplace)$"]${around};`,
+      `  nwr["leisure"~"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium|water_park|playground)$"]${around};`,
+      `  nwr["tourism"~"^(theme_park|attraction|museum|viewpoint|zoo|aquarium)$"]${around};`,
+      `  nwr["shop"~"^(mall|department_store|shopping_centre)$"]${around};`,
+      `  nwr["building"~"^(retail|commercial)$"]["name"]${around};`,
       `  nwr["historic"="monument"]${around};`,
       ");",
-      "out center tags 260;",
+      "out center tags 1200;",
     ].join("\n");
   }
 
@@ -110,23 +111,35 @@
     return ar || candidates.find(Boolean) || null;
   }
 
+  const MALL_BUILDING_NAME_RE =
+    /(مول|بلازا|سنتر|سكوير|جاليري|أوتلت|\bmall\b|\bplaza\b|\bcenter\b|\bcentre\b|\bsquare\b|\bgallery\b|\boutlet\b)/i;
+
   function classifyElement(tags) {
     const amenity = tags.amenity;
     const leisure = tags.leisure;
     const tourism = tags.tourism;
     const shop = tags.shop;
     const historic = tags.historic;
+    const building = tags.building;
 
     if (amenity === "cafe") return { category: "cafe", subcategory: "كافيه" };
+    if (amenity === "ice_cream") return { category: "cafe", subcategory: "آيس كريم / حلويات" };
+    if (amenity === "food_court") return { category: "restaurant", subcategory: "فود كورت" };
     if (amenity === "fast_food") return { category: "restaurant", subcategory: "فاست فود" };
     if (amenity === "restaurant") return { category: "restaurant", subcategory: "مطعم" };
     if (amenity === "cinema") return { category: "cinema", subcategory: "سينما" };
-    if (shop === "mall") return { category: "mall", subcategory: "مول" };
+    if (amenity === "marketplace") return { category: "mall", subcategory: "سوق / مركز تجاري" };
+    if (shop === "mall" || shop === "shopping_centre") return { category: "mall", subcategory: "مول" };
+    if (shop === "department_store") return { category: "mall", subcategory: "متجر كبير / مول" };
     if (tourism === "theme_park") return { category: "entertainment", subcategory: "ملاهي" };
+    if (tourism === "zoo") return { category: "entertainment", subcategory: "حديقة حيوان" };
+    if (tourism === "aquarium") return { category: "entertainment", subcategory: "أكواريوم" };
+    if (leisure === "water_park") return { category: "entertainment", subcategory: "أكوا بارك" };
     if (leisure === "bowling_alley") return { category: "entertainment", subcategory: "بولينج" };
     if (leisure === "escape_game") return { category: "entertainment", subcategory: "Escape Room" };
     if (leisure === "amusement_arcade") return { category: "entertainment", subcategory: "صالة ألعاب" };
     if (leisure === "park" || leisure === "garden") return { category: "park", subcategory: "حديقة" };
+    if (leisure === "playground") return { category: "park", subcategory: "منطقة ألعاب / حديقة" };
     if (tourism === "museum") return { category: "attraction", subcategory: "متحف" };
     if (tourism === "viewpoint") return { category: "attraction", subcategory: "إطلالة" };
     if (historic === "monument") return { category: "attraction", subcategory: "معلم تاريخي" };
@@ -135,6 +148,20 @@
     if (leisure === "fitness_centre") return { category: "sports", subcategory: "جيم" };
     if (leisure === "swimming_pool") return { category: "sports", subcategory: "حمام سباحة" };
     if (leisure === "stadium") return { category: "sports", subcategory: "استاد / ملعب" };
+
+    // مباني تجارية مسجّلة في OSM كـ building=retail/commercial باسم مول أو بلازا أو سنتر (بدون خلطها بمعارض السيارات أو المكاتب)
+    if (
+      (building === "retail" || building === "commercial") &&
+      !shop &&
+      !amenity &&
+      !tags.office &&
+      !tags.healthcare &&
+      MALL_BUILDING_NAME_RE.test(
+        [tags["name:ar"], tags.name, tags["name:en"]].filter(Boolean).join(" "),
+      )
+    ) {
+      return { category: "mall", subcategory: "مول" };
+    }
     return null;
   }
 
@@ -308,22 +335,33 @@
     const looksLikeLandmarkOnly =
       isRiskyLandmark && WEAK_LANDMARK_NAME_RE.test(displayName || "") && !hasWiki && !hasWeb && !hasHours;
 
-    const minScore = isRiskyLandmark ? 2 : 1;
+    const minScore = isRiskyLandmark ? 2 : 0;
     const hardRejected = rejectedReasons.length > 0 || looksLikeLandmarkOnly;
     if (looksLikeLandmarkOnly) {
       rejectedReasons.push("يبدو كمعلم طريق/مجسم غير موثّق كخروجة");
     }
 
+    // الأماكن ذات التصنيف الواضح (مول، كافيه، مطعم، حديقة...) تُعرض إذا كان اسمها سليمًا وليست مغلقة/خاصة حتى لو نقصت بياناتها الثانوية
     const verified = !hardRejected && score >= minScore && (!isRiskyLandmark || hasConcreteProof);
-    const level = hardRejected ? "rejected" : !verified ? "low" : score >= 4 ? "high" : "medium";
+    const level = hardRejected
+      ? "rejected"
+      : !verified
+        ? "low"
+        : score >= 4
+          ? "high"
+          : score >= 1
+            ? "medium"
+            : "basic";
     const label =
       level === "high"
         ? "موثّق ببيانات قوية"
         : level === "medium"
           ? "بيانات متوسطة"
-          : level === "low"
-            ? "بيانات محدودة (غير مؤكد)"
-            : "مستبعد";
+          : level === "basic"
+            ? "بيانات أساسية (الاسم والتصنيف فقط)"
+            : level === "low"
+              ? "بيانات محدودة (غير مؤكد)"
+              : "مستبعد";
 
     return {
       score,
@@ -440,6 +478,12 @@
         const json = JSON.parse(text);
         if (!Array.isArray(json.elements)) {
           throw new Error("الاستجابة لا تحتوي على بيانات أماكن");
+        }
+        if (
+          typeof json.remark === "string" &&
+          /runtime error|timed out|out of memory|too busy/i.test(json.remark)
+        ) {
+          throw new Error("خادم الخريطة مشغول أو انتهت مهلة الاستعلام");
         }
         return json;
       } catch (err) {

@@ -613,9 +613,16 @@
         : `عرض ${filtered.length} من ${eligible.length} مكان${excludedSuffix}`;
 
     if (state.lastFetchMeta) {
-      els.cacheNote.textContent = state.lastFetchMeta.fromCache
+      const baseNote = state.lastFetchMeta.fromCache
         ? "محمّلة من الذاكرة المؤقتة لتسريع العرض"
         : "نتائج محدّثة مباشرة من OpenStreetMap";
+      const osmMapUrl =
+        typeof state.userLocation.lat === "number" && typeof state.userLocation.lng === "number"
+          ? `https://www.openstreetmap.org/#map=16/${state.userLocation.lat.toFixed(5)}/${state.userLocation.lng.toFixed(5)}`
+          : null;
+      els.cacheNote.innerHTML = osmMapUrl
+        ? `${escapeHtml(baseNote)} · لو في مول أو كافيه لسه مش مضاف، تقدر تضيفه على <a href="${escapeHtml(osmMapUrl)}" target="_blank" rel="noopener noreferrer" style="color:#087a90;font-weight:800;text-decoration:underline">OpenStreetMap</a>`
+        : escapeHtml(baseNote);
       els.cacheNote.hidden = false;
     }
 
