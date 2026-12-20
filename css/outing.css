@@ -741,11 +741,46 @@
   gap: 18px;
 }
 
+.place-detail__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
 .place-detail__title {
   margin: 0;
   font-size: clamp(1.6rem, 3.6vw, 2.3rem);
   font-weight: 900;
   line-height: 1.25;
+  color: var(--navy);
+}
+
+.detail-google-search-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(20, 34, 74, 0.14);
+  background: #f5f9fc;
+  color: var(--navy);
+  text-decoration: none;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.detail-google-search-btn svg {
+  width: 16px;
+  height: 16px;
+  color: #0e7490;
+}
+
+.detail-google-search-btn:hover {
+  border-color: var(--turquoise);
+  background: rgba(25, 200, 230, 0.12);
   color: var(--navy);
 }
 

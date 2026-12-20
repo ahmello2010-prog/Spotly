@@ -473,7 +473,22 @@
       </div>
 
       <div class="place-detail__body">
-        <h1 class="place-detail__title">${escapeHtml(place.name)}</h1>
+        <div class="place-detail__title-row">
+          <h1 class="place-detail__title">${escapeHtml(place.name)}</h1>
+          <a
+            class="detail-google-search-btn"
+            href="https://www.google.com/search?q=${encodeURIComponent([place.name, place.address || (searchLocation?.label && !/موقعك الحالي/.test(searchLocation.label) ? searchLocation.label : "مصر")].filter(Boolean).join(" "))}"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="بحث عن ${escapeHtml(place.name)} على جوجل"
+            aria-label="بحث عن ${escapeHtml(place.name)} على جوجل">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <span>بحث جوجل</span>
+          </a>
+        </div>
         ${place.name_en ? `<p class="place-card__alt-name" dir="ltr" style="margin-top:-12px">${escapeHtml(place.name_en)}</p>` : ""}
         ${verifyCardHtml}
 
