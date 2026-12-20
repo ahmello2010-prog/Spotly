@@ -1,12 +1,75 @@
 /* ===== WHAT'S THE PLAN? — Dynamic Location-Based Outings Controller ===== */
 (() => {
   const FAVORITES_KEY = "wtp_favorites";
+  const PREFS_KEY = "wtp_user_selection_v1";
   const api = window.WTPOverpass;
   const egLoc = window.WTPEgyptLocations;
   if (!api) return;
 
+  function loadUserSelection() {
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveUserSelection() {
+    try {
+      const selectedAreaObj =
+        state.selectedAreaId && Array.isArray(state.currentGovAreas)
+          ? state.currentGovAreas.find((a) => a.id === state.selectedAreaId) || null
+          : confirmedManualSelection?.areaObj || null;
+      const payload = {
+        selectedGovId: state.selectedGovId || confirmedManualSelection?.govId || null,
+        selectedAreaId: state.selectedAreaId || confirmedManualSelection?.areaId || null,
+        selectedAreaObj: selectedAreaObj
+          ? {
+              id: selectedAreaObj.id,
+              name: selectedAreaObj.name,
+              lat: selectedAreaObj.lat,
+              lng: selectedAreaObj.lng,
+            }
+          : null,
+        userLocation: state.userLocation
+          ? {
+              lat: state.userLocation.lat,
+              lng: state.userLocation.lng,
+              label: state.userLocation.label,
+              isManual: Boolean(state.userLocation.isManual),
+            }
+          : null,
+        gpsLocation: state.gpsLocation
+          ? {
+              lat: state.gpsLocation.lat,
+              lng: state.gpsLocation.lng,
+              label: state.gpsLocation.label || "موقعك الحالي",
+            }
+          : null,
+        radiusKm: state.radiusKm,
+        activeCategory: state.activeCategory,
+        search: state.search,
+        favoritesOnly: Boolean(state.favoritesOnly),
+        verifiedOnly: Boolean(state.verifiedOnly),
+      };
+      localStorage.setItem(PREFS_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  const savedPrefs = loadUserSelection();
+  const initialGps =
+    savedPrefs?.gpsLocation ||
+    (api.getSessionGpsLocation ? api.getSessionGpsLocation() : null);
+  if (initialGps && api.saveSessionGpsLocation) {
+    api.saveSessionGpsLocation(initialGps);
+  }
+
   const state = {
-    gpsLocation: api.getSessionGpsLocation ? api.getSessionGpsLocation() : null, // موقع المستخدم الحقيقي (لا يُستبدل عند البحث في محافظة أخرى)
+    gpsLocation: initialGps, // موقع المستخدم الحقيقي (لا يُستبدل عند البحث في محافظة أخرى)
     userLocation: null, // مركز البحث الحالي (قد يكون الموقع الحقيقي أو منطقة مختارة مثل الإسكندرية)
     selectedGovId: null,
     selectedAreaId: null,
@@ -340,15 +403,18 @@
     syncPickerButtons();
 
     if (state.gpsLocation) {
+      saveUserSelection();
       applyLocation(
         state.gpsLocation.lat,
         state.gpsLocation.lng,
         "موقعك الحالي",
         false,
       );
+      saveUserSelection();
     } else {
       state.userLocation = null;
       state.places = [];
+      saveUserSelection();
       setLocationStatus(
         "تم إلغاء الاختيار. اضغط \"اكتشف أماكن قريبة مني\" أو اختر المحافظة للبحث في أي مكان في مصر.",
         "info",
@@ -555,7 +621,7 @@
       (cat) => cat === "all" || counts[cat] > 0,
     );
 
-    if (state.activeCategory !== "all" && !counts[state.activeCategory]) {
+    if (state.places.length > 0 && state.activeCategory !== "all" && !counts[state.activeCategory]) {
       state.activeCategory = "all";
     }
 
@@ -729,8 +795,10 @@
           closeAllPickers();
           syncPickerButtons();
           applyLocation(gps.lat, gps.lng, "موقعك الحالي", false);
+          saveUserSelection();
         } else {
           // المستخدم يبحث بالفعل في منطقة أخرى (مثل الإسكندرية) — نحتفظ بالبحث ونحدّث روابط الاتجاهات بموقعه الحقيقي
+          saveUserSelection();
           setLocationStatus(
             `عرض الأماكن داخل: ${state.userLocation.label} (نطاق ${state.radiusKm} كم) — تم حفظ موقعك الحالي لحساب المسار والمدة الفعلية على Google Maps.`,
             "ready",
@@ -906,12 +974,14 @@
       confirmedManualSelection = {
         govId: state.selectedGovId,
         areaId: area.id,
+        areaObj: area,
         areas: state.currentGovAreas,
       };
       const fullLabel = `${area.name}، ${gov.name}`;
       syncPickerButtons();
       closeAllPickers(); // تنغلق كل القوائم محتفظة باختيار المستخدم
       applyLocation(area.lat, area.lng, fullLabel, true);
+      saveUserSelection();
       els.areaPickerToggle?.focus();
     });
   }
@@ -937,6 +1007,7 @@
       if (next === state.radiusKm) return;
       state.radiusKm = next;
       updateRadiusButtons();
+      saveUserSelection();
       if (state.userLocation) {
         setLocationStatus(
           state.userLocation.isManual
@@ -953,6 +1024,7 @@
     const btn = e.target.closest("[data-category]");
     if (!btn) return;
     state.activeCategory = btn.getAttribute("data-category") || "all";
+    saveUserSelection();
     render();
   });
 
@@ -973,6 +1045,7 @@
   if (els.verifiedToggle) {
     els.verifiedToggle.addEventListener("change", () => {
       state.verifiedOnly = els.verifiedToggle.checked;
+      saveUserSelection();
       render();
     });
   }
@@ -986,11 +1059,13 @@
 
   els.searchInput.addEventListener("input", () => {
     state.search = els.searchInput.value;
+    saveUserSelection();
     render();
   });
 
   els.favFilterBtn.addEventListener("click", () => {
     state.favoritesOnly = !state.favoritesOnly;
+    saveUserSelection();
     render();
   });
 
@@ -999,6 +1074,7 @@
     state.search = "";
     state.favoritesOnly = false;
     els.searchInput.value = "";
+    saveUserSelection();
     render();
   };
   els.clearAllBtn.addEventListener("click", resetFilters);
@@ -1086,14 +1162,88 @@
   handlePlanActions(els.savedPlansGrid);
 
   /* ---------- Init ---------- */
+  // استعادة اختيارات المستخدم المحفوظة على الجهاز (لا تتغير بالريفريش إلا بقرار يدوي)
+  if (savedPrefs) {
+    if ([5, 10, 20].includes(Number(savedPrefs.radiusKm))) {
+      state.radiusKm = Number(savedPrefs.radiusKm);
+    }
+    if (typeof savedPrefs.activeCategory === "string" && savedPrefs.activeCategory) {
+      state.activeCategory = savedPrefs.activeCategory;
+    }
+    if (typeof savedPrefs.search === "string") {
+      state.search = savedPrefs.search;
+      if (els.searchInput) els.searchInput.value = state.search;
+    }
+    if (typeof savedPrefs.favoritesOnly === "boolean") {
+      state.favoritesOnly = savedPrefs.favoritesOnly;
+    }
+    if (typeof savedPrefs.verifiedOnly === "boolean") {
+      state.verifiedOnly = savedPrefs.verifiedOnly;
+      if (els.verifiedToggle) els.verifiedToggle.checked = state.verifiedOnly;
+    }
+  }
+
+  let restoredLocation = false;
+  if (
+    savedPrefs?.userLocation &&
+    typeof savedPrefs.userLocation.lat === "number" &&
+    typeof savedPrefs.userLocation.lng === "number"
+  ) {
+    if (savedPrefs.userLocation.isManual && savedPrefs.selectedGovId && egLoc) {
+      const gov = egLoc.getGovernorateById(savedPrefs.selectedGovId);
+      if (gov) {
+        const merged = [...gov.areas];
+        if (
+          savedPrefs.selectedAreaObj &&
+          savedPrefs.selectedAreaObj.id &&
+          !merged.some((a) => a.id === savedPrefs.selectedAreaObj.id)
+        ) {
+          merged.push(savedPrefs.selectedAreaObj);
+        }
+        state.selectedGovId = gov.id;
+        state.selectedAreaId = savedPrefs.selectedAreaId || savedPrefs.selectedAreaObj?.id || null;
+        state.currentGovAreas = merged;
+        confirmedManualSelection = {
+          govId: gov.id,
+          areaId: state.selectedAreaId,
+          areaObj: savedPrefs.selectedAreaObj || merged.find((a) => a.id === state.selectedAreaId) || null,
+          areas: merged,
+        };
+      }
+    }
+    restoredLocation = true;
+  }
+
   populateManualAreas();
   updateRadiusButtons();
   ensureMap();
   renderFilters();
   renderSavedPlans();
 
-  // Trigger Geolocation politely on load if browser supports it and user hasn't explicitly denied before
-  if (navigator.permissions && navigator.permissions.query) {
+  if (restoredLocation) {
+    applyLocation(
+      savedPrefs.userLocation.lat,
+      savedPrefs.userLocation.lng,
+      savedPrefs.userLocation.label || "موقعك المحفوظ",
+      Boolean(savedPrefs.userLocation.isManual),
+    );
+    // تحديث موقع الـ GPS في الخلفية بصمت فقط إذا كان الإذن ممنوحًا دون المساس بالاختيار المحفوظ
+    if (
+      savedPrefs.userLocation.isManual &&
+      navigator.permissions &&
+      navigator.permissions.query
+    ) {
+      navigator.permissions
+        .query({ name: "geolocation" })
+        .then((perm) => {
+          if (perm.state === "granted") {
+            requestUserLocation({ switchToGps: false });
+          }
+        })
+        .catch(() => {});
+    }
+  } else if (navigator.permissions && navigator.permissions.query) {
+    // Trigger Geolocation politely on load if browser supports it and user hasn't explicitly denied before
     navigator.permissions
       .query({ name: "geolocation" })
       .then((perm) => {
