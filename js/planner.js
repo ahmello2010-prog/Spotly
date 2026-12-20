@@ -10,6 +10,7 @@
     restaurant: 200,
     mall: 150,
     cinema: 200,
+    theater: 180,
     entertainment: 220,
     sports: 150,
   };
@@ -20,6 +21,7 @@
     cafe: 1.25,
     restaurant: 1.5,
     cinema: 2.25,
+    theater: 2.25,
     entertainment: 2,
     mall: 2,
     sports: 1.5,
@@ -30,6 +32,7 @@
     cafe: "كافيه",
     park: "حديقة ومتنزه",
     cinema: "سينما",
+    theater: "مسرح / مركز ثقافي",
     mall: "مركز تسوق",
     entertainment: "ترفيه وألعاب",
     attraction: "معلم سياحي",
@@ -42,31 +45,31 @@
       title: "خطة مليانة حركة وأنشطة",
       subtitle: "أماكن ترفيه أو رياضة قريبة منك مع أكل وكافيه",
       sequence: ["entertainment", "restaurant", "cafe"],
-      altCategories: ["sports", "attraction", "cinema", "park", "mall"],
+      altCategories: ["sports", "attraction", "cinema", "theater", "park", "mall"],
     },
     {
       id: "explore",
       title: "جولة استكشاف وفسحة",
       subtitle: "معلم أو حديقة قريبة + مطعم + قعدة رايقة",
       sequence: ["attraction", "park", "cafe"],
-      altCategories: ["mall", "restaurant", "cinema", "entertainment"],
+      altCategories: ["mall", "restaurant", "cinema", "theater", "entertainment"],
     },
     {
       id: "chill",
       title: "خروجة هادية ومريحة",
-      subtitle: "مول أو سينما مع أكل خفيف ومشروب قريب",
+      subtitle: "مول أو سينما أو مسرح مع أكل خفيف ومشروب قريب",
       sequence: ["mall", "cinema", "restaurant"],
-      altCategories: ["cafe", "park", "attraction", "sports"],
+      altCategories: ["theater", "cafe", "park", "attraction", "sports"],
     },
   ];
 
   const OUTING_TYPE_BOOST = {
-    friends: ["entertainment", "restaurant", "cafe", "cinema"],
-    date: ["park", "cafe", "restaurant", "attraction"],
+    friends: ["entertainment", "restaurant", "cafe", "cinema", "theater"],
+    date: ["park", "cafe", "restaurant", "attraction", "theater"],
     budget: ["park", "attraction", "cafe", "restaurant"],
     adventure: ["entertainment", "sports", "attraction", "park"],
     food: ["restaurant", "cafe", "mall"],
-    family: ["park", "mall", "restaurant", "attraction"],
+    family: ["park", "mall", "restaurant", "attraction", "theater"],
     sports: ["sports", "park", "cafe", "restaurant"],
   };
 

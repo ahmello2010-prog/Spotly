@@ -1,6 +1,6 @@
 /* ===== WHAT'S THE PLAN? — Live OpenStreetMap / Overpass Discovery Service ===== */
 (() => {
-  const CACHE_KEY = "wtp_osm_cache_v3";
+  const CACHE_KEY = "wtp_osm_cache_v4";
   const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
@@ -37,10 +37,11 @@
     cafe: { label: "كافيهات", order: 2, color: "#0fb6da" },
     park: { label: "حدائق ومتنزهات", order: 3, color: "#059669" },
     cinema: { label: "سينما", order: 4, color: "#9b2390" },
-    mall: { label: "مراكز تسوق", order: 5, color: "#1d4ed8" },
-    entertainment: { label: "أماكن ترفيهية", order: 6, color: "#8a4dff" },
-    attraction: { label: "معالم سياحية", order: 7, color: "#db2777" },
-    sports: { label: "أنشطة رياضية", order: 8, color: "#0284c7" },
+    theater: { label: "مسارح", order: 5, color: "#be123c" },
+    mall: { label: "مراكز تسوق", order: 6, color: "#1d4ed8" },
+    entertainment: { label: "أماكن ترفيهية", order: 7, color: "#8a4dff" },
+    attraction: { label: "معالم سياحية", order: 8, color: "#db2777" },
+    sports: { label: "أنشطة رياضية", order: 9, color: "#0284c7" },
   };
 
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -82,7 +83,7 @@
     return [
       "[out:json][timeout:30];",
       "(",
-      `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema|food_court|ice_cream|marketplace)$"]${around};`,
+      `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|food_court|ice_cream|marketplace)$"]${around};`,
       `  nwr["leisure"~"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium|water_park|playground)$"]${around};`,
       `  nwr["tourism"~"^(theme_park|attraction|museum|viewpoint|zoo|aquarium)$"]${around};`,
       `  nwr["shop"~"^(mall|department_store|shopping_centre)$"]${around};`,
@@ -128,6 +129,8 @@
     if (amenity === "fast_food") return { category: "restaurant", subcategory: "فاست فود" };
     if (amenity === "restaurant") return { category: "restaurant", subcategory: "مطعم" };
     if (amenity === "cinema") return { category: "cinema", subcategory: "سينما" };
+    if (amenity === "theatre") return { category: "theater", subcategory: "مسرح" };
+    if (amenity === "arts_centre") return { category: "theater", subcategory: "مركز ثقافي / مسرح" };
     if (amenity === "marketplace") return { category: "mall", subcategory: "سوق / مركز تجاري" };
     if (shop === "mall" || shop === "shopping_centre") return { category: "mall", subcategory: "مول" };
     if (shop === "department_store") return { category: "mall", subcategory: "متجر كبير / مول" };
