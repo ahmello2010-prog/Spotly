@@ -136,6 +136,8 @@
     error: document.getElementById("error-state"),
     errorMessage: document.getElementById("error-message"),
     empty: document.getElementById("empty-state"),
+    emptyTitle: document.getElementById("empty-title"),
+    emptyDesc: document.getElementById("empty-desc"),
     refreshBtn: document.getElementById("refresh-btn"),
     retryBtn: document.getElementById("retry-btn"),
     resetBtn: document.getElementById("reset-filters-btn"),
@@ -618,21 +620,19 @@
       counts[p.category] = (counts[p.category] || 0) + 1;
     });
 
-    const categories = Object.keys(api.CATEGORY_META).filter(
-      (cat) => cat === "all" || counts[cat] > 0,
+    const categories = Object.keys(api.CATEGORY_META).sort(
+      (a, b) => (api.CATEGORY_META[a].order ?? 99) - (api.CATEGORY_META[b].order ?? 99),
     );
-
-    if (state.places.length > 0 && state.activeCategory !== "all" && !counts[state.activeCategory]) {
-      state.activeCategory = "all";
-    }
 
     els.filterBar.innerHTML = categories
       .map((cat) => {
+        const count = counts[cat] || 0;
         const active = cat === state.activeCategory ? "is-active" : "";
+        const emptyCls = cat !== "all" && count === 0 ? "is-empty" : "";
         return `
-          <button type="button" class="filter-chip ${active}" data-category="${escapeHtml(cat)}" role="tab" aria-selected="${cat === state.activeCategory}">
+          <button type="button" class="filter-chip ${active} ${emptyCls}" data-category="${escapeHtml(cat)}" role="tab" aria-selected="${cat === state.activeCategory}">
             <span>${escapeHtml(getCategoryLabel(cat))}</span>
-            <span class="filter-chip__count">${counts[cat] || 0}</span>
+            <span class="filter-chip__count">${count}</span>
           </button>
         `;
       })
@@ -708,6 +708,21 @@
     }
 
     if (filtered.length === 0) {
+      if (els.emptyTitle && els.emptyDesc) {
+        if (state.favoritesOnly) {
+          els.emptyTitle.textContent = "مفيش أماكن محفوظة في المفضلة هنا";
+          els.emptyDesc.textContent =
+            "افتح تفاصيل أي مكان واضغط على علامة القلب لحفظه في المفضلة.";
+        } else if (state.activeCategory !== "all" && !state.search.trim()) {
+          const catName = getCategoryLabel(state.activeCategory);
+          els.emptyTitle.textContent = `لا يوجد ${catName} في هذه المنطقة`;
+          els.emptyDesc.textContent = `لم نجد ${catName} مسجّلة ضمن نطاق ${state.radiusKm} كم حوالين ${state.userLocation.label}. جرب توسّع النطاق إلى 10 أو 20 كم أو اختر تصنيفًا آخر.`;
+        } else {
+          els.emptyTitle.textContent = "ملقيناش أماكن مطابقة";
+          els.emptyDesc.textContent =
+            "جرب توسّع نطاق البحث إلى 10 أو 20 كم، أو غيّر كلمة البحث/التصنيف.";
+        }
+      }
       setViewState("empty");
     } else {
       setViewState("results");

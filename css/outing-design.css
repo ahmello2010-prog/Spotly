@@ -113,6 +113,10 @@
   border-color: var(--navy);
 }
 
+.outing-body .filter-chip.is-empty:not(.is-active) {
+  opacity: 0.72;
+}
+
 .results-heading {
   margin-bottom: 18px;
 }
