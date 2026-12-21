@@ -100,7 +100,7 @@ test("1. cafe_complex category is registered in overpass, planner, review server
   assert.match(plannerSrc, /cafe_complex:\s*"مجمع كافيهات"/);
 });
 
-test("2. Water Park and inside venues have valid schema, zero fabricated coords, and bidirectional links", () => {
+test("2. Water Park, Noor Lounge, and Egy Skatepark have verified coords while Mr. Wok stays honestly unpinned", () => {
   assert.ok(existsSync(distCuratedPath), "dist/data/curated-places.json should be copied by build");
   const wp = curatedDoc.places.find((p) => p.id === "curated/water-park-6-october");
   const noor = curatedDoc.places.find((p) => p.id === "curated/noor-lounge-water-park");
@@ -111,12 +111,25 @@ test("2. Water Park and inside venues have valid schema, zero fabricated coords,
   assert.equal(noor.category, "cafe");
   assert.equal(wok.category, "restaurant");
   assert.equal(skate.category, "entertainment");
-  for (const item of [wp, noor, wok, skate]) {
-    assert.equal(item.lat, null);
-    assert.equal(item.lng, null);
-    assert.equal(item.coordinatesVerified, false);
+  for (const item of [wp, noor]) {
+    assert.equal(item.lat, 29.999937);
+    assert.equal(item.lng, 30.988547);
+    assert.equal(item.coordinatesVerified, true);
+    assert.equal(item.areaScoped, false);
     assert.equal(item.governorateId, "giza");
+    assert.match(item.googleMapsUrl, /^https:\/\/maps\.app\.goo\.gl\//);
   }
+  assert.equal(skate.lat, 30.002787);
+  assert.equal(skate.lng, 30.985547);
+  assert.equal(skate.coordinatesVerified, true);
+  assert.equal(skate.areaScoped, false);
+  assert.equal(skate.opening_hours, "14:00-24:00");
+  assert.equal(skate.website, "https://www.egyskatepark.com/");
+  assert.equal(skate.googleMapsUrl, "https://maps.app.goo.gl/5bx49ZB7oWEQzPZz8?g_st=ac");
+  assert.equal(wok.lat, null);
+  assert.equal(wok.lng, null);
+  assert.equal(wok.coordinatesVerified, false);
+  assert.equal(wok.governorateId, "giza");
   const childIds = wp.containedVenues.map((v) => v.id);
   assert.deepEqual(childIds, [noor.id, wok.id, skate.id]);
   for (const child of [noor, wok, skate]) {
@@ -124,7 +137,7 @@ test("2. Water Park and inside venues have valid schema, zero fabricated coords,
   }
 });
 
-test("3. Appears in 6 October, Sheikh Zayed, Hadayek October, and broad Giza — never leaks to other governorates", async () => {
+test("3. Appears accurately by distance in 6 October, Sheikh Zayed, Hadayek October, and Giza — never leaks to Cairo/other governorates", async () => {
   const ctx = createSandbox();
   const api = ctx.window.WTPOverpass;
 
@@ -136,11 +149,21 @@ test("3. Appears in 6 October, Sheikh Zayed, Hadayek October, and broad Giza —
   const zayed5 = await api.mergeCuratedPlaces([], { lat: 30.0365, lng: 31.0081 }, 5);
   assert.equal(zayed5.length, 4);
 
+  // Hadayek October center is 9.09 km from Water Park pin -> included at 10 km, pinned items omitted at 5 km
   const hadayek5 = await api.mergeCuratedPlaces([], { lat: 29.935812, lng: 31.046938 }, 5);
-  assert.equal(hadayek5.length, 4);
+  assert.equal(hadayek5.some((p) => p.id === "curated/water-park-6-october"), false);
+  const hadayek10 = await api.mergeCuratedPlaces([], { lat: 29.935812, lng: 31.046938 }, 10);
+  assert.equal(hadayek10.length, 4);
 
+  // Giza Square center is 21.29 km from Water Park pin -> included at 25 km, strictly <= radius at 20 km
   const giza20 = await api.mergeCuratedPlaces([], { lat: 30.0131, lng: 31.2089 }, 20);
-  assert.equal(giza20.length, 4);
+  assert.equal(giza20.some((p) => p.id === "curated/water-park-6-october"), false);
+  assert.ok(giza20.every((p) => p.distance_km === null || p.distance_km <= 20.5));
+  const giza25 = await api.mergeCuratedPlaces([], { lat: 30.0131, lng: 31.2089 }, 25);
+  assert.equal(giza25.length, 4);
+
+  const cairo20 = await api.mergeCuratedPlaces([], { lat: 30.0444, lng: 31.2357 }, 20);
+  assert.equal(cairo20.length, 0);
 
   const nasrCity = await api.mergeCuratedPlaces([], { lat: 30.0561, lng: 31.3301 }, 10);
   assert.equal(nasrCity.length, 0);
@@ -190,16 +213,56 @@ test("5. Deduplication skips duplicate in 6 October bbox but keeps Water Park 6 
   assert.equal(withLocalDup.filter((p) => p.name === "ووتر بارك").length, 1);
 });
 
-test("6. fetchPlaceById resolves curated/water-park-6-october directly with honest unverified location status", async () => {
+test("6. fetchPlaceById resolves verified Water Park, Noor Lounge & Egy Skatepark with pin/directions and keeps Mr. Wok unpinned", async () => {
   const ctx = createSandbox();
   const api = ctx.window.WTPOverpass;
+
   const wp = await api.fetchPlaceById("curated/water-park-6-october");
   assert.ok(wp);
   assert.equal(wp.category, "cafe_complex");
+  assert.equal(wp.quality.status, "verified");
+  assert.equal(wp.quality.verified, true);
   assert.equal(wp.quality.suitableForOuting, true);
   assert.equal(wp.quality.existenceConfidence.level, "high");
-  assert.equal(wp.quality.locationConfidence.level, "low");
-  assert.equal(wp.lat, null);
-  assert.equal(wp.lng, null);
-  assert.match(wp.quality.googleMapsReviewUrl, /google\.com\/maps\/search/);
+  assert.equal(wp.quality.locationConfidence.level, "high");
+  assert.equal(wp.areaScoped, false);
+  assert.equal(wp.lat, 29.999937);
+  assert.equal(wp.lng, 30.988547);
+  assert.equal(wp.quality.googleMapsReviewUrl, "https://maps.app.goo.gl/vhTst8tpqaArCSVRA?g_st=ac");
+  assert.equal(
+    api.buildDirectionsUrl(wp, { lat: 29.9721, lng: 31.0177 }),
+    "https://www.google.com/maps/dir/?api=1&origin=29.9721%2C31.0177&destination=29.999937%2C30.988547",
+  );
+  assert.match(wp.quality.dataCompleteness.note, /7GXGXXXQ\+XCF/);
+
+  const noor = await api.fetchPlaceById("curated/noor-lounge-water-park");
+  assert.ok(noor);
+  assert.equal(noor.quality.status, "verified");
+  assert.equal(noor.quality.verified, true);
+  assert.equal(noor.quality.locationConfidence.level, "high");
+  assert.equal(noor.areaScoped, false);
+  assert.equal(noor.lat, 29.999937);
+  assert.equal(noor.lng, 30.988547);
+  assert.equal(noor.quality.googleMapsReviewUrl, "https://maps.app.goo.gl/tGTusHnF3LNYssbMA");
+  assert.match(api.buildDirectionsUrl(noor), /destination=29\.999937%2C30\.988547/);
+
+  const skate = await api.fetchPlaceById("curated/egy-skatepark-water-park");
+  assert.ok(skate);
+  assert.equal(skate.quality.status, "verified");
+  assert.equal(skate.quality.verified, true);
+  assert.equal(skate.quality.locationConfidence.level, "high");
+  assert.equal(skate.areaScoped, false);
+  assert.equal(skate.lat, 30.002787);
+  assert.equal(skate.lng, 30.985547);
+  assert.equal(skate.opening_hours, "14:00-24:00");
+  assert.equal(skate.website, "https://www.egyskatepark.com/");
+  assert.equal(skate.quality.googleMapsReviewUrl, "https://maps.app.goo.gl/5bx49ZB7oWEQzPZz8?g_st=ac");
+  assert.match(api.buildDirectionsUrl(skate), /destination=30\.002787%2C30\.985547/);
+
+  const wok = await api.fetchPlaceById("curated/mr-wok-water-park");
+  assert.ok(wok);
+  assert.equal(wok.quality.status, "limited_data");
+  assert.equal(wok.quality.locationConfidence.level, "low");
+  assert.equal(wok.lat, null);
+  assert.equal(wok.lng, null);
 });

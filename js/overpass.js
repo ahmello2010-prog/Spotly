@@ -960,9 +960,18 @@
     if (!userLocation || !Number.isFinite(userLocation.lat) || !Number.isFinite(userLocation.lng)) {
       return false;
     }
+    const hasCoords =
+      typeof item?.lat === "number" &&
+      typeof item?.lng === "number" &&
+      Number.isFinite(item.lat) &&
+      Number.isFinite(item.lng);
+    if (hasCoords && !item.areaScoped) {
+      const d = haversineKm(userLocation, item);
+      return typeof d === "number" && d <= radiusKm + 0.5;
+    }
     const ma = item?.matchArea;
     if (!ma) {
-      if (typeof item.lat === "number" && typeof item.lng === "number") {
+      if (hasCoords) {
         const d = haversineKm(userLocation, item);
         return typeof d === "number" && d <= radiusKm + 0.5;
       }
@@ -1005,9 +1014,17 @@
         maxScore: 6,
         level: "medium",
         label: "متوسط",
-        reasons: [item.phone && "phone", item.website && "website", item.opening_hours && "opening_hours", item.address && "addr:street"].filter(Boolean),
+        reasons: [
+          hasCoordsVerified && "coordinates",
+          item.phone && "phone",
+          item.website && "website",
+          item.opening_hours && "opening_hours",
+          item.address && "addr:street",
+        ].filter(Boolean),
         missing: [!hasCoords && "coordinates", !item.opening_hours && "opening_hours", !item.website && "website"].filter(Boolean),
-        note: "الإحداثيات العشرية الدقيقة لم يتم تأكيدها بعد من خرائط OSM أو Google Maps API — لا نخترع إحداثيات غير مؤكدة.",
+        note: hasCoordsVerified
+          ? item.coordinateNote || "تم تأكيد الإحداثيات من رابط Google Maps."
+          : "الإحداثيات العشرية الدقيقة لم يتم تأكيدها بعد من خرائط OSM أو Google Maps API — لا نخترع إحداثيات غير مؤكدة.",
       },
       existenceConfidence: {
         level: "high",
@@ -1020,7 +1037,7 @@
         label: hasCoordsVerified ? "مرتفعة" : "منخفضة",
         reasons: [
           hasCoordsVerified
-            ? "إحداثيات مؤكدة"
+            ? item.coordinateNote || "إحداثيات مؤكدة"
             : item.coordinateNote || "لم تتوفر إحداثيات عشرية دقيقة مؤكدة — مرتبط بنطاق المنطقة فقط.",
         ],
       },
@@ -1063,7 +1080,7 @@
         parentPlaceId: item.parentPlaceId || null,
         parentPlaceName: item.parentPlaceName || null,
       },
-      googleMapsReviewUrl: buildGoogleMapsReviewUrl(item),
+      googleMapsReviewUrl: item.googleMapsUrl || buildGoogleMapsReviewUrl(item),
       manualVerificationRequired: !hasCoordsVerified,
     };
 
