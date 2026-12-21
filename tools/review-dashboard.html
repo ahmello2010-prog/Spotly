@@ -378,7 +378,11 @@
 
         const listEl = document.getElementById("places-list");
         if (!slice.length) {
-          listEl.innerHTML = `<div class="empty">لا توجد أماكن مطابقة للفلاتر الحالية.</div>`;
+          const hasFilters = Boolean(state.q.trim()) || state.gov !== "all" || state.category !== "all" || state.priority !== "all";
+          const msg = state.status === "pending" && !hasFilters
+            ? "تم إنهاء جميع المراجعات — لا توجد أماكن معلّقة حاليًا."
+            : "لا توجد أماكن مطابقة للفلاتر الحالية.";
+          listEl.innerHTML = `<div class="empty">${msg}</div>`;
           return;
         }
         listEl.innerHTML = slice.map((item) => `
