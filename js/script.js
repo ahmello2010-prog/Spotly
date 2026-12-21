@@ -166,7 +166,8 @@ document.querySelectorAll("[data-scroll]").forEach((a) => {
   const trail = plane && plane.querySelector(".plane-trail");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  if (reduce) {                       /* accessibility: show final state, no motion */
+  const mobile = matchMedia("(max-width: 900px)").matches;
+  if (reduce || mobile) {              /* show the final state without a frame loop */
     lines.forEach((l) => (l.style.strokeDashoffset = "0"));
     if (plane) plane.style.opacity = "1";
     if (trail) trail.style.opacity = "1";

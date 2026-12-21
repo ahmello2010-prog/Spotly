@@ -194,6 +194,16 @@ body { font-family: var(--font); color: var(--navy); background: var(--white); }
   .hero__cta-sparks { inset-inline-start: -30px; }
   .doodle--plane { top: 10px; width: 64px; }
   .doodle--pin   { bottom: auto; top: 56%; inset-inline-end: 6px; width: 80px; opacity: .55; }
+  /* Keep the splash visible without repainting SVG turbulence on mobile. */
+  .splash #g-streaks, .splash #g-rings, .splash #g-dots { filter: none; }
+  .splash .photo, .splash .ring path, .splash .pop {
+    animation: none;
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  .js .draw-line { stroke-dashoffset: 0; }
+  .js .doodle--plane, .js .plane-trail { opacity: 1; will-change: auto; }
+  .hero__cta, .hero__cta svg { transition: none; }
 }
 @media (max-width: 420px) {
   .hero__cta { width: 100%; justify-content: center; }
