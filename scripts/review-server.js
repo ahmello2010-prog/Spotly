@@ -10,13 +10,14 @@ const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..");
 
 const ALLOWED_CATEGORIES = new Set([
-  "restaurant", "cafe", "park", "cinema", "theater",
+  "restaurant", "cafe", "cafe_complex", "park", "cinema", "theater",
   "mall", "entertainment", "attraction", "sports",
 ]);
 const ALLOWED_VISITABILITY = new Set(["public", "restricted", "unknown", "closed"]);
 const CATEGORY_LABELS = {
   restaurant: "مطعم",
   cafe: "كافيه",
+  cafe_complex: "مجمع كافيهات",
   park: "حديقة ومتنزه",
   cinema: "سينما",
   theater: "مسرح / مركز ثقافي",

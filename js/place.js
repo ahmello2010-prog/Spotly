@@ -71,7 +71,19 @@
     const mapEl = document.getElementById("detail-map");
     if (!mapEl) return;
     if (!window.L || typeof place.lat !== "number" || typeof place.lng !== "number") {
-      mapEl.innerHTML = `<p class="detail-map-fallback">الخريطة غير متاحة مؤقتًا — يمكنك فتح الاتجاهات مباشرة على Google Maps.</p>`;
+      const searchUrl = safeUrl(
+        place.quality?.googleMapsReviewUrl ||
+        (api.buildGoogleMapsReviewUrl ? api.buildGoogleMapsReviewUrl(place) : null),
+      );
+      mapEl.innerHTML = `<p class="detail-map-fallback">${
+        place.coordinateNote
+          ? escapeHtml(place.coordinateNote)
+          : "الخريطة غير متاحة مؤقتًا — يمكنك البحث عن الموقع مباشرة على Google Maps."
+      }${
+        searchUrl
+          ? ` <a href="${escapeHtml(searchUrl)}" target="_blank" rel="noopener noreferrer" style="color:#087a90;font-weight:800;text-decoration:underline">فتح البحث على Google Maps</a>`
+          : ""
+      }</p>`;
       return;
     }
 
@@ -367,6 +379,12 @@
     const gridEl = document.getElementById("gps-photos-grid");
     const statusEl = document.getElementById("gps-photos-status");
     if (!gridEl || !statusEl) return;
+    if (typeof place.lat !== "number" || typeof place.lng !== "number") {
+      statusEl.textContent =
+        "الإحداثيات العشرية الدقيقة غير مؤكدة بعد، لذلك لا نعرض صور GPS تلقائية لتجنب عرض صور لمكان آخر — استخدم زر «بحث جوجل» بالأعلى.";
+      gridEl.hidden = true;
+      return;
+    }
 
     const photos = await loadPlacePhotos(place);
     if (!photos.length) {
@@ -446,7 +464,7 @@
       `<div class="detail-row"><dt>مواعيد العمل</dt><dd>${escapeHtml(place.opening_hours || "غير متاحة من المصدر")}</dd></div>`,
     );
     rows.push(
-      `<div class="detail-row"><dt>الأسعار والتقييم</dt><dd>غير متوفرين من OpenStreetMap (لا نعرض أي معلومات غير مؤكدة).</dd></div>`,
+      `<div class="detail-row"><dt>الأسعار والتقييم</dt><dd>${escapeHtml(place.source === "Curated Directory" ? "غير متوفرين من الدليل (لا نعرض أي معلومات غير مؤكدة)." : "غير متوفرين من OpenStreetMap (لا نعرض أي معلومات غير مؤكدة).")}</dd></div>`,
     );
     if (place.phone) {
       rows.push(
@@ -458,6 +476,26 @@
     }
     if (place.access_private) {
       rows.push(`<div class="detail-row"><dt>ملاحظة</dt><dd>هذا المكان مسجل كدخول خاص (private) على الخريطة.</dd></div>`);
+    }
+    if (place.parentPlaceId && place.parentPlaceName) {
+      rows.push(
+        `<div class="detail-row"><dt>يقع داخل</dt><dd><a href="place.html?id=${encodeURIComponent(place.parentPlaceId)}" style="color:#087a90;font-weight:800;text-decoration:underline">${escapeHtml(place.parentPlaceName)}</a></dd></div>`,
+      );
+    }
+    if (place.postalCode) {
+      rows.push(`<div class="detail-row"><dt>الرمز البريدي</dt><dd dir="ltr">${escapeHtml(place.postalCode)}</dd></div>`);
+    }
+    if (Array.isArray(place.containedVenues) && place.containedVenues.length) {
+      const linksHtml = place.containedVenues
+        .map((v) => {
+          const label = v.name_en ? `${v.name} (${v.name_en})` : v.name;
+          const catSuffix = v.subcategory ? ` — ${v.subcategory}` : "";
+          return `<li><a href="place.html?id=${encodeURIComponent(v.id)}" style="color:#087a90;font-weight:800;text-decoration:underline">${escapeHtml(label)}</a><span>${escapeHtml(catSuffix)}</span></li>`;
+        })
+        .join("");
+      rows.push(
+        `<div class="detail-row"><dt>أماكن داخل المجمع</dt><dd><ul style="margin:0;padding-inline-start:18px;display:grid;gap:4px">${linksHtml}</ul></dd></div>`,
+      );
     }
 
     const v = place.verification;
@@ -591,7 +629,12 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
                   <span>${isDifferentArea ? "الاتجاهات من موقعك (Google Maps)" : "الاتجاهات على Google Maps"}</span>
                 </a>`
-              : ""
+              : manualReviewUrl
+                ? `<a class="btn-google-maps" href="${escapeHtml(manualReviewUrl)}" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>ابحث عن الموقع على Google Maps</span>
+                  </a>`
+                : ""
           }
           ${
             websiteUrl

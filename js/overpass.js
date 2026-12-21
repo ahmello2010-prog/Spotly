@@ -24,10 +24,14 @@
   const localDataBaseUrl = scriptSrc
     ? new URL("../data/local/", scriptSrc).href
     : null;
+  const curatedPlacesUrl = scriptSrc
+    ? new URL("../data/curated-places.json", scriptSrc).href
+    : null;
 
   let verificationIndexPromise = null;
   let placeReviewsPromise = null;
   let localManifestPromise = null;
+  let curatedPlacesPromise = null;
   const localTileCache = new Map();
 
   // مرايا Overpass API المجانية مرتبة حسب السرعة والتوافق (الأسرع والأحدث أولًا)
@@ -57,13 +61,14 @@
     all: { label: "الكل", order: 0, color: "#14224a" },
     restaurant: { label: "مطاعم", order: 1, color: "#ff7136" },
     cafe: { label: "كافيهات", order: 2, color: "#0fb6da" },
-    park: { label: "حدائق ومتنزهات", order: 3, color: "#059669" },
-    cinema: { label: "سينما", order: 4, color: "#9b2390" },
-    theater: { label: "مسارح", order: 5, color: "#be123c" },
-    mall: { label: "مراكز تسوق", order: 6, color: "#1d4ed8" },
-    entertainment: { label: "أماكن ترفيهية", order: 7, color: "#8a4dff" },
-    attraction: { label: "معالم سياحية", order: 8, color: "#db2777" },
-    sports: { label: "أنشطة رياضية", order: 9, color: "#0284c7" },
+    cafe_complex: { label: "مجمع كافيهات", order: 3, color: "#0891b2" },
+    park: { label: "حدائق ومتنزهات", order: 4, color: "#059669" },
+    cinema: { label: "سينما", order: 5, color: "#9b2390" },
+    theater: { label: "مسارح", order: 6, color: "#be123c" },
+    mall: { label: "مراكز تسوق", order: 7, color: "#1d4ed8" },
+    entertainment: { label: "أماكن ترفيهية", order: 8, color: "#8a4dff" },
+    attraction: { label: "معالم سياحية", order: 9, color: "#db2777" },
+    sports: { label: "أنشطة رياضية", order: 10, color: "#0284c7" },
   };
 
   const toRad = (deg) => (deg * Math.PI) / 180;
@@ -336,6 +341,7 @@
   function canonicalCategoryGroup(rawCategory) {
     const c = String(rawCategory || "").trim().toLowerCase();
     if (!c) return null;
+    if (/(cafe_complex|مجمع\s*كافيهات|ممشى\s*كافيهات)/.test(c)) return "cafe_complex";
     if (/(restaurant|fast_food|food_court|grill|kebab|steak|pizza|burger|seafood|diner|bistro|eatery|مطعم|مشويات|فاست\s*فود|food)/.test(c)) return "food";
     if (/(cafe|coffee|ice_cream|bakery|dessert|tea_house|كافيه|مقهى)/.test(c)) return "cafe";
     if (/(gym|fitness|sports|stadium|swimming|club|martial|yoga|crossfit|جيم|رياض|نادي\s*رياضي)/.test(c)) return "sports";
@@ -358,6 +364,10 @@
     // Minor acceptable cross-links (e.g. cafe/food, park/attraction, park/entertainment, mall/entertainment)
     const softPairs = new Set([
       "food|cafe", "cafe|food",
+      "cafe_complex|cafe", "cafe|cafe_complex",
+      "cafe_complex|food", "food|cafe_complex",
+      "cafe_complex|mall", "mall|cafe_complex",
+      "cafe_complex|entertainment", "entertainment|cafe_complex",
       "park|attraction", "attraction|park",
       "park|entertainment", "entertainment|park",
       "attraction|entertainment", "entertainment|attraction",
@@ -537,7 +547,7 @@
     );
 
     const hasPublicOutingCategory =
-      ["restaurant", "cafe", "cinema", "theater", "mall", "entertainment", "sports"].includes(place.category);
+      ["restaurant", "cafe", "cafe_complex", "cinema", "theater", "mall", "entertainment", "sports"].includes(place.category);
     const isRecognizableLandmarkName =
       KNOWN_LANDMARK_NAME_RE.test(nameText) || HISTORIC_HOUSE_MUSEUM_RE.test(nameText);
     const isParkOrGarden = place.category === "park";
@@ -920,6 +930,236 @@
       }
     })();
     return placeReviewsPromise;
+  }
+
+  async function loadCuratedPlaces() {
+    if (!curatedPlacesUrl) return [];
+    if (curatedPlacesPromise) return curatedPlacesPromise;
+    curatedPlacesPromise = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const response = await fetch(curatedPlacesUrl, { signal: controller.signal });
+        if (!response.ok) {
+          curatedPlacesPromise = null;
+          return [];
+        }
+        const json = await response.json();
+        return Array.isArray(json?.places) ? json.places : [];
+      } catch {
+        curatedPlacesPromise = null;
+        return [];
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
+    return curatedPlacesPromise;
+  }
+
+  function curatedMatchesLocation(item, userLocation, radiusKm = 5) {
+    if (!userLocation || !Number.isFinite(userLocation.lat) || !Number.isFinite(userLocation.lng)) {
+      return false;
+    }
+    const ma = item?.matchArea;
+    if (!ma) {
+      if (typeof item.lat === "number" && typeof item.lng === "number") {
+        const d = haversineKm(userLocation, item);
+        return typeof d === "number" && d <= radiusKm + 0.5;
+      }
+      return false;
+    }
+    if (Array.isArray(ma.bbox) && ma.bbox.length === 4) {
+      const [s, w, n, e] = ma.bbox;
+      if (userLocation.lat >= s && userLocation.lat <= n && userLocation.lng >= w && userLocation.lng <= e) {
+        return true;
+      }
+    }
+    if (ma.referenceCenter && Number.isFinite(ma.referenceCenter.lat) && Number.isFinite(ma.referenceCenter.lng)) {
+      const d = haversineKm(userLocation, ma.referenceCenter);
+      // Include broader Giza searches (e.g. 20 km radius) without leaking into Cairo or unrelated governorates
+      if (typeof d === "number" && d <= radiusKm + 5) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function buildCuratedPlaceRecord(item, userLocation) {
+    const hasCoords =
+      typeof item.lat === "number" &&
+      typeof item.lng === "number" &&
+      Number.isFinite(item.lat) &&
+      Number.isFinite(item.lng);
+    const distanceKm = hasCoords && userLocation ? haversineKm(userLocation, item) : null;
+    const cat = CATEGORY_META[item.category] ? item.category : "cafe_complex";
+    const categoryLabel = CATEGORY_META[cat]?.label || cat;
+    const hasCoordsVerified = hasCoords && item.coordinatesVerified !== false;
+    const quality = {
+      status: hasCoordsVerified ? "verified" : "limited_data",
+      statusLabel: hasCoordsVerified ? "موثّق" : "بيانات محدودة (الإحداثيات قيد التأكيد)",
+      level: hasCoordsVerified ? "high" : "medium",
+      verified: hasCoordsVerified,
+      suitableForOuting: true,
+      dataCompleteness: {
+        score: [item.phone, item.website, item.opening_hours, item.address].filter(Boolean).length,
+        maxScore: 6,
+        level: "medium",
+        label: "متوسط",
+        reasons: [item.phone && "phone", item.website && "website", item.opening_hours && "opening_hours", item.address && "addr:street"].filter(Boolean),
+        missing: [!hasCoords && "coordinates", !item.opening_hours && "opening_hours", !item.website && "website"].filter(Boolean),
+        note: "الإحداثيات العشرية الدقيقة لم يتم تأكيدها بعد من خرائط OSM أو Google Maps API — لا نخترع إحداثيات غير مؤكدة.",
+      },
+      existenceConfidence: {
+        level: "high",
+        label: "مرتفعة",
+        reasons: [item.evidenceSource || "موثّق عبر أدلة متعددة مستقلة"],
+        independenceAssumed: false,
+      },
+      locationConfidence: {
+        level: hasCoordsVerified ? "high" : "low",
+        label: hasCoordsVerified ? "مرتفعة" : "منخفضة",
+        reasons: [
+          hasCoordsVerified
+            ? "إحداثيات مؤكدة"
+            : item.coordinateNote || "لم تتوفر إحداثيات عشرية دقيقة مؤكدة — مرتبط بنطاق المنطقة فقط.",
+        ],
+      },
+      categoryConfidence: {
+        level: "high",
+        label: "مرتفعة",
+        reasons: [`التصنيف مؤكد من مصادر متعددة: ${item.subcategory || categoryLabel}`],
+      },
+      outingSuitability: {
+        suitable: true,
+        level: "high",
+        label: item.parentPlaceName ? `داخل ${item.parentPlaceName}` : "وجهة خروج موثّقة",
+        exclusionType: null,
+        reasons: [item.description || item.evidenceSource || "وجهة خروج عامة"],
+      },
+      visitability: {
+        status: item.visitability || "public",
+        label: VISITABILITY_LABELS[item.visitability || "public"] || "متاح للعامة",
+        note: item.opening_hours
+          ? `وجهة عامة (المواعيد المنشورة: ${item.opening_hours}) — يُنصح بالتأكد قبل الزيارة.`
+          : "وجهة عامة دون مواعيد عمل مؤكدة حاليًا — يُنصح بالتأكد قبل الذهاب.",
+        openNowKnown: false,
+        parentPlaceId: item.parentPlaceId || null,
+        parentPlaceName: item.parentPlaceName || null,
+      },
+      parentPlaceId: item.parentPlaceId || null,
+      parentPlaceName: item.parentPlaceName || null,
+      conflicts: [],
+      review: {
+        decision: "approved",
+        status: hasCoordsVerified ? "verified" : "limited_data",
+        decisionSource: "automated",
+        confirmedCategory: cat,
+        reason: item.coordinateNote || item.description || "مضاف من دليل موثّق لعدم وجوده في OpenStreetMap",
+        reviewedAt: item.reviewedAt || null,
+        evidenceSource: item.evidenceSource || "أدلة ومواقع متعددة",
+        evidenceLinks: Array.isArray(item.evidenceLinks) ? item.evidenceLinks : [],
+        relevance: { location: hasCoordsVerified ? "matched" : "unconfirmed", category: "matched" },
+        visitability: item.visitability || "public",
+        parentPlaceId: item.parentPlaceId || null,
+        parentPlaceName: item.parentPlaceName || null,
+      },
+      googleMapsReviewUrl: buildGoogleMapsReviewUrl(item),
+      manualVerificationRequired: !hasCoordsVerified,
+    };
+
+    return {
+      id: item.id,
+      name: item.name,
+      name_ar: item.name_ar || item.name,
+      name_en: item.name_en || null,
+      aliases: Array.isArray(item.aliases) ? item.aliases : [],
+      category: cat,
+      subcategory: item.subcategory || categoryLabel,
+      cuisine: item.cuisine || null,
+      description: item.description || null,
+      lat: hasCoords ? Number(item.lat.toFixed(6)) : null,
+      lng: hasCoords ? Number(item.lng.toFixed(6)) : null,
+      coordinatesVerified: hasCoordsVerified,
+      coordinateNote: item.coordinateNote || null,
+      areaScoped: Boolean(item.areaScoped || !hasCoords),
+      governorateId: item.governorateId || null,
+      governorateName: item.governorateName || null,
+      city: item.city || null,
+      district: item.district || null,
+      address: item.address || null,
+      postalCode: item.postalCode || null,
+      opening_hours: item.opening_hours || null,
+      phone: item.phone || null,
+      website: normalizeWebsiteUrl(item.website),
+      access_private: Boolean(item.access_private),
+      distance_km: typeof distanceKm === "number" ? Number(distanceKm.toFixed(2)) : null,
+      image: `img/categories/${cat}.svg`,
+      containedVenues: Array.isArray(item.containedVenues) ? item.containedVenues : [],
+      parentPlaceId: item.parentPlaceId || null,
+      parentPlaceName: item.parentPlaceName || null,
+      osm_tags: {},
+      source: item.source || "Curated Directory",
+      sourceType: item.sourceType || "verified-curated",
+      matchSource: "curated",
+      singleSource: false,
+      osm_url: null,
+      quality,
+      verification: {
+        score: quality.dataCompleteness.score,
+        maxScore: 6,
+        verified: quality.verified,
+        status: quality.status,
+        level: quality.level,
+        label: quality.statusLabel,
+        reasons: quality.dataCompleteness.reasons,
+        missing: quality.dataCompleteness.missing,
+      },
+    };
+  }
+
+  async function mergeCuratedPlaces(places, userLocation, radiusKm = 5) {
+    const list = Array.isArray(places) ? [...places] : [];
+    const curatedList = await loadCuratedPlaces();
+    if (!curatedList.length) return list;
+
+    const existingIds = new Set(list.map((p) => p.id));
+    const existingNames = new Set();
+    for (const p of list) {
+      [p.name, p.name_ar, p.name_en].filter(Boolean).forEach((n) => {
+        const key = normalizedName(n);
+        if (key) existingNames.add(key);
+      });
+    }
+
+    for (const item of curatedList) {
+      if (!item || !item.id || existingIds.has(item.id)) continue;
+      if (!curatedMatchesLocation(item, userLocation, radiusKm)) continue;
+
+      // Avoid duplicating if the same venue already exists in live/local OSM data
+      const itemCoreNames = [item.name, item.name_ar, item.name_en]
+        .filter(Boolean)
+        .map(normalizedName)
+        .filter(Boolean);
+      const isDuplicate = itemCoreNames.some((k) => {
+        if (!existingNames.has(k)) return false;
+        // For "Water Park", only treat as duplicate if an existing OSM entry shares the name AND is near Waslet Dahshour / 6 October
+        return list.some((p) => {
+          const pNames = [p.name, p.name_ar, p.name_en].filter(Boolean).map(normalizedName);
+          if (!pNames.includes(k)) return false;
+          if (item.matchArea?.bbox && typeof p.lat === "number" && typeof p.lng === "number") {
+            const [s, w, n, e] = item.matchArea.bbox;
+            return p.lat >= s && p.lat <= n && p.lng >= w && p.lng <= e;
+          }
+          return true;
+        });
+      });
+      if (isDuplicate) continue;
+
+      list.push(buildCuratedPlaceRecord(item, userLocation));
+      existingIds.add(item.id);
+    }
+
+    return list;
   }
 
   async function applySourceVerification(places) {
@@ -1567,11 +1807,12 @@
 
     matched.sort((a, b) => (a.distance_km ?? 9999) - (b.distance_km ?? 9999));
     const verifiedPlaces = await applySourceVerification(matched);
+    const mergedPlaces = await mergeCuratedPlaces(verifiedPlaces, userLocation, radiusKm);
     const tsRaw = manifest.snapshotTimestamp || manifest.generatedAt || null;
     const parsedTs = tsRaw ? Date.parse(tsRaw) : NaN;
 
     return {
-      places: verifiedPlaces,
+      places: mergedPlaces,
       snapshotTimestamp: tsRaw,
       fetchedAt: Number.isFinite(parsedTs) ? parsedTs : null,
       tilesLoaded: neededKeys.length,
@@ -1647,13 +1888,14 @@
     writeCacheMap(cache);
 
     const verifiedPlaces = await applySourceVerification(places);
+    const mergedPlaces = await mergeCuratedPlaces(verifiedPlaces, userLocation, radiusKm);
     if (signal?.aborted) {
       throw createSearchError("تم إلغاء البحث.", "ABORTED");
     }
-    saveSessionState(verifiedPlaces, userLocation);
+    saveSessionState(mergedPlaces, userLocation);
 
     return {
-      places: verifiedPlaces,
+      places: mergedPlaces,
       fromCache: false,
       isFallback: false,
       sourceType: "live",
@@ -1692,12 +1934,13 @@
         })
         .sort((a, b) => (a.distance_km ?? 9999) - (b.distance_km ?? 9999));
       const verifiedPlaces = await applySourceVerification(places);
+      const mergedPlaces = await mergeCuratedPlaces(verifiedPlaces, userLocation, radiusKm);
       if (signal?.aborted) {
         throw createSearchError("تم إلغاء البحث.", "ABORTED");
       }
-      saveSessionState(verifiedPlaces, userLocation);
+      saveSessionState(mergedPlaces, userLocation);
       return {
-        places: verifiedPlaces,
+        places: mergedPlaces,
         fromCache: true,
         isFallback: false,
         sourceType: "cache",
@@ -1741,7 +1984,13 @@
   }
 
   async function fetchPlaceById(osmId, { signal } = {}) {
-    const match = /^(node|way|relation)\/(\d+)$/.exec(String(osmId || ""));
+    const idStr = String(osmId || "");
+    if (idStr.startsWith("curated/")) {
+      const curatedList = await loadCuratedPlaces();
+      const found = curatedList.find((item) => item.id === idStr);
+      return found ? buildCuratedPlaceRecord(found, getSessionUserLocation()) : null;
+    }
+    const match = /^(node|way|relation)\/(\d+)$/.exec(idStr);
     if (!match) return null;
     const [, type, num] = match;
     const query = `[out:json][timeout:9];${type}(${num});out center;`;
@@ -1819,6 +2068,8 @@
     buildGoogleMapsReviewUrl,
     applySourceVerification,
     loadPlaceReviews,
+    loadCuratedPlaces,
+    mergeCuratedPlaces,
     MANUAL_AREAS,
     CATEGORY_META,
     haversineKm,

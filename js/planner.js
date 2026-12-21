@@ -7,6 +7,7 @@
     park: 25,
     attraction: 60,
     cafe: 120,
+    cafe_complex: 180,
     restaurant: 200,
     mall: 150,
     cinema: 200,
@@ -19,6 +20,7 @@
     park: 1.5,
     attraction: 1.5,
     cafe: 1.25,
+    cafe_complex: 2,
     restaurant: 1.5,
     cinema: 2.25,
     theater: 2.25,
@@ -30,6 +32,7 @@
   const CATEGORY_LABELS_AR = {
     restaurant: "مطعم",
     cafe: "كافيه",
+    cafe_complex: "مجمع كافيهات",
     park: "حديقة ومتنزه",
     cinema: "سينما",
     theater: "مسرح / مركز ثقافي",
@@ -71,13 +74,13 @@
   ];
 
   const OUTING_TYPE_BOOST = {
-    friends: ["entertainment", "restaurant", "cafe", "cinema", "theater"],
-    date: ["park", "cafe", "restaurant", "attraction", "theater"],
+    friends: ["entertainment", "restaurant", "cafe", "cafe_complex", "cinema", "theater"],
+    date: ["park", "cafe", "cafe_complex", "restaurant", "attraction", "theater"],
     theater: ["theater", "cafe", "restaurant"],
     budget: ["park", "attraction", "cafe", "restaurant"],
     adventure: ["entertainment", "sports", "attraction", "park"],
-    food: ["restaurant", "cafe", "mall"],
-    family: ["park", "mall", "restaurant", "attraction", "theater"],
+    food: ["restaurant", "cafe", "cafe_complex", "mall"],
+    family: ["park", "mall", "cafe_complex", "restaurant", "attraction", "theater"],
     sports: ["sports", "park", "cafe", "restaurant"],
   };
 

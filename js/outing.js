@@ -631,22 +631,38 @@
   }
 
   function getFilteredPlaces() {
-    const query = state.search.trim().toLowerCase();
+    const query = normalizeAr(state.search);
     return getEligiblePlaces().filter((place) => {
       if (state.favoritesOnly && !state.favorites.has(place.id)) return false;
       if (state.activeCategory !== "all" && place.category !== state.activeCategory) return false;
       if (!query) return true;
-      const haystack = [
-        place.name,
-        place.name_en,
-        place.subcategory,
-        getCategoryLabel(place.category),
-        place.address,
-        place.cuisine,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
+      const childTerms = Array.isArray(place.containedVenues)
+        ? place.containedVenues.flatMap((v) => [
+            v.name,
+            v.name_en,
+            v.subcategory,
+            ...(Array.isArray(v.aliases) ? v.aliases : []),
+          ])
+        : [];
+      const haystack = normalizeAr(
+        [
+          place.name,
+          place.name_ar,
+          place.name_en,
+          ...(Array.isArray(place.aliases) ? place.aliases : []),
+          place.subcategory,
+          getCategoryLabel(place.category),
+          place.address,
+          place.district,
+          place.city,
+          place.governorateName,
+          place.cuisine,
+          place.parentPlaceName,
+          ...childTerms,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      );
       return haystack.includes(query);
     });
   }
@@ -689,8 +705,13 @@
 
   function renderCard(place) {
     const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
-    const distText = api.formatDistance(place.distance_km);
-    const parentName = place.quality?.parentPlaceName || place.quality?.visitability?.parentPlaceName || null;
+    const hasCoords = typeof place.lat === "number" && typeof place.lng === "number";
+    const distText = hasCoords
+      ? api.formatDistance(place.distance_km)
+      : place.areaScoped
+        ? `${place.city || place.district || "6 أكتوبر"} · الإحداثيات قيد التأكيد`
+        : api.formatDistance(place.distance_km);
+    const parentName = place.quality?.parentPlaceName || place.quality?.visitability?.parentPlaceName || place.parentPlaceName || null;
     const categoryText = parentName
       ? `${place.subcategory || getCategoryLabel(place.category)} · داخل ${parentName}`
       : place.subcategory || getCategoryLabel(place.category);
@@ -800,6 +821,7 @@
   /* ---------- Data Fetching ---------- */
   function filterStrictRadius(places, targetLocation, targetRadiusKm) {
     return (places || []).filter((p) => {
+      if (p?.areaScoped) return true;
       const d = api.haversineKm(targetLocation, p);
       return typeof d === "number" && d <= targetRadiusKm + 0.5;
     });
