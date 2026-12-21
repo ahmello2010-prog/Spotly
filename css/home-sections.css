@@ -732,6 +732,38 @@ html {
   font-weight: 800;
 }
 
+.site-footer__credit {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.site-footer__credit a {
+  display: inline-block;
+  margin-inline-start: 4px;
+  color: var(--turquoise);
+  font-weight: 800;
+  text-decoration: none;
+  border-bottom: 2px solid rgba(25, 200, 230, 0.55);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.site-footer__credit a:hover {
+  color: var(--yellow);
+  border-bottom-color: var(--yellow);
+}
+
+.site-footer__credit a:focus-visible {
+  outline: 2px solid var(--turquoise);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 /* ---------- Scroll Reveal (lightweight, desktop-first) ---------- */
 .js .reveal {
   opacity: 0;
@@ -1101,6 +1133,12 @@ html {
     font-size: 0.82rem;
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .site-footer__credit {
+    margin-top: 14px;
+    padding-top: 12px;
+    font-size: 0.96rem;
   }
 }
 
