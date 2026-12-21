@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>إدارة بلاغات الأماكن — Spotly</title>
+  <meta name="description" content="صفحة إدارية لمراجعة بلاغات المستخدمين المحفوظة محليًا ومسحها.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/outing.css">
+</head>
+<body class="outing-body">
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html" aria-label="Spotly — الرئيسية">
+        <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42">
+        <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+      </a>
+      <a class="back-link" href="outing.html">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+        <span>صفحة الخروجات</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="outings-page">
+    <section class="outings-container reports-admin-wrap" aria-live="polite">
+      <div class="reports-admin-head">
+        <div>
+          <h1 class="outings-title">بلاغات <span class="outings-title__hl">الأماكن</span></h1>
+          <p class="outings-subtitle">
+            البلاغات محفوظة محليًا داخل هذا المتصفح فقط. أي مكان يصل إلى بلاغين أو أكثر يُخفى تلقائيًا من نتائج البحث والخريطة حتى تُمسح بلاغاته من هنا.
+          </p>
+        </div>
+      </div>
+
+      <div class="reports-stats" id="reports-stats">
+        <div class="reports-stat">
+          <strong id="stat-places">0</strong>
+          <span>أماكن مبلّغ عنها</span>
+        </div>
+        <div class="reports-stat">
+          <strong id="stat-total">0</strong>
+          <span>إجمالي البلاغات</span>
+        </div>
+        <div class="reports-stat reports-stat--hidden">
+          <strong id="stat-hidden">0</strong>
+          <span>مخفية تلقائيًا (بلاغان فأكثر)</span>
+        </div>
+      </div>
+
+      <div class="state-box" id="reports-empty" hidden>
+        <h2>لا توجد بلاغات مسجّلة حاليًا</h2>
+        <p>عند إبلاغ المستخدمين عن أي مكان من بطاقته، ستظهر البلاغات هنا مجمّعة حسب المكان.</p>
+      </div>
+
+      <div class="reports-groups" id="reports-groups"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="outings-container site-footer__inner">
+      <p>إدارة محلية لبلاغات المستخدمين المحفوظة في المتصفح (<strong>localStorage</strong>).</p>
+      <div class="site-footer__brand">
+        <a class="brand" href="index.html" aria-label="Spotly">
+          <img class="brand__mark" src="img/spotly-mark.svg" alt="">
+          <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+        </a>
+        <span> — خروجات أكتر.. حيرة أقل.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/reports.js" defer></script>
+  <script src="js/reports-page.js" defer></script>
+</body>
+</html>

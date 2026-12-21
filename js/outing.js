@@ -3,6 +3,7 @@
   const FAVORITES_KEY = "wtp_favorites";
   const PREFS_KEY = "wtp_user_selection_v1";
   const api = window.WTPOverpass;
+  const reportsApi = window.WTPReports;
   const egLoc = window.WTPEgyptLocations;
   if (!api) return;
 
@@ -737,6 +738,7 @@
     }
     return state.places.filter((place) => {
       if (state.hiddenPlaces.has(place.id)) return false;
+      if (reportsApi?.isHiddenByReports?.(place.id)) return false;
       // لا نعرض الأماكن المستبعدة أو المحتاجة مراجعة في النتائج الافتراضية
       if (place.quality && place.quality.suitableForOuting === false) return false;
       if (place.quality?.status === "excluded" || place.quality?.status === "needs_review") return false;
@@ -857,6 +859,7 @@
     }
     const metaLine = metaParts.join(" · ");
     const isFav = state.favorites.has(place.id);
+    const hiddenByReports = Boolean(reportsApi?.isHiddenByReports?.(place.id));
 
     return `
       <article class="place-card" data-place-card="${escapeHtml(place.id)}">
@@ -868,11 +871,21 @@
             <span class="place-card__category">${escapeHtml(categoryText)}</span>
             <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
             ${metaLine ? `<span class="place-card__distance">${escapeHtml(metaLine)}</span>` : ""}
+            ${
+              hiddenByReports
+                ? `<p class="report-hidden-note report-hidden-note--card">مخفي من البحث والخريطة بسبب البلاغات</p>`
+                : ""
+            }
           </div>
         </div>
 
         <div class="place-card__footer">
           <a class="card-link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
+          ${
+            reportsApi
+              ? `<button type="button" class="report-action-btn" data-report-id="${escapeHtml(place.id)}" data-report-name="${escapeHtml(place.name)}">الإبلاغ عن مشكلة</button>`
+              : ""
+          }
           ${
             state.favoritesOnly
               ? `<button type="button" class="fav-btn ${isFav ? "is-saved" : ""}" data-fav-id="${escapeHtml(place.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}" title="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}">♥</button>`
@@ -965,7 +978,10 @@
       els.grid.innerHTML = filtered.map(renderCard).join("");
     }
 
-    updateMap(filtered);
+    const mapPlaces = reportsApi?.isHiddenByReports
+      ? filtered.filter((p) => !reportsApi.isHiddenByReports(p.id))
+      : filtered;
+    updateMap(mapPlaces);
   }
 
   /* ---------- Data Fetching ---------- */
@@ -1401,6 +1417,15 @@
   });
 
   els.grid.addEventListener("click", (e) => {
+    const reportBtn = e.target.closest("[data-report-id]");
+    if (reportBtn && reportsApi) {
+      reportsApi.openReportDialog({
+        placeId: reportBtn.getAttribute("data-report-id"),
+        placeName: reportBtn.getAttribute("data-report-name") || "",
+        onSubmitted: () => render(),
+      });
+      return;
+    }
     const favBtn = e.target.closest("[data-fav-id]");
     if (favBtn) {
       toggleFavorite(favBtn.getAttribute("data-fav-id"));
@@ -1413,6 +1438,12 @@
       render();
     }
   });
+
+  if (reportsApi?.STORAGE_KEY) {
+    window.addEventListener("storage", (e) => {
+      if (e.key === reportsApi.STORAGE_KEY) render();
+    });
+  }
 
   if (els.verifiedToggle) {
     els.verifiedToggle.addEventListener("change", () => {

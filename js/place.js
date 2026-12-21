@@ -2,6 +2,7 @@
 (() => {
   const FAVORITES_KEY = "wtp_favorites";
   const api = window.WTPOverpass;
+  const reportsApi = window.WTPReports;
 
   const els = {
     loading: document.getElementById("detail-loading"),
@@ -564,6 +565,12 @@
         </div>`
       : "";
 
+    const reportCount = reportsApi?.getReportCount ? reportsApi.getReportCount(place.id) : 0;
+    const isHiddenByReports = Boolean(reportsApi?.isHiddenByReports?.(place.id));
+    const hiddenReportNoteHtml = isHiddenByReports
+      ? `<p class="report-hidden-note" role="note">هذا المكان مخفي مؤقتًا من نتائج البحث والخريطة بسبب وصول (${escapeHtml(reportCount)}) بلاغات من المستخدمين، إلى أن يتم مسح البلاغات.</p>`
+      : "";
+
     els.card.innerHTML = `
       <div class="place-detail__media">
         <img src="${escapeHtml(cover)}" alt="${escapeHtml(place.name)}">
@@ -594,6 +601,7 @@
           </a>
         </div>
         ${place.name_en ? `<p class="place-card__alt-name" dir="ltr" style="margin-top:-12px">${escapeHtml(place.name_en)}</p>` : ""}
+        ${hiddenReportNoteHtml}
         ${verifyCardHtml}
 
         <dl class="detail-list">${rows.join("")}</dl>
@@ -646,7 +654,12 @@
               ? `<a class="btn-secondary-detail" href="${escapeHtml(osmUrl)}" target="_blank" rel="noopener noreferrer">مراجعة المصدر على OSM</a>`
               : ""
           }
-          <button type="button" id="detail-hide-btn" class="btn-secondary-detail btn-report-hide">إبلاغ / إخفاء هذا المكان</button>
+          ${
+            reportsApi
+              ? `<button type="button" id="detail-report-btn" class="btn-secondary-detail btn-report-hide">الإبلاغ عن مشكلة</button>`
+              : ""
+          }
+          <button type="button" id="detail-hide-btn" class="btn-secondary-detail btn-report-hide">إخفاء هذا المكان</button>
           <a class="btn-secondary-detail" href="../outing.html">العودة للنتائج</a>
         </div>
         ${
@@ -678,6 +691,15 @@
       const saved = next.has(place.id);
       favBtn.classList.toggle("is-saved", saved);
       favBtn.setAttribute("aria-pressed", String(saved));
+    });
+
+    const reportBtn = document.getElementById("detail-report-btn");
+    reportBtn?.addEventListener("click", () => {
+      reportsApi?.openReportDialog({
+        placeId: place.id,
+        placeName: place.name || "",
+        onSubmitted: () => renderPlace(place),
+      });
     });
 
     const hideBtn = document.getElementById("detail-hide-btn");
