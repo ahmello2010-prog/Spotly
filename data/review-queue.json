@@ -1,6 +1,11 @@
 {
+<<<<<<< HEAD
   "generatedAt": "2026-12-21T09:29:38.161Z",
   "totalUnresolved": 269,
+=======
+  "generatedAt": "2026-12-21T09:35:22.906Z",
+  "totalUnresolved": 158,
+>>>>>>> origin/main
   "priorityOrder": [
     "conflict",
     "popular",
@@ -13,6 +18,48 @@
       "name": "Jackfish Alley",
       "name_en": null,
       "category": "attraction",
+<<<<<<< HEAD
+=======
+      "governorate": "الجيزة",
+      "lat": 29.943179,
+      "lng": 30.985579,
+      "priority": "conflict",
+      "reason": "تقع في منطقة «ابني بيتك 7» السكنية (طريق الشاذلي، 6 أكتوبر/حدائق أكتوبر، رقم مبنى 434). لا يوجد دليل مستقل أنها مزار عام، ولا يمكن حسم إن كانت تُستخدم كنشاط خاص أو فيلا سكنية أو دار ضيافة دون تحقق ميداني أو خريطة رسمية.",
+      "osmUrl": "https://www.openstreetmap.org/node/13893200002",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%81%D9%8A%D9%84%D8%A7%20%D8%A7%D9%84%D8%A3%D9%86%D8%B5%D8%A7%D8%B1%D9%89%2029.943179%2C30.985579"
+    },
+    {
+      "osmId": "node/7820448185",
+      "name": "مشويات ابو عميرة",
+      "name_en": null,
+      "category": "restaurant",
+      "governorate": "الجيزة",
+      "lat": 29.9801,
+      "lng": 31.096371,
+      "priority": "conflict",
+      "reason": "بلاغ مستخدم بأن الموقع على Google Maps يبدو جيمًا بدل مطعم. وسوم OSM الحالية تسجّله كـ amenity=restaurant مع cuisine=kebab;international;steak_house;sandwich وهاتف وصفحة فيسبوك (v13، آخر تعديل 2023-07-24) دون addr:street أو مواعيد عمل أو تطابق في Overture أو تحقق معتمد من Google Maps. وُضع للمراجعة دون افتراض أن موقعه خاطئ أو تغيير تصنيفه دون دليل إضافي.",
+      "osmUrl": "https://www.openstreetmap.org/node/7820448185",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B4%D9%88%D9%8A%D8%A7%D8%AA%20%D8%A7%D8%A8%D9%88%20%D8%B9%D9%85%D9%8A%D8%B1%D8%A9%2029.980100%2C31.096371"
+    },
+    {
+      "osmId": "node/6431115786",
+      "name": "Alabaster Shops",
+      "name_en": "Alabaster Shops",
+      "category": "attraction",
+      "governorate": "الأقصر",
+      "lat": 25.733132,
+      "lng": 32.623316,
+      "priority": "popular",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/6431115786",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Alabaster%20Shops%2025.733132%2C32.623316"
+    },
+    {
+      "osmId": "node/10216998117",
+      "name": "ProCenter Tommy Friedl El Naaba",
+      "name_en": "ProCenter Tommy Friedl El Naaba",
+      "category": "attraction",
+>>>>>>> origin/main
       "governorate": "البحر الأحمر",
       "lat": 27.744153,
       "lng": 34.256989,
@@ -61,6 +108,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Habiba%20Horse%2027.430156%2C33.642548"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/1705632195",
       "name": "حطام طائر كالتالينا",
       "name_en": "Catalina Flying Boat PBY-5A N5593V",
@@ -111,6 +159,45 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/12818650701",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%A8%D9%8A%D8%AA%2027.282378%2C31.075858"
+=======
+      "osmId": "node/10766142605",
+      "name": "Nubian house, restaurant and massage",
+      "name_en": "Nubian house, restaurant and massage",
+      "category": "attraction",
+      "governorate": "أسوان",
+      "lat": 24.08636,
+      "lng": 32.887083,
+      "priority": "famous_hidden",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/10766142605",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Nubian%20house%2C%20restaurant%20and%20massage%2024.086360%2C32.887083"
+    },
+    {
+      "osmId": "node/10748747705",
+      "name": "Old Nubian house with henna tattooing",
+      "name_en": "Old Nubian house with henna tattooing",
+      "category": "attraction",
+      "governorate": "أسوان",
+      "lat": 24.107846,
+      "lng": 32.890576,
+      "priority": "famous_hidden",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/10748747705",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Old%20Nubian%20house%20with%20henna%20tattooing%2024.107846%2C32.890576"
+    },
+    {
+      "osmId": "node/10748673805",
+      "name": "Old Nubian house with a crocodile",
+      "name_en": "Old Nubian house with a crocodile",
+      "category": "attraction",
+      "governorate": "أسوان",
+      "lat": 24.108057,
+      "lng": 32.890877,
+      "priority": "famous_hidden",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/10748673805",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Old%20Nubian%20house%20with%20a%20crocodile%2024.108057%2C32.890877"
+>>>>>>> origin/main
     },
     {
       "osmId": "node/13336450601",
@@ -120,12 +207,13 @@
       "governorate": "الإسكندرية",
       "lat": 31.099453,
       "lng": 29.740314,
-      "priority": "famous_hidden",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "priority": "popular",
+      "reason": "ثبت أنه مركز مؤتمرات وخلوات روحية تابع للكنيسة الإنجيلية بالعجمي (تأسس 1955، beitelsalam.org) وليس منزلًا شخصيًا. أُبقي معلقًا لأن الدخول بالحجز المسبق للمؤتمرات والمعسكرات وليس نزهة عامة مفتوحة مباشرة.",
       "osmUrl": "https://www.openstreetmap.org/node/13336450601",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A8%D9%8A%D8%AA%20%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%A7%D9%84%D8%B9%D8%AC%D9%85%D9%8A%2031.099453%2C29.740314"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/5010980222",
       "name": "محطة بيتي",
       "name_en": null,
@@ -152,6 +240,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%86%D8%B2%D9%84%D9%8A%20%D8%A7%D8%B3%D9%85%D8%A7%D8%B9%D9%8A%D9%84%20%D8%A7%D8%B3%D9%83%D9%86%D8%AF%D8%B1%D9%8A%D8%A9%2031.256146%2C29.978650"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/7221812085",
       "name": "19th century houses",
       "name_en": "19th century houses",
@@ -165,6 +255,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=19th%20century%20houses%2025.296025%2C32.556513"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/9222341717",
       "name": "Shaab Samadai, Dolphin House (Dive Spot)",
       "name_en": "Shaab Samadai, Dolphin House (Dive Spot)",
@@ -321,6 +412,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=King's%20House%2027.646532%2C30.896560"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/13925627403",
       "name": "بيت القيثارة المنيا الجديدة",
       "name_en": null,
@@ -334,6 +427,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A8%D9%8A%D8%AA%20%D8%A7%D9%84%D9%82%D9%8A%D8%AB%D8%A7%D8%B1%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D9%8A%D8%A7%20%D8%A7%D9%84%D8%AC%D8%AF%D9%8A%D8%AF%D8%A9%2028.076069%2C30.812672"
     },
     {
+<<<<<<< HEAD
       "osmId": "way/1350022436",
       "name": "The Italian House",
       "name_en": "The Italian House",
@@ -384,6 +478,19 @@
       "reason": "الاسم يشير إلى فيلا أو منزل دون أدلة كافية على أنه مفتوح للزيارة العامة",
       "osmUrl": "https://www.openstreetmap.org/node/10809773105",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Villa%20Rosana%20Resort%2030.911410%2C29.433906"
+=======
+      "osmId": "node/10221522217",
+      "name": "Ancient houses here",
+      "name_en": "Ancient houses here",
+      "category": "attraction",
+      "governorate": "مطروح",
+      "lat": 29.209937,
+      "lng": 25.489272,
+      "priority": "famous_hidden",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/10221522217",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Ancient%20houses%20here%2029.209937%2C25.489272"
+>>>>>>> origin/main
     },
     {
       "osmId": "node/768073786",
@@ -477,58 +584,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Market%2024.097844%2C32.901172"
     },
     {
-      "osmId": "node/7296417885",
-      "name": "Camel market, Sunday 5-10 am",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "أسوان",
-      "lat": 24.409415,
-      "lng": 32.941152,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/7296417885",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Camel%20market%2C%20Sunday%205-10%20am%2024.409415%2C32.941152"
-    },
-    {
-      "osmId": "node/1041614334",
-      "name": "Daraw camel market",
-      "name_en": "Daraw camel market",
-      "category": "attraction",
-      "governorate": "أسوان",
-      "lat": 24.412036,
-      "lng": 32.942154,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/1041614334",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Daraw%20camel%20market%2024.412036%2C32.942154"
-    },
-    {
-      "osmId": "node/5431035721",
-      "name": "Sandstone quarry Silsila",
-      "name_en": "Sandstone quarry Silsila",
-      "category": "attraction",
-      "governorate": "أسوان",
-      "lat": 24.645822,
-      "lng": 32.92929,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/5431035721",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Sandstone%20quarry%20Silsila%2024.645822%2C32.929290"
-    },
-    {
-      "osmId": "node/11126682105",
-      "name": "محمد محمود الدقش",
-      "name_en": "محمد محمود الدقش",
-      "category": "attraction",
-      "governorate": "أسيوط",
-      "lat": 26.906599,
-      "lng": 31.434051,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/11126682105",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%AD%D9%85%D8%AF%20%D9%85%D8%AD%D9%85%D9%88%D8%AF%20%D8%A7%D9%84%D8%AF%D9%82%D8%B4%2026.906599%2C31.434051"
-    },
-    {
       "osmId": "node/12920009701",
       "name": "مثال ابو حجر",
       "name_en": null,
@@ -553,19 +608,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/12600044708",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%83%D8%B1%D8%A7%D8%B2%D8%A9%20%D9%83%D9%8A%D9%85%D8%A7%D9%86%20%D8%B3%D8%B9%D9%8A%D8%AF%2026.930635%2C31.404815"
-    },
-    {
-      "osmId": "node/5427951430",
-      "name": "قرية كيمان سعيد",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "أسيوط",
-      "lat": 26.933079,
-      "lng": 31.404279,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/5427951430",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%82%D8%B1%D9%8A%D8%A9%20%D9%83%D9%8A%D9%85%D8%A7%D9%86%20%D8%B3%D8%B9%D9%8A%D8%AF%2026.933079%2C31.404279"
     },
     {
       "osmId": "node/5680197921",
@@ -646,19 +688,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B1%D8%B3%D9%88%D9%84%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A8%D8%AF%D8%A7%D8%B1%D9%8A%2026.994854%2C31.413286"
     },
     {
-      "osmId": "node/12600044705",
-      "name": "شقة هالة",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "أسيوط",
-      "lat": 27.168222,
-      "lng": 31.188756,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/12600044705",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B4%D9%82%D8%A9%20%D9%87%D8%A7%D9%84%D8%A9%2027.168222%2C31.188756"
-    },
-    {
       "osmId": "node/12600044801",
       "name": "ارسالية كندا",
       "name_en": null,
@@ -696,19 +725,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/12600044901",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%86%D9%87%D8%B6%D8%A9%20%D9%82%D8%AF%D8%A7%D8%B3%D8%A9%20%D9%85%D8%B3%D8%B1%D8%B9%2027.226865%2C31.030865"
-    },
-    {
-      "osmId": "node/13614409101",
-      "name": "منذل بطرس سوادة",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "أسيوط",
-      "lat": 27.247329,
-      "lng": 31.192762,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/13614409101",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%86%D8%B0%D9%84%20%D8%A8%D8%B7%D8%B1%D8%B3%20%D8%B3%D9%88%D8%A7%D8%AF%D8%A9%2027.247329%2C31.192762"
     },
     {
       "osmId": "node/12647821701",
@@ -854,6 +870,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%AD%D8%B7%D8%A9%20%D8%A7%D9%84%D8%B1%D9%85%D9%84%2031.193827%2C29.896010"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/4513092490",
       "name": "Alexdrari Home",
       "name_en": "Alexdrari Home",
@@ -906,6 +923,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Royal%20Train%2031.283555%2C30.025325"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/12843841201",
       "name": "انجيلية الإسماعيلية",
       "name_en": null,
@@ -958,6 +977,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%88%D8%B1%D8%AF%D8%A9%20%D8%B3%D8%B7%D9%8A%D8%AD%2025.465178%2C32.490859"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/4838374026",
       "name": "الشادر",
       "name_en": null,
@@ -982,6 +1002,19 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/4838374027",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%AD%D9%85%D9%84%D8%A9%2025.281530%2C32.514850"
+=======
+      "osmId": "node/4838374036",
+      "name": "منطقة الهبوط",
+      "name_en": null,
+      "category": "attraction",
+      "governorate": "الأقصر",
+      "lat": 25.285091,
+      "lng": 32.55086,
+      "priority": "other",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/4838374036",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%86%D8%B7%D9%82%D8%A9%20%D8%A7%D9%84%D9%87%D8%A8%D9%88%D8%B7%2025.285091%2C32.550860"
+>>>>>>> origin/main
     },
     {
       "osmId": "node/4839415221",
@@ -995,32 +1028,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/4839415221",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D8%B3%D8%AA%D8%B1%D8%A7%D8%AD%D8%A9%20%D9%85%20%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9%2025.291445%2C32.558508"
-    },
-    {
-      "osmId": "node/4838404721",
-      "name": "قرية الحليلة",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الأقصر",
-      "lat": 25.295483,
-      "lng": 32.572139,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4838404721",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%82%D8%B1%D9%8A%D8%A9%20%D8%A7%D9%84%D8%AD%D9%84%D9%8A%D9%84%D8%A9%2025.295483%2C32.572139"
-    },
-    {
-      "osmId": "node/4804067521",
-      "name": "فرن عطية اندراوس وشركاه-ش جسر السيالة",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الأقصر",
-      "lat": 25.297495,
-      "lng": 32.550447,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4804067521",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%81%D8%B1%D9%86%20%D8%B9%D8%B7%D9%8A%D8%A9%20%D8%A7%D9%86%D8%AF%D8%B1%D8%A7%D9%88%D8%B3%20%D9%88%D8%B4%D8%B1%D9%83%D8%A7%D9%87-%D8%B4%20%D8%AC%D8%B3%D8%B1%20%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D9%84%D8%A9%2025.297495%2C32.550447"
     },
     {
       "osmId": "node/5174117322",
@@ -1062,19 +1069,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%AC%D9%85%D8%B9%D9%8A%D8%A9%20%D9%86%D8%B3%D8%A7%D8%A1%20%D8%A7%D9%84%D8%AC%D9%86%D9%88%D8%A8%2025.430796%2C32.526234"
     },
     {
-      "osmId": "node/4838374034",
-      "name": "نجع أبو سعيد",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الأقصر",
-      "lat": 25.447211,
-      "lng": 32.544657,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4838374034",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%86%D8%AC%D8%B9%20%D8%A3%D8%A8%D9%88%20%D8%B3%D8%B9%D9%8A%D8%AF%2025.447211%2C32.544657"
-    },
-    {
       "osmId": "node/4838374032",
       "name": "المعلة",
       "name_en": null,
@@ -1088,6 +1082,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D9%85%D8%B9%D9%84%D8%A9%2025.477248%2C32.523554"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/4838404922",
       "name": "مدخل الغريرة",
       "name_en": null,
@@ -1153,6 +1148,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B9%D8%B2%D9%8A%D8%A9%20%D8%A7%D9%84%D8%A3%D9%85%D9%8A%D8%B1%2025.513746%2C32.505438"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/5347100968",
       "name": "local ferry to West Bank",
       "name_en": null,
@@ -1179,45 +1176,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%82%D8%A7%D8%B9%D8%A9%20%D8%A7%D9%84%D9%85%D8%A4%D8%AA%D9%85%D8%B1%D8%A7%D8%AA%2025.713018%2C32.647550"
     },
     {
-      "osmId": "way/505004107",
-      "name": "طريق الكباش",
-      "name_en": "Avenue of Sphinxes",
-      "category": "attraction",
-      "governorate": "الأقصر",
-      "lat": 25.714429,
-      "lng": 32.655409,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/way/505004107",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B7%D8%B1%D9%8A%D9%82%20%D8%A7%D9%84%D9%83%D8%A8%D8%A7%D8%B4%2025.714429%2C32.655409"
-    },
-    {
-      "osmId": "way/115784213",
-      "name": "Avenue of Rams",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الأقصر",
-      "lat": 25.719244,
-      "lng": 32.65605,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/way/115784213",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Avenue%20of%20Rams%2025.719244%2C32.656050"
-    },
-    {
-      "osmId": "way/115784208",
-      "name": "Rams avenue",
-      "name_en": "Rams avenue",
-      "category": "attraction",
-      "governorate": "الأقصر",
-      "lat": 25.719309,
-      "lng": 32.656299,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/way/115784208",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Rams%20avenue%2025.719309%2C32.656299"
-    },
-    {
       "osmId": "way/1239628816",
       "name": "منطاد",
       "name_en": "hot-air balloon",
@@ -1229,19 +1187,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/way/1239628816",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%86%D8%B7%D8%A7%D8%AF%2025.731373%2C32.618756"
-    },
-    {
-      "osmId": "node/9215666817",
-      "name": "Al Khokha",
-      "name_en": "Al Khokha",
-      "category": "attraction",
-      "governorate": "الأقصر",
-      "lat": 25.732465,
-      "lng": 32.612062,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/9215666817",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Al%20Khokha%2025.732465%2C32.612062"
     },
     {
       "osmId": "node/9977243117",
@@ -1452,19 +1397,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Shisha%20Corner%2026.981726%2C33.913138"
     },
     {
-      "osmId": "node/2462858486",
-      "name": "Dolphin World",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "البحر الأحمر",
-      "lat": 26.991804,
-      "lng": 33.85289,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/2462858486",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Dolphin%20World%2026.991804%2C33.852890"
-    },
-    {
       "osmId": "node/5745704825",
       "name": "Camel riding",
       "name_en": null,
@@ -1478,6 +1410,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Camel%20riding%2027.092748%2C33.639563"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/6295809986",
       "name": "Sinbad submarines",
       "name_en": "Sinbad submarines",
@@ -1489,6 +1422,19 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/6295809986",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Sinbad%20submarines%2027.191474%2C33.837303"
+=======
+      "osmId": "node/5610574022",
+      "name": "Gotta Abu Ramada Dive Site",
+      "name_en": "Gotta Abu Ramada Dive Site",
+      "category": "attraction",
+      "governorate": "البحر الأحمر",
+      "lat": 27.138963,
+      "lng": 33.953925,
+      "priority": "other",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/5610574022",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Gotta%20Abu%20Ramada%20Dive%20Site%2027.138963%2C33.953925"
+>>>>>>> origin/main
     },
     {
       "osmId": "node/5718013422",
@@ -1515,19 +1461,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/way/601853955",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Star%20Fish%2027.228709%2C33.839040"
-    },
-    {
-      "osmId": "node/8289667117",
-      "name": "Alex Safari Garage",
-      "name_en": "Alex Safari Garage",
-      "category": "attraction",
-      "governorate": "البحر الأحمر",
-      "lat": 27.371678,
-      "lng": 33.629453,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/8289667117",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Alex%20Safari%20Garage%2027.371678%2C33.629453"
     },
     {
       "osmId": "node/9552906365",
@@ -1582,19 +1515,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Old%20quay%2027.737940%2C34.238864"
     },
     {
-      "osmId": "node/271182011",
-      "name": "Anemone City",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "البحر الأحمر",
-      "lat": 27.727442,
-      "lng": 34.258855,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/271182011",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Anemone%20City%2027.727442%2C34.258855"
-    },
-    {
       "osmId": "node/9559145976",
       "name": "Earthquake crack",
       "name_en": "Earthquake crack",
@@ -1634,6 +1554,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Earthquake%20crack%2027.729972%2C34.256669"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/271188523",
       "name": "Shag Rock",
       "name_en": null,
@@ -1645,6 +1566,32 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/271188523",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Shag%20Rock%2027.773151%2C33.884649"
+=======
+      "osmId": "node/8559506181",
+      "name": "Marsa Bareika",
+      "name_en": null,
+      "category": "attraction",
+      "governorate": "البحر الأحمر",
+      "lat": 27.786602,
+      "lng": 34.21778,
+      "priority": "other",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/8559506181",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Marsa%20Bareika%2027.786602%2C34.217780"
+    },
+    {
+      "osmId": "node/278086479",
+      "name": "Ras Ghozlani",
+      "name_en": null,
+      "category": "attraction",
+      "governorate": "البحر الأحمر",
+      "lat": 27.789444,
+      "lng": 34.261943,
+      "priority": "other",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/278086479",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Ras%20Ghozlani%2027.789444%2C34.261943"
+>>>>>>> origin/main
     },
     {
       "osmId": "node/8559506180",
@@ -1660,6 +1607,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Marsa%20Kharita%2027.824695%2C34.266769"
     },
     {
+<<<<<<< HEAD
       "osmId": "way/99425875",
       "name": "Alf Leila Wa Leila",
       "name_en": null,
@@ -1671,6 +1619,19 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/way/99425875",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Alf%20Leila%20Wa%20Leila%2027.858736%2C34.310655"
+=======
+      "osmId": "node/663869829",
+      "name": "Ras Katy",
+      "name_en": null,
+      "category": "attraction",
+      "governorate": "البحر الأحمر",
+      "lat": 27.846658,
+      "lng": 34.302488,
+      "priority": "other",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/663869829",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Ras%20Katy%2027.846658%2C34.302488"
+>>>>>>> origin/main
     },
     {
       "osmId": "node/10312705410",
@@ -1764,6 +1725,22 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Faraana%20atv%20safari%2027.944276%2C34.313349"
     },
     {
+<<<<<<< HEAD
+=======
+      "osmId": "node/10018125917",
+      "name": "Ras Bob Dive",
+      "name_en": "Ras Bob Dive",
+      "category": "attraction",
+      "governorate": "البحر الأحمر",
+      "lat": 27.962853,
+      "lng": 34.411469,
+      "priority": "other",
+      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "osmUrl": "https://www.openstreetmap.org/node/10018125917",
+      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Ras%20Bob%20Dive%2027.962853%2C34.411469"
+    },
+    {
+>>>>>>> origin/main
       "osmId": "node/280296847",
       "name": "Louilla",
       "name_en": null,
@@ -1855,19 +1832,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Sunrise%20safari%2024.700933%2C35.066403"
     },
     {
-      "osmId": "node/13360092501",
-      "name": "حمل باسم",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "البحر الأحمر",
-      "lat": 24.961926,
-      "lng": 34.478569,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/13360092501",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%AD%D9%85%D9%84%20%D8%A8%D8%A7%D8%B3%D9%85%2024.961926%2C34.478569"
-    },
-    {
       "osmId": "node/14162425301",
       "name": "Shaab Sharm - Dive Site",
       "name_en": null,
@@ -1881,6 +1845,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Shaab%20Sharm%20-%20Dive%20Site%2024.787219%2C35.181578"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/6103564385",
       "name": "قرية الاسد",
       "name_en": null,
@@ -1907,6 +1872,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B4%D8%B1%D9%88%D8%B9%205%2030.813679%2C30.417172"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/2269447673",
       "name": "الجندى المجهول",
       "name_en": "Unknown Soldier",
@@ -1933,19 +1900,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=The%20World%20Relief%2029.934380%2C31.068216"
     },
     {
-      "osmId": "way/307090123",
-      "name": "HOME",
-      "name_en": "HOME",
-      "category": "park",
-      "governorate": "الجيزة",
-      "lat": 29.953617,
-      "lng": 31.156475,
-      "priority": "other",
-      "reason": "الاسم يشير إلى منزل/فيلا رغم تصنيفه كحديقة — يحتاج مراجعة",
-      "osmUrl": "https://www.openstreetmap.org/way/307090123",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=HOME%2029.953617%2C31.156475"
-    },
-    {
       "osmId": "node/6165843386",
       "name": "miraj hall",
       "name_en": "miraj hall",
@@ -1959,6 +1913,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=miraj%20hall%2029.955981%2C31.153332"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/13339057701",
       "name": "loads of horse and buggy rides in the desert sand right along the fence",
       "name_en": null,
@@ -1985,6 +1940,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%A7%D8%AC%D9%8A%D9%83%20%D9%84%D8%A7%D9%86%D8%AF%2029.961798%2C31.024284"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/13171548901",
       "name": "Elgabry horse club",
       "name_en": null,
@@ -2011,6 +1968,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D9%81%D9%8A%2029.974924%2C31.155899"
     },
     {
+<<<<<<< HEAD
       "osmId": "way/1232957097",
       "name": "مساكن البنائين",
       "name_en": "Builders' quarters",
@@ -2115,6 +2073,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%82%D9%8A%D8%B3%20%D8%B9%D8%A8%D9%87%2030.018729%2C31.192438"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/8319810217",
       "name": "قهوة شيشة مهندسين",
       "name_en": null,
@@ -2141,32 +2101,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A8%D8%B1%D8%B7%D8%B3%2030.147558%2C31.134657"
     },
     {
-      "osmId": "node/4553168491",
-      "name": "ميت فضاله",
-      "name_en": "Meet fadala",
-      "category": "attraction",
-      "governorate": "الدقهلية",
-      "lat": 30.864896,
-      "lng": 31.316402,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4553168491",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%8A%D8%AA%20%D9%81%D8%B6%D8%A7%D9%84%D9%87%2030.864896%2C31.316402"
-    },
-    {
-      "osmId": "node/4402564191",
-      "name": "ميت العمل",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الدقهلية",
-      "lat": 30.895574,
-      "lng": 31.347143,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4402564191",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%8A%D8%AA%20%D8%A7%D9%84%D8%B9%D9%85%D9%84%2030.895574%2C31.347143"
-    },
-    {
       "osmId": "node/5759069522",
       "name": "العرين",
       "name_en": "Al areen",
@@ -2178,84 +2112,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/5759069522",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%B9%D8%B1%D9%8A%D9%86%2030.763716%2C31.747600"
-    },
-    {
-      "osmId": "node/9693914017",
-      "name": "عزبة مرتضى",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الدقهلية",
-      "lat": 30.791399,
-      "lng": 31.758582,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/9693914017",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B9%D8%B2%D8%A8%D8%A9%20%D9%85%D8%B1%D8%AA%D8%B6%D9%89%2030.791399%2C31.758582"
-    },
-    {
-      "osmId": "node/4676666991",
-      "name": "كفر الحطبة",
-      "name_en": "Kafr Alhatabah",
-      "category": "attraction",
-      "governorate": "الدقهلية",
-      "lat": 31.178054,
-      "lng": 31.484975,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4676666991",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%83%D9%81%D8%B1%20%D8%A7%D9%84%D8%AD%D8%B7%D8%A8%D8%A9%2031.178054%2C31.484975"
-    },
-    {
-      "osmId": "node/11374864069",
-      "name": "قرية حسانين الطنطاوي",
-      "name_en": "الديسة",
-      "category": "attraction",
-      "governorate": "الدقهلية",
-      "lat": 31.043316,
-      "lng": 31.64682,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/11374864069",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%82%D8%B1%D9%8A%D8%A9%20%D8%AD%D8%B3%D8%A7%D9%86%D9%8A%D9%86%20%D8%A7%D9%84%D8%B7%D9%86%D8%B7%D8%A7%D9%88%D9%8A%2031.043316%2C31.646820"
-    },
-    {
-      "osmId": "node/5550943543",
-      "name": "منطقة اللسان",
-      "name_en": "Lessan Area",
-      "category": "attraction",
-      "governorate": "الدقهلية",
-      "lat": 31.527541,
-      "lng": 31.843743,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/5550943543",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%86%D8%B7%D9%82%D8%A9%20%D8%A7%D9%84%D9%84%D8%B3%D8%A7%D9%86%2031.527541%2C31.843743"
-    },
-    {
-      "osmId": "way/1231111659",
-      "name": "Telephrique",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "السويس",
-      "lat": 29.439819,
-      "lng": 32.469434,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/way/1231111659",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Telephrique%2029.439819%2C32.469434"
-    },
-    {
-      "osmId": "way/1231111655",
-      "name": "Telephrique",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "السويس",
-      "lat": 29.442207,
-      "lng": 32.479696,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/way/1231111655",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Telephrique%2029.442207%2C32.479696"
     },
     {
       "osmId": "node/8340538317",
@@ -2284,32 +2140,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D9%85%D8%AC%D8%B9%D8%AF%2030.052658%2C32.559335"
     },
     {
-      "osmId": "node/11508606669",
-      "name": "ڤيلا م / محمود شريف",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الشرقية",
-      "lat": 30.344552,
-      "lng": 31.673244,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/11508606669",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%DA%A4%D9%8A%D9%84%D8%A7%20%D9%85%20%2F%20%D9%85%D8%AD%D9%85%D9%88%D8%AF%20%D8%B4%D8%B1%D9%8A%D9%81%2030.344552%2C31.673244"
-    },
-    {
-      "osmId": "node/4258038590",
-      "name": "Zag home",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "الشرقية",
-      "lat": 30.584223,
-      "lng": 31.494935,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4258038590",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Zag%20home%2030.584223%2C31.494935"
-    },
-    {
       "osmId": "node/11643627569",
       "name": "بغدادى أباظه",
       "name_en": "Baghdadi Abaza",
@@ -2336,6 +2166,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B3%D8%A7%D8%AD%D8%A9%20%D8%A7%D8%A8%D9%88%20%D8%AE%D9%84%D9%8A%D9%84%2030.583268%2C31.507054"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/4258032991",
       "name": "Zag arrive point",
       "name_en": null,
@@ -2375,6 +2206,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%AE%D8%A7%D9%84%D8%AF%20%D8%A7%D9%84%D8%AC%D9%85%D9%8A%D8%B2%D9%8A%2030.714514%2C30.937680"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/2286389019",
       "name": "علم النهدين",
       "name_en": "Alam Al Nahdein",
@@ -2388,6 +2221,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B9%D9%84%D9%85%20%D8%A7%D9%84%D9%86%D9%87%D8%AF%D9%8A%D9%86%2029.188789%2C30.360934"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/4303475792",
       "name": "عزبة الشيخ هلال",
       "name_en": null,
@@ -2401,6 +2235,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B9%D8%B2%D8%A8%D8%A9%20%D8%A7%D9%84%D8%B4%D9%8A%D8%AE%20%D9%87%D9%84%D8%A7%D9%84%2029.341766%2C30.805269"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/6123242595",
       "name": "نادى المحامين النهرى",
       "name_en": null,
@@ -2440,6 +2276,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Fisher%20Boats%2029.998208%2C31.225410"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/14144153801",
       "name": "نزلة الشهيد",
       "name_en": null,
@@ -2505,6 +2342,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=jacob's%20ladder%2029.945688%2C31.374589"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/452566581",
       "name": "falluka rides",
       "name_en": "falluka rides",
@@ -2518,6 +2357,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=falluka%20rides%2029.956927%2C31.250506"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/4263371943",
       "name": "Mohamed Awad",
       "name_en": null,
@@ -2531,6 +2371,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Mohamed%20Awad%2029.996577%2C31.294121"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/6545265585",
       "name": "Dok Dok Boating",
       "name_en": "Dok Dok Boating",
@@ -2542,19 +2384,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/6545265585",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Dok%20Dok%20Boating%2030.036770%2C31.228996"
-    },
-    {
-      "osmId": "node/4280211689",
-      "name": "Home",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "القاهرة",
-      "lat": 30.042127,
-      "lng": 31.242053,
-      "priority": "other",
-      "reason": "الاسم يشير إلى فيلا أو منزل دون أدلة كافية على أنه مفتوح للزيارة العامة",
-      "osmUrl": "https://www.openstreetmap.org/node/4280211689",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Home%2030.042127%2C31.242053"
     },
     {
       "osmId": "node/7170099233",
@@ -2578,7 +2407,7 @@
       "lat": 30.011928,
       "lng": 31.258363,
       "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
+      "reason": "المقام منسوب لشيخ الإسلام زكريا الأنصاري (القاهرة التاريخية)، لكن لم تتوفر إحداثيات مرجعية مستقلة مؤكدة على ويكيبيديا/ويكيداتا لحسم موقعه الدقيق وإمكانية زيارته العامة.",
       "osmUrl": "https://www.openstreetmap.org/node/10928059952",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D9%82%D8%A7%D9%85%20%D8%B4%D9%8A%D8%AE%20%D8%A7%D9%84%D8%A7%D8%B3%D9%84%D8%A7%D9%85%20%D8%B2%D9%83%D8%B1%D9%8A%D8%A7%20%D8%A7%D9%84%D8%A3%D9%86%D8%B5%D8%A7%D8%B1%D9%8A%2030.011928%2C31.258363"
     },
@@ -2609,6 +2438,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=New%20Cairo%20Convention%20Centre%2030.016466%2C31.388203"
     },
     {
+<<<<<<< HEAD
       "osmId": "way/29421571",
       "name": "Ayyubid Historic Wall",
       "name_en": "Ayyubid Historic Wall",
@@ -2635,6 +2465,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%82%D8%A8%D8%A9%20%D8%A3%D8%AD%D9%85%D8%AF%20%D8%A8%D8%A7%D8%B4%D8%A7%20%D8%AD%D8%B3%D9%86%D9%8A%D9%86%2030.044868%2C31.271128"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "node/2247052536",
       "name": "عروض الذكر الصوفى",
       "name_en": "Sufi Dervish Dance",
@@ -2646,19 +2478,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/2247052536",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B9%D8%B1%D9%88%D8%B6%20%D8%A7%D9%84%D8%B0%D9%83%D8%B1%20%D8%A7%D9%84%D8%B5%D9%88%D9%81%D9%89%2030.045791%2C31.260934"
-    },
-    {
-      "osmId": "node/4258043789",
-      "name": "5ma",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "القاهرة",
-      "lat": 30.046075,
-      "lng": 31.441912,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4258043789",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=5ma%2030.046075%2C31.441912"
     },
     {
       "osmId": "node/4598707493",
@@ -2687,71 +2506,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Sharia%20al%20Muizz%20Li%20Din%20Allah%2030.046728%2C31.260071"
     },
     {
-      "osmId": "node/4413229289",
-      "name": "Coffee shop meeting place",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "القاهرة",
-      "lat": 30.047928,
-      "lng": 31.261544,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4413229289",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Coffee%20shop%20meeting%20place%2030.047928%2C31.261544"
-    },
-    {
-      "osmId": "node/4258032990",
-      "name": "7ay l 10",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "القاهرة",
-      "lat": 30.049188,
-      "lng": 31.37902,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4258032990",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=7ay%20l%2010%2030.049188%2C31.379020"
-    },
-    {
-      "osmId": "node/5129741228",
-      "name": "الحى السابع مدينة نصر",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "القاهرة",
-      "lat": 30.052164,
-      "lng": 31.32705,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/5129741228",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%AD%D9%89%20%D8%A7%D9%84%D8%B3%D8%A7%D8%A8%D8%B9%20%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D9%86%D8%B5%D8%B1%2030.052164%2C31.327050"
-    },
-    {
-      "osmId": "node/5240364221",
-      "name": "التبة",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "القاهرة",
-      "lat": 30.06085,
-      "lng": 31.377933,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/5240364221",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%84%D8%AA%D8%A8%D8%A9%2030.060850%2C31.377933"
-    },
-    {
-      "osmId": "node/4563408803",
-      "name": "مترو بنات",
-      "name_en": "metro banat",
-      "category": "attraction",
-      "governorate": "القاهرة",
-      "lat": 30.09041,
-      "lng": 31.308128,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4563408803",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%AA%D8%B1%D9%88%20%D8%A8%D9%86%D8%A7%D8%AA%2030.090410%2C31.308128"
-    },
-    {
       "osmId": "node/13177651912",
       "name": "Ice skating",
       "name_en": null,
@@ -2765,6 +2519,7 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Ice%20skating%2030.103243%2C31.386759"
     },
     {
+<<<<<<< HEAD
       "osmId": "node/6975612585",
       "name": "ashraf",
       "name_en": null,
@@ -2830,6 +2585,8 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%83%D9%81%D8%B1%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D9%84%D9%87%20%D8%B9%D8%B2%D9%8A%D8%B2%D8%A9%2030.474304%2C31.434638"
     },
     {
+=======
+>>>>>>> origin/main
       "osmId": "way/212251262",
       "name": "صورة الرئيس السادات",
       "name_en": null,
@@ -2843,19 +2600,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B5%D9%88%D8%B1%D8%A9%20%D8%A7%D9%84%D8%B1%D8%A6%D9%8A%D8%B3%20%D8%A7%D9%84%D8%B3%D8%A7%D8%AF%D8%A7%D8%AA%2030.361241%2C30.495350"
     },
     {
-      "osmId": "node/5121862922",
-      "name": "رضا راشد",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "المنوفية",
-      "lat": 30.380279,
-      "lng": 30.50084,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/5121862922",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B1%D8%B6%D8%A7%20%D8%B1%D8%A7%D8%B4%D8%AF%2030.380279%2C30.500840"
-    },
-    {
       "osmId": "node/12633602801",
       "name": "انجيلية بني عمران",
       "name_en": null,
@@ -2867,19 +2611,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/12633602801",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%A7%D9%86%D8%AC%D9%8A%D9%84%D9%8A%D8%A9%20%D8%A8%D9%86%D9%8A%20%D8%B9%D9%85%D8%B1%D8%A7%D9%86%2027.642512%2C30.868273"
-    },
-    {
-      "osmId": "node/4903927823",
-      "name": "Amarna Visitor Centre",
-      "name_en": "Amarna Visitor Centre",
-      "category": "attraction",
-      "governorate": "المنيا",
-      "lat": 27.660359,
-      "lng": 30.896516,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/4903927823",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Amarna%20Visitor%20Centre%2027.660359%2C30.896516"
     },
     {
       "osmId": "node/13732379401",
@@ -2906,84 +2637,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/3138270627",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B5%D8%AE%D8%B1%D8%A9%20%D9%82%D8%A7%D9%84%D8%A8%20%D8%A7%D9%84%D8%B3%D9%83%D8%B1%2024.427827%2C28.534730"
-    },
-    {
-      "osmId": "node/14041090702",
-      "name": "عزبة مجلي عبدالسيد الوحش",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "بني سويف",
-      "lat": 28.83112,
-      "lng": 30.876643,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/14041090702",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B9%D8%B2%D8%A8%D8%A9%20%D9%85%D8%AC%D9%84%D9%8A%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B3%D9%8A%D8%AF%20%D8%A7%D9%84%D9%88%D8%AD%D8%B4%2028.831120%2C30.876643"
-    },
-    {
-      "osmId": "node/7705326785",
-      "name": "عزبة مصطفى آغا",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "بني سويف",
-      "lat": 28.898683,
-      "lng": 30.904405,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/7705326785",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D8%B9%D8%B2%D8%A8%D8%A9%20%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A2%D8%BA%D8%A7%2028.898683%2C30.904405"
-    },
-    {
-      "osmId": "node/7712106686",
-      "name": "مصطفى آغا",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "بني سويف",
-      "lat": 28.901367,
-      "lng": 30.904381,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/7712106686",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A2%D8%BA%D8%A7%2028.901367%2C30.904381"
-    },
-    {
-      "osmId": "node/7705326786",
-      "name": "مصطفى آغا",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "بني سويف",
-      "lat": 28.902601,
-      "lng": 30.904943,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/7705326786",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A2%D8%BA%D8%A7%2028.902601%2C30.904943"
-    },
-    {
-      "osmId": "node/7712106685",
-      "name": "مصطفى آغا",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "بني سويف",
-      "lat": 28.903696,
-      "lng": 30.90536,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/7712106685",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%B5%D8%B7%D9%81%D9%89%20%D8%A2%D8%BA%D8%A7%2028.903696%2C30.905360"
-    },
-    {
-      "osmId": "node/7712106785",
-      "name": "مدفن آل عبدالله روبي عوض",
-      "name_en": "بالعلالمة",
-      "category": "attraction",
-      "governorate": "بني سويف",
-      "lat": 29.124361,
-      "lng": 31.18545,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/7712106785",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%AF%D9%81%D9%86%20%D8%A2%D9%84%20%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D9%84%D9%87%20%D8%B1%D9%88%D8%A8%D9%8A%20%D8%B9%D9%88%D8%B6%2029.124361%2C31.185450"
     },
     {
       "osmId": "node/3201133949",
@@ -3062,19 +2715,6 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/5061967231",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Saddle%2028.572083%2C34.537598"
-    },
-    {
-      "osmId": "node/271181711",
-      "name": "The Bells",
-      "name_en": null,
-      "category": "attraction",
-      "governorate": "جنوب سيناء",
-      "lat": 28.573453,
-      "lng": 34.53927,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/271181711",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=The%20Bells%2028.573453%2C34.539270"
     },
     {
       "osmId": "way/264017876",
@@ -3259,45 +2899,6 @@
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=ship%20wreck%2028.876917%2C34.832391"
     },
     {
-      "osmId": "node/6004340086",
-      "name": "color canyon",
-      "name_en": "color canyon",
-      "category": "attraction",
-      "governorate": "جنوب سيناء",
-      "lat": 29.123782,
-      "lng": 34.601544,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/6004340086",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=color%20canyon%2029.123782%2C34.601544"
-    },
-    {
-      "osmId": "node/2301805394",
-      "name": "نهاية درب الكالارد كانيون",
-      "name_en": "Colored Canyon trail end",
-      "category": "attraction",
-      "governorate": "جنوب سيناء",
-      "lat": 29.13798,
-      "lng": 34.594959,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/2301805394",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%86%D9%87%D8%A7%D9%8A%D8%A9%20%D8%AF%D8%B1%D8%A8%20%D8%A7%D9%84%D9%83%D8%A7%D9%84%D8%A7%D8%B1%D8%AF%20%D9%83%D8%A7%D9%86%D9%8A%D9%88%D9%86%2029.137980%2C34.594959"
-    },
-    {
-      "osmId": "node/266140151",
-      "name": "كالارد كانيون",
-      "name_en": "Coloured Canyon",
-      "category": "attraction",
-      "governorate": "جنوب سيناء",
-      "lat": 29.148893,
-      "lng": 34.592896,
-      "priority": "other",
-      "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
-      "osmUrl": "https://www.openstreetmap.org/node/266140151",
-      "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%83%D8%A7%D9%84%D8%A7%D8%B1%D8%AF%20%D9%83%D8%A7%D9%86%D9%8A%D9%88%D9%86%2029.148893%2C34.592896"
-    },
-    {
       "osmId": "way/167140783",
       "name": "Three Fish",
       "name_en": null,
@@ -3309,6 +2910,7 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/way/167140783",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=Three%20Fish%2029.590406%2C32.720850"
+<<<<<<< HEAD
     },
     {
       "osmId": "node/2658718709",
@@ -3504,6 +3106,8 @@
       "reason": "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته",
       "osmUrl": "https://www.openstreetmap.org/node/4985297821",
       "googleMapsReviewUrl": "https://www.google.com/maps/search/?api=1&query=%D9%85%D8%AD%D8%AC%D8%B1%2031.417971%2C26.873812"
+=======
+>>>>>>> origin/main
     }
   ]
 }
