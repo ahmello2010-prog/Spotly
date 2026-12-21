@@ -115,7 +115,11 @@ test("2. Search and filters support pending, approved, rejected, human, gov, and
   const byId = await byIdRes.json();
   assert.equal(byId.totalFiltered, 1);
   assert.equal(byId.items[0].osmId, "node/7820448185");
-  assert.equal(byId.items[0].status, "pending");
+  const saved = JSON.parse(readFileSync(env.reviewsPath, "utf8")).reviews["node/7820448185"];
+  const expectedStatus = ["excluded", "exclude_from_outings"].includes(saved?.status || saved?.decision)
+    ? "rejected"
+    : ["verified", "approved", "limited_data"].includes(saved?.status || saved?.decision) ? "approved" : "pending";
+  assert.equal(byId.items[0].status, expectedStatus);
   assert.equal(byId.items[0].isHumanReviewed, true);
   assert.match(byId.items[0].googleMapsUrl, /google\.com\/maps\/search/);
   assert.match(byId.items[0].osmUrl, /openstreetmap\.org\/node\/7820448185/);

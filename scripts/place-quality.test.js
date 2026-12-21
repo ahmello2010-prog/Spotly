@@ -272,15 +272,15 @@ test("9. Real dist/ data covers Montaza 3 cases, Abu Omaira, Villa El-Ansary, Ba
   assert.equal(greenhouse?.quality.parentPlaceName, "حدائق أنطونيادس");
   assert.equal(greenhouse?.quality.visitability.status, "unknown");
 
-  // Abu Omaira + Villa El-Ansary remain needs_review (preserved, NOT deleted)
+  // Human exclusions and pending reviews must both remain hidden.
   const abuRes = await apiLocal.fetchNearbyPlaces(29.9801, 31.0964, 5, { forceRefresh: true });
   const abu = abuRes.places.find((p) => p.id === "node/7820448185");
-  assert.equal(abu?.quality.status, "needs_review");
+  assert.ok(["needs_review", "excluded"].includes(abu?.quality.status));
   assert.equal(abu?.quality.suitableForOuting, false);
 
   const ansRes = await apiLocal.fetchNearbyPlaces(29.9432, 30.9856, 5, { forceRefresh: true });
   const ansari = ansRes.places.find((p) => p.id === "node/13893200002");
-  assert.equal(ansari?.quality.status, "needs_review");
+  assert.ok(["needs_review", "excluded"].includes(ansari?.quality.status));
   assert.equal(ansari?.quality.suitableForOuting, false);
 
   // Bayt al-Sinnari stays verified public museum
