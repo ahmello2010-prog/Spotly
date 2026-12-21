@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-21T09:46:15.448Z",
+  "updatedAt": "2026-12-21T09:55:05.784Z",
   "notes": "سجل مراجعة موثّق بالأدلة يفصل بين القرارات الآلية (automated) والقرارات البشرية (human). لا يحذف أي سجل أصلي ولا يخترع إحداثيات. لا يُستخدم الهاتف/الموقع وحده لمنح verified.",
   "reviews": {
     "node/7820448185": {
@@ -10281,6 +10281,2395 @@
       "decisionSource": "automated",
       "priority": "other",
       "fingerprint": "5e6a5aa35bd6"
+    },
+    "node/11819448498": {
+      "osmId": "node/11819448498",
+      "name": "Abu Sawatir",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "موقع غوص شاطئي معروف شمال القصير (Abu Sawatir)، يتميز بحدائق مرجانية وكهوف صغيرة وموثّق في PADI ومراكز الغوص المعتمدة.",
+      "evidenceSource": "PADI + Pharaoh Dive Club + Wonderful Dive",
+      "evidenceLinks": [
+        {
+          "label": "Pharaoh Dive Club",
+          "url": "https://pharaohdiveclub.com"
+        },
+        {
+          "label": "OpenStreetMap: node/11819448498",
+          "url": "https://www.openstreetmap.org/node/11819448498"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "63cf65c6b47b"
+    },
+    "node/6018110087": {
+      "osmId": "node/6018110087",
+      "name": "Flamenco Hausriff",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "الشعاب المنزلية لمنتجع فلامنكو شمال القصير (Flamenco Hausriff)، جدار مرجاني شهير للغوص عبر رصيف بطول ~200 م.",
+      "evidenceSource": "Flamenco Hotels + Ultimate Diving + DiveConnect",
+      "evidenceLinks": [
+        {
+          "label": "Flamenco Hotels",
+          "url": "https://flamencohotels.com"
+        },
+        {
+          "label": "OpenStreetMap: node/6018110087",
+          "url": "https://www.openstreetmap.org/node/6018110087"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "4f0b47a614d9"
+    },
+    "node/11813147573": {
+      "osmId": "node/11813147573",
+      "name": "El Kahf",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "موقع الغوص «الكهف» (El Kahf) جنوب القصير، يتميز بممرات وكهوف مرجانية ومدرج ضمن مواقع CDWS.",
+      "evidenceSource": "CDWS + DiveConnect",
+      "evidenceLinks": [
+        {
+          "label": "CDWS",
+          "url": "https://www.cdws.travel"
+        },
+        {
+          "label": "OpenStreetMap: node/11813147573",
+          "url": "https://www.openstreetmap.org/node/11813147573"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "7a096c948470"
+    },
+    "node/1493048051": {
+      "osmId": "node/1493048051",
+      "name": "Soug Bahar",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "موقع الغوص «سوق بحر» (Soug Bahar) جنوب القصير، موقع غوص متقدم بمسار أخدود وكهوف مرجانية.",
+      "evidenceSource": "DiveSiteCompass + DiveJourney",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/1493048051",
+          "url": "https://www.openstreetmap.org/node/1493048051"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "230a5fefd594"
+    },
+    "node/9220960366": {
+      "osmId": "node/9220960366",
+      "name": "El Masduda (Dive Spot)",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "شعاب المسدودة (El Masduda) على بُعد ~4 كم شمال خليج كورايا بمرسى علم، موقع غوص وسنوركل معروف.",
+      "evidenceSource": "Snorkeling Report (Coraya Divers)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9220960366",
+          "url": "https://www.openstreetmap.org/node/9220960366"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "9739ed37c182"
+    },
+    "node/9230196017": {
+      "osmId": "node/9230196017",
+      "name": "Halg Soliman (Dive Spot)",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "موقع الغوص «حلق سليمان / سلمان» (Halg Soliman) شمال مرسى علم، تجويف مرجاني على شكل حرف V غني بالحياة البحرية.",
+      "evidenceSource": "Seahorse Marsa Alam + DiveConnect + TheDiveGlobe",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9230196017",
+          "url": "https://www.openstreetmap.org/node/9230196017"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "8767989a770a"
+    },
+    "node/315494013": {
+      "osmId": "node/315494013",
+      "name": "Shilineat",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "شعاب شلينيات (Shilineat / Shalaniat) المحمية قرب جزيرة وادي الجمال جنوب البحر الأحمر، موقع غوص معروف.",
+      "evidenceSource": "Red Sea Diving",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/315494013",
+          "url": "https://www.openstreetmap.org/node/315494013"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "d85c0aae4662"
+    },
+    "node/1493048050": {
+      "osmId": "node/1493048050",
+      "name": "El Sheig Malik",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "خليج مرسى الشيخ مالك (El Sheig Malik) شمال مرسى علم، موقع غوص وسنوركل معروف بمروج الأعشاب البحرية والسلاحف والأطوم.",
+      "evidenceSource": "DiveJourney + Seahorse Marsa Alam + Wikimapia",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/1493048050",
+          "url": "https://www.openstreetmap.org/node/1493048050"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "4b177442c8a6"
+    },
+    "node/1493059692": {
+      "osmId": "node/1493059692",
+      "name": "Sham Fugami",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "موقع الغوص «شرم فوجاني / فوجامي» (Sharm Fugani) بالقصير، شعاب مرجانية محمية بعمق 15–20 م.",
+      "evidenceSource": "OpenWaterAtlas + Zentacle + DiveConnect",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/1493059692",
+          "url": "https://www.openstreetmap.org/node/1493059692"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "c032614c67d1"
+    },
+    "node/1493107203": {
+      "osmId": "node/1493107203",
+      "name": "Maheleg",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "خليج مهيلج (Maheleg) شمال القصير، موقع غوص محمي ومناسب للتدريب والتصوير البحري.",
+      "evidenceSource": "Wonderful Dive + ScubaSpotAdvisor + DiveJourney",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/1493107203",
+          "url": "https://www.openstreetmap.org/node/1493107203"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "78afc8672d0c"
+    },
+    "node/8559506180": {
+      "osmId": "node/8559506180",
+      "name": "Marsa Kharita",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "موقع الغوص الشهير «مرسى خريطة» (Marsa Kharita) داخل محمية رأس محمد الوطنية (مدرج رسميًا في CDWS وMapcarta).",
+      "evidenceSource": "CDWS + Mapcarta",
+      "evidenceLinks": [
+        {
+          "label": "CDWS",
+          "url": "https://www.cdws.travel"
+        },
+        {
+          "label": "OpenStreetMap: node/8559506180",
+          "url": "https://www.openstreetmap.org/node/8559506180"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "adf3f9bb8aed"
+    },
+    "node/3365287051": {
+      "osmId": "node/3365287051",
+      "name": "Mangroves",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "غابات أشجار المانجروف الساحلية داخل محمية نبق الطبيعية شمال شرم الشيخ (28.18235, 34.44201).",
+      "evidenceSource": "مصادر المحميات الطبيعية المصرية (Ecoris / محمية نبق)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/3365287051",
+          "url": "https://www.openstreetmap.org/node/3365287051"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "dec883b986e8"
+    },
+    "node/9372636917": {
+      "osmId": "node/9372636917",
+      "name": "Old quay",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "موقع الرصيف القديم (Old Quay) داخل محمية رأس محمد الوطنية، موقع ساحلي وشعاب مرجانية مسجّل في تقارير جهاز شئون البيئة.",
+      "evidenceSource": "جهاز شئون البيئة المصري (eeaa.gov.eg) + أبحاث الشعاب المرجانية",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9372636917",
+          "url": "https://www.openstreetmap.org/node/9372636917"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "bb76c8ce0c31"
+    },
+    "way/601853955": {
+      "osmId": "way/601853955",
+      "name": "Star Fish",
+      "governorate": "البحر الأحمر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "restaurant",
+      "reason": "مطعم المأكولات البحرية الشهير «ستار فيش» (Star Fish) بشارع شيراتون بالغردقة؛ كان مصنّفًا خطأ كأثر تاريخي (historic=monument) وصُحّح تصنيفه إلى مطعم.",
+      "evidenceSource": "الموقع الرسمي (starfish-restaurants.com) + elmenus",
+      "evidenceLinks": [
+        {
+          "label": "Star Fish Official",
+          "url": "https://starfish-restaurants.com"
+        },
+        {
+          "label": "OpenStreetMap: way/601853955",
+          "url": "https://www.openstreetmap.org/way/601853955"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "adae7575cdc0"
+    },
+    "way/699288863": {
+      "osmId": "way/699288863",
+      "name": "Pylon",
+      "governorate": "أسوان",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "صرح معبد وادي السبوع النوبي (رمسيس الثاني، أُنقذ ونُقل عبر حملة اليونسكو على بحيرة ناصر)؛ تطابق إحداثيات 22.79318, 32.54538.",
+      "evidenceSource": "UNESCO + Wikipedia (Wadi es-Sebua) + RealEgypt",
+      "evidenceLinks": [
+        {
+          "label": "UNESCO",
+          "url": "https://whc.unesco.org"
+        },
+        {
+          "label": "Wikipedia: Wadi es-Sebua",
+          "url": "https://en.wikipedia.org/wiki/Wadi_es-Sebua"
+        },
+        {
+          "label": "OpenStreetMap: way/699288863",
+          "url": "https://www.openstreetmap.org/way/699288863"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "e045f833b890"
+    },
+    "node/7170099233": {
+      "osmId": "node/7170099233",
+      "name": "Zamalek tree",
+      "governorate": "القاهرة",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "شجرة الزمالك التاريخية (شجرة الخديوي، بانيان مزروعة ~1868 قرب برج القاهرة؛ إحداثيات مطابقة 30.04665, 31.22505).",
+      "evidenceSource": "AfricanStays + تطابق الإحداثيات في الزمالك",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/7170099233",
+          "url": "https://www.openstreetmap.org/node/7170099233"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "50795ad6f2fe"
+    },
+    "node/6123242595": {
+      "osmId": "node/6123242595",
+      "name": "نادى المحامين النهرى",
+      "governorate": "القاهرة",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "entertainment",
+      "reason": "نادي المحامين النهري بالمعادي على كورنيش النيل، منشأة اجتماعية وترفيهية حقيقية تابعة لنقابة المحامين (دخول مقيد للأعضاء/المناسبات).",
+      "evidenceSource": "نقابة المحامين (egyls.com) + 140online",
+      "evidenceLinks": [
+        {
+          "label": "نقابة المحامين",
+          "url": "https://egyls.com"
+        },
+        {
+          "label": "OpenStreetMap: node/6123242595",
+          "url": "https://www.openstreetmap.org/node/6123242595"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "91b2ded50265"
+    },
+    "node/13171548901": {
+      "osmId": "node/13171548901",
+      "name": "Elgabry horse club",
+      "governorate": "الجيزة",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "sports",
+      "reason": "إسطبل ونادي فروسية الجابري (Elgabry Horse Club) بمنطقة نزلة السمان قرب أهرامات الجيزة لرحلات الخيل.",
+      "evidenceSource": "Vicatoo + أدلة إسطبلات نزلة السمان",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13171548901",
+          "url": "https://www.openstreetmap.org/node/13171548901"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "615643087081"
+    },
+    "node/7221812085": {
+      "osmId": "node/7221812085",
+      "name": "19th century houses",
+      "governorate": "الأقصر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "مجموعة البيوت التراثية من القرن التاسع عشر بمدينة إسنا التاريخية بالأقصر (أُدرجت ضمن مشروعات ترميم وحفظ التراث العمراني).",
+      "evidenceSource": "ArchNet + ArchitectureLab + Living in Luxor",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/7221812085",
+          "url": "https://www.openstreetmap.org/node/7221812085"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "31313bd0e19e"
+    },
+    "node/12600044703": {
+      "osmId": "node/12600044703",
+      "name": "مطعم كمونة",
+      "governorate": "أسيوط",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "restaurant",
+      "reason": "مطعم كمونة الشهير بأسيوط (فروع شارع محمد علي مكارم والكورنيش)، مصنّف على OSM خطأ كـ tourism=attraction وصُحّح إلى restaurant ويقع وسط صف المطاعم (20–150 م من Heart Attack وApache Chicken).",
+      "evidenceSource": "Talabat + FranchisingEG + تقارب صف مطاعم أسيوط",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600044703",
+          "url": "https://www.openstreetmap.org/node/12600044703"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "c3f49fe3f767"
+    },
+    "node/6163473285": {
+      "osmId": "node/6163473285",
+      "name": "ساحة ابو خليل",
+      "governorate": "الشرقية",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "ساحة ومسجد الشيخ محمد أبو خليل الصوفي الشهيرة بكفر النحال في الزقازيق بمحافظة الشرقية (مزار ديني وثقافي مفتوح).",
+      "evidenceSource": "مصراوي + حفريات",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/6163473285",
+          "url": "https://www.openstreetmap.org/node/6163473285"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "9a0f8de95587"
+    },
+    "way/1239628816": {
+      "osmId": "way/1239628816",
+      "name": "منطاد",
+      "governorate": "الأقصر",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "entertainment",
+      "reason": "موقع إقلاع منطاد الأقصر السياحي بالبر الغربي (25.73137, 32.61876)، أحد أشهر الأنشطة السياحية في مصر.",
+      "evidenceSource": "تطابق موقع البر الغربي بالأقصر + مصادر سياحية",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/1239628816",
+          "url": "https://www.openstreetmap.org/way/1239628816"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "18eb645bf673"
+    },
+    "node/13177651912": {
+      "osmId": "node/13177651912",
+      "name": "Ice skating",
+      "governorate": "القاهرة",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": "سن سيتي مول",
+      "confirmedCategory": "sports",
+      "reason": "صالة التزلج على الجليد داخل نطاق سن سيتي مول بمصر الجديدة (83 م عن مركز المول، ومرتبطة بأنشطة Ice Skate Egypt).",
+      "evidenceSource": "Ice Skate Egypt (iceskateegypt.com) + جوار سن سيتي مول (83 م)",
+      "evidenceLinks": [
+        {
+          "label": "Ice Skate Egypt",
+          "url": "https://iceskateegypt.com"
+        },
+        {
+          "label": "OpenStreetMap: node/13177651912",
+          "url": "https://www.openstreetmap.org/node/13177651912"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "710e8aef3907"
+    },
+    "node/5287456022": {
+      "osmId": "node/5287456022",
+      "name": "New Cairo Convention Centre",
+      "governorate": "القاهرة",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "entertainment",
+      "reason": "مركز المنارة للمؤتمرات الدولية / مصر للمعارض الدولية بالتجمع الخامس والقاهرة الجديدة (30.01647, 31.38820)، دخول مقيّد بالفعاليات والمعارض.",
+      "evidenceSource": "مطابقة إحداثيات مركز المنارة للمؤتمرات + EECA",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5287456022",
+          "url": "https://www.openstreetmap.org/node/5287456022"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "2558ebdc7507"
+    },
+    "node/4373610089": {
+      "osmId": "node/4373610089",
+      "name": "تلة المقطم",
+      "governorate": "القاهرة",
+      "status": "verified",
+      "decision": "approved",
+      "visitability": "public",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": "attraction",
+      "reason": "تلة وهضبة المقطم المطلة على القاهرة (على بُعد 191 م من كورنيش المقطم و299 م من مطعم Virginian).",
+      "evidenceSource": "تطابق جغرافي مع كورنيش المقطم",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/4373610089",
+          "url": "https://www.openstreetmap.org/node/4373610089"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "7af8ae4836ff"
+    },
+    "node/5718013422": {
+      "osmId": "node/5718013422",
+      "name": "مبارك ٢",
+      "governorate": "البحر الأحمر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "منطقة سكنية معروفة بالغردقة («مبارك 2» قرب المطار والكوثر) وليست معلمًا سياحيًا.",
+      "evidenceSource": "تقارير عقارية وإعلانات Booking/Dubizzle لمنطقة مبارك 2 السكنية",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5718013422",
+          "url": "https://www.openstreetmap.org/node/5718013422"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "excluded",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "4fc8e7a64fab"
+    },
+    "node/6442347486": {
+      "osmId": "node/6442347486",
+      "name": "مدينة المنفي",
+      "governorate": "الجيزة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "حي/منطقة سكنية شعبية («كفر المنفى» / مدينة المنفي بالهرم ونزلة البطران) مصنّفة خطأ كمعلم سياحي.",
+      "evidenceSource": "اليوم السابع + Vicatoo (كفر المنفى السكنية)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/6442347486",
+          "url": "https://www.openstreetmap.org/node/6442347486"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "excluded",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "1f3b7fedcd66"
+    },
+    "node/12600045102": {
+      "osmId": "node/12600045102",
+      "name": "خلاص النفوس اسوان",
+      "governorate": "أسوان",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "فرع جمعية دينية خيرية تطوعية («جمعية خلاص النفوس» تأسست 1927 بأسيوط) مصنّف بالخطأ كمعلم سياحي (tourism=attraction).",
+      "evidenceSource": "الموقع الرسمي (khalaselnefoos.org)",
+      "evidenceLinks": [
+        {
+          "label": "جمعية خلاص النفوس",
+          "url": "https://khalaselnefoos.org"
+        },
+        {
+          "label": "OpenStreetMap: node/12600045102",
+          "url": "https://www.openstreetmap.org/node/12600045102"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "excluded",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "d46a787b5365"
+    },
+    "node/12600045103": {
+      "osmId": "node/12600045103",
+      "name": "الجيرمانية اسوان",
+      "governorate": "أسوان",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تسمية محلية غامضة بأسوان («الجيرمانية اسوان») مصنّفة كـ tourism=attraction دون نتائج ويب حاسمة أو تحقق ميداني.",
+      "evidenceSource": "فحص وسوم OSM + بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600045103",
+          "url": "https://www.openstreetmap.org/node/12600045103"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "ec28d48ebc35"
+    },
+    "node/9683168017": {
+      "osmId": "node/9683168017",
+      "name": "Aladeen’s Nile Felucca Ride",
+      "governorate": "أسوان",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نشاط رحلات فلوكة فردي بأسوان («Aladeen's Nile Felucca Ride»)؛ لم يتوفر تحقق مستقل من استمرار تشغيله أو رخصته.",
+      "evidenceSource": "بحث ويب + فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9683168017",
+          "url": "https://www.openstreetmap.org/node/9683168017"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "103e6463a21b"
+    },
+    "node/9379094420": {
+      "osmId": "node/9379094420",
+      "name": "Camel Riding Station",
+      "governorate": "أسوان",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "محطة ركوب جمال بأسوان («Camel Riding Station») بدون اسم مشغّل أو تقييمات رسمية أو تحقق ميداني.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9379094420",
+          "url": "https://www.openstreetmap.org/node/9379094420"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "c99f16116c36"
+    },
+    "node/5653713122": {
+      "osmId": "node/5653713122",
+      "name": "Market",
+      "governorate": "أسوان",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نقطة باسم عام جدًا «Market» في أسوان (24.09784, 32.90117)؛ يُحتمل أن تكون جزءًا من سوق أسوان السياحي أو سوقًا يوميًا عاديًا دون وصف أو تحقق بصري.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5653713122",
+          "url": "https://www.openstreetmap.org/node/5653713122"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "a86b45be0049"
+    },
+    "node/12600044801": {
+      "osmId": "node/12600044801",
+      "name": "ارسالية كندا",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع/إرسالية دينية محلية بأسيوط («ارسالية كندا») مصنّفة كـ tourism=attraction؛ لم يظهر دليل سياحي أو إحداثيات مرجعية مستقلة.",
+      "evidenceSource": "بحث ويب + فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600044801",
+          "url": "https://www.openstreetmap.org/node/12600044801"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "873dd4f2f5fe"
+    },
+    "node/5427951624": {
+      "osmId": "node/5427951624",
+      "name": "الشيخ عبداللاه",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "ضريح/اسم محلي بكيمان سعيد («الشيخ عبداللاه») مصنّف historic=monument؛ لم تتوفر مصادر أثرية أو تاريخية مستقلة تحسم أهميته وإمكانية زيارته.",
+      "evidenceSource": "بحث ويب (كيمان سعيد)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5427951624",
+          "url": "https://www.openstreetmap.org/node/5427951624"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "864421ec9c93"
+    },
+    "node/6057360085": {
+      "osmId": "node/6057360085",
+      "name": "الشيخ عبيد",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "ضريح/اسم محلي بكيمان سعيد («الشيخ عبيد») مصنّف historic=monument؛ لم تتوفر مصادر أثرية مستقلة تحسم أهميته.",
+      "evidenceSource": "بحث ويب (كيمان سعيد)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/6057360085",
+          "url": "https://www.openstreetmap.org/node/6057360085"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "9bf0f87b8e5d"
+    },
+    "node/13515278402": {
+      "osmId": "node/13515278402",
+      "name": "انجيلية ابوتيج",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "كنيسة تاريخية حقيقية بأبو تيج (تعود خدماتها للقرن 19 وفق ep-church.org وmanshurat.org)، لكنها دار عبادة نشطة لم تُحسم إتاحتها كوجهة خروج عامة أو مطابقة إحداثياتها الدقيقة.",
+      "evidenceSource": "ep-church.org + manshurat.org",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13515278402",
+          "url": "https://www.openstreetmap.org/node/13515278402"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "82f1b3543428"
+    },
+    "node/12600044902": {
+      "osmId": "node/12600044902",
+      "name": "انجيلية الجاولي",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تاريخية موثقة جزئيًا: الكنيسة الإنجيلية بالجاولي بمنفلوط تأسست 1879 (وفق ويكيبيديا)، لكنها دار عبادة نشطة ولا توجد إحداثيات مرجعية مستقلة مؤكدة أو دليل على فتحها كزيارة سياحية عامة.",
+      "evidenceSource": "Wikipedia (الكنيسة الإنجيلية بالجاولي)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600044902",
+          "url": "https://www.openstreetmap.org/node/12600044902"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "97d6c35e57e6"
+    },
+    "node/5680197921": {
+      "osmId": "node/5680197921",
+      "name": "جنينة العواصى",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم محلي بمركز صدفا في أسيوط («جنينة العواصى» وشارع بنفس الاسم)؛ ظهر في دليل محلي (ratemasr) دون دليل واضح إن كان حديقة عامة أو اسم منطقة سكنية.",
+      "evidenceSource": "ratemasr + بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5680197921",
+          "url": "https://www.openstreetmap.org/node/5680197921"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "eaa33356ecc1"
+    },
+    "node/12600044701": {
+      "osmId": "node/12600044701",
+      "name": "خمسينية المعدية",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع ديني محلي بالمعدية («خمسينية المعدية») مصنّف كمعلم سياحي دون دليل مستقل.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600044701",
+          "url": "https://www.openstreetmap.org/node/12600044701"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "3bb3500c1164"
+    },
+    "node/13163027002": {
+      "osmId": "node/13163027002",
+      "name": "رسولية البداري",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع/كنيسة رسولية محلية بالبداري (أسيوط) مصنّفة كمعلم سياحي؛ لا يتوفر دليل مستقل على كونها وجهة خروج عامة.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13163027002",
+          "url": "https://www.openstreetmap.org/node/13163027002"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "e387705896cf"
+    },
+    "node/12647821701": {
+      "osmId": "node/12647821701",
+      "name": "رسولية النخيلة",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع/كنيسة رسولية محلية بالنخيلة (أسيوط) مصنّفة كمعلم سياحي؛ لا يتوفر دليل مستقل على كونها وجهة خروج عامة.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12647821701",
+          "url": "https://www.openstreetmap.org/node/12647821701"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "d95fe06d13e7"
+    },
+    "node/12600045201": {
+      "osmId": "node/12600045201",
+      "name": "رسولية منفلوط",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع/كنيسة رسولية محلية بمنفلوط (أسيوط) مصنّفة كمعلم سياحي؛ لا يتوفر دليل مستقل على كونها وجهة خروج عامة.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600045201",
+          "url": "https://www.openstreetmap.org/node/12600045201"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "dee9ecf69a07"
+    },
+    "node/13207102301": {
+      "osmId": "node/13207102301",
+      "name": "كرازة صدفا",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع ديني محلي بصدفا («كرازة صدفا») مصنّف كمعلم سياحي دون دليل على ملاءمته للخروج العام.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13207102301",
+          "url": "https://www.openstreetmap.org/node/13207102301"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "7599bbbc1c24"
+    },
+    "node/12600044708": {
+      "osmId": "node/12600044708",
+      "name": "كرازة كيمان سعيد",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع ديني محلي بكيمان سعيد («كرازة كيمان سعيد») مصنّف كمعلم سياحي دون دليل على ملاءمته للخروج العام.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600044708",
+          "url": "https://www.openstreetmap.org/node/12600044708"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "9236ba83f90b"
+    },
+    "node/12920009701": {
+      "osmId": "node/12920009701",
+      "name": "مثال ابو حجر",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم محلي غامض بأسيوط («مثال ابو حجر») دون وصف أو نتائج ويب حاسمة.",
+      "evidenceSource": "بحث ويب + فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12920009701",
+          "url": "https://www.openstreetmap.org/node/12920009701"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "6c95fbefc7c0"
+    },
+    "node/12601282201": {
+      "osmId": "node/12601282201",
+      "name": "نعمة رسولية الساحل",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع/كنيسة رسولية محلية بالساحل (أسيوط) مصنّفة كمعلم سياحي دون دليل مستقل.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12601282201",
+          "url": "https://www.openstreetmap.org/node/12601282201"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "4b8b69ab0c62"
+    },
+    "node/12600044707": {
+      "osmId": "node/12600044707",
+      "name": "نهصة قداسة باقور",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع ديني محلي بباقور («نهصة قداسة باقور») مصنّف كمعلم سياحي دون دليل مستقل.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600044707",
+          "url": "https://www.openstreetmap.org/node/12600044707"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "f22789e2c6bd"
+    },
+    "node/12623639401": {
+      "osmId": "node/12623639401",
+      "name": "نهضة قداسة ابو تيج",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع ديني محلي بأبو تيج («نهضة قداسة ابو تيج») مصنّف كمعلم سياحي دون دليل مستقل.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12623639401",
+          "url": "https://www.openstreetmap.org/node/12623639401"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "7e3ed2cd419a"
+    },
+    "node/12600044901": {
+      "osmId": "node/12600044901",
+      "name": "نهضة قداسة مسرع",
+      "governorate": "أسيوط",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع ديني محلي بمسرع («نهضة قداسة مسرع») مصنّف كمعلم سياحي دون دليل مستقل.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12600044901",
+          "url": "https://www.openstreetmap.org/node/12600044901"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "d76176641723"
+    },
+    "node/12843841201": {
+      "osmId": "node/12843841201",
+      "name": "انجيلية الإسماعيلية",
+      "governorate": "الإسماعيلية",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "كنيسة إنجيلية نشطة بالإسماعيلية (ep-church.org)، وليست معلمًا سياحيًا؛ أُبقيت معلقة لعدم حسم إن كانت مدرجة كتراث أو دار عبادة محلية فقط.",
+      "evidenceSource": "ep-church.org",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12843841201",
+          "url": "https://www.openstreetmap.org/node/12843841201"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "6529ccdceecc"
+    },
+    "node/4838374024": {
+      "osmId": "node/4838374024",
+      "name": "الفوال",
+      "governorate": "الأقصر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم محلي غامض قرب إسنا بالأقصر («الفوال») دون وصف أو أدلة مستقلة.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/4838374024",
+          "url": "https://www.openstreetmap.org/node/4838374024"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "87dab2febf6b"
+    },
+    "node/5130080723": {
+      "osmId": "node/5130080723",
+      "name": "فاحة",
+      "governorate": "الأقصر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم محلي غامض قرب إسنا بالأقصر («فاحة») دون وصف أو أدلة مستقلة.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5130080723",
+          "url": "https://www.openstreetmap.org/node/5130080723"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "fd6d06cf434a"
+    },
+    "node/4838374025": {
+      "osmId": "node/4838374025",
+      "name": "موردة سطيح",
+      "governorate": "الأقصر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«موردة سطيح» قرب إسنا بالأقصر (يُرجح مرسى أو موضع محلي) دون أدلة مستقلة كافية.",
+      "evidenceSource": "بحث ويب + فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/4838374025",
+          "url": "https://www.openstreetmap.org/node/4838374025"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "33fd2ad3ad09"
+    },
+    "node/9977243117": {
+      "osmId": "node/9977243117",
+      "name": "Tailleurs de pierres",
+      "governorate": "الأقصر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Tailleurs de pierres» بالبر الغربي في الأقصر (25.73483, 32.62128)؛ يُحتمل أن يكون محجرًا أو ورشة نحت أحجار أثرية أو حديثة دون توثيق رسمي.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9977243117",
+          "url": "https://www.openstreetmap.org/node/9977243117"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "4f1be289c722"
+    },
+    "node/8311627417": {
+      "osmId": "node/8311627417",
+      "name": "سفاري شرم الشيخ",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«سفاري شرم الشيخ» (27.94226, 34.30866)؛ نقطة نشاط عام دون اسم شركة أو موقع رسمي.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/8311627417",
+          "url": "https://www.openstreetmap.org/node/8311627417"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "26373ea9f57c"
+    },
+    "node/5745704825": {
+      "osmId": "node/5745704825",
+      "name": "Camel riding",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Camel riding» بالغردقة (27.09275, 33.63956)؛ وصف نشاط عام بلا مشغّل محدد.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5745704825",
+          "url": "https://www.openstreetmap.org/node/5745704825"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "906bd0a048d1"
+    },
+    "node/9078776875": {
+      "osmId": "node/9078776875",
+      "name": "Chariot",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Chariot» بمرسى علم (25.34165, 34.73899)؛ بجوار Door to the sea دون دليل مستقل على طبيعته.",
+      "evidenceSource": "بحث ويب + فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9078776875",
+          "url": "https://www.openstreetmap.org/node/9078776875"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "080e73e8462c"
+    },
+    "node/10572515609": {
+      "osmId": "node/10572515609",
+      "name": "Compass",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Compass» بشرم الشيخ (27.90256, 34.31273)؛ اسم عام بلا أدلة مستقلة كافية.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/10572515609",
+          "url": "https://www.openstreetmap.org/node/10572515609"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "b5bead39a934"
+    },
+    "node/10312705410": {
+      "osmId": "node/10312705410",
+      "name": "Dolphins",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Dolphins» بشرم الشيخ (27.86079, 34.30289)؛ غير واضح إن كان عرضًا حقيقيًا أم ملاحظة مشاهدة دلافين.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/10312705410",
+          "url": "https://www.openstreetmap.org/node/10312705410"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "98a8cbe0e19d"
+    },
+    "node/9026845435": {
+      "osmId": "node/9026845435",
+      "name": "Door to the sea",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Door to the sea» بمرسى علم (25.34149, 34.73890)؛ لم تتوفر أدلة مستقلة كافية لتحديد إن كان مدخل شاطئ أم اسم موقع غوص.",
+      "evidenceSource": "بحث ويب + فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9026845435",
+          "url": "https://www.openstreetmap.org/node/9026845435"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "e73b5e8be5a2"
+    },
+    "node/5610579023": {
+      "osmId": "node/5610579023",
+      "name": "El Casra",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "موقع شعاب باسم «El Casra» بمرسى علم (25.54644, 34.64096)؛ وردت إشارات محدودة فقط دون إحداثيات مؤكدة من PADI أو CDWS.",
+      "evidenceSource": "بحث ويب (El Casra Marsa Alam)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5610579023",
+          "url": "https://www.openstreetmap.org/node/5610579023"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "8d9ec893e278"
+    },
+    "node/13533120500": {
+      "osmId": "node/13533120500",
+      "name": "Faraana atv safari",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Faraana atv safari» بشرم الشيخ (27.94428, 34.31335)؛ نشاط سفاري عام بلا صفحة رسمية مؤكدة للمشغّل.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13533120500",
+          "url": "https://www.openstreetmap.org/node/13533120500"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "7b79c72e98b2"
+    },
+    "node/13325012002": {
+      "osmId": "node/13325012002",
+      "name": "Mohamed Ali Pacha",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Mohamed Ali Pacha» بشرم الشيخ (27.86626, 34.29641) مصنّف historic=monument؛ نتائج البحث تتحدث عن آثار القاهرة لا شرم الشيخ.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13325012002",
+          "url": "https://www.openstreetmap.org/node/13325012002"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "ddb13bdf96a8"
+    },
+    "way/166234766": {
+      "osmId": "way/166234766",
+      "name": "Night Disco \"Antalia\"",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Night Disco Antalia» بشرم الشيخ (27.86350, 34.29535)؛ لم تتوفر أدلة حديثة على وجوده أو استمرار عمله.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/166234766",
+          "url": "https://www.openstreetmap.org/way/166234766"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "9693a7f01cb9"
+    },
+    "node/5761833059": {
+      "osmId": "node/5761833059",
+      "name": "Shisha Corner",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Shisha Corner» بسفاجا/الغردقة (26.98173, 33.91314)؛ يبدو مقهى/ركن شيشة داخل منتجع وليس مزارًا عامًا مؤكدًا.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5761833059",
+          "url": "https://www.openstreetmap.org/node/5761833059"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "aeb06e5e04bc"
+    },
+    "way/1568283356": {
+      "osmId": "way/1568283356",
+      "name": "Sunrise safari",
+      "governorate": "البحر الأحمر",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Sunrise safari» بمرسى علم (24.70093, 35.06640)؛ نشاط عام بلا صفحة رسمية مؤكدة.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/1568283356",
+          "url": "https://www.openstreetmap.org/way/1568283356"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "f603c181a95c"
+    },
+    "node/8319810217": {
+      "osmId": "node/8319810217",
+      "name": "قهوة شيشة مهندسين",
+      "governorate": "الجيزة",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«قهوة شيشة مهندسين» بالجيزة (30.06180, 31.20408)؛ مصنّفة خطأ كـ tourism=attraction ويبدو أنها مقهى محلي غير موثّق الاسم الرسمي.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/8319810217",
+          "url": "https://www.openstreetmap.org/node/8319810217"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "a88ba1479509"
+    },
+    "way/540106559": {
+      "osmId": "way/540106559",
+      "name": "The World Relief",
+      "governorate": "الجيزة",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«The World Relief» بالجيزة/أكتوبر (29.93438, 31.06822)؛ لم تظهر نتائج مستقلة توثّق وجود معلم بهذا الاسم هنا.",
+      "evidenceSource": "بحث ويب + Mapcarta",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/540106559",
+          "url": "https://www.openstreetmap.org/way/540106559"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "a9194101953b"
+    },
+    "node/5759069522": {
+      "osmId": "node/5759069522",
+      "name": "العرين",
+      "governorate": "الدقهلية",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«العرين» بالدقهلية (30.76372, 31.74760)؛ نتائج البحث أشارت إلى قرية «العارين» بفاقوس/الشرقية لا الدقهلية، ولم تتأكد الهوية.",
+      "evidenceSource": "بحث ويب + Wikipedia",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/5759069522",
+          "url": "https://www.openstreetmap.org/node/5759069522"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "e07ff81747ea"
+    },
+    "node/4262011990": {
+      "osmId": "node/4262011990",
+      "name": "المجعد",
+      "governorate": "السويس",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«المجعد (alMag3d)» بالسويس (30.05266, 32.55933) مصنّف historic=monument؛ لم تتوفر مصادر مستقلة.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/4262011990",
+          "url": "https://www.openstreetmap.org/node/4262011990"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "14ef5f0d3309"
+    },
+    "node/2286389019": {
+      "osmId": "node/2286389019",
+      "name": "علم النهدين",
+      "governorate": "الفيوم",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«علم النهدين» بالفيوم (29.18879, 30.36093)؛ ورد الاسم في مخطوطات تراثية لكن لا تتوفر إحداثيات حديثة مؤكدة أو حالة زيارة عامة.",
+      "evidenceSource": "archive.org (بحث ويب)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/2286389019",
+          "url": "https://www.openstreetmap.org/node/2286389019"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "4f8fd4c96dd9"
+    },
+    "node/4598707493": {
+      "osmId": "node/4598707493",
+      "name": "القبيصي",
+      "governorate": "القاهرة",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«القبيصي» بـ 118 شارع الأزهر؛ نتائج الويب تشير لسلسلة محلات عصائر ومواد غذائية تجارية، دون تأكيد هوية هذا الفرع أو كونه مزارًا عامًا.",
+      "evidenceSource": "بحث ويب (elkoubasy / quickymenu)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/4598707493",
+          "url": "https://www.openstreetmap.org/node/4598707493"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "e3c0f9071e8d"
+    },
+    "node/452566581": {
+      "osmId": "node/452566581",
+      "name": "falluka rides",
+      "governorate": "القاهرة",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«falluka rides» بالمعادي بالقاهرة (29.95693, 31.25051)؛ وصف نشاط نيلي عام دون اسم مشغّل محدد.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/452566581",
+          "url": "https://www.openstreetmap.org/node/452566581"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "6a93c1e1a056"
+    },
+    "node/13732379401": {
+      "osmId": "node/13732379401",
+      "name": "اخوة كفر لبس",
+      "governorate": "المنيا",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "تجمع ديني محلي بكفر لبس («اخوة كفر لبس» بالمنيا) مصنّف كمعلم سياحي دون دليل مستقل.",
+      "evidenceSource": "فحص وسوم OSM",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13732379401",
+          "url": "https://www.openstreetmap.org/node/13732379401"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "c967d3df5314"
+    },
+    "node/12633602801": {
+      "osmId": "node/12633602801",
+      "name": "انجيلية بني عمران",
+      "governorate": "المنيا",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "كنيسة إنجيلية نشطة ببني عمران بالمنيا (تغطية خدمات كنسية فقط دون دليل سياحي أو إحداثيات مرجعية مستقلة).",
+      "evidenceSource": "بحث ويب (YouTube خدمات الكنيسة)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/12633602801",
+          "url": "https://www.openstreetmap.org/node/12633602801"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "3dc2393951c3"
+    },
+    "node/3138270627": {
+      "osmId": "node/3138270627",
+      "name": "صخرة قالب السكر",
+      "governorate": "الوادي الجديد",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«صخرة قالب السكر» بالوادي الجديد (24.42783, 28.53473)؛ لم يتوفر مصدر رسمي يطابق هذه الإحداثيات البعيدة جنوب الفرافرة.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/3138270627",
+          "url": "https://www.openstreetmap.org/node/3138270627"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "d5cc8bfb45a1"
+    },
+    "way/263079571": {
+      "osmId": "way/263079571",
+      "name": "Crystal Rock",
+      "governorate": "جنوب سيناء",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Crystal Rock» بجنوب سيناء (28.92072, 34.49592)؛ تكوين صخري صحراوي دون إحداثيات مرجعية مستقلة مؤكدة.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/263079571",
+          "url": "https://www.openstreetmap.org/way/263079571"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "2c6ecb048baf"
+    },
+    "way/264017876": {
+      "osmId": "way/264017876",
+      "name": "Odschera",
+      "governorate": "جنوب سيناء",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Odschera» بجنوب سيناء (28.75757, 34.40483)؛ لم تتوفر نتائج مستقلة توثّق هذا الاسم.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/264017876",
+          "url": "https://www.openstreetmap.org/way/264017876"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "11d218ef42c1"
+    },
+    "node/9084293618": {
+      "osmId": "node/9084293618",
+      "name": "Pegasus Organic Farm",
+      "governorate": "جنوب سيناء",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Pegasus Organic Farm» بجنوب سيناء (28.56147, 33.95753)؛ لم تظهر نتائج رسمية تؤكد استمرار عملها أو إتاحتها للزوار (تختلف عن Habiba Organic Farm).",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/9084293618",
+          "url": "https://www.openstreetmap.org/node/9084293618"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "9150696cbd1a"
+    },
+    "way/259135472": {
+      "osmId": "way/259135472",
+      "name": "Stone for Honeymooners",
+      "governorate": "جنوب سيناء",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Stone for Honeymooners» بجنوب سيناء (28.79142, 34.40335)؛ لم تتوفر نتائج مستقلة توثّق هذا التكوين أو إحداثياته.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/259135472",
+          "url": "https://www.openstreetmap.org/way/259135472"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "db2139a4c8ce"
+    },
+    "way/167140783": {
+      "osmId": "way/167140783",
+      "name": "Three Fish",
+      "governorate": "جنوب سيناء",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "«Three Fish» بخليج السويس/جنوب سيناء (29.59041, 32.72085)؛ لم تتوفر نتائج مستقلة توثّق هويته.",
+      "evidenceSource": "بحث ويب",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: way/167140783",
+          "url": "https://www.openstreetmap.org/way/167140783"
+        }
+      ],
+      "sourceType": "independent-review-batch-3",
+      "evidenceCheckedAt": "2026-12-21T09:55:05.784Z",
+      "reviewedAt": "2026-12-21T09:55:05.784Z",
+      "relevance": {
+        "location": "unconfirmed",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "other",
+      "fingerprint": "424f62532a13"
     }
   }
 }
