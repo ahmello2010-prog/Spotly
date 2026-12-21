@@ -9,7 +9,9 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap"
+      rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
     <link rel="stylesheet" href="css/style.css" />
@@ -25,7 +27,7 @@
         </a>
         <div class="dash-header__actions">
           <span class="dash-admin-badge" id="admin-email-badge" hidden></span>
-          <a class="dash-btn dash-btn--ghost" href="outing.html">عرض الموقع</a>
+          <a class="dash-btn dash-btn--ghost" href="index.html">عرض الموقع</a>
           <button type="button" class="dash-btn dash-btn--pink" id="logout-btn" hidden>تسجيل الخروج</button>
         </div>
       </div>
@@ -41,9 +43,7 @@
             <strong dir="ltr">Project URL</strong> و<strong dir="ltr">Publishable / anon key</strong> داخل ملف
             <code dir="ltr">js/supabase-config.js</code> ثم أعد تحميل الصفحة.
           </p>
-          <p class="dash-auth-note">
-            لا تضع أبدًا <code dir="ltr">service_role key</code> داخل ملفات المتصفح.
-          </p>
+          <p class="dash-auth-note">لا تضع أبدًا <code dir="ltr">service_role key</code> داخل ملفات المتصفح.</p>
         </div>
       </section>
 
@@ -60,17 +60,27 @@
         <div class="dash-auth-card">
           <p class="dash-eyebrow">منطقة محمية للأدمن فقط</p>
           <h1>تسجيل دخول <span>الإدارة</span></h1>
-          <p class="dash-auth-desc">
-            الوصول محمي بواسطة Supabase Auth وسياسات Row Level Security على الخادم.
-          </p>
+          <p class="dash-auth-desc">الوصول محمي بواسطة Supabase Auth وسياسات Row Level Security على الخادم.</p>
           <form id="login-form" class="dash-form" novalidate>
             <label class="dash-field">
               <span>البريد الإلكتروني</span>
-              <input type="email" id="login-email" dir="ltr" autocomplete="email" required placeholder="admin@example.com" />
+              <input
+                type="email"
+                id="login-email"
+                dir="ltr"
+                autocomplete="email"
+                required
+                placeholder="admin@example.com" />
             </label>
             <label class="dash-field">
               <span>كلمة المرور</span>
-              <input type="password" id="login-password" dir="ltr" autocomplete="current-password" required placeholder="••••••••" />
+              <input
+                type="password"
+                id="login-password"
+                dir="ltr"
+                autocomplete="current-password"
+                required
+                placeholder="••••••••" />
             </label>
             <p class="dash-error" id="login-error" role="alert" hidden></p>
             <button type="submit" class="dash-btn dash-btn--primary dash-btn--full" id="login-submit-btn">
@@ -165,7 +175,8 @@
         <section class="dash-panel" id="panel-trash" role="tabpanel" hidden>
           <div class="dash-toolbar dash-toolbar--trash">
             <p class="dash-toolbar__hint">
-              الأماكن الموجودة هنا مخفية عن جميع المستخدمين في البحث والخريطة والترشيحات والرابط المباشر، ويمكن استعادتها أو حذفها نهائيًا.
+              الأماكن الموجودة هنا مخفية عن جميع المستخدمين في البحث والخريطة والترشيحات والرابط المباشر، ويمكن
+              استعادتها أو حذفها نهائيًا.
             </p>
             <button type="button" class="dash-btn dash-btn--danger" id="empty-trash-btn" disabled>
               حذف جميع الأماكن الموجودة في سلة المهملات
@@ -196,7 +207,13 @@
     <!-- Image Lightbox -->
     <div class="dash-modal-backdrop" id="dash-lightbox" hidden>
       <div class="dash-lightbox">
-        <button type="button" class="dash-modal__close dash-lightbox__close" id="dash-lightbox-close" aria-label="إغلاق">×</button>
+        <button
+          type="button"
+          class="dash-modal__close dash-lightbox__close"
+          id="dash-lightbox-close"
+          aria-label="إغلاق">
+          ×
+        </button>
         <img id="dash-lightbox-img" alt="معاينة الصورة" />
       </div>
     </div>
