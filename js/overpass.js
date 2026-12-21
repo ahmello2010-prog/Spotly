@@ -542,40 +542,46 @@
       KNOWN_LANDMARK_NAME_RE.test(nameText) || HISTORIC_HOUSE_MUSEUM_RE.test(nameText);
     const isParkOrGarden = place.category === "park";
 
-    if (reviewStatus === "excluded") {
+    const isHumanApproved = reviewDecisionSource === "human" && reviewStatus === "verified" && reviewHasEvidence;
+    const isHumanRejected = reviewDecisionSource === "human" && reviewStatus === "excluded";
+    const isHumanNeedsReview = reviewDecisionSource === "human" && reviewStatus === "needs_review";
+
+    if (isHumanRejected || reviewStatus === "excluded") {
       exclusionType = "review_excluded";
       reasons.push(review?.reason || "تم استبعاده بقرار مراجعة موثّق");
-    } else if (isAbandonedName) {
-      exclusionType = "closed";
-      reasons.push("اسم المكان يشير إلى أنه مهجور أو مغلق أو تحت الإنشاء");
-    } else if (isPrivateAccess) {
-      exclusionType = "private";
-      reasons.push("مغلق أو دخول خاص (access=private/no)");
-    } else if (isEstateAgentTag || isRealEstateName) {
-      exclusionType = "residential";
-      reasons.push("مؤشر واضح على عقار للبيع/الإيجار أو نشاط عقاري");
-    } else if (isResidentialTag || isResidentialLanduse || isPrivateDwellingTag || isAccommodationNotOuting) {
-      exclusionType = "residential";
-      reasons.push("مبنى أو استخدام سكني وليس مكانًا للخروج العام");
-    } else if (isOfficeTag) {
-      exclusionType = "office";
-      reasons.push("مكتب أو نشاط إداري وليس وجهة خروج عامة");
-    } else if (isStreetNameOnly) {
-      exclusionType = "street";
-      reasons.push("اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة");
-    } else if (isNonOutingInfra && !hasExternalEvidence) {
-      exclusionType = "infrastructure";
-      reasons.push("بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم");
-    } else if (isNumberedResidential && !hasStrongPublicEvidence && !hasPublicOutingCategory) {
-      exclusionType = "residential";
-      reasons.push("نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام");
+    } else if (!isHumanApproved) {
+      if (isAbandonedName) {
+        exclusionType = "closed";
+        reasons.push("اسم المكان يشير إلى أنه مهجور أو مغلق أو تحت الإنشاء");
+      } else if (isPrivateAccess) {
+        exclusionType = "private";
+        reasons.push("مغلق أو دخول خاص (access=private/no)");
+      } else if (isEstateAgentTag || isRealEstateName) {
+        exclusionType = "residential";
+        reasons.push("مؤشر واضح على عقار للبيع/الإيجار أو نشاط عقاري");
+      } else if (isResidentialTag || isResidentialLanduse || isPrivateDwellingTag || isAccommodationNotOuting) {
+        exclusionType = "residential";
+        reasons.push("مبنى أو استخدام سكني وليس مكانًا للخروج العام");
+      } else if (isOfficeTag) {
+        exclusionType = "office";
+        reasons.push("مكتب أو نشاط إداري وليس وجهة خروج عامة");
+      } else if (isStreetNameOnly) {
+        exclusionType = "street";
+        reasons.push("اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة");
+      } else if (isNonOutingInfra && !hasExternalEvidence) {
+        exclusionType = "infrastructure";
+        reasons.push("بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم");
+      } else if (isNumberedResidential && !hasStrongPublicEvidence && !hasPublicOutingCategory) {
+        exclusionType = "residential";
+        reasons.push("نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام");
+      }
     }
 
     // 3. Suspicious / needs-review rules (NO blanket hiding of tourism=attraction or historic=monument!)
     let needsReviewReason = null;
-    if (!exclusionType && reviewStatus === "needs_review") {
+    if (!exclusionType && (isHumanNeedsReview || reviewStatus === "needs_review")) {
       needsReviewReason = review?.reason || "موضوع للمراجعة بسبب تعارض أو نقص جوهري في الأدلة";
-    } else if (!exclusionType && conflicts.length > 0) {
+    } else if (!exclusionType && !isHumanApproved && conflicts.length > 0) {
       needsReviewReason = conflicts.map((c) => c.reason).join(" · ");
     } else if (!exclusionType && reviewStatus !== "verified" && reviewStatus !== "limited_data") {
       const isAttractionOrMonument =
@@ -627,7 +633,7 @@
       existenceLevel = "low";
       existenceReasons.push("بيانات أولية محدودة من مصدر واحد");
     }
-    if (conflicts.length > 0) {
+    if (conflicts.length > 0 && !isHumanApproved) {
       existenceLevel = "low";
       existenceReasons.push("توجد تعارضات تتطلب مراجعة");
     }
