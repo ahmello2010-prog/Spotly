@@ -660,11 +660,20 @@
     els.loading.hidden = true;
     els.card.hidden = false;
 
+    if (isFav) {
+      api.saveFavoriteSnapshot?.(place);
+    }
+
     const favBtn = document.getElementById("detail-fav-btn");
     favBtn?.addEventListener("click", () => {
       const next = loadFavorites();
-      if (next.has(place.id)) next.delete(place.id);
-      else next.add(place.id);
+      if (next.has(place.id)) {
+        next.delete(place.id);
+        api.removeFavoriteSnapshot?.(place.id);
+      } else {
+        next.add(place.id);
+        api.saveFavoriteSnapshot?.(place);
+      }
       saveFavorites(next);
       const saved = next.has(place.id);
       favBtn.classList.toggle("is-saved", saved);
@@ -698,16 +707,25 @@
       return;
     }
 
+    const savedFavSnap = api.getFavoriteSnapshot?.(placeId) || null;
     try {
       const fetched = await api.fetchPlaceById(placeId);
-      if (!fetched) {
-        els.loading.hidden = true;
-        els.error.hidden = false;
-        els.errorMsg.textContent = "لم يتم العثور على هذا المكان في OpenStreetMap.";
+      if (fetched) {
+        renderPlace(fetched);
         return;
       }
-      renderPlace(fetched);
+      if (savedFavSnap) {
+        renderPlace(savedFavSnap);
+        return;
+      }
+      els.loading.hidden = true;
+      els.error.hidden = false;
+      els.errorMsg.textContent = "لم يتم العثور على هذا المكان في OpenStreetMap.";
     } catch (err) {
+      if (savedFavSnap) {
+        renderPlace(savedFavSnap);
+        return;
+      }
       els.loading.hidden = true;
       els.error.hidden = false;
       els.errorMsg.textContent = err.message || "تعذر تحميل بيانات المكان حاليًا.";

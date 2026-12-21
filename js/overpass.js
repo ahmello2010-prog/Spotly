@@ -2,6 +2,7 @@
 (() => {
   const CACHE_KEY = "wtp_osm_cache_v7";
   const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
+  const FAVORITE_SNAPSHOTS_KEY = "wtp_favorite_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
   const SESSION_GPS_KEY = "wtp_real_gps_session";
@@ -2019,7 +2020,9 @@
       return place ? (await applySourceVerification([place]))[0] : null;
     } catch (err) {
       if (isAbortError(err) || signal?.aborted) throw err;
-      // Fallback: check local tile near last known search location if available
+      // Fallback: saved favorite snapshot or local tile near last known search location
+      const savedSnap = getFavoriteSnapshot(idStr);
+      if (savedSnap) return savedSnap;
       const loc = getSessionUserLocation();
       if (loc && typeof loc.lat === "number" && typeof loc.lng === "number") {
         const local = await fetchLocalPlaces(loc.lat, loc.lng, 20, { signal });
@@ -2028,6 +2031,187 @@
       }
       throw err;
     }
+  }
+
+  function compactFavoriteSnapshot(place) {
+    if (!place || !place.id) return null;
+    const lat = typeof place.lat === "number" && Number.isFinite(place.lat) ? place.lat : null;
+    const lng = typeof place.lng === "number" && Number.isFinite(place.lng) ? place.lng : null;
+    return {
+      id: String(place.id),
+      name: place.name || place.name_ar || place.name_en || String(place.id),
+      name_ar: place.name_ar || null,
+      name_en: place.name_en || null,
+      aliases: Array.isArray(place.aliases) ? place.aliases : [],
+      category: place.category || "attraction",
+      subcategory: place.subcategory || null,
+      cuisine: place.cuisine || null,
+      description: place.description || null,
+      lat,
+      lng,
+      coordinatesVerified:
+        typeof place.coordinatesVerified === "boolean"
+          ? place.coordinatesVerified
+          : lat !== null && lng !== null,
+      coordinateNote: place.coordinateNote || null,
+      areaScoped: Boolean(place.areaScoped),
+      governorateId: place.governorateId || null,
+      governorateName: place.governorateName || null,
+      city: place.city || null,
+      district: place.district || null,
+      address: place.address || null,
+      postalCode: place.postalCode || null,
+      opening_hours: place.opening_hours || null,
+      phone: place.phone || null,
+      website: place.website || null,
+      access_private: Boolean(place.access_private),
+      image:
+        place.image ||
+        `img/categories/${CATEGORY_META[place.category] ? place.category : "attraction"}.svg`,
+      containedVenues: Array.isArray(place.containedVenues) ? place.containedVenues : [],
+      parentPlaceId: place.parentPlaceId || null,
+      parentPlaceName: place.parentPlaceName || null,
+      osm_tags: place.osm_tags && typeof place.osm_tags === "object" ? place.osm_tags : {},
+      source: place.source || null,
+      sourceType: place.sourceType || null,
+      matchSource: place.matchSource || null,
+      singleSource: Boolean(place.singleSource),
+      osm_url: place.osm_url || null,
+      quality: place.quality || null,
+      verification: place.verification || null,
+    };
+  }
+
+  function loadFavoriteSnapshots() {
+    try {
+      const raw = localStorage.getItem(FAVORITE_SNAPSHOTS_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function getFavoriteSnapshot(id) {
+    if (!id) return null;
+    const map = loadFavoriteSnapshots();
+    return map[String(id)] || null;
+  }
+
+  function saveFavoriteSnapshot(place) {
+    const snap = compactFavoriteSnapshot(place);
+    if (!snap) return null;
+    try {
+      const map = loadFavoriteSnapshots();
+      map[snap.id] = snap;
+      localStorage.setItem(FAVORITE_SNAPSHOTS_KEY, JSON.stringify(map));
+    } catch {
+      // Ignore storage quota errors
+    }
+    return snap;
+  }
+
+  function removeFavoriteSnapshot(id) {
+    if (!id) return;
+    try {
+      const map = loadFavoriteSnapshots();
+      if (Object.prototype.hasOwnProperty.call(map, String(id))) {
+        delete map[String(id)];
+        localStorage.setItem(FAVORITE_SNAPSHOTS_KEY, JSON.stringify(map));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  async function fetchPlacesByIds(ids, { userLocation = null, signal = null } = {}) {
+    const uniqueIds = [...new Set((ids || []).map((id) => String(id || "")).filter(Boolean))];
+    if (!uniqueIds.length) return [];
+
+    const resolved = new Map();
+    const curatedIds = uniqueIds.filter((id) => id.startsWith("curated/"));
+    if (curatedIds.length) {
+      const curatedList = await loadCuratedPlaces();
+      for (const item of curatedList) {
+        if (item && curatedIds.includes(item.id)) {
+          resolved.set(item.id, buildCuratedPlaceRecord(item, userLocation));
+        }
+      }
+    }
+
+    const osmIds = uniqueIds.filter(
+      (id) => /^(node|way|relation)\/(\d+)$/.test(id) && !resolved.has(id),
+    );
+    if (osmIds.length) {
+      const remaining = new Set(osmIds);
+      const localMatches = [];
+      const manifest = await loadLocalManifest(signal);
+      if (manifest && manifest.tiles) {
+        const tileEntries = Object.entries(manifest.tiles);
+        const batchSize = 12;
+        for (let i = 0; i < tileEntries.length && remaining.size > 0; i += batchSize) {
+          if (signal?.aborted) break;
+          const batch = tileEntries.slice(i, i + batchSize);
+          const results = await Promise.all(
+            batch.map(([key, meta]) => loadLocalTile(key, meta.file, signal)),
+          );
+          for (const list of results) {
+            for (const raw of list) {
+              if (!raw || !raw.id || !remaining.has(raw.id)) continue;
+              const pLat = Number(raw.lat);
+              const pLng = Number(raw.lng ?? raw.lon);
+              const hasCoords = Number.isFinite(pLat) && Number.isFinite(pLng);
+              const distanceKm =
+                hasCoords && userLocation ? haversineKm(userLocation, { lat: pLat, lng: pLng }) : null;
+              localMatches.push({
+                ...raw,
+                lat: hasCoords ? pLat : null,
+                lng: hasCoords ? pLng : null,
+                distance_km: typeof distanceKm === "number" ? Number(distanceKm.toFixed(2)) : null,
+              });
+              remaining.delete(raw.id);
+              if (remaining.size === 0) break;
+            }
+            if (remaining.size === 0) break;
+          }
+        }
+      }
+
+      if (localMatches.length) {
+        const verifiedLocal = await applySourceVerification(localMatches);
+        for (const p of verifiedLocal) resolved.set(p.id, p);
+      }
+
+      // Query Overpass in one batch only for legacy IDs missing from the local snapshot
+      if (remaining.size > 0 && (typeof navigator === "undefined" || navigator.onLine !== false)) {
+        const clauses = [...remaining]
+          .map((id) => {
+            const m = /^(node|way|relation)\/(\d+)$/.exec(id);
+            return m ? `${m[1]}(${m[2]});` : "";
+          })
+          .filter(Boolean)
+          .join("");
+        if (clauses) {
+          try {
+            const payload = await postOverpass(`[out:json][timeout:9];(${clauses});out center;`, {
+              signal,
+              timeoutMs: TOTAL_LIVE_TIMEOUT_MS,
+            });
+            const normalized = (payload.elements || [])
+              .map((el) => normalizeElement(el, userLocation))
+              .filter(Boolean);
+            if (normalized.length) {
+              const verifiedLive = await applySourceVerification(normalized);
+              for (const p of verifiedLive) resolved.set(p.id, p);
+            }
+          } catch {
+            // Best-effort hydration: keep already resolved favorites without failing
+          }
+        }
+      }
+    }
+
+    return uniqueIds.map((id) => resolved.get(id)).filter(Boolean);
   }
 
   function buildDirectionsUrl(place, userLocation) {
@@ -2095,6 +2279,11 @@
     fetchLocalPlaces,
     fetchNearbyPlaces,
     fetchPlaceById,
+    fetchPlacesByIds,
+    loadFavoriteSnapshots,
+    getFavoriteSnapshot,
+    saveFavoriteSnapshot,
+    removeFavoriteSnapshot,
     getSessionPlace,
     getSessionUserLocation,
     saveSessionGpsLocation,

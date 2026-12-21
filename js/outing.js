@@ -87,6 +87,9 @@
     favoritesOnly: false,
     verifiedOnly: false,
     favorites: loadFavorites(),
+    favoriteSnapshots: api.loadFavoriteSnapshots ? api.loadFavoriteSnapshots() : {},
+    favoritesLoading: false,
+    favoritesHydratedIds: new Set(),
     hiddenPlaces: api.loadHiddenPlaces(),
     map: null,
     userLayer: null,
@@ -213,11 +216,117 @@
     }
   }
 
-  function toggleFavorite(placeId) {
-    if (state.favorites.has(placeId)) state.favorites.delete(placeId);
-    else state.favorites.add(placeId);
+  function toggleFavorite(placeId, placeObj = null) {
+    if (!placeId) return;
+    if (state.favorites.has(placeId)) {
+      state.favorites.delete(placeId);
+      delete state.favoriteSnapshots[placeId];
+      api.removeFavoriteSnapshot?.(placeId);
+    } else {
+      state.favorites.add(placeId);
+      const found =
+        placeObj ||
+        state.places.find((p) => p.id === placeId) ||
+        state.favoriteSnapshots[placeId] ||
+        null;
+      if (found) {
+        const snap = api.saveFavoriteSnapshot?.(found) || found;
+        state.favoriteSnapshots[placeId] = snap;
+      }
+    }
     persistFavorites();
     render();
+  }
+
+  function getFavoritePlaces() {
+    const byLiveId = new Map();
+    for (const p of state.places) {
+      if (p && p.id) byLiveId.set(p.id, p);
+    }
+    const list = [];
+    for (const id of state.favorites) {
+      const base = byLiveId.get(id) || state.favoriteSnapshots[id] || null;
+      if (base) {
+        const hasCoords = typeof base.lat === "number" && typeof base.lng === "number";
+        const distanceKm =
+          hasCoords && state.userLocation
+            ? api.haversineKm(state.userLocation, base)
+            : typeof base.distance_km === "number"
+              ? base.distance_km
+              : null;
+        list.push({
+          ...base,
+          distance_km: typeof distanceKm === "number" ? Number(distanceKm.toFixed(2)) : null,
+        });
+      } else {
+        list.push({
+          id,
+          name: state.favoritesLoading ? "جارٍ تحميل تفاصيل المكان…" : id,
+          category: "attraction",
+          subcategory: "مكان مفضل",
+          lat: null,
+          lng: null,
+          distance_km: null,
+          image: "img/categories/attraction.svg",
+          quality: {
+            status: "limited_data",
+            statusLabel: state.favoritesLoading ? "جارٍ التحميل" : "غير موثّق",
+            verified: false,
+            suitableForOuting: true,
+          },
+          _isPlaceholder: true,
+        });
+      }
+    }
+    list.sort((a, b) => {
+      const da = typeof a.distance_km === "number" ? a.distance_km : 999999;
+      const db = typeof b.distance_km === "number" ? b.distance_km : 999999;
+      if (da !== db) return da - db;
+      return String(a.name || "").localeCompare(String(b.name || ""), "ar");
+    });
+    return list;
+  }
+
+  async function hydrateMissingFavorites() {
+    if (!api.fetchPlacesByIds || state.favorites.size === 0) return;
+    // Sync latest snapshots in case another tab/page (like place.html) updated them
+    if (api.loadFavoriteSnapshots) {
+      state.favoriteSnapshots = {
+        ...state.favoriteSnapshots,
+        ...api.loadFavoriteSnapshots(),
+      };
+    }
+    const byLiveId = new Map(state.places.map((p) => [p.id, p]));
+    const missingIds = [];
+    for (const id of state.favorites) {
+      const live = byLiveId.get(id);
+      if (live) {
+        if (!state.favoriteSnapshots[id]) {
+          const snap = api.saveFavoriteSnapshot?.(live) || live;
+          state.favoriteSnapshots[id] = snap;
+        }
+        continue;
+      }
+      if (!state.favoriteSnapshots[id] && !state.favoritesHydratedIds.has(id)) {
+        missingIds.push(id);
+      }
+    }
+    if (!missingIds.length) return;
+    missingIds.forEach((id) => state.favoritesHydratedIds.add(id));
+    state.favoritesLoading = true;
+    if (state.favoritesOnly) render();
+    try {
+      const found = await api.fetchPlacesByIds(missingIds, {
+        userLocation: state.userLocation,
+      });
+      for (const place of found) {
+        const snap = api.saveFavoriteSnapshot?.(place) || place;
+        state.favoriteSnapshots[place.id] = snap;
+      }
+    } finally {
+      state.favoritesLoading = false;
+      if (state.favoritesOnly) render();
+    }
   }
 
   function safeUrl(raw) {
@@ -539,16 +648,18 @@
         iconAnchor: [12, 12],
       });
 
-      window.L.circle([lat, lng], {
-        radius: state.radiusKm * 1000,
-        color: "#0fb6da",
-        weight: 2,
-        fillColor: "#19c8e6",
-        fillOpacity: 0.08,
-      }).addTo(state.userLayer);
+      if (!state.favoritesOnly) {
+        window.L.circle([lat, lng], {
+          radius: state.radiusKm * 1000,
+          color: "#0fb6da",
+          weight: 2,
+          fillColor: "#19c8e6",
+          fillOpacity: 0.08,
+        }).addTo(state.userLayer);
+      }
 
       window.L.marker([lat, lng], { icon: userIcon, zIndexOffset: 1000 })
-        .bindPopup(`<div class="map-popup" dir="rtl"><strong>${escapeHtml(label || "موقعك الحالي")}</strong><p class="map-popup__loc">نطاق البحث: ${state.radiusKm} كم</p></div>`)
+        .bindPopup(`<div class="map-popup" dir="rtl"><strong>${escapeHtml(label || "موقعك الحالي")}</strong><p class="map-popup__loc">${state.favoritesOnly ? "عرض جميع المفضلة من أي منطقة" : `نطاق البحث: ${state.radiusKm} كم`}</p></div>`)
         .addTo(state.userLayer);
 
       bounds.push([lat, lng]);
@@ -620,6 +731,10 @@
 
   /* ---------- Filtering & Rendering ---------- */
   function getEligiblePlaces() {
+    if (state.favoritesOnly) {
+      // في وضع المفضلة نعرض كل الأماكن التي فضّلها المستخدم مهما كان موقعها أو حالة توثيقها
+      return getFavoritePlaces();
+    }
     return state.places.filter((place) => {
       if (state.hiddenPlaces.has(place.id)) return false;
       // لا نعرض الأماكن المستبعدة أو المحتاجة مراجعة في النتائج الافتراضية
@@ -722,6 +837,27 @@
           ? " · دخول مقيد"
           : "";
 
+    const metaParts = [];
+    if (distText) metaParts.push(distText + entryHint);
+    if (state.favoritesOnly) {
+      const locLabel = [place.city, place.governorateName].filter(Boolean).join("، ");
+      if (locLabel && !String(distText || "").includes(locLabel)) metaParts.push(locLabel);
+      const qStatus = place.quality?.status;
+      const statusText =
+        qStatus === "verified" || place.verification?.verified
+          ? "موثّق"
+          : qStatus === "excluded"
+            ? "مستبعد من النتائج العامة"
+            : qStatus === "needs_review"
+              ? "يحتاج مراجعة"
+              : qStatus === "limited_data"
+                ? "بيانات محدودة"
+                : "غير موثّق";
+      metaParts.push(statusText);
+    }
+    const metaLine = metaParts.join(" · ");
+    const isFav = state.favorites.has(place.id);
+
     return `
       <article class="place-card" data-place-card="${escapeHtml(place.id)}">
         <div class="place-card__header">
@@ -731,12 +867,17 @@
           <div class="place-card__heading">
             <span class="place-card__category">${escapeHtml(categoryText)}</span>
             <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
-            ${distText ? `<span class="place-card__distance">${escapeHtml(distText + entryHint)}</span>` : ""}
+            ${metaLine ? `<span class="place-card__distance">${escapeHtml(metaLine)}</span>` : ""}
           </div>
         </div>
 
         <div class="place-card__footer">
           <a class="card-link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
+          ${
+            state.favoritesOnly
+              ? `<button type="button" class="fav-btn ${isFav ? "is-saved" : ""}" data-fav-id="${escapeHtml(place.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}" title="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}">♥</button>`
+              : ""
+          }
         </div>
       </article>
     `;
@@ -744,7 +885,7 @@
 
   function render() {
     renderFilters();
-    if (!state.userLocation) {
+    if (!state.userLocation && !state.favoritesOnly) {
       els.resultsCount.textContent = "";
       els.cacheNote.hidden = true;
       updateMap([]);
@@ -753,16 +894,25 @@
 
     const eligible = getEligiblePlaces();
     const filtered = getFilteredPlaces();
-    const excludedCount = state.places.length - eligible.length;
-    const excludedSuffix =
-      excludedCount > 0 ? ` (تم إخفاء ${excludedCount} عنصر غير مؤكد أو مخفي يدويًا)` : "";
+    if (state.favoritesOnly) {
+      const loadingHint = state.favoritesLoading ? " · جارٍ تحميل تفاصيل بعض الأماكن المحفوظة…" : "";
+      els.resultsCount.textContent =
+        filtered.length === eligible.length
+          ? `المفضلة (${filtered.length} مكان) — تظهر جميع الأماكن المفضلة من أي منطقة، موثّقة أو غير موثّقة${loadingHint}`
+          : `عرض ${filtered.length} من ${eligible.length} مكان في المفضلة${loadingHint}`;
+      els.cacheNote.hidden = true;
+    } else {
+      const excludedCount = state.places.length - eligible.length;
+      const excludedSuffix =
+        excludedCount > 0 ? ` (تم إخفاء ${excludedCount} عنصر غير مؤكد أو مخفي يدويًا)` : "";
 
-    els.resultsCount.textContent =
-      filtered.length === eligible.length
-        ? `مرتّبة من الأقرب للأبعد — ${filtered.length} مكان${excludedSuffix}`
-        : `عرض ${filtered.length} من ${eligible.length} مكان${excludedSuffix}`;
+      els.resultsCount.textContent =
+        filtered.length === eligible.length
+          ? `مرتّبة من الأقرب للأبعد — ${filtered.length} مكان${excludedSuffix}`
+          : `عرض ${filtered.length} من ${eligible.length} مكان${excludedSuffix}`;
+    }
 
-    if (state.lastFetchMeta) {
+    if (!state.favoritesOnly && state.lastFetchMeta) {
       const meta = state.lastFetchMeta;
       const realTime = formatTimestampAr(meta.snapshotTimestamp || meta.fetchedAt);
       let baseNote;
@@ -784,7 +934,7 @@
           : "تم تحميل نتائج حية من OpenStreetMap";
       }
       const osmMapUrl =
-        typeof state.userLocation.lat === "number" && typeof state.userLocation.lng === "number"
+        typeof state.userLocation?.lat === "number" && typeof state.userLocation?.lng === "number"
           ? `https://www.openstreetmap.org/#map=16/${state.userLocation.lat.toFixed(5)}/${state.userLocation.lng.toFixed(5)}`
           : null;
       els.cacheNote.innerHTML = osmMapUrl
@@ -1287,6 +1437,14 @@
 
   els.favFilterBtn.addEventListener("click", () => {
     state.favoritesOnly = !state.favoritesOnly;
+    if (state.favoritesOnly) {
+      state.activeCategory = "all";
+      state.favorites = loadFavorites();
+      if (api.loadFavoriteSnapshots) {
+        state.favoriteSnapshots = api.loadFavoriteSnapshots();
+      }
+      hydrateMissingFavorites();
+    }
     saveUserSelection();
     render();
   });
@@ -1441,6 +1599,10 @@
   ensureMap();
   renderFilters();
   renderSavedPlans();
+  if (state.favoritesOnly) {
+    render();
+    hydrateMissingFavorites();
+  }
 
   if (restoredLocation) {
     applyLocation(
