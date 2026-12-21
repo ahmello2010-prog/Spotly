@@ -9,6 +9,7 @@ const distDir = path.join(rootDir, "dist");
 
 const STATIC_FILES = ["index.html", "outing.html", "add.html"];
 const STATIC_DIRS = ["css", "js", "img", "pages", "data"];
+const LOCAL_DATA_FILES = new Set(["overture-places.json", "osm-places.json", "matched-places.json"]);
 
 // Clean previous build output
 fs.rmSync(distDir, { recursive: true, force: true });
@@ -25,7 +26,10 @@ for (const file of STATIC_FILES) {
 for (const dir of STATIC_DIRS) {
   const src = path.join(rootDir, dir);
   if (fs.existsSync(src)) {
-    fs.cpSync(src, path.join(distDir, dir), { recursive: true });
+    fs.cpSync(src, path.join(distDir, dir), {
+      recursive: true,
+      filter: source => dir !== "data" || !LOCAL_DATA_FILES.has(path.basename(source)),
+    });
   }
 }
 

@@ -587,7 +587,7 @@
   function getEligiblePlaces() {
     return state.places.filter((place) => {
       if (state.hiddenPlaces.has(place.id)) return false;
-      if (state.verifiedOnly && place.verification && !place.verification.verified) return false;
+      if (state.verifiedOnly && !place.verification?.verified) return false;
       return true;
     });
   }

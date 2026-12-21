@@ -1,12 +1,15 @@
 /* ===== WHAT'S THE PLAN? — Live OpenStreetMap / Overpass Discovery Service ===== */
 (() => {
-  const CACHE_KEY = "wtp_osm_cache_v6";
+  const CACHE_KEY = "wtp_osm_cache_v7";
   const HIDDEN_PLACES_KEY = "wtp_hidden_places_v1";
   const SESSION_PLACES_KEY = "wtp_live_places_session";
   const SESSION_USER_LOC_KEY = "wtp_user_location_session";
   const SESSION_GPS_KEY = "wtp_real_gps_session";
   const CACHE_TTL_MS = 25 * 60 * 1000; // 25 دقيقة لتقليل الطلبات وتحسين السرعة
   const MIRROR_TIMEOUT_MS = 65000; // 65 ثانية لكل خادم لإتاحة وقت كافٍ في المناطق المزدحمة
+  const verificationIndexUrl = typeof document !== "undefined" && document.currentScript?.src
+    ? new URL("../data/osm-verification.json", document.currentScript.src).href : null;
+  let verificationIndexPromise;
 
   // مرايا Overpass API المجانية بالترتيب (أول مرآة بتدعم CORS وسريعة في الاختبار)
   const OVERPASS_MIRRORS = [
@@ -79,19 +82,23 @@
   function buildOverpassQuery(lat, lng, radiusMeters) {
     const r = Math.round(radiusMeters);
     const around = `(around:${r},${lat.toFixed(6)},${lng.toFixed(6)})`;
-    // دمج الفلاتر بـ regex مع رفع الحد إلى 1200 حتى لا تسقط المولات والكافيهات القريبة في المناطق المزدحمة
+    const named = '[~"^name(:ar|:arz|:en)?$"~"."]';
+    const categories = [
+      "[\"amenity\"~\"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|concert_hall|music_venue|food_court|ice_cream|marketplace)$\"]",
+      "[\"leisure\"~\"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium|water_park|playground)$\"]",
+      "[\"tourism\"~\"^(theme_park|attraction|museum|viewpoint|zoo|aquarium)$\"]",
+      "[\"shop\"~\"^(mall|department_store|shopping_centre)$\"]",
+      "[\"building\"~\"^(theatre|retail|commercial)$\"]",
+      "[\"historic\"=\"monument\"]",
+    ];
     return [
-      "[out:json][timeout:60];",
-      "(",
-      `  nwr["amenity"~"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|concert_hall|music_venue|food_court|ice_cream|marketplace)$"]${around};`,
-      `  nwr["leisure"~"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium|water_park|playground)$"]${around};`,
-      `  nwr["tourism"~"^(theme_park|attraction|museum|viewpoint|zoo|aquarium)$"]${around};`,
-      `  nwr["shop"~"^(mall|department_store|shopping_centre)$"]${around};`,
-      `  nwr["building"="theatre"]["name"]${around};`,
-      `  nwr["building"~"^(retail|commercial)$"]["name"]${around};`,
-      `  nwr["historic"="monument"]${around};`,
-      ");",
-      "out center tags 1200;",
+      "[out:json][timeout:60];", "(",
+      ...categories.map(category => "  nwr" + category + named + around + ";"),
+      ")->.candidates;", "(",
+      '  nwr.candidates[~"^(disused|abandoned|was|construction):"~".*"];',
+      '  nwr.candidates["operational_status"="closed"];',
+      '  nwr.candidates["end_date"];',
+      ")->.excluded;", "(.candidates; - .excluded;);", "out center;",
     ].join("\n");
   }
 
@@ -110,7 +117,8 @@
       tags["name:en"],
     ].map(cleanText);
     const ar = candidates.find((c) => c && arabicRe.test(c));
-    return ar || candidates.find(Boolean) || null;
+    return ar || cleanText(tags["name:en"]) ||
+      candidates.find(c => c && /[a-zA-Z]/.test(c)) || null;
   }
 
   const MALL_BUILDING_NAME_RE =
@@ -238,202 +246,73 @@
     return parts.length ? parts.join("، ") : null;
   }
 
-  const INVALID_NAME_RE =
-    /^(test|asdf|xxx|null|none|n\/a|temp|unknown|unnamed|todo|foo|bar|بدون اسم|غير معروف|مكان|محل|نقطة|\d+|[^\p{L}\p{N}]+)$/iu;
-  const LIFECYCLE_PREFIX_RE = /^(disused|abandoned|razed|demolished|removed|was|destroyed):/i;
-  const ENGLISH_LETTERS_RE = /[a-zA-Z]{2,}/;
-  const ARABIC_RE = /[\u0600-\u06FF]/;
-  const WEAK_LANDMARK_NAME_RE =
-    /(^|\s)(relief|roundabout|junction|circle|intersection|entrance|exit|gate|statue|memorial|ميدان|دوار|صينية|مدخل|مخرج|بوابة|تمثال|لوحة)(\s|$)/i;
-
-  function evaluateVerification(el, cls) {
-    const tags = el.tags || {};
-    const keys = Object.keys(tags);
-    const reasons = [];
-    const missing = [];
-    const rejectedReasons = [];
-
-    // 1) استبعاد صارم للحالات غير الصالحة كخروجات أو المغلقة أو الخاصة
-    if (["private", "no", "residents", "military"].includes(tags.access)) {
-      rejectedReasons.push("دخول خاص أو مقيد");
-    }
-    if (keys.some((k) => LIFECYCLE_PREFIX_RE.test(k))) {
-      rejectedReasons.push("مكان مغلق أو مهجور");
-    }
-    if (tags.construction || tags.proposed || tags.opening_hours === "off") {
-      rejectedReasons.push("تحت الإنشاء أو غير متاح");
-    }
-    if (tags.amenity === "grave_yard") {
-      rejectedReasons.push("مقبرة وليس مكان خروج");
-    }
-    if (tags.tourism === "artwork" || tags.tourism === "information" || tags.tourism === "yes") {
-      rejectedReasons.push("علامة فنية أو معلوماتية فقط");
-    }
-    if (tags.leisure === "swimming_pool" && (tags.swimming_pool === "private" || /الخاص|كمبوند/i.test(tags.name || ""))) {
-      rejectedReasons.push("حمام سباحة خاص");
-    }
-
-    const arName = cleanText(tags["name:ar"]) || cleanText(tags["name:arz"]);
-    const enName = cleanText(tags["name:en"]);
-    const baseName = cleanText(tags.name);
-    const displayName = arName || baseName || enName;
-    if (!displayName || displayName.length < 2 || INVALID_NAME_RE.test(displayName.trim())) {
-      rejectedReasons.push("اسم غير واضح أو تجريبي");
-    }
-
-    // 2) تقييم الأدلة الحقيقية الموثّقة داخل بيانات OpenStreetMap
-    const hasWiki = Boolean(
-      cleanText(tags.wikidata) ||
-        cleanText(tags["brand:wikidata"]) ||
-        cleanText(tags.wikipedia) ||
-        cleanText(tags["brand:wikipedia"]),
-    );
-    const hasWeb = Boolean(
-      cleanText(tags.website) ||
-        cleanText(tags["contact:website"]) ||
-        cleanText(tags["contact:facebook"]) ||
-        cleanText(tags["contact:instagram"]) ||
-        cleanText(tags["website:menu"]),
-    );
-    const hasPhone = Boolean(
-      cleanText(tags.phone) || cleanText(tags["contact:phone"]) || cleanText(tags.mobile),
-    );
-    const hasHours = Boolean(cleanText(tags.opening_hours));
-    const hasStreetAddr = Boolean(cleanText(tags["addr:full"]) || cleanText(tags["addr:street"]));
-    const hasAreaAddr = Boolean(
-      cleanText(tags["addr:city"]) ||
-        cleanText(tags["addr:district"]) ||
-        cleanText(tags["addr:neighbourhood"]) ||
-        cleanText(tags["addr:subdistrict"]),
-    );
-    const hasCheckDate = Boolean(
-      cleanText(tags.check_date) ||
-        cleanText(tags["check_date:opening_hours"]) ||
-        cleanText(tags["survey:date"]),
-    );
-    const hasBrandOrOp = Boolean(cleanText(tags.brand) || cleanText(tags.operator));
-    const hasHeritage = Boolean(
-      cleanText(tags.heritage) ||
-        cleanText(tags["historic:civilization"]) ||
-        cleanText(tags.archaeological_site),
-    );
-    const hasExtra = Boolean(
-      cleanText(tags.cuisine) ||
-        cleanText(tags["theatre:type"]) ||
-        cleanText(tags["theatre:genre"]) ||
-        cleanText(tags.description) ||
-        cleanText(tags["description:ar"]) ||
-        cleanText(tags["description:en"]) ||
-        cleanText(tags.wikimedia_commons) ||
-        cleanText(tags.image),
-    );
-    const hasBilingual = Boolean(
-      (arName || (baseName && ARABIC_RE.test(baseName))) &&
-        (enName || (baseName && ENGLISH_LETTERS_RE.test(baseName))),
-    );
-
-    let score = 0;
-    if (hasWiki) {
-      score += 3;
-      reasons.push("مرجع رسمي (Wikidata/Wikipedia)");
-    }
-    if (hasWeb) {
-      score += 2;
-      reasons.push("موقع أو حساب رسمي");
-    } else {
-      missing.push("موقع إلكتروني");
-    }
-    if (hasPhone) {
-      score += 2;
-      reasons.push("رقم تليفون");
-    } else {
-      missing.push("رقم تليفون");
-    }
-    if (hasHours) {
-      score += 2;
-      reasons.push("مواعيد عمل");
-    } else {
-      missing.push("مواعيد عمل");
-    }
-    if (hasStreetAddr) {
-      score += 2;
-      reasons.push("عنوان تفصيلي");
-    } else if (hasAreaAddr) {
-      score += 1;
-      reasons.push("المدينة/المنطقة");
-      missing.push("عنوان تفصيلي");
-    } else {
-      missing.push("عنوان");
-    }
-    if (hasCheckDate) {
-      score += 2;
-      reasons.push("مراجعة ميدانية حديثة");
-    }
-    if (hasBrandOrOp) {
-      score += 1;
-      reasons.push("علامة أو جهة تشغيل");
-    }
-    if (hasHeritage) {
-      score += 1;
-      reasons.push("توثيق تراثي/أثري");
-    }
-    if (hasExtra) {
-      score += 1;
-      reasons.push("وصف أو تفاصيل إضافية");
-    }
-    if (hasBilingual) {
-      score += 1;
-      reasons.push("اسم عربي وإنجليزي");
-    }
-
-    // المعالم السياحية والمنحوتات أكثر عرضة للعلامات الكاذبة (مثل The World Relief)، لذلك نطبق معيارًا أشد
-    const isRiskyLandmark =
-      cls.category === "attraction" &&
-      (tags.tourism === "attraction" || tags.tourism === "viewpoint" || tags.historic === "monument");
-    const hasConcreteProof =
-      hasWiki || hasWeb || hasPhone || hasHours || hasStreetAddr || hasCheckDate || hasHeritage || hasBrandOrOp;
-    const looksLikeLandmarkOnly =
-      isRiskyLandmark && WEAK_LANDMARK_NAME_RE.test(displayName || "") && !hasWiki && !hasWeb && !hasHours;
-
-    const minScore = isRiskyLandmark ? 2 : 0;
-    const hardRejected = rejectedReasons.length > 0 || looksLikeLandmarkOnly;
-    if (looksLikeLandmarkOnly) {
-      rejectedReasons.push("يبدو كمعلم طريق/مجسم غير موثّق كخروجة");
-    }
-
-    // الأماكن ذات التصنيف الواضح (مول، كافيه، مطعم، حديقة...) تُعرض إذا كان اسمها سليمًا وليست مغلقة/خاصة حتى لو نقصت بياناتها الثانوية
-    const verified = !hardRejected && score >= minScore && (!isRiskyLandmark || hasConcreteProof);
-    const level = hardRejected
-      ? "rejected"
-      : !verified
-        ? "low"
-        : score >= 4
-          ? "high"
-          : score >= 1
-            ? "medium"
-            : "basic";
-    const label =
-      level === "high"
-        ? "موثّق ببيانات قوية"
-        : level === "medium"
-          ? "بيانات متوسطة"
-          : level === "basic"
-            ? "بيانات أساسية (الاسم والتصنيف فقط)"
-            : level === "low"
-              ? "بيانات محدودة (غير مؤكد)"
-              : "مستبعد";
-
+  const LIFECYCLE_PREFIX_RE = /^(disused|abandoned|was|construction):/i;
+  const EVIDENCE_KEYS = ["phone", "website", "opening_hours", "wikidata", "wikipedia", "addr:street"];
+  function isExcluded(tags) {
+    return Object.keys(tags).some(key => LIFECYCLE_PREFIX_RE.test(key)) ||
+      tags.operational_status === "closed" || Object.hasOwn(tags, "end_date");
+  }
+  function hasArabicOrEnglishName(tags) {
+    return Boolean(cleanText(tags["name:ar"]) || cleanText(tags["name:arz"]) ||
+      cleanText(tags["name:en"]) || (cleanText(tags.name) && /[a-zA-Z\u0600-\u06FF]/.test(tags.name)));
+  }
+  function evaluateVerification(tags) {
+    const present = EVIDENCE_KEYS.filter(key => cleanText(tags[key]));
+    const missing = EVIDENCE_KEYS.filter(key => !cleanText(tags[key]));
+    const score = present.length;
+    const verified = score >= 2;
     return {
-      score,
-      maxScore: 12,
-      level,
-      label,
-      verified,
-      hardRejected,
-      reasons,
-      missing: missing.slice(0, 4),
-      rejectedReasons,
+      score, maxScore: EVIDENCE_KEYS.length, verified,
+      level: verified ? "high" : "low", label: verified ? "موثّق" : "غير مؤكد",
+      reasons: present, missing, hardRejected: false, rejectedReasons: [],
     };
+  }
+  function normalizedName(name) {
+    return String(name || "").normalize("NFKC").toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")
+      .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  async function loadVerificationIndex() {
+    if (!verificationIndexUrl) return {};
+    if (!verificationIndexPromise) {
+      verificationIndexPromise = (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const response = await fetch(verificationIndexUrl, { signal: controller.signal });
+          return response.ok ? await response.json() : {};
+        } catch {
+          return {};
+        } finally {
+          clearTimeout(timer);
+        }
+      })();
+    }
+    return verificationIndexPromise;
+  }
+
+  async function applySourceVerification(places) {
+    const index = await loadVerificationIndex();
+    return places.map(place => {
+      const entry = index[place.id];
+      const names = p => [p.name, p.name_ar, p.name_en].filter(Boolean).map(normalizedName);
+      const sameName = entry && names(place).some(name => names(entry).includes(name));
+      const distance = entry && haversineKm(place, { lat: entry.lat, lng: entry.lon });
+      if (!sameName || distance === null || distance > 0.12) {
+        return { ...place, matchSource: "osm-only", singleSource: true };
+      }
+      return {
+        ...place, phone: cleanText(place.phone) || cleanText(entry.phone),
+        website: cleanText(place.website) || normalizeWebsiteUrl(entry.website),
+        matchSource: "both", singleSource: false, overtureId: entry.overtureId,
+        verification: {
+          ...place.verification, verified: true, level: "high", label: "موثّق من المصدرين",
+          reasons: [...(place.verification?.reasons || []), "مطابقة Overture"],
+        },
+      };
+    });
   }
 
   function normalizeWebsiteUrl(raw) {
@@ -472,7 +351,7 @@
   function normalizeElement(el, userLocation) {
     const tags = el.tags || {};
     const name = pickName(tags);
-    if (!name) return null;
+    if (!name || !hasArabicOrEnglishName(tags) || isExcluded(tags)) return null;
 
     const lat = typeof el.lat === "number" ? el.lat : el.center?.lat;
     const lng = typeof el.lon === "number" ? el.lon : el.center?.lon;
@@ -481,7 +360,7 @@
     const cls = classifyElement(tags);
     if (!cls) return null;
 
-    const verification = evaluateVerification(el, cls);
+    const verification = evaluateVerification(tags);
     if (verification.hardRejected) return null;
 
     const distanceKm = userLocation
@@ -491,6 +370,7 @@
     return {
       id: `${el.type}/${el.id}`,
       name,
+      name_ar: cleanText(tags["name:ar"]) || cleanText(tags["name:arz"]),
       name_en: cleanText(tags["name:en"]) || (cleanText(tags.name) !== name ? cleanText(tags.name) : null),
       category: cls.category,
       subcategory: cls.subcategory,
@@ -509,11 +389,52 @@
       image: `img/categories/${cls.category}.svg`,
       osm_image: cleanText(tags.image),
       wikimedia_commons: cleanText(tags.wikimedia_commons),
+      wikipedia: cleanText(tags.wikipedia),
       wikidata: cleanText(tags.wikidata) || cleanText(tags["brand:wikidata"]),
       source: "OpenStreetMap",
       osm_url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
       verification,
     };
+  }
+
+  function processElements(elements, userLocation) {
+    const places = [], entries = [], dropped = [];
+    const ids = new Set();
+    function drop(el, reason) {
+      dropped.push({ id: el.type + "/" + el.id, name: pickName(el.tags || {}) || "بدون اسم", reason });
+    }
+    for (const el of elements) {
+      const tags = el.tags || {};
+      if (isExcluded(tags)) { drop(el, "وسم إغلاق أو إزالة"); continue; }
+      if (!hasArabicOrEnglishName(tags)) { drop(el, "لا يوجد اسم عربي أو إنجليزي"); continue; }
+      const lat = el.lat ?? el.center?.lat, lng = el.lon ?? el.center?.lon;
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+        drop(el, "إحداثيات غير صالحة"); continue;
+      }
+      const place = normalizeElement(el, userLocation);
+      if (!place) { drop(el, "تصنيف غير مدعوم"); continue; }
+      if (ids.has(place.id)) { drop(el, "معرّف مكرر"); continue; }
+      ids.add(place.id);
+      const nameKey = normalizedName(place.name);
+      const duplicate = nameKey && entries.find(entry =>
+        entry.nameKey === nameKey && haversineKm(entry.place, place) <= 0.08);
+      if (duplicate) {
+        const mergedTags = { ...tags };
+        for (const [key, value] of Object.entries(duplicate.tags)) {
+          if (cleanText(value)) mergedTags[key] = value;
+        }
+        duplicate.tags = mergedTags;
+        const merged = normalizeElement({ ...duplicate.el, tags: mergedTags }, userLocation);
+        if (merged) {
+          Object.assign(duplicate.place, merged);
+          duplicate.el = { ...duplicate.el, tags: mergedTags };
+        }
+        drop(el, "اسم مكرر ضمن 80 مترًا"); continue;
+      }
+      places.push(place);
+      entries.push({ nameKey, place, tags, el });
+    }
+    return { places, dropped };
   }
 
   function readCacheMap() {
@@ -555,6 +476,8 @@
           headers: {
             "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8",
             Accept: "application/json",
+            ...(typeof process !== "undefined" && process.versions?.node
+              ? { "User-Agent": "WhatsThePlan-PlaceVerifier/1.0" } : {}),
           },
           body: new URLSearchParams({ data: query }).toString(),
           signal: controller.signal,
@@ -654,41 +577,37 @@
           distance_km: Number(haversineKm(userLocation, p).toFixed(2)),
         }))
         .sort((a, b) => a.distance_km - b.distance_km);
-      saveSessionState(places, userLocation);
-      return { places, fromCache: true, fetchedAt: cached.ts };
+      const verifiedPlaces = await applySourceVerification(places);
+      saveSessionState(verifiedPlaces, userLocation);
+      return { places: verifiedPlaces, fromCache: true, fetchedAt: cached.ts };
     }
 
     const query = buildOverpassQuery(lat, lng, radiusKm * 1000);
     const payload = await postOverpass(query);
 
-    const seen = new Set();
-    const places = [];
-    payload.elements.forEach((el) => {
-      const normalized = normalizeElement(el, userLocation);
-      if (!normalized || seen.has(normalized.id)) return;
-      seen.add(normalized.id);
-      places.push(normalized);
-    });
+    const { places } = processElements(payload.elements, userLocation);
 
     places.sort((a, b) => (a.distance_km ?? 9999) - (b.distance_km ?? 9999));
 
     const ts = Date.now();
     cache[key] = { ts, places };
     writeCacheMap(cache);
-    saveSessionState(places, userLocation);
+    const verifiedPlaces = await applySourceVerification(places);
+    saveSessionState(verifiedPlaces, userLocation);
 
-    return { places, fromCache: false, fetchedAt: ts };
+    return { places: verifiedPlaces, fromCache: false, fetchedAt: ts };
   }
 
   async function fetchPlaceById(osmId) {
     const match = /^(node|way|relation)\/(\d+)$/.exec(String(osmId || ""));
     if (!match) return null;
     const [, type, num] = match;
-    const query = `[out:json][timeout:35];${type}(${num});out center tags;`;
+    const query = `[out:json][timeout:35];${type}(${num});out center;`;
     const payload = await postOverpass(query);
     const el = payload.elements?.[0];
     if (!el) return null;
-    return normalizeElement(el, getSessionUserLocation());
+    const place = normalizeElement(el, getSessionUserLocation());
+    return place ? (await applySourceVerification([place]))[0] : null;
   }
 
   function buildDirectionsUrl(place, userLocation) {
@@ -732,6 +651,11 @@
   }
 
   window.WTPOverpass = {
+    buildOverpassQuery,
+    postOverpass,
+    processElements,
+    normalizeElement,
+    evaluateVerification,
     MANUAL_AREAS,
     CATEGORY_META,
     haversineKm,

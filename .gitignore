@@ -3,3 +3,6 @@ dist/
 .env
 __pycache__/
 *.pyc
+data/overture-places.json
+data/osm-places.json
+data/matched-places.json

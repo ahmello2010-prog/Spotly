@@ -16,3 +16,33 @@ npm run dev      # معاينة محلية على http://localhost:3000
 npm run build    # بناء النسخة الثابتة في dist/
 ```
 الموقع Static بالكامل وجاهز للنشر على Vercel أو Cloudflare Pages أو GitHub Pages بدون أي متغيرات بيئية.
+
+## التحقق بمصدر Overture
+
+ثبّت عميل Overture باستخدام `python -m pip install overturemaps` وتأكد أن أمر `overturemaps` متاح في PATH. ثم شغّل
+
+```bash
+node scripts/fetch-overture.js
+node scripts/match-sources.js
+node --test scripts/match-sources.test.js
+```
+
+يستخدم التنزيل حدود المحافظات الـ27 من `js/egypt-locations.js`. يحفظ أمر المطابقة السجلات في `data/matched-places.json` وفهرس التحقق للموقع في `data/osm-verification.json`. يمكن تمرير `--osm-file` و`--overture-file` و`--output`، مع `--verification-index` عند إنشاء فهرس من ملفات مخصصة.
+
+تُطابق الأسماء بعد توحيدها باستخدام تشابه Levenshtein بحد 0.85 ومسافة لا تتجاوز 120 مترًا. تُحفظ السجلات أحادية المصدر في التقرير، ويستخدم الموقع الفهرس للتحقق من سجلات OSM المطابقة فقط. درجة OSM الأصلية تبقى محفوظة.
+
+## استيراد OSM لمصر
+
+يمكن استيراد مستخرج مصر من [Geofabrik](https://download.geofabrik.de/africa/egypt/) باستخدام Python وحزمة `osmium`. بعد تنزيل ملف PBF شغّل
+
+```bash
+python -m pip install osmium
+node scripts/import-osm-pbf.js path/to/egypt-latest.osm.pbf
+node scripts/match-sources.js
+```
+
+يمكن ضبط متغير البيئة `PYTHON` لمسار Python المطلوب. يحتفظ الاستيراد بالسجلات السابقة عند تحديث اللقطة. حدود الموقع مستطيلات تقريبية ومتداخلة وقد تشمل مناطق خارج الحدود الإدارية.
+
+الملفات الكبيرة `overture-places.json` و`osm-places.json` و`matched-places.json` محلية ومستثناة من Git والبناء الثابت. يُنشر فهرس `osm-verification.json` مع الموقع.
+
+عند غياب لقطة OSM يحاول أمر المطابقة جلبها من Overpass. للتنزيل المطوّل من Overture يمكن تمرير `--cache-dir` بمجلد مؤقت لاستئناف الملفات المكتملة. استخدم مجلدًا جديدًا لكل تحديث حتى لا تختلط الإصدارات.
