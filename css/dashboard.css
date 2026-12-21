@@ -17,7 +17,7 @@
   min-height: 100vh;
   background: var(--d-bg);
   color: var(--d-navy);
-  font-family: var(--font, "Cairo", sans-serif);
+  font-family: var(--font, "Almarai", sans-serif);
 }
 
 .dash-header {
@@ -162,7 +162,7 @@
   padding: 9px 13px;
   background: #f9fbfd;
   color: var(--d-navy);
-  font: 600 0.94rem/1.5 var(--font, "Cairo", sans-serif);
+  font: 600 0.94rem/1.5 var(--font, "Almarai", sans-serif);
 }
 
 .dash-field textarea {
@@ -199,7 +199,7 @@
   padding: 8px 16px;
   border: 0;
   border-radius: 11px;
-  font: 800 0.88rem var(--font, "Cairo", sans-serif);
+  font: 800 0.88rem var(--font, "Almarai", sans-serif);
   text-decoration: none;
   cursor: pointer;
   transition: transform 0.14s ease, opacity 0.14s ease, background 0.16s ease;
@@ -301,7 +301,7 @@
   border-radius: 14px;
   background: var(--d-white);
   color: var(--d-navy);
-  font: 800 0.94rem var(--font, "Cairo", sans-serif);
+  font: 800 0.94rem var(--font, "Almarai", sans-serif);
   cursor: pointer;
 }
 

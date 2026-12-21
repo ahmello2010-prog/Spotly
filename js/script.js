@@ -265,3 +265,34 @@ document.querySelectorAll("[data-scroll]").forEach((a) => {
     }, { threshold: 0.2 }).observe(hero);
   } else start();
 })();
+
+/* --- 3) Footer copyright year + lightweight section reveal --- */
+(() => {
+  const yearEl = document.getElementById("footer-year");
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
+  }
+
+  const reveals = [...document.querySelectorAll(".reveal")];
+  if (!reveals.length) return;
+
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const mobile = matchMedia("(max-width: 900px)").matches;
+  if (reduce || mobile || !("IntersectionObserver" in window)) {
+    reveals.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, io) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        io.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+  );
+
+  reveals.forEach((el) => observer.observe(el));
+})();

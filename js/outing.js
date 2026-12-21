@@ -1605,6 +1605,17 @@
     if (els.verifiedToggle) els.verifiedToggle.checked = state.verifiedOnly;
   }
 
+  // قراءة التصنيف القادم من رابط الصفحة (مثل روابط أقسام الصفحة الرئيسية والفوتر)
+  try {
+    const urlCategory = new URLSearchParams(window.location.search).get("category");
+    if (urlCategory && (urlCategory === "all" || Object.prototype.hasOwnProperty.call(api.CATEGORY_META, urlCategory))) {
+      state.activeCategory = urlCategory;
+      state.favoritesOnly = false;
+    }
+  } catch {
+    // Ignore invalid URL search strings
+  }
+
   let restoredLocation = false;
   if (
     savedPrefs?.userLocation &&

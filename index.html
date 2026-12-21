@@ -5,16 +5,18 @@
   <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Spotly — مش عارف تخرج فين؟</title>
+    <meta name="description" content="Spotly منصتك لاكتشاف الكافيهات والمطاعم والسينمات والحدائق والخروجات المختلفة في مصر حسب موقعك واهتماماتك." />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Jomhuria&display=swap" rel="stylesheet" />
     <script>
       document.documentElement.classList.add("js");
     </script>
     <link rel="preload" as="image" href="img/hero.png" fetchpriority="high" />
 
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/home-sections.css" />
   </head>
 
   <body>
@@ -153,6 +155,378 @@
         </div>
       </div>
     </section>
+
+    <main>
+      <!-- ============================ ABOUT SECTION ============================ -->
+      <section class="about-section" id="about" aria-labelledby="about-title">
+        <div class="section-shell">
+          <div class="about-grid">
+            <div class="about-copy reveal">
+              <p class="section-eyebrow">عن Spotly</p>
+              <h2 class="section-heading" id="about-title">كل خروجة ليها حكاية… اكتشفها مع Spotly</h2>
+              <p class="about-copy__body">
+                Spotly هي منصتك لاكتشاف أماكن جديدة وخروجات مختلفة في مصر. سواء بتدور على كافيه هادي، مطعم مع أصحابك،
+                سينما أو مكان مفتوح للعيلة، هتلاقي أدوات عملية تساعدك تستكشف الأماكن وتختار وجهتك بسهولة.
+              </p>
+              <p class="about-copy__note">
+                الموقع بيعتمد على بيانات الخرائط الجغرافية لعرض الأماكن القريبة منك في نطاق البحث اللي تختاره، مع إمكانية
+                ترتيب خطة خروجة كاملة وحفظ المفضلة واقتراح أماكن جديدة يستفيد منها الجميع.
+              </p>
+
+              <ul class="about-highlights" aria-label="أبرز أنواع الأماكن في Spotly">
+                <li><span class="about-highlights__dot" aria-hidden="true"></span>كافيهات، مطاعم، ومجمعات كافيهات</li>
+                <li><span class="about-highlights__dot" aria-hidden="true"></span>سينمات، مسارح، وأماكن ترفيهية</li>
+                <li><span class="about-highlights__dot" aria-hidden="true"></span>حدائق، متنزهات، ومولات</li>
+                <li><span class="about-highlights__dot" aria-hidden="true"></span>معالم سياحية وأنشطة رياضية</li>
+              </ul>
+
+              <div class="about-actions">
+                <a class="btn-spotly btn-spotly--primary" href="outing.html">
+                  <span>ابدأ اكتشاف الأماكن</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M19 12H5M11 6l-6 6 6 6" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="about-media reveal">
+              <svg class="about-route-accent" viewBox="0 0 140 110" fill="none" aria-hidden="true">
+                <path d="M10 92 C 38 66, 48 22, 92 28 C 110 30, 122 22, 132 12" stroke="currentColor" stroke-width="3" stroke-dasharray="6 8" stroke-linecap="round" />
+                <circle cx="10" cy="92" r="5" fill="#FF2E93" />
+                <circle cx="132" cy="12" r="5" fill="#FFC21A" />
+              </svg>
+              <figure class="about-photo-frame">
+                <img
+                  src="img/about/about-friends-hd.png"
+                  width="1344"
+                  height="1840"
+                  loading="lazy"
+                  decoding="async"
+                  alt="مجموعة أصدقاء يستمتعون بخروجة وعشاء في تراس مفتوح وقت الغروب يطل على أفق المدينة" />
+              </figure>
+              <div class="about-media__pin" aria-hidden="true">
+                <svg viewBox="0 0 40 40" fill="none">
+                  <path d="M20 3C12.27 3 6 9.18 6 16.8C6 26.2 20 37 20 37C20 37 34 26.2 34 16.8C34 9.18 27.73 3 20 3Z" fill="#19C8E6" />
+                  <circle cx="20" cy="16.5" r="5.5" fill="#FFFFFF" />
+                  <circle cx="32" cy="7" r="4" fill="#FF2E93" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="about-showcase">
+            <figure class="showcase-card reveal">
+              <div class="showcase-card__media">
+                <img
+                  src="img/about/about-map.jpg"
+                  width="1200"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  alt="خريطة مدينة ثلاثية الأبعاد مبسطة بدبابيس مواقع للكافيهات والمطاعم والسينمات والحدائق بألوان Spotly" />
+              </div>
+              <figcaption class="showcase-card__caption">
+                <h3 class="showcase-card__title">كل خروجة واضحة على الخريطة</h3>
+                <p class="showcase-card__desc">
+                  تصفّح الأماكن على خريطة OpenStreetMap، وحدد نطاق البحث 5 أو 10 أو 20 كم عشان توصل لأقرب خروجة مناسبة ليك.
+                </p>
+              </figcaption>
+            </figure>
+
+            <figure class="showcase-card reveal">
+              <div class="showcase-card__media showcase-card__media--evening">
+                <img
+                  src="img/about/about-evening.jpg"
+                  width="1200"
+                  height="900"
+                  loading="lazy"
+                  decoding="async"
+                  alt="أجواء سهرة هادئة في مطعم مفتوح وقت الغروب بإضاءة دافئة تطل على المدينة في مصر" />
+              </div>
+              <figcaption class="showcase-card__caption">
+                <h3 class="showcase-card__title">اختيارات تناسب وقتك ومزاجك</h3>
+                <p class="showcase-card__desc">
+                  من قعدة قهوة بعد الضهر لسهرة مع الأصحاب، استعرض التفاصيل ورتّب خطة خروجة كاملة بأكتر من محطة بسهولة.
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ WHY SPOTLY ============================ -->
+      <section class="features-section" id="why-spotly" aria-labelledby="why-title">
+        <div class="section-shell">
+          <div class="section-head reveal">
+            <p class="section-eyebrow">المزايا</p>
+            <h2 class="section-heading" id="why-title">ليه تختار Spotly؟</h2>
+            <p class="section-lead">أدوات بسيطة وعملية مبنية عشان تختصر عليك وقت البحث والحيرة وتساعدك تلاقي خروجة مناسبة فعلًا.</p>
+          </div>
+
+          <div class="features-grid">
+            <article class="feature-card reveal">
+              <div class="feature-card__top">
+                <span class="feature-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                    <path d="M11 8v6M8 11h6" />
+                  </svg>
+                </span>
+                <span class="feature-card__num">01</span>
+              </div>
+              <h3 class="feature-card__title">اكتشف أماكن جديدة</h3>
+              <p class="feature-card__desc">
+                ابحث وسط فئات متنوعة تشمل الكافيهات والمطاعم والسينمات والمسارح والحدائق والمولات والأماكن الترفيهية والسياحية والرياضية.
+              </p>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-card__top">
+                <span class="feature-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11Z" />
+                    <circle cx="12" cy="10" r="2.6" />
+                  </svg>
+                </span>
+                <span class="feature-card__num">02</span>
+              </div>
+              <h3 class="feature-card__title">أماكن حسب موقعك</h3>
+              <p class="feature-card__desc">
+                استخدم موقعك الحالي أو اختار المحافظة والمنطقة يدويًا، وتحكّم في المسافة القريبة منك بين 5 أو 10 أو 20 كيلومتر.
+              </p>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-card__top">
+                <span class="feature-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 6h16M4 12h10M4 18h7" />
+                    <path d="M16 15l2 2 4-4" />
+                  </svg>
+                </span>
+                <span class="feature-card__num">03</span>
+              </div>
+              <h3 class="feature-card__title">خطط خروجاتك</h3>
+              <p class="feature-card__desc">
+                استفد من مولّد خطط الخروجات لترتيب أكتر من محطة قريبة من بعضها، واحفظ أماكنك المفضلة في جهازك للرجوع ليها بسرعة.
+              </p>
+            </article>
+
+            <article class="feature-card reveal">
+              <div class="feature-card__top">
+                <span class="feature-card__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3l8 4v6c0 4.5-3.4 7.7-8 9-4.6-1.3-8-4.5-8-9V7l8-4Z" />
+                    <path d="M9.5 12l2 2 3.5-4" />
+                  </svg>
+                </span>
+                <span class="feature-card__num">04</span>
+              </div>
+              <h3 class="feature-card__title">ساهم في تطوير الدليل</h3>
+              <p class="feature-card__desc">
+                اقترح أماكن جديدة وتابع حالة طلبك برقم المتابعة، أو بلّغ عن أي بيانات غير دقيقة من داخل صفحة تفاصيل المكان.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ MOOD / CATEGORIES GALLERY ============================ -->
+      <section class="categories-section" id="categories" aria-labelledby="categories-title">
+        <div class="section-shell">
+          <div class="section-head section-head--center reveal">
+            <p class="section-eyebrow">التصنيفات</p>
+            <h2 class="section-heading" id="categories-title">اكتشف خروجة على مزاجك</h2>
+            <p class="section-lead">اختار نوع المكان اللي يناسب يومك وابدأ التصفّح مباشرة على صفحة الخروجات.</p>
+          </div>
+
+          <div class="categories-grid">
+            <a class="category-card reveal" href="outing.html?category=cafe">
+              <div class="category-card__media">
+                <img src="img/categories/cafe.svg" width="640" height="360" loading="lazy" alt="قسم الكافيهات واللاونجات في Spotly" />
+              </div>
+              <div class="category-card__body">
+                <div>
+                  <h3 class="category-card__title">كافيهات</h3>
+                  <p class="category-card__sub">قعدات هادية ومشروبات مميزة</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="category-card reveal" href="outing.html?category=restaurant">
+              <div class="category-card__media">
+                <img src="img/categories/restaurant.svg" width="640" height="360" loading="lazy" alt="قسم المطاعم في Spotly" />
+              </div>
+              <div class="category-card__body">
+                <div>
+                  <h3 class="category-card__title">مطاعم</h3>
+                  <p class="category-card__sub">أكل شرقي، عالمي، وسهرات</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="category-card reveal" href="outing.html?category=cinema">
+              <div class="category-card__media">
+                <img src="img/categories/cinema.svg" width="640" height="360" loading="lazy" alt="قسم السينمات في Spotly" />
+              </div>
+              <div class="category-card__body">
+                <div>
+                  <h3 class="category-card__title">سينمات</h3>
+                  <p class="category-card__sub">أحدث الأفلام وأجواء العرض</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="category-card reveal" href="outing.html?category=park">
+              <div class="category-card__media">
+                <img src="img/categories/park.svg" width="640" height="360" loading="lazy" alt="قسم الحدائق والمتنزهات في Spotly" />
+              </div>
+              <div class="category-card__body">
+                <div>
+                  <h3 class="category-card__title">حدائق</h3>
+                  <p class="category-card__sub">مساحات خضرا وهواء مفتوح</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="category-card reveal" href="outing.html?category=entertainment">
+              <div class="category-card__media">
+                <img src="img/categories/entertainment.svg" width="640" height="360" loading="lazy" alt="قسم الأماكن الترفيهية في Spotly" />
+              </div>
+              <div class="category-card__body">
+                <div>
+                  <h3 class="category-card__title">أماكن ترفيهية</h3>
+                  <p class="category-card__sub">ألعاب وأنشطة ممتعة للجميع</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                </span>
+              </div>
+            </a>
+
+            <a class="category-card reveal" href="outing.html?category=mall">
+              <div class="category-card__media">
+                <img src="img/categories/mall.svg" width="640" height="360" loading="lazy" alt="قسم المولات والتسوق في Spotly" />
+              </div>
+              <div class="category-card__body">
+                <div>
+                  <h3 class="category-card__title">مولات</h3>
+                  <p class="category-card__sub">تسوق ومطاعم وتمشية في مكان واحد</p>
+                </div>
+                <span class="category-card__arrow" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                </span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ FINAL CTA ============================ -->
+      <section class="final-cta" aria-labelledby="final-cta-title">
+        <svg class="final-cta__map-bg" viewBox="0 0 1200 420" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-40 320 C 180 220, 320 360, 560 210 C 780 75, 960 250, 1240 120" stroke="#19C8E6" stroke-width="2.5" stroke-dasharray="10 10" />
+          <path d="M-20 110 C 240 160, 380 40, 640 145 C 860 230, 1020 300, 1240 270" stroke="#FFC21A" stroke-width="2" />
+          <circle cx="560" cy="210" r="8" fill="#FF2E93" />
+          <circle cx="260" cy="138" r="6" fill="#19C8E6" />
+          <circle cx="965" cy="214" r="6" fill="#FFC21A" />
+        </svg>
+
+        <div class="section-shell final-cta__inner reveal">
+          <h2 class="final-cta__title" id="final-cta-title">خروجات أكتر… <span>حيرة أقل.</span></h2>
+          <p class="final-cta__desc">
+            ابدأ استكشاف الأماكن القريبة منك على الخريطة دلوقتي، أو اقترح مكانك المفضل عشان يظهر للمجتمع.
+          </p>
+          <div class="final-cta__actions">
+            <a class="btn-spotly btn-spotly--cyan" href="outing.html">
+              <span>اكتشف الخروجات</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </a>
+            <a class="btn-spotly btn-spotly--ghost-light" href="add.html">اقترح مكانًا</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============================ FOOTER ============================ -->
+    <footer class="site-footer" aria-label="تذييل موقع Spotly">
+      <svg class="site-footer__bg" viewBox="0 0 560 220" fill="none" aria-hidden="true">
+        <path d="M0 190 C 120 120, 210 210, 340 130 C 420 80, 490 120, 560 55" stroke="#19C8E6" stroke-width="2.2" stroke-dasharray="7 9" />
+        <path d="M20 45 C 140 95, 220 35, 360 85 C 440 112, 500 180, 560 175" stroke="#FFFFFF" stroke-width="1.6" />
+        <circle cx="340" cy="130" r="6" fill="#FFC21A" />
+        <circle cx="145" cy="70" r="5" fill="#FF2E93" />
+      </svg>
+
+      <div class="section-shell site-footer__inner">
+        <div class="site-footer__grid">
+          <div>
+            <a class="brand brand--dark" href="index.html" aria-label="Spotly — الرئيسية">
+              <img class="brand__mark" src="img/spotly-mark-dark.svg" alt="" width="38" height="38" />
+              <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+            </a>
+            <p class="site-footer__about">
+              منصتك لاكتشاف الأماكن والخروجات في مصر بسهولة، مع خريطة تفاعلية، تخطيط للخروجات، ومجتمع يساعد في تحديث البيانات.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">روابط سريعة</h3>
+            <ul class="site-footer__links">
+              <li><a href="index.html">الرئيسية</a></li>
+              <li><a href="#about">عن Spotly</a></li>
+              <li><a href="outing.html">اكتشف الأماكن</a></li>
+              <li><a href="add.html">اقترح مكانًا</a></li>
+              <li><a href="track.html">متابعة طلب</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">اكتشف الأماكن</h3>
+            <ul class="site-footer__links">
+              <li><a href="outing.html?category=cafe">كافيهات</a></li>
+              <li><a href="outing.html?category=restaurant">مطاعم</a></li>
+              <li><a href="outing.html?category=cinema">سينمات</a></li>
+              <li><a href="outing.html?category=park">حدائق ومتنزهات</a></li>
+              <li><a href="outing.html?category=entertainment">أماكن ترفيهية</a></li>
+              <li><a href="outing.html?category=mall">مولات</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">معلومات المنصة</h3>
+            <p class="site-footer__note">
+              تعتمد بيانات الأماكن والخرائط على
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+              بجانب الأماكن المضافة بعد المراجعة.
+            </p>
+            <p class="site-footer__note">
+              لو لاحظت معلومة غير دقيقة أو مكان اتقفل، افتح صفحة تفاصيل المكان واضغط على «الإبلاغ عن مشكلة» لمراجعته.
+            </p>
+          </div>
+        </div>
+
+        <div class="site-footer__bottom">
+          <p>© <span id="footer-year">2026</span> Spotly — جميع الحقوق محفوظة</p>
+          <p class="site-footer__tagline">خروجات أكتر.. حيرة أقل.</p>
+        </div>
+      </div>
+    </footer>
 
     <script src="js/script.js" defer></script>
   </body>
