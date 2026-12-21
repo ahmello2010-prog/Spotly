@@ -92,6 +92,7 @@
     favoritesLoading: false,
     favoritesHydratedIds: new Set(),
     hiddenPlaces: api.loadHiddenPlaces(),
+    cloudHiddenIds: new Set(),
     map: null,
     userLayer: null,
     markersLayer: null,
@@ -738,7 +739,8 @@
     }
     return state.places.filter((place) => {
       if (state.hiddenPlaces.has(place.id)) return false;
-      if (reportsApi?.isHiddenByReports?.(place.id)) return false;
+      if (state.cloudHiddenIds.has(place.id)) return false;
+      if (reportsApi?.isHiddenByReports?.(place.id) && !window.SpotlySupabase?.isConfigured?.()) return false;
       // لا نعرض الأماكن المستبعدة أو المحتاجة مراجعة في النتائج الافتراضية
       if (place.quality && place.quality.suitableForOuting === false) return false;
       if (place.quality?.status === "excluded" || place.quality?.status === "needs_review") return false;
@@ -988,6 +990,32 @@
     });
   }
 
+  async function mergeSupabasePlacesAndHidden(basePlaces, targetLocation, targetRadiusKm) {
+    const supa = window.SpotlySupabase;
+    if (!supa?.isConfigured?.()) return basePlaces;
+    try {
+      const [hiddenIds, communityPlaces] = await Promise.all([
+        supa.fetchHiddenPlaceIds(),
+        supa.fetchActiveCommunityPlaces({ userLocation: targetLocation }),
+      ]);
+      state.cloudHiddenIds = hiddenIds instanceof Set ? hiddenIds : new Set();
+      const map = new Map();
+      for (const p of basePlaces || []) {
+        if (p?.id && !state.cloudHiddenIds.has(p.id)) map.set(p.id, p);
+      }
+      for (const cp of communityPlaces || []) {
+        if (!cp?.id || state.cloudHiddenIds.has(cp.id)) continue;
+        const d = api.haversineKm(targetLocation, cp);
+        if (typeof d === "number" && d <= targetRadiusKm + 0.5) {
+          map.set(cp.id, cp);
+        }
+      }
+      return [...map.values()].sort((a, b) => (a.distance_km ?? 999) - (b.distance_km ?? 999));
+    } catch {
+      return basePlaces;
+    }
+  }
+
   function scheduleBackgroundLiveRefresh(token, targetLocation, targetRadiusKm) {
     if (token !== state.fetchToken) return;
     if (state.bgRefreshAttempt >= BG_REFRESH_DELAYS_MS.length) return;
@@ -1014,7 +1042,9 @@
         );
         if (token !== state.fetchToken) return;
         const strictPlaces = filterStrictRadius(liveResult.places, targetLocation, targetRadiusKm);
-        state.places = strictPlaces;
+        const mergedPlaces = await mergeSupabasePlacesAndHidden(strictPlaces, targetLocation, targetRadiusKm);
+        if (token !== state.fetchToken) return;
+        state.places = mergedPlaces;
         state.isRefreshingInBackground = false;
         state.bgRefreshAttempt = 0;
         state.lastFetchMeta = {
@@ -1024,8 +1054,8 @@
           fetchedAt: liveResult.fetchedAt,
           snapshotTimestamp: liveResult.snapshotTimestamp,
         };
-        if (api.saveSessionState) api.saveSessionState(strictPlaces, targetLocation);
-        els.summary.textContent = `تم تحميل ${strictPlaces.length} مكان حي ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`;
+        if (api.saveSessionState) api.saveSessionState(mergedPlaces, targetLocation);
+        els.summary.textContent = `تم تحميل ${mergedPlaces.length} مكان حي ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`;
         render();
       } catch (err) {
         if (token !== state.fetchToken) return;
@@ -1087,7 +1117,9 @@
       if (token !== state.fetchToken) return;
 
       const strictPlaces = filterStrictRadius(result.places, targetLocation, targetRadiusKm);
-      state.places = strictPlaces;
+      const mergedPlaces = await mergeSupabasePlacesAndHidden(strictPlaces, targetLocation, targetRadiusKm);
+      if (token !== state.fetchToken) return;
+      state.places = mergedPlaces;
       state.lastFetchMeta = {
         fromCache: Boolean(result.fromCache),
         isFallback: Boolean(result.isFallback),
@@ -1095,14 +1127,14 @@
         fetchedAt: result.fetchedAt,
         snapshotTimestamp: result.snapshotTimestamp || null,
       };
-      if (api.saveSessionState) api.saveSessionState(strictPlaces, targetLocation);
+      if (api.saveSessionState) api.saveSessionState(mergedPlaces, targetLocation);
 
       if (result.isFallback) {
-        els.summary.textContent = `تم عرض ${strictPlaces.length} مكان من آخر لقطة محفوظة ضمن ${targetRadiusKm} كم من ${targetLocation.label} بسبب تعذر الاتصال المباشر.`;
+        els.summary.textContent = `تم عرض ${mergedPlaces.length} مكان من آخر لقطة محفوظة ضمن ${targetRadiusKm} كم من ${targetLocation.label} بسبب تعذر الاتصال المباشر.`;
         scheduleBackgroundLiveRefresh(token, targetLocation, targetRadiusKm);
       } else {
-        els.summary.textContent = strictPlaces.length
-          ? `تم تحميل ${strictPlaces.length} مكان ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`
+        els.summary.textContent = mergedPlaces.length
+          ? `تم تحميل ${mergedPlaces.length} مكان ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`
           : `لا توجد أماكن ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`;
       }
       render();

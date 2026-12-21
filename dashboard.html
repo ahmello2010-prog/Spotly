@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>لوحة تحكم الأدمن — Spotly</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/dashboard.css" />
+  </head>
+
+  <body class="dash-body">
+    <header class="dash-header">
+      <div class="dash-header__inner">
+        <a class="brand" href="index.html" aria-label="Spotly — الرئيسية">
+          <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="40" height="40" />
+          <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+        </a>
+        <div class="dash-header__actions">
+          <span class="dash-admin-badge" id="admin-email-badge" hidden></span>
+          <a class="dash-btn dash-btn--ghost" href="outing.html">عرض الموقع</a>
+          <button type="button" class="dash-btn dash-btn--pink" id="logout-btn" hidden>تسجيل الخروج</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- Setup Notice (shown if Supabase config is empty) -->
+      <section class="dash-gate" id="setup-notice" hidden>
+        <div class="dash-auth-card">
+          <h1>إعداد Supabase مطلوب</h1>
+          <p>
+            لتشغيل لوحة تحكم الأدمن ومزامنة البلاغات وطلبات الإضافة بين جميع الأجهزة، ضع قيم
+            <strong dir="ltr">Project URL</strong> و<strong dir="ltr">Publishable / anon key</strong> داخل ملف
+            <code dir="ltr">js/supabase-config.js</code> ثم أعد تحميل الصفحة.
+          </p>
+          <p class="dash-auth-note">
+            لا تضع أبدًا <code dir="ltr">service_role key</code> داخل ملفات المتصفح.
+          </p>
+        </div>
+      </section>
+
+      <!-- Auth Loading -->
+      <section class="dash-gate" id="auth-loading">
+        <div class="dash-auth-card dash-center">
+          <div class="dash-spinner" aria-hidden="true"></div>
+          <p>جاري التحقق من صلاحيات الأدمن…</p>
+        </div>
+      </section>
+
+      <!-- Admin Login View -->
+      <section class="dash-gate" id="login-view" hidden>
+        <div class="dash-auth-card">
+          <p class="dash-eyebrow">منطقة محمية للأدمن فقط</p>
+          <h1>تسجيل دخول <span>الإدارة</span></h1>
+          <p class="dash-auth-desc">
+            الوصول محمي بواسطة Supabase Auth وسياسات Row Level Security على الخادم.
+          </p>
+          <form id="login-form" class="dash-form" novalidate>
+            <label class="dash-field">
+              <span>البريد الإلكتروني</span>
+              <input type="email" id="login-email" dir="ltr" autocomplete="email" required placeholder="admin@example.com" />
+            </label>
+            <label class="dash-field">
+              <span>كلمة المرور</span>
+              <input type="password" id="login-password" dir="ltr" autocomplete="current-password" required placeholder="••••••••" />
+            </label>
+            <p class="dash-error" id="login-error" role="alert" hidden></p>
+            <button type="submit" class="dash-btn dash-btn--primary dash-btn--full" id="login-submit-btn">
+              دخول لوحة التحكم
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Main Admin Dashboard -->
+      <section class="dash-shell" id="dashboard-view" hidden>
+        <div class="dash-top-row">
+          <div>
+            <p class="dash-eyebrow">لوحة إدارة Spotly</p>
+            <h1 class="dash-title">مراجعة البلاغات وطلبات الأماكن</h1>
+          </div>
+          <button type="button" class="dash-btn dash-btn--cyan" id="refresh-all-btn">تحديث البيانات</button>
+        </div>
+
+        <!-- Stats -->
+        <div class="dash-stats" aria-label="إحصائيات لوحة التحكم">
+          <article class="stat-card stat-card--cyan">
+            <span class="stat-card__label">البلاغات الجديدة</span>
+            <strong class="stat-card__value" id="stat-new-reports">0</strong>
+          </article>
+          <article class="stat-card stat-card--pink">
+            <span class="stat-card__label">أماكن وصلت إلى 3 بلاغات</span>
+            <strong class="stat-card__value" id="stat-three-reports">0</strong>
+          </article>
+          <article class="stat-card stat-card--yellow">
+            <span class="stat-card__label">طلبات إضافة معلقة</span>
+            <strong class="stat-card__value" id="stat-pending-subs">0</strong>
+          </article>
+          <article class="stat-card stat-card--navy">
+            <span class="stat-card__label">أماكن في سلة المهملات</span>
+            <strong class="stat-card__value" id="stat-trashed">0</strong>
+          </article>
+        </div>
+
+        <!-- Tabs -->
+        <nav class="dash-tabs" role="tablist" aria-label="أقسام لوحة التحكم">
+          <button type="button" class="dash-tab is-active" role="tab" aria-selected="true" data-tab="reports">
+            مراجعة البلاغات <span class="tab-badge" id="badge-reports">0</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="submissions">
+            طلبات إضافة الأماكن <span class="tab-badge" id="badge-submissions">0</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="trash">
+            سلة المهملات <span class="tab-badge" id="badge-trash">0</span>
+          </button>
+        </nav>
+
+        <!-- TAB 1: REPORTS -->
+        <section class="dash-panel" id="panel-reports" role="tabpanel">
+          <div class="dash-toolbar">
+            <input
+              type="search"
+              id="reports-search"
+              class="dash-input"
+              placeholder="ابحث باسم المكان أو معرّفه أو سبب البلاغ…" />
+            <select id="reports-status-filter" class="dash-select" aria-label="تصفية البلاغات حسب الحالة">
+              <option value="all">كل الحالات</option>
+              <option value="pending" selected>بلاغات جديدة</option>
+              <option value="alert3">عليها 3 بلاغات فأكثر</option>
+              <option value="reviewed">تمت مراجعتها</option>
+              <option value="dismissed">مرفوضة</option>
+              <option value="archived">مؤرشفة</option>
+            </select>
+          </div>
+          <div id="reports-list" class="dash-cards"></div>
+        </section>
+
+        <!-- TAB 2: SUBMISSIONS -->
+        <section class="dash-panel" id="panel-submissions" role="tabpanel" hidden>
+          <div class="dash-toolbar">
+            <input
+              type="search"
+              id="submissions-search"
+              class="dash-input"
+              placeholder="ابحث باسم المكان أو رقم التتبع أو المحافظة…" />
+            <select id="submissions-status-filter" class="dash-select" aria-label="تصفية الطلبات حسب الحالة">
+              <option value="all">كل الحالات</option>
+              <option value="pending" selected>قيد المراجعة</option>
+              <option value="approved">مقبول</option>
+              <option value="rejected">مرفوض</option>
+            </select>
+          </div>
+          <div id="submissions-list" class="dash-cards"></div>
+        </section>
+
+        <!-- TAB 3: TRASH -->
+        <section class="dash-panel" id="panel-trash" role="tabpanel" hidden>
+          <div class="dash-toolbar dash-toolbar--trash">
+            <p class="dash-toolbar__hint">
+              الأماكن الموجودة هنا مخفية عن جميع المستخدمين في البحث والخريطة والترشيحات والرابط المباشر، ويمكن استعادتها أو حذفها نهائيًا.
+            </p>
+            <button type="button" class="dash-btn dash-btn--danger" id="empty-trash-btn" disabled>
+              حذف جميع الأماكن الموجودة في سلة المهملات
+            </button>
+          </div>
+          <div id="trash-list" class="dash-cards"></div>
+        </section>
+      </section>
+    </main>
+
+    <!-- Reusable Modal Dialog -->
+    <div class="dash-modal-backdrop" id="dash-modal" hidden>
+      <div class="dash-modal" role="dialog" aria-modal="true" aria-labelledby="dash-modal-title">
+        <div class="dash-modal__head">
+          <h2 id="dash-modal-title">تأكيد الإجراء</h2>
+          <button type="button" class="dash-modal__close" id="dash-modal-close" aria-label="إغلاق">×</button>
+        </div>
+        <p id="dash-modal-desc" class="dash-modal__desc"></p>
+        <div id="dash-modal-extra"></div>
+        <p class="dash-error" id="dash-modal-error" hidden></p>
+        <div class="dash-modal__actions">
+          <button type="button" class="dash-btn dash-btn--primary" id="dash-modal-confirm">تأكيد</button>
+          <button type="button" class="dash-btn dash-btn--ghost-dark" id="dash-modal-cancel">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Image Lightbox -->
+    <div class="dash-modal-backdrop" id="dash-lightbox" hidden>
+      <div class="dash-lightbox">
+        <button type="button" class="dash-modal__close dash-lightbox__close" id="dash-lightbox-close" aria-label="إغلاق">×</button>
+        <img id="dash-lightbox-img" alt="معاينة الصورة" />
+      </div>
+    </div>
+
+    <div class="dash-toast" id="dash-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase-config.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
+    <script src="js/overpass.js" defer></script>
+    <script src="js/dashboard.js" defer></script>
+  </body>
+</html>

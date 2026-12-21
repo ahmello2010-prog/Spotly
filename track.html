@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>متابعة طلب إضافة مكان — Spotly</title>
+    <meta
+      name="description"
+      content="تابع حالة طلب إضافة مكانك في Spotly باستخدام رقم التتبع الخاص بك من أي جهاز بدون حساب." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/outing.css" />
+    <link rel="stylesheet" href="css/track.css" />
+  </head>
+
+  <body class="outing-body track-page">
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="index.html" aria-label="Spotly — الرئيسية">
+          <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
+          <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+        </a>
+        <div class="track-header-links">
+          <a class="back-link" href="add.html">+ ضيف مكان</a>
+          <a class="back-link" href="outing.html">استكشف الأماكن</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="track-container">
+      <section class="track-hero">
+        <p class="track-eyebrow">متابعة الطلبات</p>
+        <h1 class="track-title">تابع طلب <span>إضافة مكانك</span></h1>
+        <p class="track-subtitle">
+          أدخل رقم التتبع الذي حصلت عليه بعد إرسال النموذج لمعرفة حالة المراجعة من أي هاتف أو كمبيوتر بدون إنشاء حساب.
+        </p>
+      </section>
+
+      <section class="track-card">
+        <form id="track-form" class="track-form" novalidate>
+          <label for="tracking-code-input" class="track-label">رقم التتبع</label>
+          <div class="track-input-row">
+            <input
+              type="text"
+              id="tracking-code-input"
+              class="track-input"
+              dir="ltr"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="SPT-XXXX-XXXX-XXXX-XXXX-XXXX"
+              required />
+            <button type="submit" id="track-submit-btn" class="track-btn">بحث</button>
+          </div>
+          <p class="track-hint">
+            يُستخدم رقم التتبع العشوائي لحماية خصوصية الطلب. لا تظهر أي بيانات شخصية أو طلبات مستخدمين آخرين.
+          </p>
+        </form>
+
+        <div id="track-feedback" class="track-feedback" role="alert" hidden></div>
+        <div id="track-result" class="track-result" aria-live="polite" hidden></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="outings-container site-footer__inner">
+        <p>Spotly — خروجات أكتر.. حيرة أقل.</p>
+        <div class="site-footer__brand">
+          <a class="brand" href="index.html" aria-label="Spotly">
+            <img class="brand__mark" src="img/spotly-mark.svg" alt="" />
+            <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase-config.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
+    <script src="js/track.js" defer></script>
+  </body>
+</html>

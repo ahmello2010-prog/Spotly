@@ -1,0 +1,266 @@
+/* ===== SPOTLY — Tracking Page Styles ===== */
+.track-page {
+  --t-navy: #14224a;
+  --t-cyan: #19c8e6;
+  --t-yellow: #ffc21a;
+  --t-pink: #ff2e93;
+  --t-white: #ffffff;
+  --t-line: #dce3e8;
+  --t-muted: #56647a;
+}
+
+.track-header-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.track-container {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 28px) 72px;
+}
+
+.track-hero {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.track-eyebrow {
+  margin: 0;
+  color: #087a90;
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.track-title {
+  margin: 6px 0 8px;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 900;
+  color: var(--t-navy);
+  line-height: 1.25;
+}
+
+.track-title span {
+  text-decoration: underline;
+  text-decoration-color: var(--t-yellow);
+  text-decoration-thickness: 5px;
+  text-underline-offset: 6px;
+}
+
+.track-subtitle {
+  margin: 0 auto;
+  max-width: 560px;
+  color: var(--t-muted);
+  font-weight: 600;
+  line-height: 1.8;
+}
+
+.track-card {
+  background: var(--t-white);
+  border: 1px solid var(--t-line);
+  border-radius: 20px;
+  padding: clamp(20px, 4vw, 34px);
+  box-shadow: 0 12px 30px rgba(20, 34, 74, 0.06);
+}
+
+.track-label {
+  display: block;
+  font-weight: 800;
+  color: var(--t-navy);
+  margin-bottom: 8px;
+}
+
+.track-input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.track-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  border: 1.5px solid var(--t-line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #f9fbfc;
+  color: var(--t-navy);
+  font: 800 1rem var(--font);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.track-input:focus {
+  outline: 3px solid rgba(25, 200, 230, 0.3);
+  border-color: var(--t-cyan);
+}
+
+.track-btn {
+  min-height: 50px;
+  padding: 12px 26px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--t-navy);
+  color: var(--t-white);
+  font: 800 1rem var(--font);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.15s ease;
+}
+
+.track-btn:hover:not(:disabled) {
+  background: #087a90;
+  transform: translateY(-1px);
+}
+
+.track-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.track-hint {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--t-muted);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.track-feedback {
+  margin-top: 18px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  background: #fff1f5;
+  border: 1px solid #f6b7cc;
+  color: #a1174d;
+  font-weight: 700;
+  line-height: 1.7;
+}
+
+.track-result {
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px dashed var(--t-line);
+}
+
+.track-result__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.track-result__name {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--t-navy);
+}
+
+.track-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.track-badge--pending {
+  background: rgba(255, 194, 26, 0.22);
+  color: #7c5800;
+}
+
+.track-badge--approved {
+  background: rgba(25, 200, 230, 0.18);
+  color: #066172;
+}
+
+.track-badge--rejected {
+  background: rgba(255, 46, 147, 0.15);
+  color: #a10f56;
+}
+
+.track-meta {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.track-meta__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f7fafc;
+  border: 1px solid #e7edf2;
+}
+
+.track-meta__row dt {
+  font-weight: 700;
+  color: var(--t-muted);
+  font-size: 0.9rem;
+}
+
+.track-meta__row dd {
+  margin: 0;
+  font-weight: 800;
+  color: var(--t-navy);
+  text-align: end;
+}
+
+.track-note {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 12px;
+  line-height: 1.75;
+  font-weight: 700;
+}
+
+.track-note--rejection {
+  background: #fff1f5;
+  border: 1px solid #f7b8cf;
+  color: #961049;
+}
+
+.track-note--admin {
+  background: #eefbfe;
+  border: 1px solid #a8e8f3;
+  color: #0c4d5b;
+}
+
+.track-place-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 18px;
+  padding: 12px 22px;
+  border-radius: 12px;
+  background: var(--t-navy);
+  color: var(--t-white);
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.18s ease;
+}
+
+.track-place-link:hover {
+  background: var(--t-pink);
+}
+
+@media (max-width: 560px) {
+  .track-input-row {
+    flex-direction: column;
+  }
+  .track-meta__row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .track-meta__row dd {
+    text-align: start;
+  }
+}

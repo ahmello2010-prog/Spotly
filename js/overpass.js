@@ -2003,6 +2003,9 @@
 
   async function fetchPlaceById(osmId, { signal } = {}) {
     const idStr = String(osmId || "");
+    if (idStr.startsWith("spotly/") && window.SpotlySupabase?.fetchCommunityPlaceById) {
+      return window.SpotlySupabase.fetchCommunityPlaceById(idStr, getSessionUserLocation());
+    }
     if (idStr.startsWith("curated/")) {
       const curatedList = await loadCuratedPlaces();
       const found = curatedList.find((item) => item.id === idStr);

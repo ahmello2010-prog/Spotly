@@ -20,7 +20,10 @@
           <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42">
           <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
         </a>
-      <a class="back-link" href="index.html">العودة للرئيسية</a>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <a class="back-link" href="track.html">متابعة طلب</a>
+        <a class="back-link" href="index.html">العودة للرئيسية</a>
+      </div>
     </div>
   </header>
   <main class="add-container">
@@ -41,7 +44,7 @@
                 <option value="">اختار التصنيف</option>
                 <option value="restaurant">مطاعم</option><option value="cafe">كافيهات</option>
                 <option value="park">حدائق ومتنزهات</option><option value="cinema">سينما</option>
-                <option value="theatre">مسارح</option><option value="mall">مراكز تسوق</option>
+                <option value="theater">مسارح</option><option value="mall">مراكز تسوق</option>
                 <option value="entertainment">أماكن ترفيهية</option><option value="attraction">معالم سياحية</option>
                 <option value="sports">أنشطة رياضية</option>
               </select><small class="field-error" id="error-category"></small>
@@ -75,18 +78,21 @@
           <small class="field-error" id="error-photos"></small>
           <div class="photo-previews" id="photo-previews"></div>
         </section>
-        <div class="add-actions"><button class="add-primary" type="submit">معاينة الطلب</button><a href="index.html">رجوع للرئيسية</a></div>
+        <div class="add-actions"><button class="add-primary" id="submit-btn" type="submit">إرسال الطلب للمراجعة</button><a href="track.html">معك رقم تتبع؟ تابع طلبك</a></div>
         <div id="preview-result" class="preview-result" role="status" hidden></div>
       </form>
       <aside class="add-aside">
         <h2>قبل ما تضيف مكان</h2>
         <p>ساعدنا نخلي الدليل مفيد لكل الناس.</p>
         <ul><li>اكتب الاسم المعروف للمكان.</li><li>حدد النقطة بدقة على الخريطة.</li><li>اختار صور واضحة للمكان نفسه.</li></ul>
-        <div class="aside-note">هذه معاينة شكلية للنموذج. الطلبات والصور لن تُرسل أو تُحفظ على الخادم حاليًا.</div>
+        <div class="aside-note">بعد إرسال الطلب ستحصل على <strong>رقم تتبع خاص</strong> لمتابعة حالة المراجعة من أي جهاز بدون إنشاء حساب.</div>
       </aside>
     </div>
   </main>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase-config.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
   <script src="js/egypt-locations.js" defer></script>
   <script src="js/add.js" defer></script>
 </body>

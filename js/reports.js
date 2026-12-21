@@ -1,6 +1,8 @@
-/* ===== SPOTLY — Client-Side Place Reporting (localStorage) ===== */
+/* ===== SPOTLY — Place Reporting (Supabase-synced + UX duplicate guard) ===== */
 (() => {
   const STORAGE_KEY = "wtp_place_reports_v1";
+  const COOLDOWN_KEY = "spotly_report_cooldown_v1";
+  const COOLDOWN_MS = 24 * 60 * 60 * 1000;
   const HIDE_THRESHOLD = 2;
   const REASONS = [
     "المكان مش موجود",
@@ -37,7 +39,46 @@
     }
   }
 
-  function addReport(placeId, reason, placeName = "") {
+  function loadCooldowns() {
+    try {
+      const raw = localStorage.getItem(COOLDOWN_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveCooldowns(map) {
+    try {
+      localStorage.setItem(COOLDOWN_KEY, JSON.stringify(map || {}));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function isOnBrowserCooldown(placeId) {
+    const id = String(placeId || "").trim();
+    if (!id) return false;
+    const map = loadCooldowns();
+    const ts = Number(map[id] || 0);
+    return ts > 0 && Date.now() - ts < COOLDOWN_MS;
+  }
+
+  function markBrowserCooldown(placeId) {
+    const id = String(placeId || "").trim();
+    if (!id) return;
+    const map = loadCooldowns();
+    map[id] = Date.now();
+    // Cleanup entries older than 7 days
+    const now = Date.now();
+    for (const key of Object.keys(map)) {
+      if (now - Number(map[key] || 0) > 7 * COOLDOWN_MS) delete map[key];
+    }
+    saveCooldowns(map);
+  }
+
+  function addReport(placeId, reason, placeName = "", details = "") {
     const id = String(placeId || "").trim();
     const cleanReason = String(reason || "").trim();
     if (!id || !REASONS.includes(cleanReason)) return null;
@@ -46,6 +87,7 @@
     const report = {
       placeId: id,
       reason: cleanReason,
+      details: String(details || "").trim().slice(0, 500),
       date: new Date().toISOString(),
       placeName: placeName ? String(placeName).trim() : "",
     };
@@ -182,7 +224,7 @@
     toastTimer = setTimeout(() => {
       el.classList.remove("is-visible");
       el.hidden = true;
-    }, 3400);
+    }, 3800);
   }
 
   let activeModal = null;
@@ -199,12 +241,22 @@
     }
   }
 
-  function openReportDialog({ placeId, placeName = "", onSubmitted = null } = {}) {
+  function openReportDialog({
+    placeId,
+    placeName = "",
+    placeCategory = "",
+    placeAddress = "",
+    onSubmitted = null,
+  } = {}) {
     if (typeof document === "undefined" || !document.body) return;
     const id = String(placeId || "").trim();
     if (!id) return;
 
     closeReportDialog();
+
+    const supa = window.SpotlySupabase;
+    const usingSupabase = Boolean(supa?.isConfigured?.());
+    const alreadyReportedRecently = isOnBrowserCooldown(id);
 
     const backdrop = document.createElement("div");
     backdrop.className = "report-modal-backdrop";
@@ -216,34 +268,115 @@
           <button type="button" class="report-modal__close" data-report-close aria-label="إغلاق">×</button>
         </div>
         ${placeName ? `<p class="report-modal__place">${escapeHtml(placeName)}</p>` : ""}
-        <p class="report-modal__hint">اختر سبب البلاغ لحفظه في المتصفح:</p>
-        <div class="report-modal__reasons">
-          ${REASONS.map(
-            (reason) =>
-              `<button type="button" class="report-reason-btn" data-report-reason="${escapeHtml(reason)}">${escapeHtml(reason)}</button>`,
-          ).join("")}
-        </div>
-        <button type="button" class="report-modal__cancel" data-report-close>إلغاء</button>
+        ${
+          alreadyReportedRecently
+            ? `<p class="report-modal__hint" style="background:#fff4f6;color:#a51b4f;border:1px solid #f7bfd0;border-radius:10px;padding:10px 12px;font-weight:700;">لقد أرسلت بلاغًا عن هذا المكان من هذا المتصفح خلال آخر 24 ساعة. ننتظر مراجعة الإدارة للبلاغ السابق.</p>`
+            : `<p class="report-modal__hint">${
+                usingSupabase
+                  ? "اختر سبب البلاغ وأضف أي تفاصيل تساعد الإدارة على المراجعة:"
+                  : "ملاحظة: إعداد Supabase غير مكتمل حاليًا، لذلك سيُحفظ البلاغ محليًا في متصفحك فقط حتى يتم ربط قاعدة البيانات."
+              }</p>`
+        }
+        <form id="wtp-report-form" class="report-modal__form" novalidate>
+          <div class="report-modal__reasons" role="radiogroup" aria-label="سبب البلاغ">
+            ${REASONS.map(
+              (reason, idx) =>
+                `<label class="report-reason-btn" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                  <input type="radio" name="report_reason" value="${escapeHtml(reason)}" ${idx === 0 ? "checked" : ""} />
+                  <span>${escapeHtml(reason)}</span>
+                </label>`,
+            ).join("")}
+          </div>
+          <label style="display:grid;gap:6px;margin-top:12px;font-size:0.88rem;font-weight:700;color:#14224a;">
+            <span>تفاصيل إضافية (اختياري)</span>
+            <textarea
+              id="wtp-report-details"
+              rows="3"
+              maxlength="500"
+              placeholder="مثال: المكان انتقل لشارع آخر، أو أغلق نهائيًا منذ فترة…"
+              style="width:100%;border:1px solid #dce3e8;border-radius:10px;padding:10px 12px;font:600 0.9rem/1.5 var(--font, Cairo, sans-serif);color:#14224a;background:#f9fbfc;resize:vertical;"></textarea>
+          </label>
+          <p id="wtp-report-error" style="color:#a51b4f;font-size:0.82rem;font-weight:700;margin:8px 0 0;" hidden></p>
+          <p style="font-size:0.76rem;color:#56647a;margin:10px 0 0;line-height:1.6;">
+            حماية منع التكرار تعتمد على المتصفح وحساب محدود للطلبات؛ وهذا يساعد على تقليل البلاغات المكررة لكنه لا يمنع تمامًا الإبلاغ من جهاز أو متصفح آخر.
+          </p>
+          <div style="display:flex;gap:10px;margin-top:14px;">
+            <button
+              type="submit"
+              id="wtp-report-submit"
+              ${alreadyReportedRecently ? "disabled" : ""}
+              style="flex:1;border:0;border-radius:10px;padding:11px 16px;background:#14224a;color:#fff;font:800 0.92rem var(--font, Cairo, sans-serif);cursor:${alreadyReportedRecently ? "not-allowed" : "pointer"};opacity:${alreadyReportedRecently ? "0.55" : "1"};">
+              إرسال البلاغ
+            </button>
+            <button type="button" class="report-modal__cancel" style="margin-top:0;width:auto;padding:11px 16px;" data-report-close>إلغاء</button>
+          </div>
+        </form>
       </div>
     `;
 
     backdrop.addEventListener("click", (e) => {
       if (e.target === backdrop || e.target.closest("[data-report-close]")) {
         closeReportDialog();
+      }
+    });
+
+    const form = backdrop.querySelector("#wtp-report-form");
+    const errEl = backdrop.querySelector("#wtp-report-error");
+    const submitBtn = backdrop.querySelector("#wtp-report-submit");
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isOnBrowserCooldown(id)) {
+        errEl.textContent = "لقد أرسلت بلاغًا عن هذا المكان خلال آخر 24 ساعة من هذا المتصفح.";
+        errEl.hidden = false;
         return;
       }
-      const btn = e.target.closest("[data-report-reason]");
-      if (!btn) return;
-      const reason = btn.getAttribute("data-report-reason");
-      const result = addReport(id, reason, placeName);
-      closeReportDialog();
-      if (result) {
-        showToast(
-          result.hiddenNow
-            ? "تم تسجيل البلاغ وإخفاء المكان من النتائج والخريطة حتى يتم مسح البلاغات."
-            : "تم تسجيل البلاغ بنجاح — شكرًا لمساعدتك.",
-        );
-        if (typeof onSubmitted === "function") onSubmitted(result);
+      const checked = backdrop.querySelector("input[name='report_reason']:checked");
+      const reason = checked?.value || "";
+      const details = backdrop.querySelector("#wtp-report-details")?.value?.trim() || "";
+      if (!REASONS.includes(reason)) {
+        errEl.textContent = "اختر سبب البلاغ أولًا.";
+        errEl.hidden = false;
+        return;
+      }
+
+      errEl.hidden = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري الإرسال…";
+
+      if (usingSupabase) {
+        const res = await supa.submitReport({
+          placeId: id,
+          placeName,
+          placeCategory,
+          placeAddress,
+          reason,
+          details,
+        });
+        if (!res.ok) {
+          if (res.code === "duplicate") markBrowserCooldown(id);
+          errEl.textContent = res.message || "تعذر إرسال البلاغ.";
+          errEl.hidden = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "إرسال البلاغ";
+          return;
+        }
+        markBrowserCooldown(id);
+        closeReportDialog();
+        showToast("تم إرسال البلاغ بنجاح لإدارة Spotly — شكرًا لمساعدتك.");
+        if (typeof onSubmitted === "function") onSubmitted(res);
+      } else {
+        const result = addReport(id, reason, placeName, details);
+        markBrowserCooldown(id);
+        closeReportDialog();
+        if (result) {
+          showToast(
+            result.hiddenNow
+              ? "تم حفظ البلاغ محليًا وإخفاء المكان في هذا المتصفح فقط لحين ربط Supabase."
+              : "تم حفظ البلاغ محليًا في متصفحك (بانتظار ربط Supabase للمزامنة).",
+          );
+          if (typeof onSubmitted === "function") onSubmitted(result);
+        }
       }
     });
 
@@ -254,16 +387,18 @@
 
     document.body.appendChild(backdrop);
     activeModal = backdrop;
-    const firstBtn = backdrop.querySelector(".report-reason-btn");
-    if (firstBtn) firstBtn.focus();
+    const firstInput = backdrop.querySelector("input[name='report_reason']");
+    if (firstInput) firstInput.focus();
   }
 
   window.WTPReports = {
     STORAGE_KEY,
+    COOLDOWN_KEY,
     HIDE_THRESHOLD,
     REASONS,
     loadReports,
     addReport,
+    isOnBrowserCooldown,
     getReportsForPlace,
     getReportCount,
     isHiddenByReports,

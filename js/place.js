@@ -445,7 +445,8 @@
     const websiteUrl = safeUrl(place.website);
     const favs = loadFavorites();
     const isFav = favs.has(place.id);
-    const cover = `../${(place.image || `img/categories/${place.category}.svg`).replace(/^\/+/, "")}`;
+    const rawImg = place.image || `img/categories/${place.category}.svg`;
+    const cover = /^https?:\/\//i.test(rawImg) ? rawImg : `../${rawImg.replace(/^\/+/, "")}`;
 
     const rows = [];
     if (isDifferentArea && gpsDistText) {
@@ -606,18 +607,32 @@
 
         <dl class="detail-list">${rows.join("")}</dl>
 
-        <div class="gps-photos-section" id="gps-photos-section">
-          <div class="gps-photos-head">
-            <h2 class="detail-map-title">صور قريبة من المكان (حسب GPS)</h2>
-            ${
-              typeof place.lat === "number" && typeof place.lng === "number"
-                ? `<a class="streetview-link" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${encodeURIComponent(`${place.lat},${place.lng}`)}" target="_blank" rel="noopener noreferrer">فتح Google Street View</a>`
-                : ""
-            }
-          </div>
-          <p class="gps-photos-status" id="gps-photos-status">جاري البحث عن صور حقيقية قريبة من إحداثيات المكان…</p>
-          <div class="gps-photos-grid" id="gps-photos-grid" hidden></div>
-        </div>
+        ${
+          Array.isArray(place.images) && place.images.length > 0
+            ? `<div class="gps-photos-section">
+                <h2 class="detail-map-title">صور المكان</h2>
+                <div class="gps-photos-grid">
+                  ${place.images
+                    .filter((u) => /^https?:\/\//i.test(String(u || "")))
+                    .map(
+                      (u, idx) => `<a class="gps-photo-card" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(u)}" alt="${escapeHtml(place.name)} - صورة ${idx + 1}" loading="lazy"></a>`,
+                    )
+                    .join("")}
+                </div>
+              </div>`
+            : `<div class="gps-photos-section" id="gps-photos-section">
+                <div class="gps-photos-head">
+                  <h2 class="detail-map-title">صور قريبة من المكان (حسب GPS)</h2>
+                  ${
+                    typeof place.lat === "number" && typeof place.lng === "number"
+                      ? `<a class="streetview-link" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${encodeURIComponent(`${place.lat},${place.lng}`)}" target="_blank" rel="noopener noreferrer">فتح Google Street View</a>`
+                      : ""
+                  }
+                </div>
+                <p class="gps-photos-status" id="gps-photos-status">جاري البحث عن صور حقيقية قريبة من إحداثيات المكان…</p>
+                <div class="gps-photos-grid" id="gps-photos-grid" hidden></div>
+              </div>`
+        }
 
         <div class="detail-map-section">
           <div class="detail-map-head">
@@ -697,6 +712,8 @@
       reportsApi?.openReportDialog({
         placeId: place.id,
         placeName: place.name || "",
+        placeCategory: place.category || "",
+        placeAddress: place.address || "",
         onSubmitted: () => renderPlace(place),
       });
     });
@@ -714,6 +731,20 @@
       els.error.hidden = false;
       els.errorMsg.textContent = "معرّف المكان غير موجود في الرابط.";
       return;
+    }
+
+    if (window.SpotlySupabase?.isConfigured?.()) {
+      try {
+        const trashed = await window.SpotlySupabase.isPlaceHidden(placeId);
+        if (trashed) {
+          els.loading.hidden = true;
+          els.error.hidden = false;
+          els.errorMsg.textContent = "هذا المكان غير متاح حاليًا للعرض العام.";
+          return;
+        }
+      } catch {
+        // Proceed gracefully if hidden check fails temporarily
+      }
     }
 
     const cached = api.getSessionPlace(placeId);
