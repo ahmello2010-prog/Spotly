@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 9,
   "places": [
     {
@@ -33,6 +33,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "addr:housenumber": "38",
+        "addr:street": "شارع بلطيم"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7591737807",
       "verification": {
@@ -76,6 +82,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1176547206",
       "verification": {
@@ -118,6 +128,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "historic": "monument"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1176554143",
       "verification": {
@@ -160,6 +174,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/14041090702",
       "verification": {
@@ -202,6 +220,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "addr:street": "عزبة مصطفى آغا"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7705326785",
       "verification": {
@@ -245,6 +268,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "addr:street": "مصطفى آغا"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7712106686",
       "verification": {
@@ -288,6 +316,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7705326786",
       "verification": {
@@ -330,6 +362,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "addr:street": "مصطفى آغا"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7712106685",
       "verification": {
@@ -373,6 +410,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10940349833",
       "verification": {

@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 2,
   "places": [
     {
@@ -33,6 +33,12 @@
       "wikimedia_commons": "Category:Temple of Amada",
       "wikipedia": "fr:Temple d'Amon (Amada)",
       "wikidata": "Q11951235",
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "temple",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/187011617",
       "verification": {
@@ -76,6 +82,10 @@
       "wikimedia_commons": "Category:Tomb of Pennut",
       "wikipedia": null,
       "wikidata": "Q47287693",
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6134004085",
       "verification": {

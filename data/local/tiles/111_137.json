@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 225,
   "places": [
     {
@@ -33,6 +33,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/278086479",
       "verification": {
@@ -75,6 +79,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8559506180",
       "verification": {
@@ -117,6 +125,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/663869829",
       "verification": {
@@ -159,6 +171,10 @@
       "wikimedia_commons": "Category:Hadaba",
       "wikipedia": null,
       "wikidata": "Q14218645",
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/663869830",
       "verification": {
@@ -202,6 +218,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "viewpoint"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6603380592",
       "verification": {
@@ -244,6 +264,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9367160717",
       "verification": {
@@ -286,6 +310,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9412488417",
       "verification": {
@@ -328,6 +356,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "artwork",
+        "historic": "monument"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/295882898",
       "verification": {
@@ -370,6 +403,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13592010701",
       "verification": {
@@ -412,6 +449,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/296490128",
       "verification": {
@@ -454,6 +496,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/631362562",
       "verification": {
@@ -496,6 +543,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "theatre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/631360493",
       "verification": {
@@ -538,6 +589,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "dive_centre",
+        "leisure": "sports_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6247187286",
       "verification": {
@@ -580,6 +636,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/631289765",
       "verification": {
@@ -622,6 +683,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13717648493",
       "verification": {
@@ -664,6 +729,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "addr:street": "شارع خالد ابو سيف"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13717657808",
       "verification": {
@@ -707,6 +777,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/296526433",
       "verification": {
@@ -749,6 +824,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9415527917",
       "verification": {
@@ -792,6 +871,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9415498617",
       "verification": {
@@ -834,6 +917,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9412340117",
       "verification": {
@@ -876,6 +963,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3055054870",
       "verification": {
@@ -918,6 +1009,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/296526440",
       "verification": {
@@ -960,6 +1055,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3055054866",
       "verification": {
@@ -1002,6 +1101,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3055054868",
       "verification": {
@@ -1044,6 +1147,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/296526439",
       "verification": {
@@ -1086,6 +1193,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3055054873",
       "verification": {
@@ -1128,6 +1239,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3055054872",
       "verification": {
@@ -1170,6 +1285,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/296517819",
       "verification": {
@@ -1213,6 +1332,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "operator": "Aqua Blu Sharm"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7279751273",
       "verification": {
@@ -1255,6 +1379,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "playground"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7279761431",
       "verification": {
@@ -1298,6 +1426,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "operator": "Aqua Blu Sharm"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7279751274",
       "verification": {
@@ -1340,6 +1473,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe",
+        "operator": "Aqua Blu Sharm"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7279761204",
       "verification": {
@@ -1382,6 +1520,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7279751280",
       "verification": {
@@ -1424,6 +1566,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "water_park"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1236841793",
       "verification": {
@@ -1466,6 +1612,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "operator": "Aqua Blu Sharm"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7279761192",
       "verification": {
@@ -1508,6 +1659,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "operator": "Aqua Blu Sharm"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7279761185",
       "verification": {
@@ -1550,6 +1706,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/99425875",
       "verification": {
@@ -1592,6 +1752,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "roof"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/relation/13879015",
       "verification": {
@@ -1634,6 +1799,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "addr:street": "Tre-Sessanta 360° , Mohammed Al Yamani, Sharm El Sheikh 2, South Sinai Governorate 8761020, Sharm el-Sheikh, Egypt, 25080"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13824807408",
       "verification": {
@@ -1677,6 +1847,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "mall",
+        "landuse": "retail"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/31761755",
       "verification": {
@@ -1719,6 +1894,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10312705410",
       "verification": {
@@ -1761,6 +1940,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9582945717",
       "verification": {
@@ -1803,6 +1986,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/166233535",
       "verification": {
@@ -1845,6 +2032,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4233766589",
       "verification": {
@@ -1887,6 +2078,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9306452939",
       "verification": {
@@ -1930,6 +2125,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe",
+        "addr:street": "شارع شرم ليزيه"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9998200217",
       "verification": {
@@ -1973,6 +2173,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe",
+        "addr:street": "شارع شرم ليزيه"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10593607505",
       "verification": {
@@ -2016,6 +2221,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1778052638",
       "verification": {
@@ -2058,6 +2267,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food",
+        "addr:housenumber": "6",
+        "addr:street": "شارع شرم ليزيه"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9998200317",
       "verification": {
@@ -2101,6 +2316,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "theatre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1777027217",
       "verification": {
@@ -2143,6 +2362,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q38076",
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3256364262",
       "verification": {
@@ -2185,6 +2408,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q37158",
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3256364267",
       "verification": {
@@ -2227,6 +2454,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "mall",
+        "landuse": "retail"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/31761759",
       "verification": {
@@ -2269,6 +2501,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7102311085",
       "verification": {
@@ -2311,6 +2547,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/166234766",
       "verification": {
@@ -2353,6 +2594,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "addr:street": "شارع السوق التجاري القديم"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9365798617",
       "verification": {
@@ -2396,6 +2642,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4840282724",
       "verification": {
@@ -2438,6 +2688,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4840279169",
       "verification": {
@@ -2480,6 +2734,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool",
+        "access": "customers"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/333495829",
       "verification": {
@@ -2522,6 +2781,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1979292240",
       "verification": {
@@ -2564,6 +2827,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10586704806",
       "verification": {
@@ -2606,6 +2873,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4836719923",
       "verification": {
@@ -2648,6 +2919,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10586594206",
       "verification": {
@@ -2690,6 +2965,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10586769705",
       "verification": {
@@ -2732,6 +3011,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9365590317",
       "verification": {
@@ -2774,6 +3057,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9317378617",
       "verification": {
@@ -2816,6 +3103,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8078864065",
       "verification": {
@@ -2858,6 +3149,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "mall"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/354816887",
       "verification": {
@@ -2900,6 +3195,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "historic": "monument"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13325012002",
       "verification": {
@@ -2942,6 +3241,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4876526521",
       "verification": {
@@ -2984,6 +3287,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "sports_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/525577321",
       "verification": {
@@ -3026,6 +3333,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/11761607869",
       "verification": {
@@ -3068,6 +3379,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe",
+        "addr:street": "شارع ملك البحرين"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/12919751501",
       "verification": {
@@ -3111,6 +3427,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe",
+        "addr:street": "مالك البحرين"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/12868278957",
       "verification": {
@@ -3154,6 +3475,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10113615055",
       "verification": {
@@ -3196,6 +3521,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/279806334",
       "verification": {
@@ -3238,6 +3567,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3200916113",
       "verification": {
@@ -3280,6 +3613,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9232353273",
       "verification": {
@@ -3322,6 +3659,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1979292850",
       "verification": {
@@ -3364,6 +3705,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1979293589",
       "verification": {
@@ -3406,6 +3751,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9418929817",
       "verification": {
@@ -3448,6 +3797,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/777308331",
       "verification": {
@@ -3490,6 +3843,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/14201317426",
       "verification": {
@@ -3532,6 +3889,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8287376217",
       "verification": {
@@ -3575,6 +3936,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1979292987",
       "verification": {
@@ -3617,6 +3982,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "department_store"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4838460221",
       "verification": {
@@ -3659,6 +4028,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "department_store"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10572446409",
       "verification": {
@@ -3701,6 +4074,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/11920413269",
       "verification": {
@@ -3743,6 +4120,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "mall",
+        "building": "commercial"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1135172991",
       "verification": {
@@ -3785,6 +4167,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/11930687069",
       "verification": {
@@ -3827,6 +4213,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10572515609",
       "verification": {
@@ -3869,6 +4259,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool",
+        "access": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1219293496",
       "verification": {
@@ -3911,6 +4306,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9448199284",
       "verification": {
@@ -3954,6 +4353,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "museum",
+        "addr:housenumber": "38",
+        "addr:street": "Халоми"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8139814217",
       "verification": {
@@ -3997,6 +4402,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/279808469",
       "verification": {
@@ -4039,6 +4448,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8987419841",
       "verification": {
@@ -4081,6 +4494,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280174414",
       "verification": {
@@ -4124,6 +4541,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5099466324",
       "verification": {
@@ -4166,6 +4587,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "department_store",
+        "building": "retail"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/185274598",
       "verification": {
@@ -4208,6 +4634,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5235129021",
       "verification": {
@@ -4250,6 +4680,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/279814862",
       "verification": {
@@ -4292,6 +4726,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280522505",
       "verification": {
@@ -4334,6 +4772,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q918151",
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/279819697",
       "verification": {
@@ -4376,6 +4818,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q1524184",
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280174653",
       "verification": {
@@ -4418,6 +4864,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q191615",
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280174652",
       "verification": {
@@ -4460,6 +4910,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280522433",
       "verification": {
@@ -4502,6 +4956,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q524757",
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280174651",
       "verification": {
@@ -4544,6 +5002,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280523423",
       "verification": {
@@ -4586,6 +5048,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "fitness_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10660995153",
       "verification": {
@@ -4628,6 +5094,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280173921",
       "verification": {
@@ -4670,6 +5140,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q38076",
+      "osm_tags": {
+        "amenity": "fast_food",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/191543031",
       "verification": {
@@ -4712,6 +5187,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "bowling_alley"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10660995154",
       "verification": {
@@ -4754,6 +5233,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/370693157",
       "verification": {
@@ -4796,6 +5279,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "theme_park"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/99366366",
       "verification": {
@@ -4838,6 +5325,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/971091102",
       "verification": {
@@ -4880,6 +5371,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6357016785",
       "verification": {
@@ -4922,6 +5417,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q12236500",
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1942391349",
       "verification": {
@@ -4964,6 +5463,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280174991",
       "verification": {
@@ -5006,6 +5509,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280173426",
       "verification": {
@@ -5048,6 +5555,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "mall",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/183818375",
       "verification": {
@@ -5090,6 +5602,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1942391356",
       "verification": {
@@ -5132,6 +5648,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/279811209",
       "verification": {
@@ -5174,6 +5694,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/278086483",
       "verification": {
@@ -5216,6 +5740,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6019714710",
       "verification": {
@@ -5258,6 +5786,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6019709815",
       "verification": {
@@ -5300,6 +5832,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6019709813",
       "verification": {
@@ -5342,6 +5878,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6019709828",
       "verification": {
@@ -5384,6 +5924,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "water_park"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/99362736",
       "verification": {
@@ -5426,6 +5970,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q38076",
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1976443438",
       "verification": {
@@ -5468,6 +6016,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/485745428",
       "verification": {
@@ -5510,6 +6062,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "sports_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/525571007",
       "verification": {
@@ -5552,6 +6108,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "department_store"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4838445626",
       "verification": {
@@ -5594,6 +6154,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/978090530",
       "verification": {
@@ -5636,6 +6201,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/11763845469",
       "verification": {
@@ -5678,6 +6247,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1039105007",
       "verification": {
@@ -5720,6 +6294,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8364308624",
       "verification": {
@@ -5762,6 +6340,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "theatre",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/900827825",
       "verification": {
@@ -5804,6 +6387,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/900842305",
       "verification": {
@@ -5846,6 +6434,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/900842301",
       "verification": {
@@ -5888,6 +6481,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8349274778",
       "verification": {
@@ -5930,6 +6527,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/relation/12241847",
       "verification": {
@@ -5972,6 +6573,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "museum",
+        "addr:street": "طريق السلام"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/92965956",
       "verification": {
@@ -6015,6 +6621,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7042137585",
       "verification": {
@@ -6057,6 +6667,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1039111013",
       "verification": {
@@ -6099,6 +6714,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": "Q38076",
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/11015319212",
       "verification": {
@@ -6141,6 +6760,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/436401006",
       "verification": {
@@ -6183,6 +6807,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4342968159",
       "verification": {
@@ -6225,6 +6853,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4342968158",
       "verification": {
@@ -6267,6 +6899,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4884835821",
       "verification": {
@@ -6309,6 +6945,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "operator": "Sunrise Arabian Beach Resort"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230789427",
       "verification": {
@@ -6351,6 +6993,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "theatre",
+        "operator": "Sunrise Arabian Beach Resort"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230097784",
       "verification": {
@@ -6393,6 +7040,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "operator": "Sunrise Arabian Beach Resort"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230789441",
       "verification": {
@@ -6435,6 +7088,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230097759",
       "verification": {
@@ -6477,6 +7134,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "operator": "Sunrise Arabian Beach Resort"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230789460",
       "verification": {
@@ -6519,6 +7182,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230097758",
       "verification": {
@@ -6561,6 +7228,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8311627417",
       "verification": {
@@ -6603,6 +7274,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/relation/16787668",
       "verification": {
@@ -6645,6 +7320,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/relation/16806908",
       "verification": {
@@ -6687,6 +7366,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230097760",
       "verification": {
@@ -6729,6 +7412,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1228863512",
       "verification": {
@@ -6771,6 +7458,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1228863521",
       "verification": {
@@ -6813,6 +7504,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230097757",
       "verification": {
@@ -6855,6 +7550,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes",
+        "operator": "Sunrise Arabian Beach Resort"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1230106652",
       "verification": {
@@ -6897,6 +7598,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13533120500",
       "verification": {
@@ -6939,6 +7644,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "garden"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/92965957",
       "verification": {
@@ -6981,6 +7690,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/96820869",
       "verification": {
@@ -7023,6 +7737,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/96820850",
       "verification": {
@@ -7065,6 +7784,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1121769629",
       "verification": {
@@ -7107,6 +7830,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1121769200",
       "verification": {
@@ -7149,6 +7876,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1121769362",
       "verification": {
@@ -7191,6 +7922,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1121769664",
       "verification": {
@@ -7233,6 +7968,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1121769372",
       "verification": {
@@ -7275,6 +8014,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "fitness_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1121769496",
       "verification": {
@@ -7317,6 +8060,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/96820882",
       "verification": {
@@ -7359,6 +8107,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7102288585",
       "verification": {
@@ -7401,6 +8153,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1033610459",
       "verification": {
@@ -7443,6 +8199,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1033610458",
       "verification": {
@@ -7485,6 +8245,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4763873221",
       "verification": {
@@ -7528,6 +8292,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "building": "commercial"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/298620612",
       "verification": {
@@ -7570,6 +8338,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9382281917",
       "verification": {
@@ -7612,6 +8384,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1012099710",
       "verification": {
@@ -7654,6 +8431,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9252983017",
       "verification": {
@@ -7696,6 +8477,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10018125917",
       "verification": {
@@ -7738,6 +8523,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/relation/2870451",
       "verification": {
@@ -7780,6 +8569,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool",
+        "access": "customers"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/777699982",
       "verification": {
@@ -7822,6 +8616,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool",
+        "access": "customers"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/777699946",
       "verification": {
@@ -7864,6 +8663,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool",
+        "access": "customers"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/777693288",
       "verification": {
@@ -7906,6 +8710,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10981235376",
       "verification": {
@@ -7949,6 +8757,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "sports_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3236325045",
       "verification": {
@@ -7991,6 +8803,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10981299104",
       "verification": {
@@ -8034,6 +8850,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10982347849",
       "verification": {
@@ -8077,6 +8897,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10981235375",
       "verification": {
@@ -8120,6 +8944,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "sports_centre",
+        "shop": "scuba_diving"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/2242787643",
       "verification": {
@@ -8163,6 +8992,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10982509513",
       "verification": {
@@ -8205,6 +9038,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "playground"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10982425301",
       "verification": {
@@ -8248,6 +9085,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1005614790",
       "verification": {
@@ -8290,6 +9131,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/11007127542",
       "verification": {
@@ -8333,6 +9178,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9280388996",
       "verification": {
@@ -8375,6 +9224,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9280388997",
       "verification": {
@@ -8417,6 +9270,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9280476396",
       "verification": {
@@ -8459,6 +9316,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "food_court"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9267118869",
       "verification": {
@@ -8501,6 +9362,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1005614802",
       "verification": {
@@ -8543,6 +9408,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1005614801",
       "verification": {
@@ -8585,6 +9454,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9691461870",
       "verification": {
@@ -8627,6 +9500,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9278189687",
       "verification": {
@@ -8669,6 +9546,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "water_park"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1005614810",
       "verification": {
@@ -8711,6 +9592,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1804401051",
       "verification": {
@@ -8753,6 +9638,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1804401056",
       "verification": {
@@ -8795,6 +9684,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "sports_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1804401047",
       "verification": {
@@ -8837,6 +9730,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "playground"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1804401055",
       "verification": {
@@ -8879,6 +9776,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1804401057",
       "verification": {
@@ -8921,6 +9822,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1804401052",
       "verification": {
@@ -8963,6 +9868,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1000130821",
       "verification": {
@@ -9005,6 +9915,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "building": "yes"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/485064358",
       "verification": {
@@ -9047,6 +9962,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1804401038",
       "verification": {
@@ -9089,6 +10008,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "swimming_pool",
+        "access": "private"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/485064369",
       "verification": {
@@ -9131,6 +10055,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4778266016",
       "verification": {
@@ -9173,6 +10101,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4778265989",
       "verification": {
@@ -9215,6 +10147,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "fitness_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5644463592",
       "verification": {
@@ -9258,6 +10194,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5644463843",
       "verification": {
@@ -9301,6 +10241,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/3241049354",
       "verification": {
@@ -9343,6 +10287,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1556398712",
       "verification": {
@@ -9385,6 +10333,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10017791517",
       "verification": {
@@ -9427,6 +10379,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "wreck"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/280296847",
       "verification": {
@@ -9469,6 +10426,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8559506183",
       "verification": {

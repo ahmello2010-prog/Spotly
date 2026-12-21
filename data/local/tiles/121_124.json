@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 9,
   "places": [
     {
@@ -33,6 +33,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "playground"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1450083925",
       "verification": {
@@ -75,6 +79,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5921487990",
       "verification": {
@@ -118,6 +126,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4704924490",
       "verification": {
@@ -160,6 +172,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food",
+        "operator": "Buffalo Burger",
+        "addr:street": "شارع ابراهيم النورى"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/14134519458",
       "verification": {
@@ -203,6 +221,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "fitness_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4561090992",
       "verification": {
@@ -245,6 +267,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/6358877604",
       "verification": {
@@ -288,6 +314,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "fitness_centre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4704919595",
       "verification": {
@@ -330,6 +360,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "leisure": "sports_centre",
+        "addr:street": "شارع الشيخ السيد سالم"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8807759462",
       "verification": {
@@ -373,6 +408,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/9864634270",
       "verification": {

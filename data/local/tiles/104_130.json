@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 21,
   "places": [
     {
@@ -33,6 +33,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "temple",
+        "historic": "monument"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/166649361",
       "verification": {
@@ -75,6 +81,11 @@
       "wikimedia_commons": "Category:Dendera Temple complex",
       "wikipedia": "en:Dendera Temple complex",
       "wikidata": "Q735254",
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "archaeological_site"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/216932198",
       "verification": {
@@ -118,6 +129,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13711874101",
       "verification": {
@@ -160,6 +175,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313723701",
       "verification": {
@@ -202,6 +221,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313723707",
       "verification": {
@@ -244,6 +267,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724805",
       "verification": {
@@ -286,6 +313,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724214",
       "verification": {
@@ -328,6 +359,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313723811",
       "verification": {
@@ -370,6 +405,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "marketplace"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313723709",
       "verification": {
@@ -412,6 +451,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "marketplace"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724215",
       "verification": {
@@ -454,6 +497,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "cafe"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313732201",
       "verification": {
@@ -496,6 +543,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "marketplace"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313723505",
       "verification": {
@@ -538,6 +589,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5784657051",
       "verification": {
@@ -580,6 +635,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724714",
       "verification": {
@@ -622,6 +681,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "marketplace"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724820",
       "verification": {
@@ -664,6 +727,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724815",
       "verification": {
@@ -706,6 +773,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724816",
       "verification": {
@@ -748,6 +819,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313723520",
       "verification": {
@@ -790,6 +865,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "marketplace"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/13313724219",
       "verification": {
@@ -832,6 +911,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8450217944",
       "verification": {
@@ -874,6 +957,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "theatre"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/4974929255",
       "verification": {

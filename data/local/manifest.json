@@ -2,8 +2,8 @@
   "version": 1,
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "tileSizeDeg": 0.25,
   "rawCount": 8472,
   "totalPlaces": 6376,
@@ -2608,6 +2608,26 @@
         35.25
       ],
       "count": 1
+    }
+  },
+  "lastQualityReviewAt": "2026-12-21T08:30:18.159Z",
+  "qualitySummary": {
+    "totalUniquePlaces": 6376,
+    "verified": 1340,
+    "limited_data": 4611,
+    "needs_review": 339,
+    "excluded": 86,
+    "shownByDefault": 5951,
+    "shownVerifiedOnly": 1340,
+    "recoveredFromLegacy": 192,
+    "stillHiddenFromLegacy": 416,
+    "categoryConflicts": 0,
+    "locationConflicts": 1,
+    "visitability": {
+      "public": 5434,
+      "restricted": 73,
+      "unknown": 797,
+      "closed": 72
     }
   }
 }

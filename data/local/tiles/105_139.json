@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 3,
   "places": [
     {
@@ -33,6 +33,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5610583021",
       "verification": {
@@ -75,6 +79,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/5610583022",
       "verification": {
@@ -117,6 +125,11 @@
       "wikimedia_commons": "Category:Brothers Islands Lighthouse",
       "wikipedia": "ar:فنار جزر الإخوة",
       "wikidata": "Q22935685",
+      "osm_tags": {
+        "tourism": "attraction",
+        "operator": "الهيئة المصرية لسلامة الملاحة البحرية"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1558193978",
       "verification": {

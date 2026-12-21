@@ -85,7 +85,7 @@
     activeCategory: "all",
     search: "",
     favoritesOnly: false,
-    verifiedOnly: true,
+    verifiedOnly: false,
     favorites: loadFavorites(),
     hiddenPlaces: api.loadHiddenPlaces(),
     map: null,
@@ -622,7 +622,10 @@
   function getEligiblePlaces() {
     return state.places.filter((place) => {
       if (state.hiddenPlaces.has(place.id)) return false;
-      if (state.verifiedOnly && !place.verification?.verified) return false;
+      // لا نعرض الأماكن المستبعدة أو المحتاجة مراجعة في النتائج الافتراضية
+      if (place.quality && place.quality.suitableForOuting === false) return false;
+      if (place.quality?.status === "excluded" || place.quality?.status === "needs_review") return false;
+      if (state.verifiedOnly && !(place.quality?.status === "verified" || place.verification?.verified)) return false;
       return true;
     });
   }
@@ -687,6 +690,16 @@
   function renderCard(place) {
     const detailsUrl = `pages/place.html?id=${encodeURIComponent(place.id)}`;
     const distText = api.formatDistance(place.distance_km);
+    const parentName = place.quality?.parentPlaceName || place.quality?.visitability?.parentPlaceName || null;
+    const categoryText = parentName
+      ? `${place.subcategory || getCategoryLabel(place.category)} · داخل ${parentName}`
+      : place.subcategory || getCategoryLabel(place.category);
+    const entryHint =
+      place.quality?.visitability?.status === "unknown" && parentName
+        ? " · الدخول يحتاج تأكيدًا"
+        : place.quality?.visitability?.status === "restricted"
+          ? " · دخول مقيد"
+          : "";
 
     return `
       <article class="place-card" data-place-card="${escapeHtml(place.id)}">
@@ -695,9 +708,9 @@
             <img src="${escapeHtml(place.image)}" alt="" loading="lazy">
           </div>
           <div class="place-card__heading">
-            <span class="place-card__category">${escapeHtml(place.subcategory || getCategoryLabel(place.category))}</span>
+            <span class="place-card__category">${escapeHtml(categoryText)}</span>
             <h2 class="place-card__title">${escapeHtml(place.name)}</h2>
-            ${distText ? `<span class="place-card__distance">${escapeHtml(distText)}</span>` : ""}
+            ${distText ? `<span class="place-card__distance">${escapeHtml(distText + entryHint)}</span>` : ""}
           </div>
         </div>
 
@@ -1366,8 +1379,8 @@
     }
     if (typeof savedPrefs.verifiedOnly === "boolean") {
       state.verifiedOnly = savedPrefs.verifiedOnly;
-      if (els.verifiedToggle) els.verifiedToggle.checked = state.verifiedOnly;
     }
+    if (els.verifiedToggle) els.verifiedToggle.checked = state.verifiedOnly;
   }
 
   let restoredLocation = false;

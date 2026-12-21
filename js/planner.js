@@ -177,6 +177,11 @@
     const pool = places.filter(
       (p) =>
         !p.access_private &&
+        !(p.quality && p.quality.suitableForOuting === false) &&
+        p.quality?.status !== "excluded" &&
+        p.quality?.status !== "needs_review" &&
+        p.quality?.visitability?.status !== "closed" &&
+        p.quality?.visitability?.status !== "restricted" &&
         typeof p.lat === "number" &&
         typeof p.lng === "number" &&
         (typeof p.distance_km !== "number" || p.distance_km <= maxDistanceKm),

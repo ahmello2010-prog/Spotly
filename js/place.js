@@ -461,23 +461,68 @@
     }
 
     const v = place.verification;
+    const q = place.quality;
     const osmUrl = safeUrl(place.osm_url);
+    const manualReviewUrl = safeUrl(
+      q?.googleMapsReviewUrl || (api.buildGoogleMapsReviewUrl ? api.buildGoogleMapsReviewUrl(place) : null),
+    );
+    const evidenceLinksHtml = Array.isArray(q?.review?.evidenceLinks) && q.review.evidenceLinks.length
+      ? q.review.evidenceLinks
+          .map((link) => {
+            const safe = safeUrl(typeof link === "string" ? link : link?.url);
+            if (!safe) return "";
+            const label = typeof link === "object" && link?.label ? link.label : (() => { try { return new URL(safe).hostname.replace(/^www\./, ""); } catch { return "رابط الدليل"; } })();
+            return `<a href="${escapeHtml(safe)}" target="_blank" rel="noopener noreferrer" style="color:#087a90;font-weight:700;text-decoration:underline">${escapeHtml(label)}</a>`;
+          })
+          .filter(Boolean)
+          .join(" · ")
+      : "";
+    const decisionSourceLabel = q?.review
+      ? q.review.decisionSource === "human"
+        ? "مراجعة بشرية معتمدة"
+        : "تحقق آلي"
+      : null;
+    const visitInfo = q?.visitability;
     const verifyCardHtml = v
       ? `<div class="verify-box verify-box--${escapeHtml(v.level)}">
           <div class="verify-box__head">
-            <span class="verify-pill verify-pill--${escapeHtml(v.level)}">${escapeHtml(v.label)}</span>
-            <span class="verify-box__score">درجة الأدلة: ${escapeHtml(v.score)}</span>
+            <span class="verify-pill verify-pill--${escapeHtml(v.level)}">${escapeHtml(q?.statusLabel || v.label)}</span>
+            <span class="verify-box__score">اكتمال البيانات: ${escapeHtml(q?.dataCompleteness?.score ?? v.score)}/${escapeHtml(q?.dataCompleteness?.maxScore ?? v.maxScore ?? 6)}</span>
           </div>
           ${
-            v.reasons?.length
-              ? `<p class="verify-box__line"><strong>أدلة التحقق:</strong> ${escapeHtml(v.reasons.join(" · "))}</p>`
-              : `<p class="verify-box__line">لا توجد أدلة تحقق كافية لهذا المكان على OpenStreetMap — يُنصح بالتأكد منه على Google Maps قبل الذهاب.</p>`
+            q
+              ? `<p class="verify-box__line"><strong>التقييم المستقل:</strong> الوجود (${escapeHtml(q.existenceConfidence?.label || "—")}) · الموقع (${escapeHtml(q.locationConfidence?.label || "—")}) · التصنيف (${escapeHtml(q.categoryConfidence?.label || "—")}) · الملاءمة للخروج (${escapeHtml(q.outingSuitability?.label || "—")})</p>`
+              : ""
+          }
+          ${
+            visitInfo
+              ? `<p class="verify-box__line"><strong>إمكانية الزيارة:</strong> ${escapeHtml(visitInfo.label)}${visitInfo.parentPlaceName ? ` · داخل ${escapeHtml(visitInfo.parentPlaceName)}` : ""} — ${escapeHtml(visitInfo.note)}</p>`
+              : ""
+          }
+          ${
+            q?.outingSuitability?.reasons?.length && !q.suitableForOuting
+              ? `<p class="verify-box__line"><strong>سبب المراجعة/الاستبعاد:</strong> ${escapeHtml(q.outingSuitability.reasons.join(" · "))}</p>`
+              : q?.review?.reason
+                ? `<p class="verify-box__line"><strong>ملخص التحقق:</strong> ${escapeHtml(q.review.reason)}</p>`
+                : v.reasons?.length
+                  ? `<p class="verify-box__line"><strong>أدلة البيانات:</strong> ${escapeHtml(v.reasons.join(" · "))}</p>`
+                  : `<p class="verify-box__line">بيانات محدودة على OpenStreetMap — نقص الهاتف أو الموقع لا يعني أن المكان غير حقيقي.</p>`
+          }
+          ${
+            q?.review && (q.review.evidenceSource || evidenceLinksHtml)
+              ? `<p class="verify-box__line"><strong>${escapeHtml(decisionSourceLabel || "مرجع المراجعة")}${q.review.reviewedAt ? ` (${escapeHtml(q.review.reviewedAt)})` : ""}:</strong> ${escapeHtml(q.review.evidenceSource || "")}${evidenceLinksHtml ? ` ${evidenceLinksHtml}` : ""}</p>`
+              : ""
           }
           ${
             v.missing?.length
               ? `<p class="verify-box__line verify-box__missing"><strong>بيانات ناقصة:</strong> ${escapeHtml(v.missing.join(" · "))}</p>`
               : ""
           }
+          <p class="verify-box__line verify-box__missing">وجود تليفون وموقع إلكتروني يرفع اكتمال البيانات فقط ولا يثبت صحة الموقع أو التصنيف.${
+            manualReviewUrl
+              ? ` <a href="${escapeHtml(manualReviewUrl)}" target="_blank" rel="noopener noreferrer" style="color:#087a90;font-weight:700;text-decoration:underline">مقارنة يدوية على Google Maps</a> (المقارنة اليدوية مطلوبة — الرابط ليس إثباتًا لصحة المكان).`
+              : ""
+          }</p>
         </div>`
       : "";
 

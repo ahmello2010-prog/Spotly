@@ -1,0 +1,2641 @@
+{
+  "version": 2,
+  "updatedAt": "2026-12-21T08:30:18.159Z",
+  "notes": "سجل مراجعة موثّق بالأدلة يفصل بين القرارات الآلية (automated) والقرارات البشرية (human). لا يحذف أي سجل أصلي ولا يخترع إحداثيات. لا يُستخدم الهاتف/الموقع وحده لمنح verified.",
+  "reviews": {
+    "node/7820448185": {
+      "osmId": "node/7820448185",
+      "name": "مشويات ابو عميرة",
+      "decision": "needs_review",
+      "confirmedCategory": null,
+      "reason": "بلاغ مستخدم بأن الموقع على Google Maps يبدو جيمًا بدل مطعم. وسوم OSM الحالية تسجّله كـ amenity=restaurant مع cuisine=kebab;international;steak_house;sandwich وهاتف وصفحة فيسبوك (v13، آخر تعديل 2023-07-24) دون addr:street أو مواعيد عمل أو تطابق في Overture أو تحقق معتمد من Google Maps. وُضع للمراجعة دون افتراض أن موقعه خاطئ أو تغيير تصنيفه دون دليل إضافي.",
+      "reviewedAt": "2026-12-21",
+      "evidenceSource": "user-report + OSM raw metadata (node/7820448185, v13, 2023-07-24); manual Google Maps verification required",
+      "governorate": "الجيزة",
+      "status": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "decisionSource": "human",
+      "sourceType": "user-report + osm-metadata",
+      "evidenceCheckedAt": "2026-12-21",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/7820448185",
+          "url": "https://www.openstreetmap.org/node/7820448185"
+        }
+      ],
+      "relevance": {
+        "location": "conflict",
+        "category": "conflict"
+      },
+      "priority": "conflict",
+      "fingerprint": "c3a8fb212af7"
+    },
+    "node/13893200002": {
+      "osmId": "node/13893200002",
+      "name": "فيلا الأنصارى",
+      "governorate": "الجيزة",
+      "status": "needs_review",
+      "decision": "needs_review",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مُسجّلة على OSM كـ tourism=attraction فقط مع رقم مبنى 434 واسم شارع (طريق الشاذلى) وهاتف شخصي دون website أو opening_hours أو wikidata أو wikipedia أو operator:type=public أو تطابق Wikipedia/Wikidata (v1، 2026-05-29). لا تُعرض كمعلم سياحي لمجرد وسم tourism=attraction.",
+      "evidenceSource": "OSM raw metadata (node/13893200002, v1, 2026-05-29) + automated Wikipedia GeoSearch (no match)",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap: node/13893200002",
+          "url": "https://www.openstreetmap.org/node/13893200002"
+        }
+      ],
+      "sourceType": "osm-metadata + wikipedia-geosearch",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "partial",
+        "category": "unconfirmed"
+      },
+      "decisionSource": "automated",
+      "priority": "conflict",
+      "fingerprint": "6f83dc2f8253"
+    },
+    "way/46771451": {
+      "osmId": "way/46771451",
+      "name": "حديقة المنتزه",
+      "governorate": "الإسكندرية",
+      "status": "verified",
+      "decision": "verified",
+      "visitability": "public",
+      "confirmedCategory": "park",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "decisionSource": "automated",
+      "sourceType": "official-government + wikipedia",
+      "evidenceSource": "الهيئة العامة للاستعلامات (sis.gov.eg) + رئاسة الجمهورية (presidency.eg) + Wikipedia (en:Montaza)",
+      "evidenceLinks": [
+        {
+          "label": "الهيئة العامة للاستعلامات (المنتزه)",
+          "url": "https://www.sis.gov.eg/"
+        },
+        {
+          "label": "رئاسة الجمهورية (قصر وحدائق المنتزه)",
+          "url": "https://www.presidency.eg/"
+        },
+        {
+          "label": "Wikipedia: Montaza Palace",
+          "url": "https://en.wikipedia.org/wiki/Montaza_Palace"
+        }
+      ],
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "reason": "حدائق المنتزه وجهة عامة وتاريخية موثقة رسميًا (370 فدانًا بالإسكندرية). لا توجد مواعيد عمل مؤكدة في OSM لذا لا نفترض أنها مفتوحة الآن دون تأكيد.",
+      "priority": "normal",
+      "reviewedAt": "2026-12-21",
+      "evidenceCheckedAt": "2026-12-21",
+      "fingerprint": "9b360b1a14e2"
+    },
+    "node/11341554069": {
+      "osmId": "node/11341554069",
+      "name": "Tea Island",
+      "governorate": "الإسكندرية",
+      "status": "verified",
+      "decision": "verified",
+      "visitability": "unknown",
+      "confirmedCategory": "attraction",
+      "parentPlaceId": "way/46771451",
+      "parentPlaceName": "حدائق المنتزه",
+      "decisionSource": "automated",
+      "sourceType": "official-government + spatial-containment",
+      "evidenceSource": "رئاسة الجمهورية (presidency.eg) + ربط جغرافي داخل حدائق المنتزه (0.61 كم من مركز way/46771451)",
+      "evidenceLinks": [
+        {
+          "label": "رئاسة الجمهورية (مجمع المنتزه)",
+          "url": "https://www.presidency.eg/"
+        },
+        {
+          "label": "الهيئة العامة للاستعلامات (المنتزه)",
+          "url": "https://www.sis.gov.eg/"
+        },
+        {
+          "label": "Wikipedia: Montaza Palace",
+          "url": "https://en.wikipedia.org/wiki/Montaza_Palace"
+        }
+      ],
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "reason": "جزيرة الشاي / كشك الشاي الملكي (Tea Island) داخل نطاق حدائق المنتزه بالإسكندرية؛ تم استعادة ظهورها كمعلم داخل حدائق المنتزه، مع بقاء حالة دخول الكشك الداخلي غير مؤكدة (تحتاج تأكيدًا قبل الزيارة).",
+      "priority": "famous_hidden",
+      "reviewedAt": "2026-12-21",
+      "evidenceCheckedAt": "2026-12-21",
+      "fingerprint": "35e604f7c825"
+    },
+    "node/13602496423": {
+      "osmId": "node/13602496423",
+      "name": "حديقة الصوبة الملكية",
+      "governorate": "الإسكندرية",
+      "status": "limited_data",
+      "decision": "limited_data",
+      "visitability": "unknown",
+      "confirmedCategory": "park",
+      "parentPlaceId": "way/28806238",
+      "parentPlaceName": "حدائق أنطونيادس",
+      "decisionSource": "automated",
+      "sourceType": "official-government + spatial-containment",
+      "evidenceSource": "الهيئة العامة للاستعلامات (حدائق أنطونيادس) + تقارير تطوير الصوبة الملكية بسموحة/النزهة + تحقق جغرافي (على بُعد 11.5 كم من المنتزه وداخل حدائق أنطونيادس way/28806238)",
+      "evidenceLinks": [
+        {
+          "label": "الهيئة العامة للاستعلامات (أنطونيادس)",
+          "url": "https://www.sis.gov.eg/"
+        },
+        {
+          "label": "تقرير تطوير أنطونيادس والصوبة (الشروق)",
+          "url": "https://www.shorouknews.com/"
+        }
+      ],
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "reason": "هذا السجل في OSM يقع فعليًا داخل حدائق أنطونيادس بسموحة/النزهة (31.2027, 29.9490) وليس داخل حدائق المنتزه (يبعد ~11.5 كم عنها). رُبط بحدائق أنطونيادس كـ limited_data مع توضيح أن دخول الصوبة نفسها يحتاج تأكيدًا، بينما لم يُعثر على سجل OSM مطابق للصوبة الملكية داخل المنتزه.",
+      "priority": "famous_hidden",
+      "reviewedAt": "2026-12-21",
+      "evidenceCheckedAt": "2026-12-21",
+      "fingerprint": "db63e6a79559"
+    },
+    "node/13337968891": {
+      "osmId": "node/13337968891",
+      "name": "بيت السناري",
+      "governorate": "القاهرة",
+      "status": "verified",
+      "decision": "verified",
+      "visitability": "public",
+      "confirmedCategory": "attraction",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "decisionSource": "automated",
+      "sourceType": "official-institution + osm-public-operator",
+      "evidenceSource": "مكتبة الإسكندرية (operator: Bibliotheca Alexandrina, operator:type=public, tourism=museum, check_date=2025-11-28)",
+      "evidenceLinks": [
+        {
+          "label": "مكتبة الإسكندرية — بيت السناري",
+          "url": "https://bibalex.org/BaytAlsinnari/"
+        }
+      ],
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "reason": "متحف ومركز ثقافي عام داخل بيت تاريخي (ليس منزلًا سكنيًا خاصًا)؛ تدعمه وسوم OSM الرسمية وموقع مكتبة الإسكندرية.",
+      "priority": "normal",
+      "reviewedAt": "2026-12-21",
+      "evidenceCheckedAt": "2026-12-21",
+      "fingerprint": "994f01ee53ca"
+    },
+    "node/4846967421": {
+      "osmId": "node/4846967421",
+      "name": "الحدود الجنوبية",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4846967421"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "769f683943ab"
+    },
+    "node/5130080724": {
+      "osmId": "node/5130080724",
+      "name": "مخر جزيرة راجح",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5130080724"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "f6cc0dffa1c0"
+    },
+    "node/5130080722": {
+      "osmId": "node/5130080722",
+      "name": "فتحة الكلابية",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5130080722"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "edbcd96d9265"
+    },
+    "node/4894558023": {
+      "osmId": "node/4894558023",
+      "name": "المدفن الصحي",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4894558023"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "501112a4dd41"
+    },
+    "node/4775811621": {
+      "osmId": "node/4775811621",
+      "name": "مفارق إسنا",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4775811621"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "bda5ef6558af"
+    },
+    "node/5167979821": {
+      "osmId": "node/5167979821",
+      "name": "مكان السيارة",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5167979821"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "6795e203faf2"
+    },
+    "node/5211112926": {
+      "osmId": "node/5211112926",
+      "name": "مشكلة الكنيسة",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5211112926"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "252a642ca5a5"
+    },
+    "node/4797107024": {
+      "osmId": "node/4797107024",
+      "name": "مجلس الصلح",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4797107024"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "8f4116fa686a"
+    },
+    "node/5222709623": {
+      "osmId": "node/5222709623",
+      "name": "انهيا ر عقار",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مؤشر واضح على عقار للبيع/الإيجار أو نشاط عقاري",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5222709623"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "d2071d5aaf18"
+    },
+    "node/4838374031": {
+      "osmId": "node/4838374031",
+      "name": "كلية التربية",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4838374031"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "9b7d0b8acd35"
+    },
+    "node/5130080721": {
+      "osmId": "node/5130080721",
+      "name": "سد للمخر",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5130080721"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "19c01e037153"
+    },
+    "node/5130080521": {
+      "osmId": "node/5130080521",
+      "name": "سد للمسار",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5130080521"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "7a9dfa7dfdd8"
+    },
+    "node/5130080522": {
+      "osmId": "node/5130080522",
+      "name": "فتحة 2 عين",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5130080522"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "19b68c003971"
+    },
+    "node/5130080421": {
+      "osmId": "node/5130080421",
+      "name": "فتحة 1 زرنيخ",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5130080421"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "61ed01677bad"
+    },
+    "node/4838404821": {
+      "osmId": "node/4838404821",
+      "name": "كارثة بيئية",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم المكان يشير إلى أنه مهجور أو مغلق أو تحت الإنشاء",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4838404821"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "66f19245205e"
+    },
+    "node/4846967221": {
+      "osmId": "node/4846967221",
+      "name": "عملية المياه",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4846967221"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "a823ed7f84a9"
+    },
+    "node/5153192126": {
+      "osmId": "node/5153192126",
+      "name": "نهاية المساكن",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5153192126"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "7bbab08a7ff8"
+    },
+    "node/4838374035": {
+      "osmId": "node/4838374035",
+      "name": "محطة صرف 5",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4838374035"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "33674431fb67"
+    },
+    "node/4838374029": {
+      "osmId": "node/4838374029",
+      "name": "بداية أحمد عرابي",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4838374029"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "1a3a37459e23"
+    },
+    "node/4838404921": {
+      "osmId": "node/4838404921",
+      "name": "محطة 4",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4838404921"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "8e223674b4b3"
+    },
+    "node/4838404722": {
+      "osmId": "node/4838404722",
+      "name": "مجلس المدينة",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4838404722"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "398fc4ebd60e"
+    },
+    "node/4878779221": {
+      "osmId": "node/4878779221",
+      "name": "حالة 4",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4878779221"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "4320fc85c6a3"
+    },
+    "node/4878762823": {
+      "osmId": "node/4878762823",
+      "name": "حالة1",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4878762823"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "a68d7fb3db79"
+    },
+    "node/4878773422": {
+      "osmId": "node/4878773422",
+      "name": "حالة2",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4878773422"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "df52682f7341"
+    },
+    "node/4804856421": {
+      "osmId": "node/4804856421",
+      "name": "قاعة أفراح",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4804856421"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "cccffc0fccd4"
+    },
+    "node/5167979721": {
+      "osmId": "node/5167979721",
+      "name": "نهاية المصرف",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5167979721"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "5aa34b93534f"
+    },
+    "node/5121868622": {
+      "osmId": "node/5121868622",
+      "name": "سحارة مخر الحميدات",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5121868622"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "8cda6836ed77"
+    },
+    "node/4873425222": {
+      "osmId": "node/4873425222",
+      "name": "مزلقان نجع أبو سعيد",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4873425222"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "d3f1848ef5f7"
+    },
+    "node/5121868422": {
+      "osmId": "node/5121868422",
+      "name": "ماسورة نجع ابو سعيد",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5121868422"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "ca66682e3fb2"
+    },
+    "node/5121854223": {
+      "osmId": "node/5121854223",
+      "name": "بداية مخر ابو سعيد",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5121854223"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "2b1e96c60c08"
+    },
+    "node/5121868621": {
+      "osmId": "node/5121868621",
+      "name": "انحناء المصرف المردوم",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5121868621"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "de3390e0187c"
+    },
+    "node/5121868521": {
+      "osmId": "node/5121868521",
+      "name": "مخر سيل الدبابية",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5121868521"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "59a8925e6dd4"
+    },
+    "node/5121862923": {
+      "osmId": "node/5121862923",
+      "name": "مخر سيل",
+      "governorate": "الأقصر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5121862923"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "b619383d5486"
+    },
+    "way/272702231": {
+      "osmId": "way/272702231",
+      "name": "Salt Water Lagoon",
+      "governorate": "البحر الأحمر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/272702231"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "286b48d49b8e"
+    },
+    "node/5862384085": {
+      "osmId": "node/5862384085",
+      "name": "شارع المقابر",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5862384085"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "b80faf0d10d3"
+    },
+    "node/5427951530": {
+      "osmId": "node/5427951530",
+      "name": "دوار عائلة الشوامخ",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951530"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "0c20c871ed76"
+    },
+    "node/5427951529": {
+      "osmId": "node/5427951529",
+      "name": "شارع المواضى",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951529"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "6fd891632eab"
+    },
+    "node/5427951432": {
+      "osmId": "node/5427951432",
+      "name": "شارع المداكير",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951432"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "ef28054a584c"
+    },
+    "node/5427951429": {
+      "osmId": "node/5427951429",
+      "name": "شارع المداكير",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951429"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "0713884fd856"
+    },
+    "node/5427951533": {
+      "osmId": "node/5427951533",
+      "name": "دوار عائلة المداكير",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951533"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "d08354f889e5"
+    },
+    "node/5427951425": {
+      "osmId": "node/5427951425",
+      "name": "شارع الصوالح",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951425"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "fd577f7fd5ac"
+    },
+    "node/5427951622": {
+      "osmId": "node/5427951622",
+      "name": "دوار عائلة البوابة",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951622"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "258784b13ceb"
+    },
+    "node/5134667535": {
+      "osmId": "node/5134667535",
+      "name": "شارع البوابة",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5134667535"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "1a65c796f5f7"
+    },
+    "node/5134667534": {
+      "osmId": "node/5134667534",
+      "name": "شارع الفراغلة",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5134667534"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "3759abb7934a"
+    },
+    "node/5862401285": {
+      "osmId": "node/5862401285",
+      "name": "شارع الجسر الشرقى",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5862401285"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "579301a9753f"
+    },
+    "node/5427951423": {
+      "osmId": "node/5427951423",
+      "name": "جراجات الجامعة",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951423"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "1af58492f197"
+    },
+    "node/5427951526": {
+      "osmId": "node/5427951526",
+      "name": "جراجات الجامعة",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951526"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "76a8b7cd27fb"
+    },
+    "node/5427951523": {
+      "osmId": "node/5427951523",
+      "name": "المبني الإداري",
+      "governorate": "أسيوط",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5427951523"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "c851904ac9b1"
+    },
+    "way/124455347": {
+      "osmId": "way/124455347",
+      "name": "Diamond Orangerie",
+      "governorate": "البحر الأحمر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/124455347"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "cea8530a4be9"
+    },
+    "node/5720517449": {
+      "osmId": "node/5720517449",
+      "name": "عمارة ٢٦مبارك ٢",
+      "governorate": "البحر الأحمر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5720517449"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "b4e4fc68b190"
+    },
+    "node/13339934176": {
+      "osmId": "node/13339934176",
+      "name": "The Smokery Beach Restaurant",
+      "governorate": "البحر الأحمر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/13339934176"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "a86832509068"
+    },
+    "way/556429401": {
+      "osmId": "way/556429401",
+      "name": "تل العمارنة",
+      "governorate": "المنيا",
+      "status": "verified",
+      "decision": "verified",
+      "visitability": "unknown",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مطابقة موثّقة مع Wikipedia (en: Amarna) على بُعد 194م وتشابه اسم 1.",
+      "evidenceSource": "Wikipedia GeoSearch (en:Amarna, 194m)",
+      "evidenceLinks": [
+        {
+          "label": "Wikipedia (en): Amarna",
+          "url": "https://en.wikipedia.org/wiki/Amarna"
+        },
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/556429401"
+        }
+      ],
+      "sourceType": "wikipedia-geosearch",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "matched",
+        "category": "matched"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "8ac5a20cc484"
+    },
+    "way/485064369": {
+      "osmId": "way/485064369",
+      "name": "Adults only",
+      "governorate": "البحر الأحمر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/485064369"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "4124ea5f8fe7"
+    },
+    "node/412561196": {
+      "osmId": "node/412561196",
+      "name": "Sea Horse",
+      "governorate": "البحر الأحمر",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/412561196"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "378b15541c06"
+    },
+    "way/115392348": {
+      "osmId": "way/115392348",
+      "name": "حديقة الدير",
+      "governorate": "جنوب سيناء",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/115392348"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "7c725ce7eb33"
+    },
+    "node/5474016430": {
+      "osmId": "node/5474016430",
+      "name": "Abandoned village",
+      "governorate": "مطروح",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم المكان يشير إلى أنه مهجور أو مغلق أو تحت الإنشاء",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5474016430"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "3e47bdb317b2"
+    },
+    "node/2301805387": {
+      "osmId": "node/2301805387",
+      "name": "بداية درب الكالارد كانيون",
+      "governorate": "جنوب سيناء",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/2301805387"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "69811073fbf4"
+    },
+    "node/4775818321": {
+      "osmId": "node/4775818321",
+      "name": "مفارق الصعيد الغربي",
+      "governorate": "الجيزة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/4775818321"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "4645be14404d"
+    },
+    "way/895494944": {
+      "osmId": "way/895494944",
+      "name": "Flower Resort Park",
+      "governorate": "الجيزة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/895494944"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "27b95c8351c1"
+    },
+    "node/14041090906": {
+      "osmId": "node/14041090906",
+      "name": "بلوك 25 مدخل 4",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14041090906"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "8d791d19bd64"
+    },
+    "node/14041090705": {
+      "osmId": "node/14041090705",
+      "name": "بلوك 35",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14041090705"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "06e35da3ba91"
+    },
+    "node/14084283701": {
+      "osmId": "node/14084283701",
+      "name": "بلوك 33 منزل رقم 6 مجاوره 6",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14084283701"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "a09f3835935d"
+    },
+    "node/14169315301": {
+      "osmId": "node/14169315301",
+      "name": "فيلا الزعيم 245",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14169315301"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "c3a87e1ac2b8"
+    },
+    "node/14041090603": {
+      "osmId": "node/14041090603",
+      "name": "عماره 233 منطقه 8 (120 فدان)",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14041090603"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "895723e449b3"
+    },
+    "node/14041090902": {
+      "osmId": "node/14041090902",
+      "name": "منطقه 3 عماره 29",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14041090902"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "a133cf38137d"
+    },
+    "node/14041090708": {
+      "osmId": "node/14041090708",
+      "name": "شارع النقطه القديم",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14041090708"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "ad871b45861c"
+    },
+    "way/213120708": {
+      "osmId": "way/213120708",
+      "name": "نادى القطامية جاردنز",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/213120708"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "6ac26ef64757"
+    },
+    "way/1264738358": {
+      "osmId": "way/1264738358",
+      "name": "TAQA Gas",
+      "governorate": "السويس",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/1264738358"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "74cdda5c2c23"
+    },
+    "node/6455946185": {
+      "osmId": "node/6455946185",
+      "name": "شارع الهرم اختصار",
+      "governorate": "الجيزة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/6455946185"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "5b65a4972388"
+    },
+    "way/767656893": {
+      "osmId": "way/767656893",
+      "name": "شارع شقة الزاهرة",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/767656893"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "a0a34f640056"
+    },
+    "way/1110964373": {
+      "osmId": "way/1110964373",
+      "name": "Setbacks Garden",
+      "governorate": "الجيزة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/1110964373"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "020082361f49"
+    },
+    "node/5265581621": {
+      "osmId": "node/5265581621",
+      "name": "بداية طريق شبرا بنها الجديد",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5265581621"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "2be707641b4c"
+    },
+    "way/255365851": {
+      "osmId": "way/255365851",
+      "name": "WMSA swimming academy",
+      "governorate": "القاهرة",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/255365851"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "1a839427aeee"
+    },
+    "node/11016018106": {
+      "osmId": "node/11016018106",
+      "name": "شارع عباد الرحمن الحى 28 مجاورة 5",
+      "governorate": "الشرقية",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/11016018106"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "18c887a2c8ae"
+    },
+    "way/1131416660": {
+      "osmId": "way/1131416660",
+      "name": "Public Pool",
+      "governorate": "مطروح",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/1131416660"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "8158ab5ddbed"
+    },
+    "way/943908874": {
+      "osmId": "way/943908874",
+      "name": "Public Pool",
+      "governorate": "مطروح",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/943908874"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "bec8b96e5655"
+    },
+    "way/943908875": {
+      "osmId": "way/943908875",
+      "name": "Giant  Pool",
+      "governorate": "مطروح",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "restricted",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مغلق أو دخول خاص (access=private/no)",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/943908875"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "0eb2a5c1a9cf"
+    },
+    "node/14144127758": {
+      "osmId": "node/14144127758",
+      "name": "موقف حناطير",
+      "governorate": "الإسكندرية",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/14144127758"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "4106520d44d3"
+    },
+    "way/477671933": {
+      "osmId": "way/477671933",
+      "name": "نقابة الصيادلة",
+      "governorate": "الإسكندرية",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "مبنى أو استخدام سكني وليس مكانًا للخروج العام",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/477671933"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "2840540c37bd"
+    },
+    "node/6478949589": {
+      "osmId": "node/6478949589",
+      "name": "شارع اسكندرية. مرسي مطروح",
+      "governorate": "مطروح",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/6478949589"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "a74908240f02"
+    },
+    "node/6150108485": {
+      "osmId": "node/6150108485",
+      "name": "Abandoned district",
+      "governorate": "الدقهلية",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم المكان يشير إلى أنه مهجور أو مغلق أو تحت الإنشاء",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/6150108485"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "2e68d579db35"
+    },
+    "node/5127924125": {
+      "osmId": "node/5127924125",
+      "name": "شارع الدنانير",
+      "governorate": "شمال سيناء",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/5127924125"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "b34a5a07285f"
+    },
+    "way/697149099": {
+      "osmId": "way/697149099",
+      "name": "شارع سعد زغلول",
+      "governorate": "أسوان",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/way/697149099"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "e9f5f6d93420"
+    },
+    "node/9712639717": {
+      "osmId": "node/9712639717",
+      "name": "شارع ١٩",
+      "governorate": "أسوان",
+      "status": "excluded",
+      "decision": "exclude_from_outings",
+      "visitability": "closed",
+      "parentPlaceId": null,
+      "parentPlaceName": null,
+      "confirmedCategory": null,
+      "reason": "اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة",
+      "evidenceSource": "OSM tags & automated classification rules",
+      "evidenceLinks": [
+        {
+          "label": "OpenStreetMap",
+          "url": "https://www.openstreetmap.org/node/9712639717"
+        }
+      ],
+      "sourceType": "osm-automated-rule",
+      "evidenceCheckedAt": "2026-12-21",
+      "reviewedAt": "2026-12-21",
+      "relevance": {
+        "location": "osm_only",
+        "category": "excluded"
+      },
+      "decisionSource": "automated",
+      "priority": "normal",
+      "fingerprint": "9a4dda90365d"
+    }
+  }
+}

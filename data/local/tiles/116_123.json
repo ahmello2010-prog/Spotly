@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 1,
   "places": [
     {
@@ -33,6 +33,12 @@
       "wikimedia_commons": "Category:Pyramid of Senusret II",
       "wikipedia": "en:Pyramid of Senusret II",
       "wikidata": "Q1698602",
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "yes",
+        "historic": "archaeological_site"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/89036414",
       "verification": {

@@ -1,0 +1,53 @@
+{
+  "generatedAt": "2026-12-21T08:30:18.159Z",
+  "options": {
+    "batchSize": null,
+    "offset": 0,
+    "maxRequests": 220,
+    "offline": true,
+    "force": false
+  },
+  "stats": {
+    "externalRequests": 0,
+    "cacheHits": 68,
+    "skippedBudget": 788,
+    "unreachableSources": [],
+    "wikipediaMatches": 0,
+    "wikidataMatches": 0,
+    "officialMatches": 4,
+    "recoveredFromLegacy": 0,
+    "stillHidden": 0,
+    "reviewedAutomatically": 187,
+    "externalRequestsUsed": 0,
+    "clustersQueried": 428,
+    "totalReviewsRecorded": 90,
+    "humanReviewQueueCount": 339
+  },
+  "summary": {
+    "totalUniquePlaces": 6376,
+    "verified": 1340,
+    "limited_data": 4611,
+    "needs_review": 339,
+    "excluded": 86,
+    "shownByDefault": 5951,
+    "shownVerifiedOnly": 1340,
+    "recoveredFromLegacy": 192,
+    "stillHiddenFromLegacy": 416,
+    "categoryConflicts": 0,
+    "locationConflicts": 1,
+    "visitability": {
+      "public": 5434,
+      "restricted": 73,
+      "unknown": 797,
+      "closed": 72
+    }
+  },
+  "missingRecords": [
+    {
+      "name": "الصوبة الملكية بحدائق المنتزه",
+      "note": "لم يُعثر على سجل OSM مطابق داخل حدائق المنتزه (way/46771451). السجل الموجود node/13602496423 يقع داخل حدائق أنطونيادس على بُعد ~11.5 كم ورُبط بها بدل المنتزه دون إنشاء مكان وهمي."
+    }
+  ],
+  "unreachableSourcesSummary": [],
+  "overtureLimitation": "ملفا data/overture-places.json وdata/osm-places.json غير موجودين في المستودع (gitignored)؛ لذا فُحصت بيانات osm-verification.json الموجودة فقط (974 سجلًا بدون حقلي category/address) دون ادعاء مطابقة Overture كاملة."
+}

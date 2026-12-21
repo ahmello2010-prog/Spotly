@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 10,
   "places": [
     {
@@ -33,6 +33,12 @@
       "wikimedia_commons": "Category:Kiosk of Qertassi",
       "wikipedia": "en:Kiosk of Qertassi",
       "wikidata": "Q925318",
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "temple",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/251212308",
       "verification": {
@@ -76,6 +82,12 @@
       "wikimedia_commons": "Category:Gerf Hussein",
       "wikipedia": "ar:معبد جرف حسين",
       "wikidata": "Q267700",
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "temple",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/251383449",
       "verification": {
@@ -119,6 +131,12 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "temple",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/251383450",
       "verification": {
@@ -161,6 +179,12 @@
       "wikimedia_commons": "Category:Temple of Kalabsha",
       "wikipedia": "ar:معبد كلابشة",
       "wikidata": "Q11704302",
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "temple",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/251212300",
       "verification": {
@@ -204,6 +228,12 @@
       "wikimedia_commons": "Category:Temple of Beit el-Wali",
       "wikipedia": "ar:معبد بيت الوالي",
       "wikidata": "Q3517508",
+      "osm_tags": {
+        "tourism": "attraction",
+        "building": "temple",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/251212310",
       "verification": {
@@ -247,6 +277,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "restaurant",
+        "check_date": "2023-06-09"
+      },
+      "osm_updated_at": "2023-06-09",
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10965817179",
       "verification": {
@@ -289,6 +324,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "shop": "department_store",
+        "check_date": "2023-06-09"
+      },
+      "osm_updated_at": "2023-06-09",
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/10965817177",
       "verification": {
@@ -331,6 +371,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "memorial"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/1054994096",
       "verification": {
@@ -373,6 +418,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "memorial"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1085319597",
       "verification": {
@@ -415,6 +465,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "fast_food"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8267610540",
       "verification": {

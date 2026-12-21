@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 5,
   "places": [
     {
@@ -33,6 +33,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "amenity": "marketplace"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/589445652",
       "verification": {
@@ -76,6 +80,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/7296417885",
       "verification": {
@@ -118,6 +126,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1041614334",
       "verification": {
@@ -160,6 +172,11 @@
       "wikimedia_commons": "Category:Temple of Kom Ombo",
       "wikipedia": "en:Temple of Kom Ombo",
       "wikidata": "Q1243401",
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/90446374",
       "verification": {
@@ -203,6 +220,12 @@
       "wikimedia_commons": "Category:Crocodile Museum",
       "wikipedia": null,
       "wikidata": "Q130216123",
+      "osm_tags": {
+        "tourism": "museum",
+        "building": "yes",
+        "museum": "archaeological;nature;history"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/275808825",
       "verification": {

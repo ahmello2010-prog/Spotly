@@ -8,8 +8,8 @@
   ],
   "source": "OpenStreetMap",
   "sourceType": "overpass-live-snapshot",
-  "snapshotTimestamp": "2026-12-21T07:45:07Z",
-  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "snapshotTimestamp": "2026-12-21T08:07:43Z",
+  "generatedAt": "2026-12-21T08:09:54.952Z",
   "count": 6,
   "places": [
     {
@@ -33,6 +33,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "archaeological_site"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/1049554865",
       "verification": {
@@ -75,6 +80,11 @@
       "wikimedia_commons": "Category:Umm el-Qaab",
       "wikipedia": "en:Umm El Qa'ab",
       "wikidata": "Q853955",
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "archaeological_site"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/90456103",
       "verification": {
@@ -118,6 +128,10 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/node/8295488319",
       "verification": {
@@ -160,6 +174,11 @@
       "wikimedia_commons": "Category:Osireion",
       "wikipedia": "en:Osireion",
       "wikidata": "Q2033435",
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "archaeological_site"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/90456113",
       "verification": {
@@ -203,6 +222,11 @@
       "wikimedia_commons": null,
       "wikipedia": null,
       "wikidata": null,
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/90456110",
       "verification": {
@@ -245,6 +269,11 @@
       "wikimedia_commons": "Category:Shunet el-Zebib",
       "wikipedia": "en:Shunet El Zebib",
       "wikidata": "Q7505051",
+      "osm_tags": {
+        "tourism": "attraction",
+        "historic": "ruins"
+      },
+      "osm_updated_at": null,
       "source": "OpenStreetMap",
       "osm_url": "https://www.openstreetmap.org/way/90456111",
       "verification": {

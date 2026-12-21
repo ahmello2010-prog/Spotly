@@ -1,0 +1,747 @@
+{
+  "wp_en_29.982:31.098": {
+    "fetchedAt": "2026-12-21T08:23:42.588Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_29.982:31.098": {
+    "fetchedAt": "2026-12-21T08:23:43.872Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_29.946:30.984": {
+    "fetchedAt": "2026-12-21T08:23:44.116Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_29.946:30.984": {
+    "fetchedAt": "2026-12-21T08:23:45.302Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.242:32.478": {
+    "fetchedAt": "2026-12-21T08:23:45.545Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.242:32.478": {
+    "fetchedAt": "2026-12-21T08:23:46.723Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.23:32.574": {
+    "fetchedAt": "2026-12-21T08:23:46.992Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.23:32.574": {
+    "fetchedAt": "2026-12-21T08:23:48.114Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.23:32.634": {
+    "fetchedAt": "2026-12-21T08:23:48.456Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.23:32.634": {
+    "fetchedAt": "2026-12-21T08:23:49.642Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.266000000000002:32.592": {
+    "fetchedAt": "2026-12-21T08:24:00.428Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.266000000000002:32.592": {
+    "fetchedAt": "2026-12-21T08:24:00.522Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.272000000000002:32.586": {
+    "fetchedAt": "2026-12-21T08:24:00.907Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.272000000000002:32.586": {
+    "fetchedAt": "2026-12-21T08:24:01.292Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.278000000000002:32.52": {
+    "fetchedAt": "2026-12-21T08:24:01.476Z",
+    "data": {
+      "error": {
+        "code": "cirrussearch-too-busy-error",
+        "info": "Search is currently too busy. Please try again later.",
+        "*": "See https://ar.wikipedia.org/w/api.php for API usage. Subscribe to the mediawiki-api-announce mailing list at &lt;https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce.lists.wikimedia.org/&gt; for notice of API deprecations and breaking changes."
+      },
+      "servedby": "mw-api-ext.eqiad.main-58fbdfcf67-gq6mc"
+    }
+  },
+  "wp_en_25.278000000000002:32.52": {
+    "fetchedAt": "2026-12-21T08:24:01.548Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.284:32.514": {
+    "fetchedAt": "2026-12-21T08:24:01.780Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.284:32.514": {
+    "fetchedAt": "2026-12-21T08:24:02.797Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.284:32.55": {
+    "fetchedAt": "2026-12-21T08:24:03.057Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.284:32.55": {
+    "fetchedAt": "2026-12-21T08:24:04.158Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.506:32.472": {
+    "fetchedAt": "2026-12-21T08:25:00.641Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.506:32.472": {
+    "fetchedAt": "2026-12-21T08:25:00.865Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.512:32.496": {
+    "fetchedAt": "2026-12-21T08:25:01.131Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.512:32.496": {
+    "fetchedAt": "2026-12-21T08:25:01.555Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.536:32.466": {
+    "fetchedAt": "2026-12-21T08:25:01.838Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.536:32.466": {
+    "fetchedAt": "2026-12-21T08:25:02.714Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.512:32.508": {
+    "fetchedAt": "2026-12-21T08:25:02.998Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.512:32.508": {
+    "fetchedAt": "2026-12-21T08:25:03.918Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_25.686:32.622": {
+    "fetchedAt": "2026-12-21T08:25:04.335Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_25.686:32.622": {
+    "fetchedAt": "2026-12-21T08:25:05.503Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_26.178:31.956": {
+    "fetchedAt": "2026-12-21T08:26:01.795Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_26.178:31.956": {
+    "fetchedAt": "2026-12-21T08:26:02.550Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_26.184:31.914": {
+    "fetchedAt": "2026-12-21T08:26:02.824Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": [
+          {
+            "pageid": 1440,
+            "ns": 0,
+            "title": "Abydos, Egypt",
+            "lat": 26.185,
+            "lon": 31.91888888888889,
+            "dist": 306.9,
+            "primary": ""
+          },
+          {
+            "pageid": 48978875,
+            "ns": 0,
+            "title": "MacGregor plaque",
+            "lat": 26.185,
+            "lon": 31.918889,
+            "dist": 306.9,
+            "primary": ""
+          },
+          {
+            "pageid": 3584888,
+            "ns": 0,
+            "title": "Osireion",
+            "lat": 26.1841,
+            "lon": 31.9184,
+            "dist": 338.4,
+            "primary": ""
+          }
+        ]
+      }
+    }
+  },
+  "wp_ar_26.184:31.914": {
+    "fetchedAt": "2026-12-21T08:26:03.806Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_26.142:32.67": {
+    "fetchedAt": "2026-12-21T08:26:04.182Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": [
+          {
+            "pageid": 1905040,
+            "ns": 0,
+            "title": "Dendera light",
+            "lat": 26.1419,
+            "lon": 32.6702,
+            "dist": 6,
+            "primary": ""
+          },
+          {
+            "pageid": 1895214,
+            "ns": 0,
+            "title": "Dendera temple complex",
+            "lat": 26.141666666666666,
+            "lon": 32.67027777777778,
+            "dist": 30.6,
+            "primary": ""
+          },
+          {
+            "pageid": 15859075,
+            "ns": 0,
+            "title": "Dendera zodiac",
+            "lat": 26.141666666666666,
+            "lon": 32.67027777777778,
+            "dist": 30.6,
+            "primary": ""
+          }
+        ]
+      }
+    }
+  },
+  "wp_ar_26.142:32.67": {
+    "fetchedAt": "2026-12-21T08:26:05.249Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_26.166:34.248": {
+    "fetchedAt": "2026-12-21T08:26:05.528Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_26.166:34.248": {
+    "fetchedAt": "2026-12-21T08:26:06.871Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_26.208000000000002:34.218": {
+    "fetchedAt": "2026-12-21T08:26:07.145Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_26.208000000000002:34.218": {
+    "fetchedAt": "2026-12-21T08:26:08.157Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.228:31.032": {
+    "fetchedAt": "2026-12-21T08:27:00.183Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.228:31.032": {
+    "fetchedAt": "2026-12-21T08:27:00.286Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.246000000000002:31.194": {
+    "fetchedAt": "2026-12-21T08:27:00.696Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.246000000000002:31.194": {
+    "fetchedAt": "2026-12-21T08:27:01.180Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.018:31.344": {
+    "fetchedAt": "2026-12-21T08:27:02.080Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.018:31.344": {
+    "fetchedAt": "2026-12-21T08:27:04.335Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.042:31.32": {
+    "fetchedAt": "2026-12-21T08:27:04.619Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.042:31.32": {
+    "fetchedAt": "2026-12-21T08:27:05.907Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.048000000000002:31.314": {
+    "fetchedAt": "2026-12-21T08:27:06.149Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.048000000000002:31.314": {
+    "fetchedAt": "2026-12-21T08:27:07.395Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.612000000000002:30.918": {
+    "fetchedAt": "2026-12-21T08:28:00.309Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.612000000000002:30.918": {
+    "fetchedAt": "2026-12-21T08:28:01.942Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.618000000000002:30.918": {
+    "fetchedAt": "2026-12-21T08:28:02.174Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.618000000000002:30.918": {
+    "fetchedAt": "2026-12-21T08:28:02.485Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.642:30.852": {
+    "fetchedAt": "2026-12-21T08:28:03.172Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.642:30.852": {
+    "fetchedAt": "2026-12-21T08:28:03.358Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.642:30.87": {
+    "fetchedAt": "2026-12-21T08:28:04.957Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.642:30.87": {
+    "fetchedAt": "2026-12-21T08:28:05.718Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.648:30.900000000000002": {
+    "fetchedAt": "2026-12-21T08:28:06.103Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": [
+          {
+            "pageid": 29279099,
+            "ns": 0,
+            "title": "Amarna Tomb 3",
+            "lat": 27.64527777777778,
+            "lon": 30.89638888888889,
+            "dist": 193.6,
+            "primary": ""
+          },
+          {
+            "pageid": 79845,
+            "ns": 0,
+            "title": "Amarna",
+            "lat": 27.64527777777778,
+            "lon": 30.89638888888889,
+            "dist": 193.6,
+            "primary": ""
+          },
+          {
+            "pageid": 3945690,
+            "ns": 0,
+            "title": "Small Aten Temple",
+            "lat": 27.6453,
+            "lon": 30.8963,
+            "dist": 202.6,
+            "primary": ""
+          }
+        ]
+      }
+    }
+  },
+  "wp_ar_27.648:30.900000000000002": {
+    "fetchedAt": "2026-12-21T08:28:06.830Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.846:34.314": {
+    "fetchedAt": "2026-12-21T08:29:01.076Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.846:34.314": {
+    "fetchedAt": "2026-12-21T08:29:01.139Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.858:34.308": {
+    "fetchedAt": "2026-12-21T08:29:01.354Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.858:34.308": {
+    "fetchedAt": "2026-12-21T08:29:02.014Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.858:34.302": {
+    "fetchedAt": "2026-12-21T08:29:03.205Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.858:34.302": {
+    "fetchedAt": "2026-12-21T08:29:04.512Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": [
+          {
+            "pageid": 29497646,
+            "ns": 0,
+            "title": "South Sinai Hospital",
+            "lat": 27.861453,
+            "lon": 34.30446,
+            "dist": 171,
+            "primary": ""
+          }
+        ]
+      }
+    }
+  },
+  "wp_en_27.864:34.29": {
+    "fetchedAt": "2026-12-21T08:29:04.803Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_ar_27.864:34.29": {
+    "fetchedAt": "2026-12-21T08:29:05.838Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  },
+  "wp_en_27.864:34.296": {
+    "fetchedAt": "2026-12-21T08:29:06.115Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": [
+          {
+            "pageid": 83854447,
+            "ns": 0,
+            "title": "Al-Sahaba Mosque (Sharm el-Sheikh)",
+            "lat": 27.8665,
+            "lon": 34.2952,
+            "dist": 333.9,
+            "primary": ""
+          },
+          {
+            "pageid": 3125086,
+            "ns": 0,
+            "title": "Ofira",
+            "lat": 27.8675,
+            "lon": 34.29527777777778,
+            "dist": 444.8,
+            "primary": ""
+          }
+        ]
+      }
+    }
+  },
+  "wp_ar_27.864:34.296": {
+    "fetchedAt": "2026-12-21T08:29:07.073Z",
+    "data": {
+      "batchcomplete": "",
+      "query": {
+        "geosearch": []
+      }
+    }
+  }
+}

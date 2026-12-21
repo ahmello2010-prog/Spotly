@@ -18,11 +18,15 @@
   const verificationIndexUrl = scriptSrc
     ? new URL("../data/osm-verification.json", scriptSrc).href
     : null;
+  const placeReviewsUrl = scriptSrc
+    ? new URL("../data/place-reviews.json", scriptSrc).href
+    : null;
   const localDataBaseUrl = scriptSrc
     ? new URL("../data/local/", scriptSrc).href
     : null;
 
   let verificationIndexPromise = null;
+  let placeReviewsPromise = null;
   let localManifestPromise = null;
   const localTileCache = new Map();
 
@@ -267,6 +271,27 @@
 
   const LIFECYCLE_PREFIX_RE = /^(disused|abandoned|was|construction):/i;
   const EVIDENCE_KEYS = ["phone", "website", "opening_hours", "wikidata", "wikipedia", "addr:street"];
+  const RESIDENTIAL_BUILDINGS = new Set([
+    "house", "detached", "semidetached_house", "residential", "apartments",
+    "villa", "bungalow", "cabin", "terrace", "dormitory", "farm",
+  ]);
+  const REAL_ESTATE_RE =
+    /(للبيع|للإيجار|للايجار|للتقبيل|عقارات|انهيا\s*ر\s*عقار|سمسار|تمليك|مكتب\s*عقار|\bfor\s+sale\b|\bfor\s+rent\b|\breal\s+estate\b|\bproperty\s+for\b)/i;
+  const NUMBERED_RESIDENTIAL_RE =
+    /(?:^|\s)(عمارة|عماره|بلوك|شقة|شقه|عقار|برج\s*سكني|فيلا\s+رقم|منزل\s+رقم)\s*[\d٠-٩]+|(?:^|\s)(منطقة|منطقه)\s*[\d٠-٩]+\s*(عمارة|عماره)|(?:^|\s)فيلا\s+[\p{L}\s]{1,24}[\d٠-٩]{2,4}(?:\s|$)/iu;
+  const PRIVATE_HOME_NAME_RE =
+    /^(فيلا|منزل|بيت|شقة|شقه|منزلي|البيت$|villa|house|home|apartment)\b/i;
+  const STREET_NAME_ONLY_RE =
+    /^(شارع|ش\.|حارة|زقاق|بداية\s+[\p{L}]+\s+[\p{L}]+|مفارق\s+|ميدان\s+سكني|طريق\s+سكني)/iu;
+  const ABANDONED_NAME_RE =
+    /(\babandoned\b|مهجور|مهجورة|مغلق\s*نهائي|تحت\s*الإنشاء|تحت\s*الانشاء|تحت\s*التأسيس|كارثة\s*بيئية)/i;
+  const NON_OUTING_INFRA_RE =
+    /(محط[ةه]\s*(صرف|تجميع|مياه|كهرباء|تحويل|رفع|معالج|[\d٠-٩]+)|المدفن\s*الصحي|مخر\s|سد\s*للمخر|سد\s*للمسار|فتحة\s*[\d٠-٩]|فتحة\s+الكلابية|سحارة\s|ماسورة\s|نهاية\s*المصرف|نهاية\s*المساكن|بداية\s*مخر|انحناء\s*المصرف|مزلقان\s|موقف\s*حناطير|جراجات?\s|عملية\s*المياه|مكان\s*السيارة|المبني\s*الإداري|المبنى\s*الإداري|مجلس\s*المدينة|مجلس\s*الصلح|مشكلة\s*الكنيسة|كلية\s*التربية|قاعة\s*أفراح|حالة\s*[\d٠-٩]+|الحدود\s*(الجنوبية|الشمالية|الشرقية|الغربية)|دوار\s*عائلة)/iu;
+  const KNOWN_LANDMARK_NAME_RE =
+    /(معبد|معابد|هرم|أهرام|اهرام|مقبر[ةه]|مقابر|مصطب[ةه]|مصاطب|مسل[ةه]|تمثال|تماثيل|نصب|قلع[ةه]|حصن|قصر|قصور|متحف|متاحف|مكتب[ةه]|آثار|اثار|أثري|اثري|دير|كنيس[ةه]|كنائس|مسجد|جامع|سبيل|وكال[ةه]|خان\s|سوق|بواب[ةه]|باب\s|برج\s|منار[ةه]|كورنيش|ممشي|ممشى|شاطئ|شواطئ|جزير[ةه]|كهف|كهوف|وادي|شلال|عين\s|بحير[ةه]|صوب[ةه]|نافور[ةه]|ميدان\s|فناء|قنطر[ةه]|كوبر[ييا]\s*(ستانلي|قصر\s*النيل|المنتزه|عباس|التاريخ)|حديق[ةه]|حدائق|منتزه|متنزه|\b(temples?|pyramids?|tombs?|mastabas?|necropolis|obelisks?|statues?|memorials?|monuments?|citadels?|castles?|forts?|fortress|palaces?|museums?|libraries|library|ruins|archaeolog\w*|sanctuary|shrine|monasteries|monastery|churches|church|cathedral|mosques?|synagogues?|sabil|wikala|caravanserai|khan|bazaar|souk|gates?|arch|towers?|lighthouse|corniche|promenade|beaches|beach|islands?|bay|cove|reef|caves?|valley|wadi|waterfalls?|springs?|oasis|lakes?|lagoon|gardens?|parks?|viewpoint|amphitheat\w*|colosseum|sphinx|greenhouse)\b)/i;
+  const HISTORIC_HOUSE_MUSEUM_RE =
+    /(بيت\s*(السناري|الكريتلية|الكريتليه|السحيمي|الرزاز|الهراوي|الهراوى|العيني|الأمة|الامة|جمال\s*الدين|أثر|ثقاف|الفن)|منزل\s*(الأمصيلي|الامصيلى|الهراوي|الهراوى|الست\s*وسيلة|زكريا|شاكر|إبراهيم\s*الأصيلي)|قصر\s)/i;
+
   function isExcluded(tags) {
     return Object.keys(tags).some(key => LIFECYCLE_PREFIX_RE.test(key)) ||
       tags.operational_status === "closed" || Object.hasOwn(tags, "end_date");
@@ -291,6 +316,544 @@
       .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
       .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي")
       .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  }
+
+  function extractCompactOsmTags(tags) {
+    const keys = [
+      "amenity", "leisure", "tourism", "shop", "building", "historic",
+      "landuse", "access", "office", "museum", "operator:type", "operator",
+      "fee", "check_date", "place", "addr:housenumber", "addr:street",
+      "healthcare", "religion",
+    ];
+    const out = {};
+    for (const key of keys) {
+      const val = cleanText(tags[key]);
+      if (val) out[key] = val;
+    }
+    return out;
+  }
+
+  function canonicalCategoryGroup(rawCategory) {
+    const c = String(rawCategory || "").trim().toLowerCase();
+    if (!c) return null;
+    if (/(restaurant|fast_food|food_court|grill|kebab|steak|pizza|burger|seafood|diner|bistro|eatery|مطعم|مشويات|فاست\s*فود|food)/.test(c)) return "food";
+    if (/(cafe|coffee|ice_cream|bakery|dessert|tea_house|كافيه|مقهى)/.test(c)) return "cafe";
+    if (/(gym|fitness|sports|stadium|swimming|club|martial|yoga|crossfit|جيم|رياض|نادي\s*رياضي)/.test(c)) return "sports";
+    if (/(cinema|movie|سينما)/.test(c)) return "cinema";
+    if (/(theater|theatre|opera|concert|arts_centre|music_venue|performing|مسرح|أوبرا)/.test(c)) return "theater";
+    if (/(mall|shopping|department_store|marketplace|plaza|outlet|مول|سوق|تسوق)/.test(c)) return "mall";
+    if (/(park|garden|playground|beach|حديقة|متنزه)/.test(c)) return "park";
+    if (/(museum|monument|attraction|viewpoint|landmark|historic|heritage|gallery|متحف|معلم|سياح)/.test(c)) return "attraction";
+    if (/(entertainment|bowling|arcade|escape|theme_park|amusement|zoo|aquarium|water_park|ترفيه|ملاهي)/.test(c)) return "entertainment";
+    if (/(residential|apartment|villa|house|real_estate|estate_agent|property|سكني|عقار|فيلا|شقة)/.test(c)) return "residential";
+    if (/(office|corporate|cowork|bank|clinic|hospital|school|university|مكتب|شركة)/.test(c)) return "office";
+    return c;
+  }
+
+  function areCategoriesCompatible(catA, catB) {
+    const gA = canonicalCategoryGroup(catA);
+    const gB = canonicalCategoryGroup(catB);
+    if (!gA || !gB) return { compatible: true, reason: null, unknown: true };
+    if (gA === gB) return { compatible: true, reason: null, unknown: false };
+    // Minor acceptable cross-links (e.g. cafe/food, park/attraction, park/entertainment, mall/entertainment)
+    const softPairs = new Set([
+      "food|cafe", "cafe|food",
+      "park|attraction", "attraction|park",
+      "park|entertainment", "entertainment|park",
+      "attraction|entertainment", "entertainment|attraction",
+      "cinema|entertainment", "entertainment|cinema",
+      "theater|attraction", "attraction|theater",
+    ]);
+    if (softPairs.has(`${gA}|${gB}`)) {
+      return { compatible: true, reason: null, unknown: false };
+    }
+    return {
+      compatible: false,
+      reason: `تعارض تصنيف بين المصدرين (${gA} مقابل ${gB})`,
+      unknown: false,
+    };
+  }
+
+  function normalizePhoneDigits(phone) {
+    if (!phone) return null;
+    const digits = String(phone).replace(/\D/g, "");
+    if (digits.length < 7) return null;
+    return digits.slice(-9);
+  }
+
+  function websiteHost(rawUrl) {
+    const valid = normalizeWebsiteUrl(rawUrl);
+    if (!valid) return null;
+    try {
+      return new URL(valid).hostname.toLowerCase().replace(/^www\./, "");
+    } catch {
+      return null;
+    }
+  }
+
+  function checkAddressCompatibility(addrA, addrB) {
+    if (!cleanText(addrA) || !cleanText(addrB)) return { compatible: true, compared: false };
+    const tokens = (s) => new Set(normalizedName(s).split(" ").filter((t) => t.length >= 2));
+    const a = tokens(addrA);
+    const b = tokens(addrB);
+    if (!a.size || !b.size) return { compatible: true, compared: false };
+    let overlap = 0;
+    for (const tok of a) if (b.has(tok)) overlap++;
+    return {
+      compatible: overlap > 0,
+      compared: true,
+      overlap,
+      reason: overlap > 0 ? null : "تعارض محتمل في العنوان بين المصدرين",
+    };
+  }
+
+  function checkContactCompatibility(place, entry) {
+    const conflicts = [];
+    const matches = [];
+    const pPhone = normalizePhoneDigits(place.phone);
+    const ePhone = normalizePhoneDigits(entry.phone);
+    if (pPhone && ePhone) {
+      if (pPhone === ePhone) matches.push("تطابق الهاتف");
+      else conflicts.push("اختلاف رقم الهاتف بين المصدرين");
+    }
+    const pHost = websiteHost(place.website);
+    const eHost = websiteHost(entry.website);
+    if (pHost && eHost) {
+      if (pHost === eHost) matches.push("تطابق الموقع الإلكتروني");
+      else conflicts.push("اختلاف الموقع الإلكتروني بين المصدرين");
+    }
+    return { matches, conflicts };
+  }
+
+  function buildGoogleMapsReviewUrl(place) {
+    const parts = [place.name];
+    if (typeof place.lat === "number" && typeof place.lng === "number") {
+      parts.push(`${place.lat.toFixed(6)},${place.lng.toFixed(6)}`);
+    } else if (place.address) {
+      parts.push(place.address);
+    }
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(parts.filter(Boolean).join(" "))}`;
+  }
+
+  const VISITABILITY_LABELS = {
+    public: "متاح للعامة",
+    restricted: "دخول مقيد / يحتاج تصريح",
+    unknown: "إمكانية الدخول غير مؤكدة",
+    closed: "مغلق / غير متاح للزيارة",
+  };
+
+  function evaluatePlaceQuality(place, { tags = null, matchInfo = null, review = null } = {}) {
+    const t = tags || place.osm_tags || {};
+    const nameText = [place.name, place.name_ar, place.name_en].filter(Boolean).join(" ");
+    const reasons = [];
+    const conflicts = [];
+
+    // 1. Data completeness (keeps original OSM 0..6 evidence score SEPARATE!)
+    const baseScore = Number.isFinite(place.verification?.score)
+      ? place.verification.score
+      : EVIDENCE_KEYS.filter((k) => cleanText(t[k])).length;
+    const baseReasons = Array.isArray(place.verification?.reasons)
+      ? place.verification.reasons.filter((r) => !/مطابقة Overture/.test(r))
+      : EVIDENCE_KEYS.filter((k) => cleanText(t[k]));
+    const baseMissing = Array.isArray(place.verification?.missing)
+      ? place.verification.missing
+      : EVIDENCE_KEYS.filter((k) => !cleanText(t[k]));
+    const dataCompleteness = {
+      score: baseScore,
+      maxScore: EVIDENCE_KEYS.length,
+      level: baseScore >= 4 ? "high" : baseScore >= 2 ? "medium" : "low",
+      label: baseScore >= 4 ? "مرتفع" : baseScore >= 2 ? "متوسط" : "منخفض",
+      reasons: baseReasons,
+      missing: baseMissing,
+      note: "وجود تليفون وموقع إلكتروني يرفع اكتمال البيانات فقط ولا يثبت صحة الموقع أو التصنيف.",
+    };
+
+    // Detect explicit tag conflicts inside OSM itself
+    if (t.amenity === "restaurant" && (t.leisure === "fitness_centre" || t.leisure === "sports_centre")) {
+      conflicts.push({ type: "category", reason: "تعارض وسوم OSM: مصنّف كمطعم ونشاط رياضي معًا" });
+    }
+    if (matchInfo?.conflicts?.length) {
+      matchInfo.conflicts.forEach((c) => conflicts.push(c));
+    }
+
+    // Normalize review status/decision (supports legacy & new automated/human schema)
+    const rawReviewDecision = review?.status || review?.decision || null;
+    const reviewStatus =
+      rawReviewDecision === "verified" || rawReviewDecision === "approved"
+        ? "verified"
+        : rawReviewDecision === "limited_data"
+          ? "limited_data"
+          : rawReviewDecision === "excluded" || rawReviewDecision === "exclude_from_outings"
+            ? "excluded"
+            : rawReviewDecision === "needs_review"
+              ? "needs_review"
+              : null;
+    const reviewHasEvidence = Boolean(
+      (Array.isArray(review?.evidenceLinks) && review.evidenceLinks.length > 0) ||
+      cleanText(review?.evidenceSource),
+    );
+    const reviewDecisionSource = review?.decisionSource === "human" ? "human" : "automated";
+    const parentPlaceId = cleanText(review?.parentPlaceId) || null;
+    const parentPlaceName = cleanText(review?.parentPlaceName) || null;
+
+    // 2. Hard exclusion rules (clear residential, real-estate, closed, abandoned, office, private, infra errors)
+    let exclusionType = null;
+    const isPrivateAccess = Boolean(place.access_private || t.access === "private" || t.access === "no");
+    const isRestrictedAccess = t.access === "customers" || t.access === "permit" || t.access === "military";
+    const isResidentialTag =
+      RESIDENTIAL_BUILDINGS.has(String(t.building || "").toLowerCase()) &&
+      !t.amenity && !t.shop && !t.leisure && t.tourism !== "museum";
+    const isResidentialLanduse =
+      t.landuse === "residential" &&
+      !t.amenity && !t.shop && !t.leisure && t.tourism !== "museum" && t.tourism !== "attraction";
+    const isEstateAgentTag = t.shop === "estate_agent" || t.shop === "real_estate";
+    const isOfficeTag = Boolean(t.office) && !t.amenity && !t.leisure && t.tourism !== "museum";
+    const isRealEstateName = REAL_ESTATE_RE.test(nameText);
+    const isNumberedResidential = NUMBERED_RESIDENTIAL_RE.test(place.name || "");
+    const isAbandonedName = ABANDONED_NAME_RE.test(nameText);
+    const isStreetNameOnly = STREET_NAME_ONLY_RE.test(String(place.name || "").trim()) &&
+      (place.category === "attraction" || place.category === "park");
+    const isNonOutingInfra =
+      (place.category === "attraction" || place.category === "park") &&
+      NON_OUTING_INFRA_RE.test(String(place.name || "").trim());
+    const isPrivateDwellingTag = t.place === "house" || t.place === "isolated_dwelling";
+    const isAccommodationNotOuting = t.tourism === "apartment" || t.tourism === "guest_house" || t.tourism === "chalet";
+
+    const hasExternalEvidence = Boolean(
+      matchInfo?.verifiedBoth ||
+      (reviewStatus === "verified" && reviewHasEvidence) ||
+      place.wikidata || t.wikidata ||
+      place.wikipedia || t.wikipedia,
+    );
+
+    const hasStrongPublicEvidence = Boolean(
+      hasExternalEvidence ||
+      t.tourism === "museum" ||
+      t.museum ||
+      t.operator === "Bibliotheca Alexandrina" ||
+      t["operator:type"] === "public" ||
+      cleanText(t.fee) ||
+      parentPlaceName,
+    );
+
+    const hasPublicOutingCategory =
+      ["restaurant", "cafe", "cinema", "theater", "mall", "entertainment", "sports"].includes(place.category);
+    const isRecognizableLandmarkName =
+      KNOWN_LANDMARK_NAME_RE.test(nameText) || HISTORIC_HOUSE_MUSEUM_RE.test(nameText);
+    const isParkOrGarden = place.category === "park";
+
+    if (reviewStatus === "excluded") {
+      exclusionType = "review_excluded";
+      reasons.push(review?.reason || "تم استبعاده بقرار مراجعة موثّق");
+    } else if (isAbandonedName) {
+      exclusionType = "closed";
+      reasons.push("اسم المكان يشير إلى أنه مهجور أو مغلق أو تحت الإنشاء");
+    } else if (isPrivateAccess) {
+      exclusionType = "private";
+      reasons.push("مغلق أو دخول خاص (access=private/no)");
+    } else if (isEstateAgentTag || isRealEstateName) {
+      exclusionType = "residential";
+      reasons.push("مؤشر واضح على عقار للبيع/الإيجار أو نشاط عقاري");
+    } else if (isResidentialTag || isResidentialLanduse || isPrivateDwellingTag || isAccommodationNotOuting) {
+      exclusionType = "residential";
+      reasons.push("مبنى أو استخدام سكني وليس مكانًا للخروج العام");
+    } else if (isOfficeTag) {
+      exclusionType = "office";
+      reasons.push("مكتب أو نشاط إداري وليس وجهة خروج عامة");
+    } else if (isStreetNameOnly) {
+      exclusionType = "street";
+      reasons.push("اسم شارع أو تقاطع مصنّف بالخطأ كمعلم سياحي أو حديقة");
+    } else if (isNonOutingInfra && !hasExternalEvidence) {
+      exclusionType = "infrastructure";
+      reasons.push("بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم");
+    } else if (isNumberedResidential && !hasStrongPublicEvidence && !hasPublicOutingCategory) {
+      exclusionType = "residential";
+      reasons.push("نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام");
+    }
+
+    // 3. Suspicious / needs-review rules (NO blanket hiding of tourism=attraction or historic=monument!)
+    let needsReviewReason = null;
+    if (!exclusionType && reviewStatus === "needs_review") {
+      needsReviewReason = review?.reason || "موضوع للمراجعة بسبب تعارض أو نقص جوهري في الأدلة";
+    } else if (!exclusionType && conflicts.length > 0) {
+      needsReviewReason = conflicts.map((c) => c.reason).join(" · ");
+    } else if (!exclusionType && reviewStatus !== "verified" && reviewStatus !== "limited_data") {
+      const isAttractionOrMonument =
+        place.category === "attraction" &&
+        t.tourism !== "museum" &&
+        !t.museum &&
+        place.subcategory !== "متحف";
+      const isViewpointOnly = place.subcategory === "إطلالة" || t.tourism === "viewpoint";
+      const hasVillaOrHomeName =
+        PRIVATE_HOME_NAME_RE.test(String(place.name || "").trim()) &&
+        !HISTORIC_HOUSE_MUSEUM_RE.test(String(place.name || "").trim());
+
+      if (hasVillaOrHomeName && !hasStrongPublicEvidence && !hasPublicOutingCategory && !isParkOrGarden) {
+        needsReviewReason = "الاسم يشير إلى فيلا أو منزل دون أدلة كافية على أنه مفتوح للزيارة العامة";
+      } else if (hasVillaOrHomeName && isParkOrGarden && !hasStrongPublicEvidence) {
+        needsReviewReason = "الاسم يشير إلى منزل/فيلا رغم تصنيفه كحديقة — يحتاج مراجعة";
+      } else if (isAttractionOrMonument && !isViewpointOnly && !hasStrongPublicEvidence && !isRecognizableLandmarkName) {
+        needsReviewReason = "سجل سياحي/تاريخي دون اسم معلم واضح أو أدلة خارجية كافية لتحديد طبيعته";
+      }
+    }
+
+    // 4. Independent Existence Confidence (missing phone/website NEVER penalizes real landmark!)
+    let existenceLevel = "low";
+    const existenceReasons = [];
+    if (matchInfo?.verifiedBoth) {
+      existenceLevel = "high";
+      existenceReasons.push("تطابق متوافق بين OSM وOverture (دون افتراض استقلاليتهما دائمًا)");
+    } else if (reviewStatus === "verified" && reviewHasEvidence) {
+      existenceLevel = "high";
+      existenceReasons.push(
+        reviewDecisionSource === "human"
+          ? "مراجعة بشرية موثّقة بالأدلة"
+          : "تحقق آلي مدعوم بمصادر خارجية متوافقة",
+      );
+    } else if (place.wikidata || t.wikidata || place.wikipedia || t.wikipedia || t.tourism === "museum" || t["operator:type"] === "public") {
+      existenceLevel = "high";
+      existenceReasons.push("مرجع عام أو مؤسسة/متحف معروف");
+    } else if (parentPlaceName || isRecognizableLandmarkName || isParkOrGarden || hasPublicOutingCategory) {
+      existenceLevel = "medium";
+      existenceReasons.push(
+        parentPlaceName
+          ? `معلم موثّق ضمن ${parentPlaceName}`
+          : "تصنيف خروج صريح على OpenStreetMap دون تعارضات",
+      );
+    } else if (cleanText(t.check_date)) {
+      existenceLevel = "medium";
+      existenceReasons.push("تم فحصه على OpenStreetMap");
+    } else {
+      existenceLevel = "low";
+      existenceReasons.push("بيانات أولية محدودة من مصدر واحد");
+    }
+    if (conflicts.length > 0) {
+      existenceLevel = "low";
+      existenceReasons.push("توجد تعارضات تتطلب مراجعة");
+    }
+    const existenceConfidence = {
+      level: existenceLevel,
+      label: existenceLevel === "high" ? "مرتفعة" : existenceLevel === "medium" ? "متوسطة" : "منخفضة",
+      reasons: existenceReasons,
+      independenceAssumed: false,
+    };
+
+    // 5. Independent Location Confidence (phone+website alone NEVER make location high!)
+    let locLevel = "low";
+    const locReasons = [];
+    const hasStreet = Boolean(cleanText(t["addr:street"]) || cleanText(place.address));
+    const hasHouseNum = Boolean(cleanText(t["addr:housenumber"]));
+    if (conflicts.some((c) => c.type === "location" || c.type === "address")) {
+      locLevel = "low";
+      locReasons.push("يوجد تعارض محتمل في الموقع أو العنوان");
+    } else if (reviewStatus === "needs_review" && /موقع|google maps|إحداثيات/i.test(review?.reason || "")) {
+      locLevel = "low";
+      locReasons.push("بلاغ تعارض موقع — يلزم تحقق إضافي");
+    } else if (matchInfo?.verifiedBoth && typeof matchInfo.distanceMeters === "number" && matchInfo.distanceMeters <= 120) {
+      locLevel = "high";
+      locReasons.push(`تطابق إحداثيات بين المصدرين ضمن ${matchInfo.distanceMeters} م`);
+    } else if (reviewStatus === "verified" && review?.relevance?.location === "matched") {
+      locLevel = "high";
+      locReasons.push("إحداثيات متوافقة مع مصدر التحقق");
+    } else if (parentPlaceName) {
+      locLevel = "high";
+      locReasons.push(`مرتبط جغرافيًا داخل ${parentPlaceName}`);
+    } else if (hasStreet && (hasHouseNum || cleanText(t.check_date) || place.wikidata || cleanText(place.opening_hours))) {
+      locLevel = "medium";
+      locReasons.push("يتوفر شارع وتفاصيل موقع إضافية على OSM");
+    } else if (place.wikidata || place.wikipedia || cleanText(t.check_date)) {
+      locLevel = "medium";
+      locReasons.push("مرتبط بمرجع جغرافي أو فحص على OSM");
+    } else {
+      locLevel = "low";
+      locReasons.push("إحداثيات من OSM فقط دون تأكيد مصدر ثانٍ");
+    }
+    const locationConfidence = {
+      level: locLevel,
+      label: locLevel === "high" ? "مرتفعة" : locLevel === "medium" ? "متوسطة" : "منخفضة",
+      reasons: locReasons,
+    };
+
+    // 6. Independent Category Confidence
+    let catLevel = "medium";
+    const catReasons = [];
+    if (conflicts.some((c) => c.type === "category")) {
+      catLevel = "low";
+      catReasons.push("يوجد تعارض في تصنيف المكان");
+    } else if (reviewStatus === "verified" && review?.relevance?.category === "matched") {
+      catLevel = "high";
+      catReasons.push("تصنيف متوافق مع مصدر التحقق");
+    } else if (matchInfo?.verifiedBoth) {
+      catLevel = "high";
+      catReasons.push("توافق التصنيف بين OSM وOverture");
+    } else if (t.tourism === "museum" || t.museum || t.amenity || t.leisure || t.shop) {
+      catLevel = "medium";
+      catReasons.push("وسم تصنيف صريح على OpenStreetMap");
+    } else if (isRecognizableLandmarkName) {
+      catLevel = "medium";
+      catReasons.push("اسم وتصنيف متسقان لمعلم معروف");
+    } else {
+      catLevel = "low";
+      catReasons.push("وسم عام يحتاج تأكيد طبيعة النشاط");
+    }
+    const categoryConfidence = {
+      level: catLevel,
+      label: catLevel === "high" ? "مرتفعة" : catLevel === "medium" ? "متوسطة" : "منخفضة",
+      reasons: catReasons,
+    };
+
+    // 7. Independent Visitability Status (NEVER guess "open now"!)
+    let visitStatus = "unknown";
+    let visitNote = "حالة الدخول ومواعيد العمل الحالية غير مؤكدة من المصدر — لا نفترض أنه مفتوح الآن.";
+    if (review?.visitability && VISITABILITY_LABELS[review.visitability]) {
+      visitStatus = review.visitability;
+      if (visitStatus === "public") {
+        visitNote = cleanText(place.opening_hours)
+          ? `مفتوح للجمهور (مواعيد مسجّلة على OSM: ${place.opening_hours}).`
+          : "وجهة عامة عادةً؛ يُنصح بالتأكد من مواعيد العمل الحالية قبل الزيارة.";
+      } else if (visitStatus === "restricted") {
+        visitNote = "الدخول مقيد أو يتطلب تذكرة/تصريحًا — يُنصح بالتأكيد قبل الذهاب.";
+      } else if (visitStatus === "closed") {
+        visitNote = "المكان مسجّل كمغلق أو غير متاح للزيارة حاليًا.";
+      } else if (parentPlaceName) {
+        visitNote = `معلم داخل ${parentPlaceName} — إمكانية دخوله المباشر تحتاج تأكيدًا.`;
+      }
+    } else if (exclusionType === "closed") {
+      visitStatus = "closed";
+      visitNote = "المكان مغلق أو مهجور أو تحت الإنشاء.";
+    } else if (exclusionType === "private" || isRestrictedAccess) {
+      visitStatus = "restricted";
+      visitNote = isPrivateAccess
+        ? "دخول خاص أو مغلق أمام الجمهور (access=private/no)."
+        : "الدخول قد يكون مقيدًا أو مشروطًا بتصريح.";
+    } else if (exclusionType) {
+      visitStatus = "closed";
+      visitNote = "غير متاح كوجهة خروج عامة.";
+    } else if (t.tourism === "museum" || t["operator:type"] === "public" || isParkOrGarden || hasPublicOutingCategory) {
+      visitStatus = "public";
+      visitNote = cleanText(place.opening_hours)
+        ? `وجهة عامة (مواعيد مسجّلة على OSM: ${place.opening_hours}).`
+        : "وجهة عامة دون مواعيد عمل مؤكدة حاليًا — يُنصح بالتأكد قبل الذهاب.";
+    } else if (parentPlaceName) {
+      visitStatus = "unknown";
+      visitNote = `معلم داخل ${parentPlaceName} — إمكانية الدخول تحتاج تأكيدًا.`;
+    }
+    const visitability = {
+      status: visitStatus,
+      label: VISITABILITY_LABELS[visitStatus],
+      note: visitNote,
+      openNowKnown: false,
+      parentPlaceId,
+      parentPlaceName,
+    };
+
+    // 8. Outing Suitability
+    let suitability;
+    if (exclusionType) {
+      suitability = {
+        suitable: false,
+        level: "excluded",
+        label: exclusionType === "residential" ? "سكني / عقار غير مناسب للخروج" : "غير مناسب للخروج",
+        exclusionType,
+        reasons,
+      };
+    } else if (needsReviewReason) {
+      suitability = {
+        suitable: false,
+        level: "review",
+        label: "يحتاج مراجعة قبل العرض",
+        exclusionType: conflicts.length ? "conflict" : "insufficient_evidence",
+        reasons: [needsReviewReason],
+      };
+    } else {
+      suitability = {
+        suitable: true,
+        level: hasExternalEvidence || t.tourism === "museum" ? "high" : "medium",
+        label: parentPlaceName
+          ? `معلم داخل ${parentPlaceName}`
+          : hasExternalEvidence || t.tourism === "museum"
+            ? "مناسب للخروج وموثّق"
+            : "مناسب للخروج (بيانات محدودة)",
+        exclusionType: null,
+        reasons: [
+          review?.reason ||
+            (parentPlaceName
+              ? `مرتبط بـ ${parentPlaceName} دون مؤشرات سكنية أو تعارضات`
+              : "تصنيف خروج معقول دون مؤشرات سكنية أو تعارضات"),
+        ],
+      };
+    }
+
+    // 9. Unified 4 Quality Statuses: verified | limited_data | needs_review | excluded
+    // NOTE: phone+website alone NEVER grant verified!
+    let status;
+    let statusLabel;
+    let level;
+    let verifiedFlag = false;
+    if (exclusionType) {
+      status = "excluded";
+      statusLabel = "مستبعد";
+      level = "low";
+      verifiedFlag = false;
+    } else if (needsReviewReason) {
+      status = "needs_review";
+      statusLabel = "يحتاج مراجعة";
+      level = "warn";
+      verifiedFlag = false;
+    } else if (
+      matchInfo?.verifiedBoth ||
+      (reviewStatus === "verified" && reviewHasEvidence) ||
+      place.wikidata || t.wikidata ||
+      place.wikipedia || t.wikipedia ||
+      t.tourism === "museum" || t.museum ||
+      t["operator:type"] === "public"
+    ) {
+      status = "verified";
+      statusLabel = matchInfo?.verifiedBoth ? "موثّق من المصدرين" : "موثّق";
+      level = "high";
+      verifiedFlag = true;
+    } else {
+      status = "limited_data";
+      statusLabel = "بيانات محدودة";
+      level = "medium";
+      verifiedFlag = false;
+    }
+
+    return {
+      status,
+      statusLabel,
+      level,
+      verified: verifiedFlag,
+      suitableForOuting: suitability.suitable,
+      dataCompleteness,
+      existenceConfidence,
+      locationConfidence,
+      categoryConfidence,
+      outingSuitability: suitability,
+      visitability,
+      parentPlaceId,
+      parentPlaceName,
+      conflicts,
+      review: review
+        ? {
+            decision: review.decision || review.status || null,
+            status: reviewStatus,
+            decisionSource: reviewDecisionSource,
+            confirmedCategory: review.confirmedCategory || null,
+            reason: review.reason || null,
+            reviewedAt: review.evidenceCheckedAt || review.reviewedAt || null,
+            evidenceSource: review.evidenceSource || review.sourceType || null,
+            evidenceLinks: Array.isArray(review.evidenceLinks) ? review.evidenceLinks : [],
+            relevance: review.relevance || null,
+            visitability: review.visitability || null,
+            parentPlaceId,
+            parentPlaceName,
+            priority: review.priority || null,
+          }
+        : null,
+      googleMapsReviewUrl: buildGoogleMapsReviewUrl(place),
+      manualVerificationRequired: status !== "verified",
+    };
   }
 
   function createSearchError(message, code, cause) {
@@ -328,38 +891,159 @@
     return verificationIndexPromise;
   }
 
+  async function loadPlaceReviews() {
+    if (!placeReviewsUrl) return {};
+    if (placeReviewsPromise) return placeReviewsPromise;
+    placeReviewsPromise = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
+      try {
+        const response = await fetch(placeReviewsUrl, { signal: controller.signal });
+        if (!response.ok) {
+          placeReviewsPromise = null;
+          return {};
+        }
+        const json = await response.json();
+        const reviews = json?.reviews && typeof json.reviews === "object" ? json.reviews : {};
+        return reviews;
+      } catch {
+        placeReviewsPromise = null;
+        return {};
+      } finally {
+        clearTimeout(timer);
+      }
+    })();
+    return placeReviewsPromise;
+  }
+
   async function applySourceVerification(places) {
-    const index = await loadVerificationIndex();
-    return places.map(place => {
+    const [index, reviews] = await Promise.all([loadVerificationIndex(), loadPlaceReviews()]);
+    return places.map((rawPlace) => {
+      const review = reviews[rawPlace.id] || null;
+      // Apply confirmed category ONLY when review is approved with recorded evidence
+      let place = rawPlace;
+      if (
+        review &&
+        (review.decision === "approved" || review.status === "verified") &&
+        (review.evidenceSource || (Array.isArray(review.evidenceLinks) && review.evidenceLinks.length > 0)) &&
+        review.confirmedCategory &&
+        CATEGORY_META[review.confirmedCategory] &&
+        review.confirmedCategory !== "all"
+      ) {
+        place = {
+          ...place,
+          category: review.confirmedCategory,
+          subcategory: CATEGORY_META[review.confirmedCategory].label,
+          image: `img/categories/${review.confirmedCategory}.svg`,
+        };
+      }
+
       const entry = index[place.id];
-      const names = p => [p.name, p.name_ar, p.name_en].filter(Boolean).map(normalizedName).filter(Boolean);
+      const names = (p) => [p.name, p.name_ar, p.name_en].filter(Boolean).map(normalizedName).filter(Boolean);
       const entryLat = entry ? Number(entry.lat) : NaN;
       const entryLng = entry ? Number(entry.lon ?? entry.lng) : NaN;
       const hasEntryCoords = Number.isFinite(entryLat) && Number.isFinite(entryLng);
-      const sameName = Boolean(entry) && names(place).some(name => names(entry).includes(name));
+      const sameName = Boolean(entry) && names(place).some((name) => names(entry).includes(name));
       const distance = hasEntryCoords ? haversineKm(place, { lat: entryLat, lng: entryLng }) : null;
-      if (!sameName || distance === null || distance > 0.12) {
-        return { ...place, matchSource: "osm-only", singleSource: true };
+
+      let matchInfo = { verifiedBoth: false, conflicts: [], distanceMeters: null };
+      let nextPhone = place.phone;
+      let nextWebsite = place.website;
+      let matchSource = "osm-only";
+      let singleSource = true;
+      let overtureId = null;
+
+      if (entry) {
+        const entryCat = entry.overtureCategory || entry.category || null;
+        const catCheck = areCategoriesCompatible(place.category, entryCat);
+        const addrCheck = checkAddressCompatibility(place.address, entry.address);
+        const contactCheck = checkContactCompatibility(place, entry);
+
+        if (sameName && distance !== null && distance <= 0.12) {
+          matchInfo.distanceMeters = Math.round(distance * 1000);
+          if (entry.conflict || !catCheck.compatible) {
+            matchSource = "conflict";
+            singleSource = false;
+            matchInfo.conflicts.push({
+              type: "category",
+              reason: entry.conflictReason || catCheck.reason || "تعارض تصنيف بين OSM وOverture",
+            });
+          } else if (addrCheck.compared && !addrCheck.compatible) {
+            matchSource = "conflict";
+            singleSource = false;
+            matchInfo.conflicts.push({
+              type: "address",
+              reason: addrCheck.reason,
+            });
+          } else {
+            matchInfo.verifiedBoth = true;
+            matchSource = "both";
+            singleSource = false;
+            overtureId = entry.overtureId ?? null;
+            nextPhone = cleanText(place.phone) || cleanText(entry.phone);
+            nextWebsite = cleanText(place.website) || normalizeWebsiteUrl(entry.website);
+            if (contactCheck.conflicts.length) {
+              // Record contact discrepancy transparently without inventing a value
+              matchInfo.contactWarnings = contactCheck.conflicts;
+            }
+          }
+        } else if (sameName && distance !== null && distance > 0.12) {
+          matchSource = "osm-only";
+          singleSource = true;
+        }
       }
-      const existingReasons = Array.isArray(place.verification?.reasons)
-        ? place.verification.reasons
-        : [];
-      const nextReasons = existingReasons.includes("مطابقة Overture")
-        ? existingReasons
-        : [...existingReasons, "مطابقة Overture"];
+
+      const quality = evaluatePlaceQuality(
+        { ...place, phone: nextPhone, website: nextWebsite },
+        { tags: place.osm_tags || {}, matchInfo, review },
+      );
+
+      // Keep original OSM score untouched!
+      const originalScore = Number.isFinite(place.verification?.score)
+        ? place.verification.score
+        : quality.dataCompleteness.score;
+      const originalMaxScore = Number.isFinite(place.verification?.maxScore)
+        ? place.verification.maxScore
+        : quality.dataCompleteness.maxScore;
+      const baseReasons = Array.isArray(place.verification?.reasons)
+        ? place.verification.reasons.filter((r) => r !== "مطابقة Overture")
+        : quality.dataCompleteness.reasons;
+      const nextReasons = matchInfo.verifiedBoth
+        ? [...baseReasons, "مطابقة Overture متوافقة"]
+        : baseReasons;
+
       return {
         ...place,
-        phone: cleanText(place.phone) || cleanText(entry.phone),
-        website: cleanText(place.website) || normalizeWebsiteUrl(entry.website),
-        matchSource: "both",
-        singleSource: false,
-        overtureId: entry.overtureId ?? null,
+        phone: nextPhone,
+        website: nextWebsite,
+        matchSource,
+        singleSource,
+        overtureId,
+        sources: {
+          osm: {
+            id: place.id,
+            updatedAt: place.osm_updated_at || null,
+          },
+          overture: matchInfo.verifiedBoth || matchSource === "conflict"
+            ? {
+                id: entry?.overtureId ?? null,
+                updatedAt: entry?.overtureUpdatedAt || null,
+                confidence: entry?.overtureConfidence ?? null,
+              }
+            : null,
+          independenceAssumed: false,
+        },
+        quality,
         verification: {
           ...place.verification,
-          verified: true,
-          level: "high",
-          label: "موثّق من المصدرين",
+          score: originalScore,
+          maxScore: originalMaxScore,
+          verified: quality.verified,
+          status: quality.status,
+          level: quality.level,
+          label: quality.statusLabel,
           reasons: nextReasons,
+          missing: quality.dataCompleteness.missing,
         },
       };
     });
@@ -434,13 +1118,15 @@
         cleanText(tags["contact:phone"]) ||
         cleanText(tags.mobile),
       website: pickValidWebsite(tags),
-      access_private: tags.access === "private",
+      access_private: tags.access === "private" || tags.access === "no",
       distance_km: typeof distanceKm === "number" ? Number(distanceKm.toFixed(2)) : null,
       image: `img/categories/${cls.category}.svg`,
       osm_image: cleanText(tags.image),
       wikimedia_commons: cleanText(tags.wikimedia_commons),
       wikipedia: cleanText(tags.wikipedia),
       wikidata: cleanText(tags.wikidata) || cleanText(tags["brand:wikidata"]),
+      osm_tags: extractCompactOsmTags(tags),
+      osm_updated_at: cleanText(el.timestamp) || cleanText(tags.check_date) || null,
       source: "OpenStreetMap",
       osm_url: `https://www.openstreetmap.org/${el.type}/${el.id}`,
       verification,
@@ -1121,7 +1807,12 @@
     processElements,
     normalizeElement,
     evaluateVerification,
+    evaluatePlaceQuality,
+    areCategoriesCompatible,
+    canonicalCategoryGroup,
+    buildGoogleMapsReviewUrl,
     applySourceVerification,
+    loadPlaceReviews,
     MANUAL_AREAS,
     CATEGORY_META,
     haversineKm,
