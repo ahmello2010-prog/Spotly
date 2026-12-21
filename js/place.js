@@ -1,4 +1,4 @@
-/* ===== WHAT'S THE PLAN? — Live Place Details (OSM / Overpass + Leaflet) ===== */
+/* ===== Spotly — Live Place Details (OSM / Overpass + Leaflet) ===== */
 (() => {
   const FAVORITES_KEY = "wtp_favorites";
   const api = window.WTPOverpass;
@@ -423,7 +423,7 @@
   }
 
   function renderPlace(place) {
-    document.title = `${place.name} — WHAT'S THE PLAN?`;
+    document.title = `${place.name} — Spotly`;
     const meta = api.CATEGORY_META[place.category] || { label: place.category, color: "#14224a" };
     const gpsLocation = api.getSessionGpsLocation ? api.getSessionGpsLocation() : null;
     const searchLocation = api.getSessionUserLocation();

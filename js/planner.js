@@ -1,4 +1,4 @@
-/* ===== WHAT'S THE PLAN? — Client-Side Outing Planner (Live OSM Places) ===== */
+/* ===== Spotly — Client-Side Outing Planner (Live OSM Places) ===== */
 (() => {
   const SAVED_PLANS_KEY = "wtp_saved_plans_v2";
 
@@ -302,7 +302,7 @@
 
   function formatPlanShareText(plan) {
     const lines = [
-      "خطة خروجة من WHAT'S THE PLAN?",
+      "خطة خروجة من Spotly",
       `${plan.title} — ${plan.people} أشخاص`,
       `المدة التقريبية: ${plan.totalDurationHours} ساعة | المسافة بين المحطات: ~${plan.totalDistanceKm} كم`,
       `تقدير تقريبي للفئة (الأسعار الفعلية غير متوفرة من OpenStreetMap): ~${plan.estimatedGroupCost} ج.م للإجمالي`,

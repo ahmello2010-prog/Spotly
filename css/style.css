@@ -1,4 +1,6 @@
-/* ===== WHAT'S THE PLAN? — Hero styles ===== */
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&display=swap");
+
+/* ===== Spotly — Hero styles ===== */
 :root {
   --navy: #14224a;
   --navy-soft: #3a4670;
@@ -15,6 +17,35 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { font-family: var(--font); color: var(--navy); background: var(--white); }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  direction: ltr;
+  text-decoration: none;
+  color: var(--navy);
+}
+.brand__mark { width: 42px; height: 42px; flex: none; }
+.brand__text {
+  font-family: "Baloo 2", "Trebuchet MS", sans-serif;
+  font-weight: 800;
+  font-size: 1.9rem;
+  line-height: 1;
+  letter-spacing: -1px;
+  color: var(--navy);
+}
+.brand__accent { color: var(--turquoise); }
+.brand:focus-visible { outline: 3px solid var(--turquoise-2); outline-offset: 4px; border-radius: 6px; }
+.brand--dark .brand__text { color: white; }
+.home-brand {
+  display: flex;
+  align-items: center;
+  padding: 10px clamp(20px, 5vw, 72px);
+  border-bottom: 1px solid rgba(20, 34, 74, .08);
+}
+.site-footer .brand__mark { width: 32px; height: 32px; }
+.site-footer .brand__text { font-size: 1.4rem; }
 
 .hero {
   position: relative;
