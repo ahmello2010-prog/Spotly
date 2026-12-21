@@ -342,96 +342,108 @@
             <p class="section-lead">اختار نوع المكان اللي يناسب يومك وابدأ التصفّح مباشرة على صفحة الخروجات.</p>
           </div>
 
-          <div class="categories-grid">
-            <a class="category-card reveal" href="outing.html?category=cafe">
-              <div class="category-card__media">
-                <img src="img/categories/cafe.svg" width="640" height="360" loading="lazy" alt="قسم الكافيهات واللاونجات في Spotly" />
-              </div>
-              <div class="category-card__body">
-                <div>
-                  <h3 class="category-card__title">كافيهات</h3>
-                  <p class="category-card__sub">قعدات هادية ومشروبات مميزة</p>
+          <div class="categories-carousel" id="categories-carousel">
+            <div class="categories-grid" id="categories-track" aria-live="polite">
+              <a class="category-card reveal" href="outing.html?category=cafe">
+                <div class="category-card__media">
+                  <img src="img/categories/cafe.svg" width="640" height="360" loading="lazy" alt="قسم الكافيهات واللاونجات في Spotly" />
                 </div>
-                <span class="category-card__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-                </span>
-              </div>
-            </a>
+                <div class="category-card__body">
+                  <div>
+                    <h3 class="category-card__title">كافيهات</h3>
+                    <p class="category-card__sub">قعدات هادية ومشروبات مميزة</p>
+                  </div>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                  </span>
+                </div>
+              </a>
 
-            <a class="category-card reveal" href="outing.html?category=restaurant">
-              <div class="category-card__media">
-                <img src="img/categories/restaurant.svg" width="640" height="360" loading="lazy" alt="قسم المطاعم في Spotly" />
-              </div>
-              <div class="category-card__body">
-                <div>
-                  <h3 class="category-card__title">مطاعم</h3>
-                  <p class="category-card__sub">أكل شرقي، عالمي، وسهرات</p>
+              <a class="category-card reveal" href="outing.html?category=restaurant">
+                <div class="category-card__media">
+                  <img src="img/categories/restaurant.svg" width="640" height="360" loading="lazy" alt="قسم المطاعم في Spotly" />
                 </div>
-                <span class="category-card__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-                </span>
-              </div>
-            </a>
+                <div class="category-card__body">
+                  <div>
+                    <h3 class="category-card__title">مطاعم</h3>
+                    <p class="category-card__sub">أكل شرقي، عالمي، وسهرات</p>
+                  </div>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                  </span>
+                </div>
+              </a>
 
-            <a class="category-card reveal" href="outing.html?category=cinema">
-              <div class="category-card__media">
-                <img src="img/categories/cinema.svg" width="640" height="360" loading="lazy" alt="قسم السينمات في Spotly" />
-              </div>
-              <div class="category-card__body">
-                <div>
-                  <h3 class="category-card__title">سينمات</h3>
-                  <p class="category-card__sub">أحدث الأفلام وأجواء العرض</p>
+              <a class="category-card reveal" href="outing.html?category=cinema">
+                <div class="category-card__media">
+                  <img src="img/categories/cinema.svg" width="640" height="360" loading="lazy" alt="قسم السينمات في Spotly" />
                 </div>
-                <span class="category-card__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-                </span>
-              </div>
-            </a>
+                <div class="category-card__body">
+                  <div>
+                    <h3 class="category-card__title">سينمات</h3>
+                    <p class="category-card__sub">أحدث الأفلام وأجواء العرض</p>
+                  </div>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                  </span>
+                </div>
+              </a>
 
-            <a class="category-card reveal" href="outing.html?category=park">
-              <div class="category-card__media">
-                <img src="img/categories/park.svg" width="640" height="360" loading="lazy" alt="قسم الحدائق والمتنزهات في Spotly" />
-              </div>
-              <div class="category-card__body">
-                <div>
-                  <h3 class="category-card__title">حدائق</h3>
-                  <p class="category-card__sub">مساحات خضرا وهواء مفتوح</p>
+              <a class="category-card reveal" href="outing.html?category=park">
+                <div class="category-card__media">
+                  <img src="img/categories/park.svg" width="640" height="360" loading="lazy" alt="قسم الحدائق والمتنزهات في Spotly" />
                 </div>
-                <span class="category-card__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-                </span>
-              </div>
-            </a>
+                <div class="category-card__body">
+                  <div>
+                    <h3 class="category-card__title">حدائق</h3>
+                    <p class="category-card__sub">مساحات خضرا وهواء مفتوح</p>
+                  </div>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                  </span>
+                </div>
+              </a>
 
-            <a class="category-card reveal" href="outing.html?category=entertainment">
-              <div class="category-card__media">
-                <img src="img/categories/entertainment.svg" width="640" height="360" loading="lazy" alt="قسم الأماكن الترفيهية في Spotly" />
-              </div>
-              <div class="category-card__body">
-                <div>
-                  <h3 class="category-card__title">أماكن ترفيهية</h3>
-                  <p class="category-card__sub">ألعاب وأنشطة ممتعة للجميع</p>
+              <a class="category-card reveal" href="outing.html?category=entertainment">
+                <div class="category-card__media">
+                  <img src="img/categories/entertainment.svg" width="640" height="360" loading="lazy" alt="قسم الأماكن الترفيهية في Spotly" />
                 </div>
-                <span class="category-card__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-                </span>
-              </div>
-            </a>
+                <div class="category-card__body">
+                  <div>
+                    <h3 class="category-card__title">أماكن ترفيهية</h3>
+                    <p class="category-card__sub">ألعاب وأنشطة ممتعة للجميع</p>
+                  </div>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                  </span>
+                </div>
+              </a>
 
-            <a class="category-card reveal" href="outing.html?category=mall">
-              <div class="category-card__media">
-                <img src="img/categories/mall.svg" width="640" height="360" loading="lazy" alt="قسم المولات والتسوق في Spotly" />
-              </div>
-              <div class="category-card__body">
-                <div>
-                  <h3 class="category-card__title">مولات</h3>
-                  <p class="category-card__sub">تسوق ومطاعم وتمشية في مكان واحد</p>
+              <a class="category-card reveal" href="outing.html?category=mall">
+                <div class="category-card__media">
+                  <img src="img/categories/mall.svg" width="640" height="360" loading="lazy" alt="قسم المولات والتسوق في Spotly" />
                 </div>
-                <span class="category-card__arrow" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-                </span>
-              </div>
-            </a>
+                <div class="category-card__body">
+                  <div>
+                    <h3 class="category-card__title">مولات</h3>
+                    <p class="category-card__sub">تسوق ومطاعم وتمشية في مكان واحد</p>
+                  </div>
+                  <span class="category-card__arrow" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+                  </span>
+                </div>
+              </a>
+            </div>
+
+            <div class="categories-carousel__controls" aria-label="التنقل بين تصنيفات الأماكن">
+              <button type="button" class="carousel-btn" data-carousel-prev aria-label="التصنيف السابق">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              </button>
+              <div class="carousel-dots" id="categories-dots" role="tablist" aria-label="مؤشر التصنيفات"></div>
+              <button type="button" class="carousel-btn" data-carousel-next aria-label="التصنيف التالي">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              </button>
+            </div>
           </div>
         </div>
       </section>

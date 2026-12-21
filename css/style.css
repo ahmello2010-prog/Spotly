@@ -237,6 +237,20 @@ body { font-family: var(--font); color: var(--navy); background: var(--white); }
   .js .doodle--plane, .js .plane-trail { opacity: 1; will-change: auto; }
   .hero__cta, .hero__cta svg { transition: none; }
 }
+@media (max-width: 560px) {
+  html { font-size: 13.5px; }
+  .home-brand { padding: 8px 16px; }
+  .brand__mark { width: 32px; height: 32px; }
+  .brand__text { font-size: 2.05rem; }
+  .hero { padding: 18px 16px 32px; }
+  .hero__title { font-size: clamp(2.9rem, 11.5vw, 3.4rem); line-height: 0.96; }
+  .hero__sub { margin-top: 10px; font-size: 1.08rem; }
+  .hero__desc { margin-top: 12px; font-size: 0.92rem; line-height: 1.72; max-width: 24em; }
+  .hero__cta-wrap { margin-top: 18px; }
+  .hero__cta { font-size: 1rem; padding: .8em 1.8em; }
+  .hero__add-link { margin-top: 10px; font-size: 0.9rem; }
+  .hero__tagline { margin-top: 18px; font-size: 0.95rem; }
+}
 @media (max-width: 420px) {
   .hero__cta { width: 100%; justify-content: center; }
   .hero__cta-wrap { display: block; }

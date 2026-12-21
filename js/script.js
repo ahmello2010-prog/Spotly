@@ -296,3 +296,170 @@ document.querySelectorAll("[data-scroll]").forEach((a) => {
 
   reveals.forEach((el) => observer.observe(el));
 })();
+
+/* --- 4) Mobile-only auto-advancing categories carousel (<= 560px) --- */
+(() => {
+  const carousel = document.getElementById("categories-carousel");
+  const track = document.getElementById("categories-track");
+  const dotsWrap = document.getElementById("categories-dots");
+  if (!carousel || !track || !dotsWrap) return;
+
+  const cards = [...track.querySelectorAll(".category-card")];
+  if (cards.length < 2) return;
+
+  const prevBtn = carousel.querySelector("[data-carousel-prev]");
+  const nextBtn = carousel.querySelector("[data-carousel-next]");
+  const mobileMQ = matchMedia("(max-width: 560px)");
+  const reduceMQ = matchMedia("(prefers-reduced-motion: reduce)");
+
+  /* build indicator dots matching each category card */
+  const dots = cards.map((card, i) => {
+    const label = card.querySelector(".category-card__title")?.textContent?.trim() || `التصنيف ${i + 1}`;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "carousel-dot" + (i === 0 ? " is-active" : "");
+    btn.setAttribute("role", "tab");
+    btn.setAttribute("aria-label", label);
+    btn.setAttribute("aria-selected", i === 0 ? "true" : "false");
+    btn.addEventListener("click", () => {
+      goTo(i, true);
+      pauseTemporarily();
+    });
+    dotsWrap.appendChild(btn);
+    return btn;
+  });
+
+  let activeIndex = 0;
+  let timerId = null;
+  let resumeId = null;
+  let inView = false;
+  let isPaused = false;
+  let rafId = null;
+
+  const setActiveDot = (idx) => {
+    activeIndex = idx;
+    dots.forEach((dot, i) => {
+      const active = i === idx;
+      dot.classList.toggle("is-active", active);
+      dot.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  };
+
+  /* RTL-safe horizontal scroll using bounding rects (never scrolls vertically) */
+  const goTo = (idx, smooth = true) => {
+    const targetIdx = (idx + cards.length) % cards.length;
+    const card = cards[targetIdx];
+    const trackRect = track.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const delta = cardRect.left + cardRect.width / 2 - (trackRect.left + trackRect.width / 2);
+    track.scrollTo({
+      left: track.scrollLeft + delta,
+      behavior: smooth && !reduceMQ.matches ? "smooth" : "auto",
+    });
+    setActiveDot(targetIdx);
+  };
+
+  const detectClosest = () => {
+    const trackRect = track.getBoundingClientRect();
+    const trackCenter = trackRect.left + trackRect.width / 2;
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    cards.forEach((card, i) => {
+      const rect = card.getBoundingClientRect();
+      const dist = Math.abs(rect.left + rect.width / 2 - trackCenter);
+      if (dist < bestDist) {
+        bestDist = dist;
+        bestIdx = i;
+      }
+    });
+    if (bestIdx !== activeIndex) setActiveDot(bestIdx);
+  };
+
+  const stopAuto = () => {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  const startAuto = () => {
+    stopAuto();
+    if (!mobileMQ.matches || reduceMQ.matches || !inView || isPaused || document.hidden) return;
+    timerId = setInterval(() => {
+      goTo(activeIndex + 1, true);
+    }, 3500);
+  };
+
+  const pauseTemporarily = () => {
+    isPaused = true;
+    stopAuto();
+    if (resumeId !== null) clearTimeout(resumeId);
+    resumeId = setTimeout(() => {
+      isPaused = false;
+      startAuto();
+    }, 4500);
+  };
+
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      goTo(activeIndex - 1, true);
+      pauseTemporarily();
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      goTo(activeIndex + 1, true);
+      pauseTemporarily();
+    });
+  }
+
+  track.addEventListener(
+    "scroll",
+    () => {
+      if (!mobileMQ.matches || rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        detectClosest();
+      });
+    },
+    { passive: true }
+  );
+
+  ["touchstart", "pointerdown", "focusin"].forEach((evt) => {
+    carousel.addEventListener(evt, pauseTemporarily, { passive: true });
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAuto();
+    else startAuto();
+  });
+
+  const handleViewportChange = () => {
+    if (mobileMQ.matches) {
+      startAuto();
+    } else {
+      stopAuto();
+      track.scrollLeft = 0;
+      setActiveDot(0);
+    }
+  };
+
+  if (mobileMQ.addEventListener) mobileMQ.addEventListener("change", handleViewportChange);
+  else if (mobileMQ.addListener) mobileMQ.addListener(handleViewportChange);
+
+  if (reduceMQ.addEventListener) reduceMQ.addEventListener("change", handleViewportChange);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        if (inView) startAuto();
+        else stopAuto();
+      },
+      { threshold: 0.25 }
+    ).observe(carousel);
+  } else {
+    inView = true;
+    startAuto();
+  }
+})();
