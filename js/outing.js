@@ -882,11 +882,6 @@
         <div class="place-card__footer">
           <a class="card-link" href="${escapeHtml(detailsUrl)}">التفاصيل</a>
           ${
-            reportsApi
-              ? `<button type="button" class="report-action-btn" data-report-id="${escapeHtml(place.id)}" data-report-name="${escapeHtml(place.name)}">الإبلاغ عن مشكلة</button>`
-              : ""
-          }
-          ${
             state.favoritesOnly
               ? `<button type="button" class="fav-btn ${isFav ? "is-saved" : ""}" data-fav-id="${escapeHtml(place.id)}" aria-pressed="${isFav}" aria-label="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}" title="${isFav ? "إزالة من المفضلة" : "حفظ في المفضلة"}">♥</button>`
               : ""
@@ -1417,25 +1412,9 @@
   });
 
   els.grid.addEventListener("click", (e) => {
-    const reportBtn = e.target.closest("[data-report-id]");
-    if (reportBtn && reportsApi) {
-      reportsApi.openReportDialog({
-        placeId: reportBtn.getAttribute("data-report-id"),
-        placeName: reportBtn.getAttribute("data-report-name") || "",
-        onSubmitted: () => render(),
-      });
-      return;
-    }
     const favBtn = e.target.closest("[data-fav-id]");
     if (favBtn) {
       toggleFavorite(favBtn.getAttribute("data-fav-id"));
-      return;
-    }
-    const hideBtn = e.target.closest("[data-hide-id]");
-    if (hideBtn) {
-      const id = hideBtn.getAttribute("data-hide-id");
-      state.hiddenPlaces = api.hidePlace(id);
-      render();
     }
   });
 

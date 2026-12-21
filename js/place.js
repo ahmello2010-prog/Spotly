@@ -659,7 +659,6 @@
               ? `<button type="button" id="detail-report-btn" class="btn-secondary-detail btn-report-hide">الإبلاغ عن مشكلة</button>`
               : ""
           }
-          <button type="button" id="detail-hide-btn" class="btn-secondary-detail btn-report-hide">إخفاء هذا المكان</button>
           <a class="btn-secondary-detail" href="../outing.html">العودة للنتائج</a>
         </div>
         ${
@@ -700,12 +699,6 @@
         placeName: place.name || "",
         onSubmitted: () => renderPlace(place),
       });
-    });
-
-    const hideBtn = document.getElementById("detail-hide-btn");
-    hideBtn?.addEventListener("click", () => {
-      api.hidePlace(place.id);
-      window.location.href = "../outing.html";
     });
 
     initDetailMap(place, gpsLocation, meta.color);

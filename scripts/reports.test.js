@@ -90,15 +90,16 @@ test("3. reports.html is hidden from public nav, marked noindex, served by serve
   assert.match(serverSrc, /\/reports\.html/);
 });
 
-test("4. outing.js & place.js wire reporting action, hiding from search/map, and direct-link notice", () => {
+test("4. outing.js & place.js wire hiding from search/map, report button inside details card only, and remove hide button", () => {
   const outingSrc = readFileSync(path.join(ROOT, "js", "outing.js"), "utf8");
   assert.match(outingSrc, /reportsApi\?\.isHiddenByReports\?\.\(place\.id\)/);
   assert.match(outingSrc, /filtered\.filter\(\(p\) => !reportsApi\.isHiddenByReports\(p\.id\)\)/);
-  assert.match(outingSrc, /الإبلاغ عن مشكلة/);
-  assert.match(outingSrc, /openReportDialog/);
+  assert.equal(/data-report-id/.test(outingSrc), false, "outing.js cards should not render the report button");
+  assert.equal(/openReportDialog/.test(outingSrc), false, "outing.js cards should not open the report dialog directly");
 
   const placeSrc = readFileSync(path.join(ROOT, "js", "place.js"), "utf8");
   assert.match(placeSrc, /هذا المكان مخفي مؤقتًا من نتائج البحث والخريطة/);
   assert.match(placeSrc, /الإبلاغ عن مشكلة/);
   assert.match(placeSrc, /openReportDialog/);
+  assert.equal(/detail-hide-btn/.test(placeSrc), false, "place.js should not render the removed hide place button");
 });
