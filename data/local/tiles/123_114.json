@@ -1,0 +1,102 @@
+{
+  "tile": "123_114",
+  "bbox": [
+    30.75,
+    28.5,
+    31,
+    28.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/12986846552",
+      "name": "واحة خطاب",
+      "name_ar": null,
+      "name_en": null,
+      "category": "restaurant",
+      "subcategory": "مطعم",
+      "cuisine": null,
+      "lat": 30.989931,
+      "lng": 28.682837,
+      "address": "136 Alex Matrouh Desert Rd North coast",
+      "opening_hours": "Mo-Su 11:00-04:00",
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/12986846552",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "opening_hours",
+          "addr:street"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "wikidata",
+          "wikipedia"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/14136593498",
+      "name": "Buffalo Burger - Rivette Mall Amwaj",
+      "name_ar": null,
+      "name_en": null,
+      "category": "restaurant",
+      "subcategory": "فاست فود",
+      "cuisine": "burger",
+      "lat": 30.99261,
+      "lng": 28.67743,
+      "address": "الطريق الساحلى الدولى، قرية أمواج",
+      "opening_hours": "Jun-Sep Mo-Su 11:00-24:00; Oct-May off",
+      "phone": "19914",
+      "website": "https://buffaloburger.com/",
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/14136593498",
+      "verification": {
+        "score": 4,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "missing": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

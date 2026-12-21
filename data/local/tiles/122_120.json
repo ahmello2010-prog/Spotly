@@ -1,0 +1,100 @@
+{
+  "tile": "122_120",
+  "bbox": [
+    30.5,
+    30,
+    30.75,
+    30.25
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/13120703568",
+      "name": "ليالي لبنان",
+      "name_ar": "ليالي لبنان",
+      "name_en": null,
+      "category": "cafe",
+      "subcategory": "كافيه",
+      "cuisine": "coffee_shop",
+      "lat": 30.508786,
+      "lng": 30.109857,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/cafe.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/13120703568",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/13123551072",
+      "name": "ريست العراقي",
+      "name_ar": null,
+      "name_en": null,
+      "category": "cafe",
+      "subcategory": "كافيه",
+      "cuisine": null,
+      "lat": 30.543054,
+      "lng": 30.018772,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/cafe.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/13123551072",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "tile": "124_134",
+  "bbox": [
+    31,
+    33.5,
+    31.25,
+    33.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "way/1219301416",
+      "name": "Al Arish Garden",
+      "name_ar": null,
+      "name_en": null,
+      "category": "park",
+      "subcategory": "حديقة",
+      "cuisine": null,
+      "lat": 31.123546,
+      "lng": 33.720383,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/park.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/1219301416",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

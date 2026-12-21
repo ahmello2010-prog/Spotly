@@ -76,6 +76,10 @@
     currentGovAreas: [],
     areaFetchToken: 0,
     fetchToken: 0,
+    searchAbortController: null,
+    bgRefreshTimer: null,
+    bgRefreshAttempt: 0,
+    isRefreshingInBackground: false,
     radiusKm: 5,
     places: [],
     activeCategory: "all",
@@ -92,6 +96,34 @@
     lastFetchMeta: null,
   };
   let confirmedManualSelection = null;
+  const BG_REFRESH_DELAYS_MS = [15000, 30000, 60000];
+
+  function cancelPendingSearch() {
+    if (state.bgRefreshTimer) {
+      clearTimeout(state.bgRefreshTimer);
+      state.bgRefreshTimer = null;
+    }
+    state.bgRefreshAttempt = 0;
+    state.isRefreshingInBackground = false;
+    if (state.searchAbortController) {
+      try { state.searchAbortController.abort(); } catch {}
+      state.searchAbortController = null;
+    }
+  }
+
+  function formatTimestampAr(value) {
+    if (!value) return null;
+    const ms = typeof value === "number" ? value : Date.parse(value);
+    if (!Number.isFinite(ms)) return null;
+    try {
+      return new Intl.DateTimeFormat("ar-EG", {
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(new Date(ms));
+    } catch {
+      return new Date(ms).toISOString().slice(0, 16).replace("T", " ");
+    }
+  }
 
   const els = {
     summary: document.getElementById("places-summary"),
@@ -415,8 +447,11 @@
       );
       saveUserSelection();
     } else {
+      cancelPendingSearch();
+      state.fetchToken++;
       state.userLocation = null;
       state.places = [];
+      state.lastFetchMeta = null;
       saveUserSelection();
       setLocationStatus(
         "تم إلغاء الاختيار. اضغط \"اكتشف أماكن قريبة مني\" أو اختر المحافظة للبحث في أي مكان في مصر.",
@@ -694,9 +729,26 @@
         : `عرض ${filtered.length} من ${eligible.length} مكان${excludedSuffix}`;
 
     if (state.lastFetchMeta) {
-      const baseNote = state.lastFetchMeta.fromCache
-        ? "محمّلة من الذاكرة المؤقتة لتسريع العرض"
-        : "نتائج محدّثة مباشرة من OpenStreetMap";
+      const meta = state.lastFetchMeta;
+      const realTime = formatTimestampAr(meta.snapshotTimestamp || meta.fetchedAt);
+      let baseNote;
+      if (state.isRefreshingInBackground) {
+        baseNote = meta.isFallback
+          ? `تم عرض بيانات محفوظة بسبب تعذر الاتصال${realTime ? ` (آخر لقطة: ${realTime})` : ""} · جاري تحديث النتائج…`
+          : `جاري تحديث النتائج…`;
+      } else if (meta.isFallback || meta.sourceType === "local-snapshot") {
+        baseNote = realTime
+          ? `تم عرض بيانات محفوظة بسبب تعذر الاتصال — آخر لقطة: ${realTime}`
+          : "تم عرض بيانات محفوظة بسبب تعذر الاتصال";
+      } else if (meta.fromCache || meta.sourceType === "cache") {
+        baseNote = realTime
+          ? `نتائج حية محفوظة مؤقتًا من آخر تحديث (${realTime})`
+          : "نتائج حية محفوظة مؤقتًا لتسريع العرض";
+      } else {
+        baseNote = realTime
+          ? `تم تحميل نتائج حية من OpenStreetMap (${realTime})`
+          : "تم تحميل نتائج حية من OpenStreetMap";
+      }
       const osmMapUrl =
         typeof state.userLocation.lat === "number" && typeof state.userLocation.lng === "number"
           ? `https://www.openstreetmap.org/#map=16/${state.userLocation.lat.toFixed(5)}/${state.userLocation.lng.toFixed(5)}`
@@ -718,7 +770,7 @@
           els.emptyTitle.textContent = `لا يوجد ${catName} في هذه المنطقة`;
           els.emptyDesc.textContent = `لم نجد ${catName} مسجّلة ضمن نطاق ${state.radiusKm} كم حوالين ${state.userLocation.label}. جرب توسّع النطاق إلى 10 أو 20 كم أو اختر تصنيفًا آخر.`;
         } else {
-          els.emptyTitle.textContent = "ملقيناش أماكن مطابقة";
+          els.emptyTitle.textContent = "لا توجد أماكن ضمن النطاق المحدد.";
           els.emptyDesc.textContent =
             "جرب توسّع نطاق البحث إلى 10 أو 20 كم، أو غيّر كلمة البحث/التصنيف.";
         }
@@ -733,7 +785,69 @@
   }
 
   /* ---------- Data Fetching ---------- */
+  function filterStrictRadius(places, targetLocation, targetRadiusKm) {
+    return (places || []).filter((p) => {
+      const d = api.haversineKm(targetLocation, p);
+      return typeof d === "number" && d <= targetRadiusKm + 0.5;
+    });
+  }
+
+  function scheduleBackgroundLiveRefresh(token, targetLocation, targetRadiusKm) {
+    if (token !== state.fetchToken) return;
+    if (state.bgRefreshAttempt >= BG_REFRESH_DELAYS_MS.length) return;
+    const delayMs = BG_REFRESH_DELAYS_MS[state.bgRefreshAttempt++];
+    if (state.bgRefreshTimer) clearTimeout(state.bgRefreshTimer);
+    state.bgRefreshTimer = setTimeout(async () => {
+      state.bgRefreshTimer = null;
+      if (token !== state.fetchToken) return;
+      if (typeof document !== "undefined" && document.hidden) {
+        scheduleBackgroundLiveRefresh(token, targetLocation, targetRadiusKm);
+        return;
+      }
+      const controller = new AbortController();
+      state.searchAbortController = controller;
+      state.isRefreshingInBackground = true;
+      // لا نمسح النتائج المعروضة أثناء محاولة التحديث في الخلفية
+      render();
+      try {
+        const liveResult = await api.fetchLiveNearbyPlaces(
+          targetLocation.lat,
+          targetLocation.lng,
+          targetRadiusKm,
+          { signal: controller.signal },
+        );
+        if (token !== state.fetchToken) return;
+        const strictPlaces = filterStrictRadius(liveResult.places, targetLocation, targetRadiusKm);
+        state.places = strictPlaces;
+        state.isRefreshingInBackground = false;
+        state.bgRefreshAttempt = 0;
+        state.lastFetchMeta = {
+          fromCache: false,
+          isFallback: false,
+          sourceType: "live",
+          fetchedAt: liveResult.fetchedAt,
+          snapshotTimestamp: liveResult.snapshotTimestamp,
+        };
+        if (api.saveSessionState) api.saveSessionState(strictPlaces, targetLocation);
+        els.summary.textContent = `تم تحميل ${strictPlaces.length} مكان حي ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`;
+        render();
+      } catch (err) {
+        if (token !== state.fetchToken) return;
+        if (api.isAbortError?.(err)) return;
+        state.isRefreshingInBackground = false;
+        render();
+        scheduleBackgroundLiveRefresh(token, targetLocation, targetRadiusKm);
+      } finally {
+        if (state.searchAbortController === controller) {
+          state.searchAbortController = null;
+        }
+      }
+    }, delayMs);
+  }
+
   async function loadNearby({ forceRefresh = false } = {}) {
+    cancelPendingSearch();
+
     if (!state.userLocation) {
       state.fetchToken++;
       state.places = [];
@@ -747,10 +861,12 @@
     }
 
     const token = ++state.fetchToken;
+    const controller = new AbortController();
+    state.searchAbortController = controller;
     const targetLocation = { ...state.userLocation };
     const targetRadiusKm = state.radiusKm;
 
-    // نمسح النتائج القديمة فورًا حتى لا تظهر أماكن الموقع السابق أو الحالي أثناء البحث في محافظة أخرى
+    // نمسح النتائج القديمة فورًا عند تغيير المحافظة أو المنطقة أو المسافة
     state.places = [];
     state.lastFetchMeta = null;
     els.grid.innerHTML = "";
@@ -760,7 +876,7 @@
 
     setViewState(
       "loading",
-      `بنبحث عن أماكن حقيقية ضمن ${targetRadiusKm} كم حوالين ${targetLocation.label}…`,
+      `جاري البحث عن أماكن محدثة ضمن ${targetRadiusKm} كم حوالين ${targetLocation.label}…`,
     );
     els.refreshBtn.disabled = true;
 
@@ -769,27 +885,44 @@
         targetLocation.lat,
         targetLocation.lng,
         targetRadiusKm,
-        { forceRefresh },
+        { forceRefresh, allowLocalFallback: true, signal: controller.signal },
       );
-      // تجاهل أي استجابة قديمة وصلت بعد ما المستخدم غيّر المحافظة أو المنطقة
+      // تجاهل أي استجابة قديمة وصلت بعد ما المستخدم غيّر المحافظة أو المنطقة أو المسافة
       if (token !== state.fetchToken) return;
 
-      const strictPlaces = (result.places || []).filter((p) => {
-        const d = api.haversineKm(targetLocation, p);
-        return typeof d === "number" && d <= targetRadiusKm + 0.5;
-      });
+      const strictPlaces = filterStrictRadius(result.places, targetLocation, targetRadiusKm);
       state.places = strictPlaces;
-      state.lastFetchMeta = { fromCache: result.fromCache, fetchedAt: result.fetchedAt };
+      state.lastFetchMeta = {
+        fromCache: Boolean(result.fromCache),
+        isFallback: Boolean(result.isFallback),
+        sourceType: result.sourceType || (result.isFallback ? "local-snapshot" : result.fromCache ? "cache" : "live"),
+        fetchedAt: result.fetchedAt,
+        snapshotTimestamp: result.snapshotTimestamp || null,
+      };
       if (api.saveSessionState) api.saveSessionState(strictPlaces, targetLocation);
-      els.summary.textContent = `لقينا ${strictPlaces.length} مكان حقيقي ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`;
+
+      if (result.isFallback) {
+        els.summary.textContent = `تم عرض ${strictPlaces.length} مكان من آخر لقطة محفوظة ضمن ${targetRadiusKm} كم من ${targetLocation.label} بسبب تعذر الاتصال المباشر.`;
+        scheduleBackgroundLiveRefresh(token, targetLocation, targetRadiusKm);
+      } else {
+        els.summary.textContent = strictPlaces.length
+          ? `تم تحميل ${strictPlaces.length} مكان ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`
+          : `لا توجد أماكن ضمن ${targetRadiusKm} كم من ${targetLocation.label}.`;
+      }
       render();
     } catch (err) {
-      if (token !== state.fetchToken) return;
+      if (token !== state.fetchToken || api.isAbortError?.(err)) return;
       state.places = [];
+      state.lastFetchMeta = null;
       updateMap([]);
-      setViewState("error", err.message || "تعذر جلب الأماكن القريبة حاليًا.");
-      els.summary.textContent = "تعذر الاتصال بخدمة البحث عن الأماكن مؤقتًا.";
+      const msg =
+        "تعذر البحث عن الأماكن مؤقتًا بسبب مشكلة في الاتصال بخدمة OpenStreetMap، ولم تتوفر بيانات محفوظة مطابقة في هذه المنطقة. هذا لا يعني عدم وجود أماكن — حاول تاني بعد لحظات.";
+      setViewState("error", err.message && !/ملقيناش|لا توجد/.test(err.message) ? `${err.message} هذا لا يعني عدم وجود أماكن في المنطقة — حاول تاني بعد لحظات.` : msg);
+      els.summary.textContent = "تعذر البحث عن الأماكن مؤقتًا.";
     } finally {
+      if (state.searchAbortController === controller) {
+        state.searchAbortController = null;
+      }
       if (token === state.fetchToken) {
         els.refreshBtn.disabled = false;
       }

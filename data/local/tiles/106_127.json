@@ -1,0 +1,100 @@
+{
+  "tile": "106_127",
+  "bbox": [
+    26.5,
+    31.75,
+    26.75,
+    32
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/11477077775",
+      "name": "Commercial Market",
+      "name_ar": null,
+      "name_en": null,
+      "category": "mall",
+      "subcategory": "سوق / مركز تجاري",
+      "cuisine": null,
+      "lat": 26.501319,
+      "lng": 31.84432,
+      "address": "New Akhmim",
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/mall.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/11477077775",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/11479301304",
+      "name": "Commercial Market",
+      "name_ar": null,
+      "name_en": null,
+      "category": "mall",
+      "subcategory": "سوق / مركز تجاري",
+      "cuisine": null,
+      "lat": 26.503634,
+      "lng": 31.837184,
+      "address": "New Akhmim",
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/mall.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/11479301304",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

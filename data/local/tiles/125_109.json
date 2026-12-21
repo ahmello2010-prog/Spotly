@@ -1,0 +1,100 @@
+{
+  "tile": "125_109",
+  "bbox": [
+    31.25,
+    27.25,
+    31.5,
+    27.5
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/11273057700",
+      "name": "الخديوي",
+      "name_ar": "الخديوي",
+      "name_en": "Elkedewy",
+      "category": "cafe",
+      "subcategory": "كافيه",
+      "cuisine": null,
+      "lat": 31.358817,
+      "lng": 27.269067,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/cafe.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/11273057700",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/595353670",
+      "name": "ليالي باريس",
+      "name_ar": "ليالي باريس",
+      "name_en": "Layaly Paris",
+      "category": "restaurant",
+      "subcategory": "مطعم",
+      "cuisine": null,
+      "lat": 31.359202,
+      "lng": 27.257157,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/595353670",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

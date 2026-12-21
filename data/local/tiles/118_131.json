@@ -1,0 +1,59 @@
+{
+  "tile": "118_131",
+  "bbox": [
+    29.5,
+    32.75,
+    29.75,
+    33
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "way/726864747",
+      "name": "Adam",
+      "name_ar": null,
+      "name_en": null,
+      "category": "restaurant",
+      "subcategory": "مطعم",
+      "cuisine": "burger;pizza;cafeteria;shisha;kebab",
+      "lat": 29.567008,
+      "lng": 32.750211,
+      "address": null,
+      "opening_hours": "24/7",
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/726864747",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "opening_hours"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

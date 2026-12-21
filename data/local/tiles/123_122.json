@@ -1,0 +1,100 @@
+{
+  "tile": "123_122",
+  "bbox": [
+    30.75,
+    30.5,
+    31,
+    30.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "way/819257293",
+      "name": "Italy Al Barud Garden",
+      "name_ar": null,
+      "name_en": null,
+      "category": "park",
+      "subcategory": "حديقة",
+      "cuisine": null,
+      "lat": 30.885982,
+      "lng": 30.665429,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/park.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/819257293",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/12631692502",
+      "name": "Naucratis",
+      "name_ar": null,
+      "name_en": "Naucratis",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 30.899624,
+      "lng": 30.59233,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/12631692502",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "tile": "113_134",
+  "bbox": [
+    28.25,
+    33.5,
+    28.5,
+    33.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/4214647115",
+      "name": "بست المغربي",
+      "name_ar": "بست المغربي",
+      "name_en": null,
+      "category": "cafe",
+      "subcategory": "كافيه",
+      "cuisine": null,
+      "lat": 28.266692,
+      "lng": 33.611536,
+      "address": "طريق القاهرة شرم",
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/cafe.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/4214647115",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "addr:street"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/5300509737",
+      "name": "Hamam Musa",
+      "name_ar": null,
+      "name_en": "Hamam Musa",
+      "category": "attraction",
+      "subcategory": "إطلالة",
+      "cuisine": null,
+      "lat": 28.267159,
+      "lng": 33.596047,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/5300509737",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

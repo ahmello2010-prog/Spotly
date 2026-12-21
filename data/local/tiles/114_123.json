@@ -1,0 +1,145 @@
+{
+  "tile": "114_123",
+  "bbox": [
+    28.5,
+    30.75,
+    28.75,
+    31
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 3,
+  "places": [
+    {
+      "id": "node/7898996285",
+      "name": "مركز شباب بني مزار",
+      "name_ar": "مركز شباب بني مزار",
+      "name_en": null,
+      "category": "sports",
+      "subcategory": "جيم",
+      "cuisine": null,
+      "lat": 28.504979,
+      "lng": 30.804485,
+      "address": null,
+      "opening_hours": "24/7",
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/sports.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/7898996285",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "opening_hours"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/7898996286",
+      "name": "مركز شباب بني مزار",
+      "name_ar": "مركز شباب بني مزار",
+      "name_en": "Bani Mazar Youth Center",
+      "category": "sports",
+      "subcategory": "جيم",
+      "cuisine": null,
+      "lat": 28.505,
+      "lng": 30.804517,
+      "address": null,
+      "opening_hours": "Mo-Su 06:00-12:00",
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/sports.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/7898996286",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "opening_hours"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "way/1176862732",
+      "name": "FRIENDS",
+      "name_ar": null,
+      "name_en": null,
+      "category": "cafe",
+      "subcategory": "كافيه",
+      "cuisine": null,
+      "lat": 28.647124,
+      "lng": 30.833229,
+      "address": null,
+      "opening_hours": "23",
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/cafe.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/1176862732",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "opening_hours"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

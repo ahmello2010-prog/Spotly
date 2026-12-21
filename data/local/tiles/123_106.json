@@ -1,0 +1,58 @@
+{
+  "tile": "123_106",
+  "bbox": [
+    30.75,
+    26.5,
+    31,
+    26.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "node/11327672642",
+      "name": "Sons Cafeteria",
+      "name_ar": null,
+      "name_en": null,
+      "category": "cafe",
+      "subcategory": "كافيه",
+      "cuisine": null,
+      "lat": 30.857945,
+      "lng": 26.719827,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/cafe.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/11327672642",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

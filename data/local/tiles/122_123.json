@@ -1,0 +1,143 @@
+{
+  "tile": "122_123",
+  "bbox": [
+    30.5,
+    30.75,
+    30.75,
+    31
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 3,
+  "places": [
+    {
+      "id": "node/4753111325",
+      "name": "طوخ دلكة",
+      "name_ar": "طوخ دلكة",
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 30.645357,
+      "lng": 30.916098,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/4753111325",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/13249960193",
+      "name": "Nest-Burger نست برجر",
+      "name_ar": null,
+      "name_en": null,
+      "category": "restaurant",
+      "subcategory": "مطعم",
+      "cuisine": "burger",
+      "lat": 30.684632,
+      "lng": 30.953204,
+      "address": null,
+      "opening_hours": "12:00-03:30",
+      "phone": "+201006973278",
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/13249960193",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "phone",
+          "opening_hours"
+        ],
+        "missing": [
+          "website",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/5121868421",
+      "name": "خالد الجميزي",
+      "name_ar": "خالد الجميزي",
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 30.714514,
+      "lng": 30.93768,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/5121868421",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

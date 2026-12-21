@@ -17,8 +17,12 @@ app.use("/pages", express.static(path.join(__dirname, "pages")));
 app.use(
   "/data",
   express.static(path.join(__dirname, "data"), {
-    setHeaders: (res) => {
-      res.setHeader("Cache-Control", "no-store");
+    setHeaders: (res, filePath) => {
+      if (filePath.includes(`${path.sep}local${path.sep}tiles${path.sep}`)) {
+        res.setHeader("Cache-Control", "public, max-age=3600");
+      } else {
+        res.setHeader("Cache-Control", "no-store");
+      }
     },
   }),
 );

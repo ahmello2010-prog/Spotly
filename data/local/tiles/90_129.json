@@ -1,0 +1,102 @@
+{
+  "tile": "90_129",
+  "bbox": [
+    22.5,
+    32.25,
+    22.75,
+    32.5
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "way/187011617",
+      "name": "Temple of Amada",
+      "name_ar": null,
+      "name_en": "Temple of Amada",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 22.731139,
+      "lng": 32.262604,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Temple of Amada",
+      "wikipedia": "fr:Temple d'Amon (Amada)",
+      "wikidata": "Q11951235",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/187011617",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/6134004085",
+      "name": "Pennut’s Tomb",
+      "name_ar": null,
+      "name_en": "Pennut’s Tomb",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 22.737139,
+      "lng": 32.261178,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Tomb of Pennut",
+      "wikipedia": null,
+      "wikidata": "Q47287693",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/6134004085",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "wikidata"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

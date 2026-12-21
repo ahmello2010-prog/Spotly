@@ -1,0 +1,59 @@
+{
+  "tile": "102_116",
+  "bbox": [
+    25.5,
+    29,
+    25.75,
+    29.25
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "way/186248805",
+      "name": "إسمنت الخراب",
+      "name_ar": "إسمنت الخراب",
+      "name_en": "Kellis",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 25.517002,
+      "lng": 29.095113,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Kellis",
+      "wikipedia": "ar:أسمنت الخراب",
+      "wikidata": "Q3814386",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/186248805",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

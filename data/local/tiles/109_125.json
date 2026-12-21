@@ -1,0 +1,101 @@
+{
+  "tile": "109_125",
+  "bbox": [
+    27.25,
+    31.25,
+    27.5,
+    31.5
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/13326435903",
+      "name": "Vuvuzella Park",
+      "name_ar": null,
+      "name_en": null,
+      "category": "entertainment",
+      "subcategory": "ملاهي",
+      "cuisine": null,
+      "lat": 27.262935,
+      "lng": 31.275732,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/entertainment.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/13326435903",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "way/1176776749",
+      "name": "fesival",
+      "name_ar": null,
+      "name_en": null,
+      "category": "restaurant",
+      "subcategory": "فاست فود",
+      "cuisine": null,
+      "lat": 27.269782,
+      "lng": 31.268742,
+      "address": null,
+      "opening_hours": "Sa-We 8:00-18:00",
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/1176776749",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "opening_hours"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

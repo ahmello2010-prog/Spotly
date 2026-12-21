@@ -1,0 +1,58 @@
+{
+  "tile": "123_121",
+  "bbox": [
+    30.75,
+    30.25,
+    31,
+    30.5
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "node/6994895787",
+      "name": "مشروع 5",
+      "name_ar": "مشروع 5",
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 30.813679,
+      "lng": 30.417172,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/6994895787",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

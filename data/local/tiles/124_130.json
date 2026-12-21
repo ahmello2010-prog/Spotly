@@ -1,0 +1,59 @@
+{
+  "tile": "124_130",
+  "bbox": [
+    31,
+    32.5,
+    31.25,
+    32.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "node/6069103273",
+      "name": "تل الفرما",
+      "name_ar": "تل الفرما",
+      "name_en": "Ancient Roman City of Pelusium",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 31.042759,
+      "lng": 32.54734,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": "en:Pelusium",
+      "wikidata": "Q1145715",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/6069103273",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

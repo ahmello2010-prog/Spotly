@@ -1,0 +1,59 @@
+{
+  "tile": "115_132",
+  "bbox": [
+    28.75,
+    33,
+    29,
+    33.25
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "node/10293670510",
+      "name": "بازوكا",
+      "name_ar": null,
+      "name_en": "Bazzoka",
+      "category": "restaurant",
+      "subcategory": "مطعم",
+      "cuisine": "burger;cake;chicken;donut;friture;pancake;sandwich",
+      "lat": 28.9115,
+      "lng": 33.191388,
+      "address": "مساكن مجلس المدينه",
+      "opening_hours": "24/7",
+      "phone": "16455",
+      "website": "https://bazookaegy.com/",
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/10293670510",
+      "verification": {
+        "score": 4,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "missing": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

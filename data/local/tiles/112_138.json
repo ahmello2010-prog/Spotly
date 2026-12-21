@@ -1,0 +1,59 @@
+{
+  "tile": "112_138",
+  "bbox": [
+    28,
+    34.5,
+    28.25,
+    34.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "node/1705632195",
+      "name": "حطام طائر كالتالينا",
+      "name_ar": null,
+      "name_en": "Catalina Flying Boat PBY-5A N5593V",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 28.090742,
+      "lng": 34.608567,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": "https://kendo1938.bravesites.com/catalina-pby-n5593v",
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "File:Catalina N5593V.jpg",
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/1705632195",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "website"
+        ],
+        "missing": [
+          "phone",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

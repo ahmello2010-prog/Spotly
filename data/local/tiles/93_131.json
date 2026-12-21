@@ -1,0 +1,102 @@
+{
+  "tile": "93_131",
+  "bbox": [
+    23.25,
+    32.75,
+    23.5,
+    33
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/4884042120",
+      "name": "Gerf Hussein",
+      "name_ar": null,
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم تاريخي",
+      "cuisine": null,
+      "lat": 23.2833,
+      "lng": 32.9,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Gerf Hussein",
+      "wikipedia": "en:Gerf Hussein",
+      "wikidata": "Q267700",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/4884042120",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/4884205229",
+      "name": "Temple of Dendur",
+      "name_ar": null,
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم تاريخي",
+      "cuisine": null,
+      "lat": 23.38306,
+      "lng": 32.95,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Temple of Dendur",
+      "wikipedia": "en:Temple of Dendur",
+      "wikidata": "Q1186970",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/4884205229",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

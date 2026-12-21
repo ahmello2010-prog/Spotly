@@ -1,0 +1,102 @@
+{
+  "tile": "110_141",
+  "bbox": [
+    27.5,
+    35.25,
+    27.75,
+    35.5
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/7868698561",
+      "name": "قلعة المويلح",
+      "name_ar": "قلعة المويلح",
+      "name_en": "Al-Muwaylih Castle",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 27.682132,
+      "lng": 35.476073,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": "Q20400630",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/7868698561",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "wikidata"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "way/116193835",
+      "name": "قلعة المويلح العثمانية",
+      "name_ar": "قلعة المويلح العثمانية",
+      "name_en": "Mueleh Fortress",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 27.68218,
+      "lng": 35.476067,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": "https://de.foursquare.com/v/%D9%82%D9%84%D8%B9%D8%A9-%D8%A7%D9%84%D9%85%D9%88%D9%8A%D9%84%D8%AD/4f293568e4b0c8cf0de2fb07",
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": "ar:قلعة المويلح",
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/116193835",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "website",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "opening_hours",
+          "wikidata",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

@@ -28,9 +28,19 @@ for (const dir of STATIC_DIRS) {
   if (fs.existsSync(src)) {
     fs.cpSync(src, path.join(distDir, dir), {
       recursive: true,
-      filter: source => dir !== "data" || !LOCAL_DATA_FILES.has(path.basename(source)),
+      filter: (source) => dir !== "data" || !LOCAL_DATA_FILES.has(path.basename(source)),
     });
   }
+}
+
+const distManifestPath = path.join(distDir, "data", "local", "manifest.json");
+if (fs.existsSync(distManifestPath)) {
+  const manifest = JSON.parse(fs.readFileSync(distManifestPath, "utf8"));
+  console.log(
+    `Local fallback index copied: ${manifest.totalPlaces} places in ${manifest.tileCount} tiles (${manifest.snapshotTimestamp})`,
+  );
+} else {
+  console.warn("Warning: dist/data/local/manifest.json not found — run `node scripts/build-local-index.js`");
 }
 
 console.log("Static build ready in dist/");

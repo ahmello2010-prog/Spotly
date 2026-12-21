@@ -1,0 +1,101 @@
+{
+  "tile": "109_123",
+  "bbox": [
+    27.25,
+    30.75,
+    27.5,
+    31
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/4883987431",
+      "name": "Pyramid of Khui",
+      "name_ar": null,
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم تاريخي",
+      "cuisine": null,
+      "lat": 27.30778,
+      "lng": 30.87167,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Pyramid of Khui",
+      "wikipedia": "en:Pyramid of Khui",
+      "wikidata": "Q166248",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/4883987431",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/12600045201",
+      "name": "رسولية منفلوط",
+      "name_ar": null,
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 27.322101,
+      "lng": 30.957336,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/12600045201",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

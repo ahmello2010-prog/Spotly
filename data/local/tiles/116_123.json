@@ -1,0 +1,59 @@
+{
+  "tile": "116_123",
+  "bbox": [
+    29,
+    30.75,
+    29.25,
+    31
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "way/89036414",
+      "name": "هرم اللاهون",
+      "name_ar": "هرم اللاهون",
+      "name_en": "Sesostris II Pyramid",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 29.236181,
+      "lng": 30.97074,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Pyramid of Senusret II",
+      "wikipedia": "en:Pyramid of Senusret II",
+      "wikidata": "Q1698602",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/way/89036414",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

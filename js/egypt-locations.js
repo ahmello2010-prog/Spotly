@@ -2,12 +2,12 @@
 (() => {
   const AREAS_CACHE_KEY = "wtp_eg_areas_cache_v1";
   const AREAS_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 أيام
-  const OVERPASS_TIMEOUT_MS = 40000;
+  const OVERPASS_TIMEOUT_MS = 10000;
   const OVERPASS_MIRRORS = [
-    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    "https://overpass.private.coffee/api/interpreter",
-    "https://overpass-api.de/api/interpreter",
+    "https://overpass.openstreetmap.fr/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
   ];
 
   // جميع محافظات مصر الرسمية (27 محافظة — تشمل 6 أكتوبر/الشيخ زايد داخل الجيزة وحلوان داخل القاهرة)
@@ -635,15 +635,18 @@
 
     const [s, w, n, e] = gov.bbox;
     const query = [
-      `[out:json][timeout:35][bbox:${s},${w},${n},${e}];`,
+      `[out:json][timeout:8][bbox:${s},${w},${n},${e}];`,
       'node["place"~"^(city|town|suburb|quarter|neighbourhood|district)$"];',
       "out 220;",
     ].join("\n");
 
     let payload = null;
+    const deadlineAt = Date.now() + OVERPASS_TIMEOUT_MS;
     for (const url of OVERPASS_MIRRORS) {
+      const remaining = deadlineAt - Date.now();
+      if (remaining <= 250) break;
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), OVERPASS_TIMEOUT_MS);
+      const timer = setTimeout(() => controller.abort(), Math.min(4500, remaining));
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -654,16 +657,18 @@
           body: new URLSearchParams({ data: query }).toString(),
           signal: controller.signal,
         });
-        clearTimeout(timer);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const ct = String(res.headers?.get?.("content-type") || "").toLowerCase();
         const text = await res.text();
-        if (!text.trim().startsWith("{")) throw new Error("Invalid JSON");
+        if (ct.includes("text/html") || !text.trim().startsWith("{")) throw new Error("Invalid JSON");
         const json = JSON.parse(text);
-        if (Array.isArray(json.elements)) {
+        if (Array.isArray(json.elements) && !/runtime error|timed out|too busy/i.test(json.remark || "")) {
           payload = json;
           break;
         }
       } catch {
+        // Try next mirror within total deadline
+      } finally {
         clearTimeout(timer);
       }
     }

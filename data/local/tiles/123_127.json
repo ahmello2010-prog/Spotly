@@ -1,0 +1,102 @@
+{
+  "tile": "123_127",
+  "bbox": [
+    30.75,
+    31.75,
+    31,
+    32
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/9693914017",
+      "name": "عزبة مرتضى",
+      "name_ar": null,
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 30.791399,
+      "lng": 31.758582,
+      "address": "طريق عزبة الشناوى, الفدادنة",
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/9693914017",
+      "verification": {
+        "score": 1,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [
+          "addr:street"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/6915358473",
+      "name": "صالة الغزالي - Power GYM",
+      "name_ar": "صالة الغزالي - Power GYM",
+      "name_en": null,
+      "category": "sports",
+      "subcategory": "جيم",
+      "cuisine": null,
+      "lat": 30.817813,
+      "lng": 31.814824,
+      "address": "طريق مدخل الغزالي 3، فاقوس",
+      "opening_hours": "24/7",
+      "phone": "+201099565762",
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/sports.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/6915358473",
+      "verification": {
+        "score": 3,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "phone",
+          "opening_hours",
+          "addr:street"
+        ],
+        "missing": [
+          "website",
+          "wikidata",
+          "wikipedia"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

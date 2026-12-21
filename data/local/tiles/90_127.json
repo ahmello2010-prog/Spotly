@@ -1,0 +1,59 @@
+{
+  "tile": "90_127",
+  "bbox": [
+    22.5,
+    31.75,
+    22.75,
+    32
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 1,
+  "places": [
+    {
+      "id": "node/4884222180",
+      "name": "Temple of Ellesyia",
+      "name_ar": null,
+      "name_en": null,
+      "category": "attraction",
+      "subcategory": "معلم تاريخي",
+      "cuisine": null,
+      "lat": 22.622568,
+      "lng": 31.962662,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": "Category:Temple of Ellesija",
+      "wikipedia": "en:Temple of Ellesyia",
+      "wikidata": "Q3517517",
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/4884222180",
+      "verification": {
+        "score": 2,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}

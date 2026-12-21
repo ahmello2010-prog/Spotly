@@ -1,0 +1,101 @@
+{
+  "tile": "112_134",
+  "bbox": [
+    28,
+    33.5,
+    28.25,
+    33.75
+  ],
+  "source": "OpenStreetMap",
+  "sourceType": "overpass-live-snapshot",
+  "snapshotTimestamp": "2026-12-21T07:45:07Z",
+  "generatedAt": "2026-12-21T07:46:02.886Z",
+  "count": 2,
+  "places": [
+    {
+      "id": "node/8288965619",
+      "name": "Raitho Monastery",
+      "name_ar": null,
+      "name_en": "Raitho Monastery",
+      "category": "attraction",
+      "subcategory": "معلم سياحي",
+      "cuisine": null,
+      "lat": 28.239506,
+      "lng": 33.615137,
+      "address": null,
+      "opening_hours": null,
+      "phone": null,
+      "website": null,
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/attraction.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/8288965619",
+      "verification": {
+        "score": 0,
+        "maxScore": 6,
+        "verified": false,
+        "level": "low",
+        "label": "غير مؤكد",
+        "reasons": [],
+        "missing": [
+          "phone",
+          "website",
+          "opening_hours",
+          "wikidata",
+          "wikipedia",
+          "addr:street"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    },
+    {
+      "id": "node/10293683509",
+      "name": "بازوكا",
+      "name_ar": null,
+      "name_en": "Bazzoka",
+      "category": "restaurant",
+      "subcategory": "مطعم",
+      "cuisine": "burger;cake;chicken;donut;friture;pancake;sandwich",
+      "lat": 28.245023,
+      "lng": 33.627257,
+      "address": "شارع حي 200 وحدة دبش",
+      "opening_hours": "24/7",
+      "phone": "16455",
+      "website": "https://bazookaegy.com/",
+      "access_private": false,
+      "distance_km": null,
+      "image": "img/categories/restaurant.svg",
+      "osm_image": null,
+      "wikimedia_commons": null,
+      "wikipedia": null,
+      "wikidata": null,
+      "source": "OpenStreetMap",
+      "osm_url": "https://www.openstreetmap.org/node/10293683509",
+      "verification": {
+        "score": 4,
+        "maxScore": 6,
+        "verified": true,
+        "level": "high",
+        "label": "موثّق",
+        "reasons": [
+          "phone",
+          "website",
+          "opening_hours",
+          "addr:street"
+        ],
+        "missing": [
+          "wikidata",
+          "wikipedia"
+        ],
+        "hardRejected": false,
+        "rejectedReasons": []
+      }
+    }
+  ]
+}
