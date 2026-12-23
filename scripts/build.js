@@ -7,7 +7,16 @@ const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 const distDir = path.join(rootDir, "dist");
 
-const STATIC_FILES = ["index.html", "outing.html", "add.html", "reports.html", "dashboard.html", "track.html"];
+const STATIC_FILES = [
+  "index.html",
+  "outing.html",
+  "add.html",
+  "reports.html",
+  "dashboard.html",
+  "track.html",
+  "sw.js",
+  "manifest.webmanifest",
+];
 const STATIC_DIRS = ["css", "js", "img", "pages", "data"];
 const LOCAL_DATA_FILES = new Set(["overture-places.json", "osm-places.json", "matched-places.json"]);
 

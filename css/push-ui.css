@@ -1,0 +1,280 @@
+/* ===== SPOTLY — Push Notification Opt-in & Preferences UI ===== */
+.sp-push-fab {
+  position: fixed;
+  bottom: 18px;
+  inset-inline-start: 18px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #14224a;
+  color: #ffffff;
+  font: 800 0.88rem/1 var(--font, "Almarai", sans-serif);
+  box-shadow: 0 12px 26px -10px rgba(20, 34, 74, 0.52);
+  cursor: pointer;
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+.sp-push-fab:hover {
+  background: #1c3168;
+  transform: translateY(-2px);
+}
+
+.sp-push-fab:focus-visible {
+  outline: 3px solid #19c8e6;
+  outline-offset: 3px;
+}
+
+.sp-push-fab svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #ffc21a;
+}
+
+.sp-push-fab.is-subscribed svg {
+  color: #19c8e6;
+}
+
+.sp-push-fab__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff2e93;
+  flex: none;
+}
+
+.sp-push-fab.is-subscribed .sp-push-fab__dot {
+  background: #19c8e6;
+}
+
+.sp-push-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 18, 40, 0.58);
+}
+
+.sp-push-backdrop[hidden] {
+  display: none;
+}
+
+.sp-push-dialog {
+  width: min(100%, 440px);
+  max-height: min(90vh, 680px);
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+  border-radius: 22px;
+  background: #ffffff;
+  color: #14224a;
+  box-shadow: 0 24px 60px rgba(10, 18, 40, 0.34);
+  font-family: var(--font, "Almarai", sans-serif);
+}
+
+.sp-push-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sp-push-dialog__title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sp-push-dialog__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(25, 200, 230, 0.14);
+  color: #0b88a1;
+  flex: none;
+}
+
+.sp-push-dialog__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.sp-push-dialog__title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #14224a;
+}
+
+.sp-push-dialog__sub {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #4f5c82;
+}
+
+.sp-push-close {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  background: #f0f4f9;
+  color: #14224a;
+  font-size: 1.35rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  flex: none;
+}
+
+.sp-push-desc {
+  margin: 0 0 14px;
+  font-size: 0.9rem;
+  line-height: 1.75;
+  color: #3a4670;
+  font-weight: 400;
+}
+
+.sp-push-state {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border-radius: 13px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  font-weight: 700;
+  background: #f4f8fc;
+  color: #14224a;
+  border: 1px solid rgba(20, 34, 74, 0.1);
+}
+
+.sp-push-state--ok {
+  background: rgba(25, 200, 230, 0.12);
+  border-color: rgba(25, 200, 230, 0.4);
+  color: #0b5d70;
+}
+
+.sp-push-state--warn {
+  background: rgba(255, 194, 26, 0.18);
+  border-color: rgba(255, 194, 26, 0.55);
+  color: #6b4e00;
+}
+
+.sp-push-state--err {
+  background: rgba(255, 46, 147, 0.1);
+  border-color: rgba(255, 46, 147, 0.35);
+  color: #8f1451;
+}
+
+.sp-push-ios-steps {
+  margin: 0 0 14px;
+  padding: 12px 26px 12px 14px;
+  border-radius: 13px;
+  background: #f7fafd;
+  border: 1px solid rgba(20, 34, 74, 0.1);
+  font-size: 0.86rem;
+  line-height: 1.8;
+  color: #14224a;
+}
+
+.sp-push-prefs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.sp-push-pref {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(20, 34, 74, 0.11);
+  background: #fbfdff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #14224a;
+  cursor: pointer;
+}
+
+.sp-push-pref input {
+  accent-color: #19c8e6;
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.sp-push-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.sp-push-btn {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  font: 800 0.9rem/1 var(--font, "Almarai", sans-serif);
+  cursor: pointer;
+}
+
+.sp-push-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.sp-push-btn--primary {
+  background: #14224a;
+  color: #ffffff;
+}
+
+.sp-push-btn--cyan {
+  background: #19c8e6;
+  color: #14224a;
+}
+
+.sp-push-btn--ghost {
+  background: #f1f5f9;
+  color: #14224a;
+}
+
+.sp-push-btn--danger {
+  background: rgba(255, 46, 147, 0.12);
+  color: #a31559;
+}
+
+.sp-push-note {
+  margin: 12px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: #5a6789;
+}
+
+@media (max-width: 560px) {
+  .sp-push-fab {
+    bottom: 14px;
+    inset-inline-start: 14px;
+    padding: 9px 14px;
+    font-size: 0.82rem;
+  }
+
+  .sp-push-prefs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sp-push-fab {
+    transition: none;
+  }
+}

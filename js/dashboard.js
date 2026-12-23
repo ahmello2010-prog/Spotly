@@ -151,6 +151,7 @@
     byId("panel-reports").hidden = tab !== "reports";
     byId("panel-submissions").hidden = tab !== "submissions";
     byId("panel-trash").hidden = tab !== "trash";
+    if (byId("panel-push")) byId("panel-push").hidden = tab !== "push";
 
     if (tab === "submissions") {
       setTimeout(() => {
@@ -159,6 +160,8 @@
         }
       }, 60);
     }
+
+    document.dispatchEvent(new CustomEvent("spotly:tab-change", { detail: { tab } }));
   }
 
   document.querySelectorAll(".dash-tab").forEach((btn) => {
@@ -697,6 +700,7 @@
       byId("admin-email-badge").textContent = res?.user?.email || email;
       showGate("dashboard");
       await refreshAll();
+      document.dispatchEvent(new CustomEvent("spotly:admin-ready"));
     } catch (err) {
       errEl.textContent = err?.message || "بيانات الدخول غير صحيحة أو الحساب ليس أدمن.";
       errEl.hidden = false;
@@ -726,6 +730,7 @@
           byId("admin-email-badge").textContent = session.user?.email || "Admin";
           showGate("dashboard");
           await refreshAll();
+          document.dispatchEvent(new CustomEvent("spotly:admin-ready"));
           return;
         }
         await supa.signOutAdmin();

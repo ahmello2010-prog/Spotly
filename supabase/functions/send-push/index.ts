@@ -1,0 +1,594 @@
+// Spotly — Supabase Edge Function: send-push
+// Handles:
+//  - action: "send_now"          (Admin JWT required)
+//  - action: "test_admin_device" (Admin JWT required)
+//  - action: "dispatch_campaign" (Admin JWT required)
+//  - action: "run_scheduler"     (x-cron-secret required — invoked by pg_cron every 15 min)
+//  - action: "get_public_key"    (Public — returns only VAPID_PUBLIC_KEY)
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
+import { sendWebPush, type VapidConfig } from "../_shared/webpush.ts";
+import {
+  constantTimeEqual,
+  getLocalTimeInZone,
+  isQuietHour,
+  isSlotDue,
+  sanitizeSpotlyUrl,
+} from "../_shared/schedule.ts";
+
+interface SubRow {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  preferences: Record<string, boolean> | null;
+  weekly_sent_count: number;
+  weekly_window_start: string | null;
+  last_seen_at: string | null;
+  fail_count: number;
+  is_admin_device: boolean;
+  admin_user_id: string | null;
+}
+
+interface CampaignRow {
+  id: string;
+  source: string;
+  category: string;
+  title: string;
+  body: string;
+  target_url: string;
+  expires_at: string;
+  status: string;
+}
+
+function getEnv(name: string): string {
+  return (Deno.env.get(name) || "").trim();
+}
+
+function getVapidConfig(): VapidConfig | null {
+  const publicKey = getEnv("VAPID_PUBLIC_KEY");
+  const privateKey = getEnv("VAPID_PRIVATE_KEY");
+  const subject = getEnv("VAPID_SUBJECT") || "mailto:admin@spotly.app";
+  if (!publicKey || !privateKey) return null;
+  return { publicKey, privateKey, subject };
+}
+
+function isWithinWeeklyCap(sub: SubRow, maxPerWeek: number, nowMs: number): { allowed: boolean; resetWindow: boolean } {
+  const windowMs = sub.weekly_window_start ? Date.parse(sub.weekly_window_start) : 0;
+  const sevenDays = 7 * 24 * 60 * 60 * 1000;
+  if (!windowMs || nowMs - windowMs >= sevenDays) {
+    return { allowed: true, resetWindow: true };
+  }
+  return { allowed: (sub.weekly_sent_count || 0) < maxPerWeek, resetWindow: false };
+}
+
+function matchesPreferences(sub: SubRow, category: string): boolean {
+  if (category === "test" || category === "custom") return true;
+  const prefs = sub.preferences || {};
+  if (category in prefs) return prefs[category] !== false;
+  return true;
+}
+
+async function dispatchCampaignToTargets(
+  supabaseAdmin: ReturnType<typeof createClient>,
+  vapid: VapidConfig,
+  campaign: CampaignRow,
+  targets: SubRow[],
+  { enforceWeeklyCap = true, maxPerWeek = 2 }: { enforceWeeklyCap?: boolean; maxPerWeek?: number } = {},
+) {
+  const nowMs = Date.now();
+  const safeUrl = sanitizeSpotlyUrl(campaign.target_url);
+
+  // Atomically claim campaign so concurrent cron runs can never double-send
+  const { data: claimed } = await supabaseAdmin
+    .from("push_campaigns")
+    .update({ status: "processing", total_targets: targets.length })
+    .eq("id", campaign.id)
+    .eq("status", "pending")
+    .select("id")
+    .maybeSingle();
+
+  if (!claimed) {
+    return {
+      campaign_id: campaign.id,
+      status: "skipped_already_claimed",
+      total_targets: 0,
+      accepted_count: 0,
+      failed_count: 0,
+      expired_cleaned_count: 0,
+    };
+  }
+
+  let acceptedCount = 0;
+  let failedCount = 0;
+  let expiredCleanedCount = 0;
+
+  for (const sub of targets) {
+    if (campaign.source !== "test" && !matchesPreferences(sub, campaign.category)) {
+      await supabaseAdmin.from("push_delivery_logs").insert({
+        campaign_id: campaign.id,
+        subscription_id: sub.id,
+        status: "skipped",
+        error_message: "User preference disabled for this category",
+      });
+      continue;
+    }
+
+    let capState = { allowed: true, resetWindow: false };
+    if (enforceWeeklyCap && campaign.source !== "test") {
+      capState = isWithinWeeklyCap(sub, maxPerWeek, nowMs);
+      if (!capState.allowed) {
+        await supabaseAdmin.from("push_delivery_logs").insert({
+          campaign_id: campaign.id,
+          subscription_id: sub.id,
+          status: "skipped",
+          error_message: "Weekly send cap reached",
+        });
+        continue;
+      }
+    }
+
+    const payload = {
+      title: campaign.title,
+      body: campaign.body,
+      url: safeUrl,
+      campaignId: campaign.id,
+      tag: `spotly-${campaign.category}-${campaign.id.slice(0, 8)}`,
+    };
+
+    const result = await sendWebPush(
+      { endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth },
+      payload,
+      vapid,
+    );
+
+    if (result.ok) {
+      acceptedCount++;
+      await supabaseAdmin.from("push_delivery_logs").insert({
+        campaign_id: campaign.id,
+        subscription_id: sub.id,
+        status: "accepted",
+        http_status: result.status,
+      });
+
+      const nextCount = capState.resetWindow ? 1 : (sub.weekly_sent_count || 0) + 1;
+      const updateSub: Record<string, unknown> = {
+        last_sent_at: new Date(nowMs).toISOString(),
+        fail_count: 0,
+        last_error: null,
+        updated_at: new Date(nowMs).toISOString(),
+      };
+      if (campaign.source !== "test") {
+        updateSub.weekly_sent_count = nextCount;
+        if (capState.resetWindow) updateSub.weekly_window_start = new Date(nowMs).toISOString();
+      }
+      await supabaseAdmin.from("push_subscriptions").update(updateSub).eq("id", sub.id);
+    } else if (result.expired) {
+      expiredCleanedCount++;
+      await supabaseAdmin.from("push_delivery_logs").insert({
+        campaign_id: campaign.id,
+        subscription_id: sub.id,
+        status: "expired",
+        http_status: result.status,
+        error_message: result.error || "Expired subscription",
+      });
+      await supabaseAdmin
+        .from("push_subscriptions")
+        .update({
+          is_active: false,
+          last_error: result.error || `HTTP ${result.status}`,
+          updated_at: new Date(nowMs).toISOString(),
+        })
+        .eq("id", sub.id);
+    } else {
+      failedCount++;
+      const nextFails = (sub.fail_count || 0) + 1;
+      await supabaseAdmin.from("push_delivery_logs").insert({
+        campaign_id: campaign.id,
+        subscription_id: sub.id,
+        status: "failed",
+        http_status: result.status,
+        error_message: result.error || "Delivery failed",
+      });
+      await supabaseAdmin
+        .from("push_subscriptions")
+        .update({
+          fail_count: nextFails,
+          is_active: nextFails >= 5 ? false : true,
+          last_error: result.error || `HTTP ${result.status}`,
+          updated_at: new Date(nowMs).toISOString(),
+        })
+        .eq("id", sub.id);
+    }
+  }
+
+  const finalStatus = acceptedCount > 0 || (failedCount === 0 && expiredCleanedCount === 0) ? "sent" : "failed";
+  await supabaseAdmin
+    .from("push_campaigns")
+    .update({
+      status: finalStatus,
+      accepted_count: acceptedCount,
+      failed_count: failedCount,
+      expired_cleaned_count: expiredCleanedCount,
+      sent_at: new Date().toISOString(),
+    })
+    .eq("id", campaign.id);
+
+  return {
+    campaign_id: campaign.id,
+    status: finalStatus,
+    total_targets: targets.length,
+    accepted_count: acceptedCount,
+    failed_count: failedCount,
+    expired_cleaned_count: expiredCleanedCount,
+  };
+}
+
+async function verifyAdminUser(
+  supabaseUrl: string,
+  anonKey: string,
+  authHeader: string | null,
+): Promise<{ id: string; email?: string } | null> {
+  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
+  const userClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: authHeader } },
+    auth: { persistSession: false },
+  });
+  const { data: userData, error: userErr } = await userClient.auth.getUser();
+  if (userErr || !userData?.user) return null;
+  const { data: isAdmin, error: adminErr } = await userClient.rpc("is_admin");
+  if (adminErr || !isAdmin) return null;
+  return { id: userData.user.id, email: userData.user.email };
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
+
+  const supabaseUrl = getEnv("SUPABASE_URL");
+  const serviceRoleKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = getEnv("SUPABASE_ANON_KEY");
+  const cronSecret = getEnv("PUSH_CRON_SECRET");
+
+  if (!supabaseUrl || !serviceRoleKey || !anonKey) {
+    return jsonResponse({ ok: false, error: "Missing Supabase runtime environment variables" }, 500);
+  }
+
+  let body: Record<string, unknown> = {};
+  try {
+    body = await req.json();
+  } catch {
+    return jsonResponse({ ok: false, error: "Invalid JSON body" }, 400);
+  }
+
+  const action = String(body.action || "").trim();
+  const vapid = getVapidConfig();
+
+  if (action === "get_public_key") {
+    return jsonResponse({
+      ok: Boolean(vapid?.publicKey),
+      vapid_public_key: vapid?.publicKey || null,
+    });
+  }
+
+  if (!vapid) {
+    return jsonResponse(
+      { ok: false, error: "VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY are not configured in Edge Function Secrets" },
+      500,
+    );
+  }
+
+  const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false },
+  });
+
+  // ---- 1) Automated Cron Scheduler ----
+  if (action === "run_scheduler") {
+    const reqSecret = (req.headers.get("x-cron-secret") || "").trim();
+    if (!cronSecret || !constantTimeEqual(reqSecret, cronSecret)) {
+      return jsonResponse({ ok: false, error: "Unauthorized scheduler call" }, 401);
+    }
+
+    const { data: settings } = await supabaseAdmin.from("push_settings").select("*").eq("id", 1).maybeSingle();
+    if (!settings) return jsonResponse({ ok: false, error: "push_settings row missing" }, 500);
+
+    const tz = settings.timezone || "Africa/Cairo";
+    const local = getLocalTimeInZone(new Date(), tz);
+    const inQuietHours = isQuietHour(local.hour, settings.quiet_start_hour ?? 23, settings.quiet_end_hour ?? 9);
+
+    // Expire overdue pending campaigns so stale notifications are never sent late
+    const { data: expiredRows } = await supabaseAdmin
+      .from("push_campaigns")
+      .update({ status: "expired" })
+      .eq("status", "pending")
+      .lt("expires_at", new Date().toISOString())
+      .select("id");
+
+    const results: unknown[] = [];
+
+    if (!inQuietHours) {
+      // A) Create due weekly auto-campaigns (dedupe_key prevents duplicate sends on retries)
+      if (settings.weekly_enabled) {
+        const slotMap: Array<{ enabled: boolean; weekday: string; hour: number; minute: number; key: string; fallbackKey: string }> = [
+          { enabled: settings.thursday_enabled, weekday: "Thu", hour: settings.thursday_hour, minute: settings.thursday_minute, key: "thursday", fallbackKey: "cafes" },
+          { enabled: settings.friday_enabled, weekday: "Fri", hour: settings.friday_hour, minute: settings.friday_minute, key: "friday", fallbackKey: "restaurants" },
+          { enabled: settings.saturday_enabled, weekday: "Sat", hour: settings.saturday_hour, minute: settings.saturday_minute, key: "saturday", fallbackKey: "solo_bored" },
+          { enabled: settings.weekstart_enabled, weekday: "Sun", hour: settings.weekstart_hour, minute: settings.weekstart_minute, key: "week_start", fallbackKey: "planning" },
+        ];
+
+        // Check whether there are actually recently approved places before using templates requiring new places
+        const weekAgoIso = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+        const { count: recentPlacesCount } = await supabaseAdmin
+          .from("places")
+          .select("id", { count: "exact", head: true })
+          .eq("is_trashed", false)
+          .gte("created_at", weekAgoIso);
+
+        for (const slot of slotMap) {
+          if (!slot.enabled || local.weekday !== slot.weekday) continue;
+          if (!isSlotDue(local, slot.hour, slot.minute, 29)) continue;
+
+          const dedupeKey = `auto-${slot.key}-${local.dateKey}`;
+          const { data: existing } = await supabaseAdmin
+            .from("push_campaigns")
+            .select("id")
+            .eq("dedupe_key", dedupeKey)
+            .maybeSingle();
+          if (existing) continue;
+
+          // Load preferred template + fallback enabled varied templates
+          const { data: templates } = await supabaseAdmin
+            .from("push_templates")
+            .select("*")
+            .eq("is_enabled", true)
+            .order("last_used_at", { ascending: true, nullsFirst: true });
+
+          if (!templates || templates.length === 0) continue;
+
+          const eligible = templates.filter((t) => !t.requires_new_places || (recentPlacesCount || 0) > 0);
+          const pool = eligible.length ? eligible : templates.filter((t) => !t.requires_new_places);
+          if (!pool.length) continue;
+
+          // Prefer matching day template first, else least-recently-used non-stale template for variety
+          const exactDay = pool.find((t) => t.template_key === slot.key);
+          const alt = pool.find((t) => t.template_key === slot.fallbackKey);
+          const chosen = exactDay || alt || pool[0];
+
+          const { data: created, error: createErr } = await supabaseAdmin
+            .from("push_campaigns")
+            .insert({
+              dedupe_key: dedupeKey,
+              source: "auto_weekly",
+              template_id: chosen.id,
+              category: chosen.category === "custom" ? "weekly" : chosen.category,
+              title: chosen.title,
+              body: chosen.body,
+              target_url: sanitizeSpotlyUrl(chosen.target_url),
+              scheduled_for: new Date().toISOString(),
+              expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+              status: "pending",
+            })
+            .select("*")
+            .maybeSingle();
+
+          if (!createErr && created) {
+            await supabaseAdmin
+              .from("push_templates")
+              .update({ last_used_at: new Date().toISOString() })
+              .eq("id", chosen.id);
+          }
+        }
+      }
+
+      // B) Dispatch due pending campaigns (manual scheduled + newly queued auto)
+      const { data: dueCampaigns } = await supabaseAdmin
+        .from("push_campaigns")
+        .select("*")
+        .eq("status", "pending")
+        .lte("scheduled_for", new Date().toISOString())
+        .gte("expires_at", new Date().toISOString())
+        .order("scheduled_for", { ascending: true })
+        .limit(10);
+
+      if (dueCampaigns && dueCampaigns.length > 0) {
+        const { data: subs } = await supabaseAdmin
+          .from("push_subscriptions")
+          .select("*")
+          .eq("is_active", true);
+
+        const activeSubs = (subs || []) as SubRow[];
+        for (const camp of dueCampaigns as CampaignRow[]) {
+          results.push(
+            await dispatchCampaignToTargets(supabaseAdmin, vapid, camp, activeSubs, {
+              enforceWeeklyCap: camp.source === "auto_weekly",
+              maxPerWeek: settings.max_per_week || 2,
+            }),
+          );
+        }
+      }
+
+      // C) Inactivity comeback reminder (ONLY when real new approved places exist since user's last visit)
+      if (settings.inactivity_enabled) {
+        const comebackKey = `auto-comeback-${local.dateKey}`;
+        const { data: existingComeback } = await supabaseAdmin
+          .from("push_campaigns")
+          .select("id")
+          .eq("dedupe_key", comebackKey)
+          .maybeSingle();
+
+        if (!existingComeback && local.hour >= 13 && local.hour <= 20) {
+          const cutoffIso = new Date(Date.now() - (settings.inactivity_days || 10) * 24 * 60 * 60 * 1000).toISOString();
+          const { count: newPlacesSinceCutoff } = await supabaseAdmin
+            .from("places")
+            .select("id", { count: "exact", head: true })
+            .eq("is_trashed", false)
+            .gte("created_at", cutoffIso);
+
+          if ((newPlacesSinceCutoff || 0) > 0) {
+            const { data: comebackTpl } = await supabaseAdmin
+              .from("push_templates")
+              .select("*")
+              .eq("template_key", "comeback")
+              .eq("is_enabled", true)
+              .maybeSingle();
+
+            if (comebackTpl) {
+              const { data: staleSubs } = await supabaseAdmin
+                .from("push_subscriptions")
+                .select("*")
+                .eq("is_active", true)
+                .lt("last_seen_at", cutoffIso);
+
+              if (staleSubs && staleSubs.length > 0) {
+                const { data: cbCamp } = await supabaseAdmin
+                  .from("push_campaigns")
+                  .insert({
+                    dedupe_key: comebackKey,
+                    source: "auto_weekly",
+                    template_id: comebackTpl.id,
+                    category: "comeback",
+                    title: comebackTpl.title,
+                    body: comebackTpl.body,
+                    target_url: sanitizeSpotlyUrl(comebackTpl.target_url),
+                    scheduled_for: new Date().toISOString(),
+                    expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+                    status: "pending",
+                  })
+                  .select("*")
+                  .maybeSingle();
+
+                if (cbCamp) {
+                  results.push(
+                    await dispatchCampaignToTargets(supabaseAdmin, vapid, cbCamp as CampaignRow, staleSubs as SubRow[], {
+                      enforceWeeklyCap: true,
+                      maxPerWeek: settings.max_per_week || 2,
+                    }),
+                  );
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return jsonResponse({
+      ok: true,
+      local_time: local,
+      quiet_hours: inQuietHours,
+      expired_campaigns: expiredRows?.length || 0,
+      dispatched: results,
+    });
+  }
+
+  // ---- 2) Admin-Protected Actions ----
+  const admin = await verifyAdminUser(supabaseUrl, anonKey, req.headers.get("Authorization"));
+  if (!admin) {
+    return jsonResponse({ ok: false, error: "غير مصرح لك بإرسال الإشعارات" }, 401);
+  }
+
+  if (action === "test_admin_device") {
+    const title = String(body.title || "Spotly — تجربة الإشعار").trim().slice(0, 80);
+    const msg = String(body.body || "مبروك! إشعارات Spotly شغالة بنجاح على جهازك 🎉").trim().slice(0, 260);
+    const targetUrl = sanitizeSpotlyUrl(String(body.target_url || "outing.html"));
+
+    const { data: devices } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("*")
+      .eq("is_active", true)
+      .eq("is_admin_device", true)
+      .eq("admin_user_id", admin.id);
+
+    if (!devices || devices.length === 0) {
+      return jsonResponse(
+        {
+          ok: false,
+          error: "لا يوجد جهاز أدمن مشترك حاليًا. اضغط أولًا على زر «تفعيل هذا الجهاز كجهاز أدمن».",
+        },
+        400,
+      );
+    }
+
+    const { data: camp, error: campErr } = await supabaseAdmin
+      .from("push_campaigns")
+      .insert({
+        source: "test",
+        category: "test",
+        title,
+        body: msg,
+        target_url: targetUrl,
+        scheduled_for: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+        status: "pending",
+        created_by: admin.id,
+      })
+      .select("*")
+      .single();
+
+    if (campErr || !camp) return jsonResponse({ ok: false, error: campErr?.message || "Failed to create test campaign" }, 500);
+    const summary = await dispatchCampaignToTargets(supabaseAdmin, vapid, camp as CampaignRow, devices as SubRow[], {
+      enforceWeeklyCap: false,
+    });
+    return jsonResponse({ ok: true, ...summary });
+  }
+
+  if (action === "send_now") {
+    const title = String(body.title || "").trim().slice(0, 80);
+    const msg = String(body.body || "").trim().slice(0, 260);
+    const targetUrl = sanitizeSpotlyUrl(String(body.target_url || "outing.html"));
+    const category = String(body.category || "weekly").trim().toLowerCase();
+    const safeCat = ["weekly", "cafes", "restaurants", "planning", "add_place", "solo", "comeback", "custom"].includes(category)
+      ? category
+      : "custom";
+
+    if (!title || !msg) {
+      return jsonResponse({ ok: false, error: "العنوان ونص الإشعار مطلوبان." }, 400);
+    }
+
+    const { data: subs } = await supabaseAdmin.from("push_subscriptions").select("*").eq("is_active", true);
+    const { data: camp, error: campErr } = await supabaseAdmin
+      .from("push_campaigns")
+      .insert({
+        source: "manual",
+        category: safeCat,
+        title,
+        body: msg,
+        target_url: targetUrl,
+        template_id: body.template_id ? String(body.template_id) : null,
+        scheduled_for: new Date().toISOString(),
+        expires_at: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+        status: "pending",
+        created_by: admin.id,
+      })
+      .select("*")
+      .single();
+
+    if (campErr || !camp) return jsonResponse({ ok: false, error: campErr?.message || "Failed to create campaign" }, 500);
+    const summary = await dispatchCampaignToTargets(supabaseAdmin, vapid, camp as CampaignRow, (subs || []) as SubRow[], {
+      enforceWeeklyCap: false,
+    });
+    return jsonResponse({ ok: true, ...summary });
+  }
+
+  if (action === "dispatch_campaign") {
+    const campaignId = String(body.campaign_id || "").trim();
+    if (!campaignId) return jsonResponse({ ok: false, error: "campaign_id required" }, 400);
+
+    const { data: camp } = await supabaseAdmin
+      .from("push_campaigns")
+      .select("*")
+      .eq("id", campaignId)
+      .eq("status", "pending")
+      .maybeSingle();
+
+    if (!camp) return jsonResponse({ ok: false, error: "الإشعار غير موجود أو تم إرساله/إلغاؤه بالفعل." }, 404);
+    const { data: subs } = await supabaseAdmin.from("push_subscriptions").select("*").eq("is_active", true);
+    const summary = await dispatchCampaignToTargets(supabaseAdmin, vapid, camp as CampaignRow, (subs || []) as SubRow[], {
+      enforceWeeklyCap: false,
+    });
+    return jsonResponse({ ok: true, ...summary });
+  }
+
+  return jsonResponse({ ok: false, error: "Unknown action" }, 400);
+});

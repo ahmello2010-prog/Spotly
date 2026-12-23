@@ -16,9 +16,15 @@
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/dashboard.css" />
+    <link rel="stylesheet" href="css/dashboard-push.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#14224A" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Spotly" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
   </head>
 
-  <body class="dash-body">
+  <body class="dash-body" data-disable-push-fab="true">
     <header class="dash-header">
       <div class="dash-header__inner">
         <a class="brand" href="index.html" aria-label="Spotly — الرئيسية">
@@ -131,6 +137,9 @@
           <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="trash">
             سلة المهملات <span class="tab-badge" id="badge-trash">0</span>
           </button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="push">
+            إدارة الإشعارات <span class="tab-badge" id="badge-push">0</span>
+          </button>
         </nav>
 
         <!-- TAB 1: REPORTS -->
@@ -184,6 +193,237 @@
           </div>
           <div id="trash-list" class="dash-cards"></div>
         </section>
+
+        <!-- TAB 4: PUSH NOTIFICATIONS -->
+        <section class="dash-panel" id="panel-push" role="tabpanel" hidden>
+          <div class="dash-auth-card" id="push-schema-missing" hidden style="max-width:100%;margin-bottom:16px;">
+            <h2>يلزم تشغيل ملف إعداد الإشعارات في Supabase</h2>
+            <p>
+              لبدء استخدام نظام Web Push وحفظ الاشتراكات والقوالب والجدولة، نفّذ محتوى ملف
+              <code dir="ltr">supabase/push_schema.sql</code> داخل <strong>Supabase SQL Editor</strong> ثم اضغط «تحديث البيانات».
+            </p>
+          </div>
+
+          <div id="push-content">
+            <div class="push-explain">
+              <strong>توضيح مهم للقياس:</strong>
+              «<strong>قبول Push</strong>» يعني أن خادم المتصفح استلم طلب الإرسال بنجاح (HTTP 2xx) — وهذا
+              <strong>لا يضمن</strong> وصوله فورًا إذا كان الجهاز مغلقًا أو غير متصل. أما «<strong>الضغطات المسجّلة</strong>»
+              فتُحسب عند ضغط المستخدم فعليًا على الإشعار وفتحه للموقع.
+            </div>
+
+            <div class="push-kpi-row" aria-label="إحصائيات الإشعارات">
+              <article class="push-kpi push-kpi--cyan">
+                <span class="push-kpi__label">الاشتراكات النشطة</span>
+                <strong class="push-kpi__val" id="pkpi-active">0</strong>
+              </article>
+              <article class="push-kpi">
+                <span class="push-kpi__label">مرات قبول خدمة Push</span>
+                <strong class="push-kpi__val" id="pkpi-accepted">0</strong>
+              </article>
+              <article class="push-kpi push-kpi--pink">
+                <span class="push-kpi__label">الضغطات المسجّلة</span>
+                <strong class="push-kpi__val" id="pkpi-clicks">0</strong>
+              </article>
+              <article class="push-kpi push-kpi--yellow">
+                <span class="push-kpi__label">إشعارات مجدولة</span>
+                <strong class="push-kpi__val" id="pkpi-scheduled">0</strong>
+              </article>
+            </div>
+
+            <div class="push-grid-2">
+              <!-- Composer -->
+              <article class="push-card">
+                <div class="push-card__head">
+                  <h2 class="push-card__title">إنشاء إشعار أو جدولته</h2>
+                </div>
+                <div class="push-form-grid">
+                  <label class="push-field span-2">
+                    <span>اختيار سريع من مكتبة القوالب</span>
+                    <select id="pn-template-picker"></select>
+                  </label>
+                  <label class="push-field">
+                    <span>عنوان الإشعار</span>
+                    <input type="text" id="pn-title" maxlength="80" value="Spotly" />
+                  </label>
+                  <label class="push-field">
+                    <span>نوع / فئة الإشعار</span>
+                    <select id="pn-category">
+                      <option value="weekly">تذكير أسبوعي</option>
+                      <option value="cafes">كافيهات</option>
+                      <option value="restaurants">مطاعم</option>
+                      <option value="planning">تخطيط خروجة</option>
+                      <option value="add_place">إضافة مكان</option>
+                      <option value="solo">خروجة لوحدك</option>
+                      <option value="comeback">عودة للموقع</option>
+                      <option value="custom">مخصص</option>
+                    </select>
+                  </label>
+                  <label class="push-field span-2">
+                    <span>نص الإشعار</span>
+                    <textarea id="pn-body" maxlength="260" placeholder="اكتب رسالة جذابة بروح مصرية خفيفة…"></textarea>
+                  </label>
+                  <label class="push-field">
+                    <span>الصفحة التي يفتحها الإشعار</span>
+                    <select id="pn-target">
+                      <option value="outing.html">صفحة اكتشاف الخروجات</option>
+                      <option value="outing.html?category=cafe">الكافيهات</option>
+                      <option value="outing.html?category=restaurant">المطاعم</option>
+                      <option value="outing.html?category=cinema">السينمات</option>
+                      <option value="outing.html?category=park">الحدائق</option>
+                      <option value="outing.html?category=entertainment">الأماكن الترفيهية</option>
+                      <option value="outing.html?category=mall">المولات</option>
+                      <option value="outing.html#planner-section">قسم تخطيط الخروجة</option>
+                      <option value="add.html">صفحة إضافة مكان</option>
+                      <option value="track.html">صفحة متابعة طلب</option>
+                      <option value="index.html">الصفحة الرئيسية</option>
+                    </select>
+                  </label>
+                  <label class="push-field">
+                    <span>موعد الجدولة (اختياري)</span>
+                    <input type="datetime-local" id="pn-schedule-at" dir="ltr" />
+                  </label>
+                </div>
+                <div class="push-actions-row">
+                  <button type="button" class="dash-btn dash-btn--primary" id="pn-send-now-btn">إرسال الآن للمشتركين</button>
+                  <button type="button" class="dash-btn dash-btn--cyan" id="pn-schedule-btn">جدولة للإرسال لاحقًا</button>
+                </div>
+              </article>
+
+              <!-- Live Preview & Admin Test Device -->
+              <article class="push-preview-box">
+                <p class="push-preview-box__label">معاينة مباشرة لشكل الإشعار</p>
+                <div class="push-notif-mock" aria-label="معاينة الإشعار">
+                  <img class="push-notif-mock__icon" src="img/pwa-192.png" alt="Spotly" width="42" height="42" />
+                  <div class="push-notif-mock__content">
+                    <div class="push-notif-mock__top">
+                      <p class="push-notif-mock__title" id="pn-preview-title">Spotly</p>
+                      <span class="push-notif-mock__time">الآن</span>
+                    </div>
+                    <p class="push-notif-mock__body" id="pn-preview-body">اكتب نص الإشعار عشان تشوف معاينته هنا…</p>
+                    <p class="push-notif-mock__url" id="pn-preview-url">/outing.html</p>
+                  </div>
+                </div>
+
+                <div class="push-admin-device">
+                  <p id="pn-admin-device-status">جاري فحص حالة جهاز الأدمن…</p>
+                  <div class="push-actions-row" style="margin-top:0;">
+                    <button type="button" class="dash-btn dash-btn--cyan" id="pn-register-admin-btn">
+                      تفعيل هذا الجهاز كجهاز أدمن
+                    </button>
+                    <button type="button" class="dash-btn dash-btn--ghost" id="pn-send-test-btn">
+                      إرسال إشعار تجريبي لجهازي
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <!-- Automatic Schedule Settings (Africa/Cairo) -->
+            <article class="push-card">
+              <div class="push-card__head">
+                <h2 class="push-card__title">الجدولة التلقائية (توقيت القاهرة Africa/Cairo مع التوقيت الصيفي)</h2>
+              </div>
+              <form id="push-settings-form">
+                <div class="push-form-grid">
+                  <div class="push-field span-2">
+                    <label class="push-switch-row">
+                      <input type="checkbox" id="ps-weekly-enabled" checked />
+                      <span>تفعيل التذكيرات الأسبوعية التلقائية</span>
+                    </label>
+                  </div>
+                  <label class="push-field">
+                    <span>الحد الأقصى أسبوعيًا لكل جهاز</span>
+                    <input type="number" id="ps-max-per-week" min="1" max="7" value="2" />
+                  </label>
+                  <label class="push-field">
+                    <span>ساعات الهدوء (لا يُرسل خلالها)</span>
+                    <div style="display:flex;gap:8px;align-items:center;" dir="ltr">
+                      <input type="number" id="ps-quiet-start" min="0" max="23" value="23" aria-label="بداية الهدوء" />
+                      <span>→</span>
+                      <input type="number" id="ps-quiet-end" min="0" max="23" value="9" aria-label="نهاية الهدوء" />
+                    </div>
+                  </label>
+                  <div class="push-field">
+                    <label class="push-switch-row" style="margin-top:6px;">
+                      <input type="checkbox" id="ps-inactivity-enabled" checked />
+                      <span>تذكير العودة (عند وجود أماكن جديدة فعلية)</span>
+                    </label>
+                  </div>
+                  <label class="push-field">
+                    <span>أيام الغياب قبل تذكير العودة</span>
+                    <input type="number" id="ps-inactivity-days" min="3" max="60" value="10" />
+                  </label>
+                  <label class="push-field span-2">
+                    <span>مفتاح <span dir="ltr">VAPID Public Key</span> (المفتاح العام فقط!)</span>
+                    <input type="text" id="ps-vapid-public" dir="ltr" placeholder="BP..." />
+                    <span class="push-note-warn">تحذير: لا تضع المفتاح الخاص (VAPID_PRIVATE_KEY) هنا أبدًا — يُوضع فقط في Edge Function Secrets.</span>
+                  </label>
+                </div>
+
+                <div class="push-slot-grid">
+                  <div class="push-slot">
+                    <label class="push-slot__toggle"><input type="checkbox" id="ps-thu-enabled" /> الخميس بعد الظهر</label>
+                    <div class="push-slot__time">
+                      <input type="number" id="ps-thu-h" min="0" max="23" value="15" aria-label="ساعة الخميس" />:
+                      <input type="number" id="ps-thu-m" min="0" max="59" value="00" aria-label="دقيقة الخميس" />
+                    </div>
+                  </div>
+                  <div class="push-slot">
+                    <label class="push-slot__toggle"><input type="checkbox" id="ps-fri-enabled" /> الجمعة قبل الخروج</label>
+                    <div class="push-slot__time">
+                      <input type="number" id="ps-fri-h" min="0" max="23" value="14" aria-label="ساعة الجمعة" />:
+                      <input type="number" id="ps-fri-m" min="0" max="59" value="00" aria-label="دقيقة الجمعة" />
+                    </div>
+                  </div>
+                  <div class="push-slot">
+                    <label class="push-slot__toggle"><input type="checkbox" id="ps-sat-enabled" /> السبت (اختياري)</label>
+                    <div class="push-slot__time">
+                      <input type="number" id="ps-sat-h" min="0" max="23" value="14" aria-label="ساعة السبت" />:
+                      <input type="number" id="ps-sat-m" min="0" max="59" value="00" aria-label="دقيقة السبت" />
+                    </div>
+                  </div>
+                  <div class="push-slot">
+                    <label class="push-slot__toggle"><input type="checkbox" id="ps-sun-enabled" /> بداية الأسبوع / الأحد (اختياري)</label>
+                    <div class="push-slot__time">
+                      <input type="number" id="ps-sun-h" min="0" max="23" value="11" aria-label="ساعة الأحد" />:
+                      <input type="number" id="ps-sun-m" min="0" max="59" value="00" aria-label="دقيقة الأحد" />
+                    </div>
+                  </div>
+                </div>
+
+                <div class="push-actions-row">
+                  <button type="submit" class="dash-btn dash-btn--primary" id="ps-save-btn">حفظ إعدادات الجدولة</button>
+                </div>
+              </form>
+            </article>
+
+            <!-- Templates Library -->
+            <article class="push-card">
+              <div class="push-card__head">
+                <h2 class="push-card__title">مكتبة نصوص وقوالب الإشعارات</h2>
+                <button type="button" class="dash-btn dash-btn--cyan" id="pn-add-template-btn">+ إضافة قالب جديد</button>
+              </div>
+              <div id="push-templates-list" class="push-list"></div>
+            </article>
+
+            <!-- Scheduled Campaigns -->
+            <article class="push-card">
+              <div class="push-card__head">
+                <h2 class="push-card__title">الإشعارات المجدولة قيد الانتظار</h2>
+              </div>
+              <div id="push-scheduled-list" class="push-list"></div>
+            </article>
+
+            <!-- Delivery History -->
+            <article class="push-card">
+              <div class="push-card__head">
+                <h2 class="push-card__title">سجل الإرسال والنتائج</h2>
+              </div>
+              <div id="push-history-list" class="push-list"></div>
+            </article>
+          </div>
+        </section>
       </section>
     </main>
 
@@ -225,6 +465,8 @@
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
     <script src="js/overpass.js" defer></script>
+    <script src="js/push-client.js" defer></script>
     <script src="js/dashboard.js" defer></script>
+    <script src="js/dashboard-push.js" defer></script>
   </body>
 </html>
