@@ -295,7 +295,7 @@ Deno.serve(async (req: Request) => {
 
     const tz = settings.timezone || "Africa/Cairo";
     const local = getLocalTimeInZone(new Date(), tz);
-    const inQuietHours = isQuietHour(local.hour, settings.quiet_start_hour ?? 23, settings.quiet_end_hour ?? 9);
+    const inQuietHours = isQuietHour(local.hour, settings.quiet_start_hour ?? 2, settings.quiet_end_hour ?? 12);
 
     // Expire overdue pending campaigns so stale notifications are never sent late
     const { data: expiredRows } = await supabaseAdmin

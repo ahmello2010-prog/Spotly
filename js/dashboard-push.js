@@ -139,8 +139,8 @@
     if (!s) return;
     byId("ps-weekly-enabled").checked = Boolean(s.weekly_enabled);
     byId("ps-max-per-week").value = String(s.max_per_week ?? 2);
-    byId("ps-quiet-start").value = String(s.quiet_start_hour ?? 23);
-    byId("ps-quiet-end").value = String(s.quiet_end_hour ?? 9);
+    byId("ps-quiet-start").value = String(s.quiet_start_hour ?? 2);
+    byId("ps-quiet-end").value = String(s.quiet_end_hour ?? 12);
     byId("ps-inactivity-enabled").checked = Boolean(s.inactivity_enabled);
     byId("ps-inactivity-days").value = String(s.inactivity_days ?? 10);
     byId("ps-vapid-public").value = s.vapid_public_key || "";
@@ -158,7 +158,7 @@
     byId("ps-sat-m").value = pad2(s.saturday_minute ?? 0);
 
     byId("ps-sun-enabled").checked = Boolean(s.weekstart_enabled);
-    byId("ps-sun-h").value = pad2(s.weekstart_hour ?? 11);
+    byId("ps-sun-h").value = pad2(s.weekstart_hour ?? 12);
     byId("ps-sun-m").value = pad2(s.weekstart_minute ?? 0);
   }
 
@@ -588,8 +588,8 @@
         const payload = {
           weekly_enabled: byId("ps-weekly-enabled").checked,
           max_per_week: numOr("ps-max-per-week", 2),
-          quiet_start_hour: numOr("ps-quiet-start", 23),
-          quiet_end_hour: numOr("ps-quiet-end", 9),
+          quiet_start_hour: numOr("ps-quiet-start", 2),
+          quiet_end_hour: numOr("ps-quiet-end", 12),
           inactivity_enabled: byId("ps-inactivity-enabled").checked,
           inactivity_days: numOr("ps-inactivity-days", 10),
           vapid_public_key: byId("ps-vapid-public").value.trim() || null,

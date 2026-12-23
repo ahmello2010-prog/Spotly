@@ -140,11 +140,8 @@
       throw new Error("لم يتم ربط Supabase بعد.");
     }
 
-    const vapidKey = await fetchPublicVapidKey();
-    if (!vapidKey) {
-      throw new Error("مفتاح VAPID العام غير مهيأ بعد في إعدادات الإشعارات داخل لوحة الأدمن.");
-    }
-
+    // Call requestPermission() synchronously on the user-click tick BEFORE any await
+    // so browsers with strict user-activation rules (Edge Quiet Prompts / Safari) show the prompt reliably.
     const permission =
       Notification.permission === "granted"
         ? "granted"
@@ -153,20 +150,35 @@
     if (permission !== "granted") {
       const err = new Error(
         permission === "denied"
-          ? "تم رفض إذن الإشعارات. لن نكرر طلب الإذن تلقائيًا."
+          ? "تم رفض إذن الإشعارات. لن نكرر طلب الإذن تلقائيًا — يمكنك تفعيله من أيقونة القفل بجانب رابط الموقع."
           : "لم يتم تفعيل إذن الإشعارات بعد.",
       );
       err.code = "permission_denied";
       throw err;
     }
 
+    const vapidKey = await fetchPublicVapidKey();
+    if (!vapidKey) {
+      throw new Error("مفتاح VAPID العام غير مهيأ بعد في إعدادات الإشعارات داخل لوحة الأدمن.");
+    }
+
     const reg = await ensureServiceWorker();
     let sub = await reg.pushManager.getSubscription();
     if (!sub) {
-      sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey),
-      });
+      try {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(vapidKey),
+        });
+      } catch (subErr) {
+        const rawMsg = String(subErr?.message || subErr || "");
+        if (/permission denied|notallowederror/i.test(rawMsg)) {
+          throw new Error(
+            "المتصفح منع تسجيل خدمة الإشعارات. تأكد من فتح الموقع في نافذة عادية (ليست متخفية/ضيفة)، وتفعيل الإشعارات للموقع من أيقونة القفل بجانب الرابط، وتفعيل إشعارات المتصفح في إعدادات ويندوز.",
+          );
+        }
+        throw new Error(`تعذر تسجيل الجهاز في خدمة الإشعارات: ${rawMsg}`);
+      }
     }
 
     const device = detectDeviceInfo();

@@ -177,13 +177,17 @@ test("5. schedule.ts helpers handle Africa/Cairo, quiet hours wraparound, URL al
   const summerLocal = schedule.getLocalTimeInZone(new Date("2026-07-02T12:00:00Z"), "Africa/Cairo");
   assert.equal(summerLocal.hour, 15);
 
-  // Quiet hours wraparound (23 -> 9)
+  // Quiet hours wraparound (23 -> 9) and daytime morning range (2 -> 12)
   assert.equal(schedule.isQuietHour(23, 23, 9), true);
   assert.equal(schedule.isQuietHour(0, 23, 9), true);
   assert.equal(schedule.isQuietHour(8, 23, 9), true);
   assert.equal(schedule.isQuietHour(9, 23, 9), false);
   assert.equal(schedule.isQuietHour(15, 23, 9), false);
   assert.equal(schedule.isQuietHour(12, 10, 10), false);
+  assert.equal(schedule.isQuietHour(1, 2, 12), false);
+  assert.equal(schedule.isQuietHour(2, 2, 12), true);
+  assert.equal(schedule.isQuietHour(11, 2, 12), true);
+  assert.equal(schedule.isQuietHour(12, 2, 12), false);
 
   // Strict same-origin relative URL allowlist
   assert.equal(schedule.sanitizeSpotlyUrl("outing.html?category=cafe"), "outing.html?category=cafe");
