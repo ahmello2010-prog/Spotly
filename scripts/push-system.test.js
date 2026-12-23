@@ -273,10 +273,11 @@ test("6. webpush.ts RFC 8291 encryption round-trips, VAPID JWT verifies, and SSR
   const privJwk = privateKey.export({ format: "jwk" });
   const vapidPubRaw = Buffer.concat([Buffer.from([0x04]), Buffer.from(pubJwk.x, "base64url"), Buffer.from(pubJwk.y, "base64url")]);
   const authHeader = await webpush.createVapidAuthHeader("https://fcm.googleapis.com/fcm/send/test", {
-    publicKey: vapidPubRaw.toString("base64url"),
-    privateKey: privJwk.d,
-    subject: "mailto:admin@spotly.app",
+    publicKey: vapidPubRaw.toString("base64url").slice(0, 20) + "\r\n " + vapidPubRaw.toString("base64url").slice(20),
+    privateKey: privJwk.d.slice(0, 10) + "\n" + privJwk.d.slice(10),
+    subject: "mailto:admin@spotly.app\n",
   });
+  assert.equal(/[\r\n]/.test(authHeader), false, "Authorization header must never contain newlines");
   const m = authHeader.match(/^vapid t=([^,]+), k=(.+)$/);
   assert.ok(m, "Invalid VAPID Authorization header format");
   const [hB64, pB64, sigB64] = m[1].split(".");

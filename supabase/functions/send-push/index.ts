@@ -47,9 +47,10 @@ function getEnv(name: string): string {
 }
 
 function getVapidConfig(): VapidConfig | null {
-  const publicKey = getEnv("VAPID_PUBLIC_KEY");
-  const privateKey = getEnv("VAPID_PRIVATE_KEY");
-  const subject = getEnv("VAPID_SUBJECT") || "mailto:admin@spotly.app";
+  const publicKey = getEnv("VAPID_PUBLIC_KEY").replace(/^VAPID_PUBLIC_KEY=/i, "").replace(/\s+/g, "");
+  const privateKey = getEnv("VAPID_PRIVATE_KEY").replace(/^VAPID_PRIVATE_KEY=/i, "").replace(/\s+/g, "");
+  const subject =
+    getEnv("VAPID_SUBJECT").replace(/^VAPID_SUBJECT=/i, "").replace(/[\r\n\s]+/g, "") || "mailto:admin@spotly.app";
   if (!publicKey || !privateKey) return null;
   return { publicKey, privateKey, subject };
 }

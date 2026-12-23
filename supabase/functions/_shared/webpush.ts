@@ -112,17 +112,25 @@ export async function encryptWebPushPayload(
 
 export async function createVapidAuthHeader(endpoint: string, vapid: VapidConfig): Promise<string> {
   const origin = new URL(endpoint).origin;
-  const pubRaw = base64UrlDecode(vapid.publicKey);
+  const rawPubStr = String(vapid.publicKey || "").replace(/^VAPID_PUBLIC_KEY=/i, "").replace(/\s+/g, "");
+  const rawPrivStr = String(vapid.privateKey || "").replace(/^VAPID_PRIVATE_KEY=/i, "").replace(/\s+/g, "");
+  const pubRaw = base64UrlDecode(rawPubStr);
   if (pubRaw.length !== 65 || pubRaw[0] !== 0x04) {
     throw new Error("Invalid VAPID_PUBLIC_KEY format (expected 65-byte uncompressed base64url P-256 key)");
   }
+  const cleanPub = base64UrlEncode(pubRaw);
+  const privRaw = base64UrlDecode(rawPrivStr);
+  if (privRaw.length !== 32) {
+    throw new Error("Invalid VAPID_PRIVATE_KEY format (expected 32-byte raw base64url P-256 key)");
+  }
+  const cleanPriv = base64UrlEncode(privRaw);
 
   const jwk: JsonWebKey = {
     kty: "EC",
     crv: "P-256",
     x: base64UrlEncode(pubRaw.slice(1, 33)),
     y: base64UrlEncode(pubRaw.slice(33, 65)),
-    d: vapid.privateKey,
+    d: cleanPriv,
     ext: true,
   };
   const privKey = await crypto.subtle.importKey(
@@ -133,10 +141,11 @@ export async function createVapidAuthHeader(endpoint: string, vapid: VapidConfig
     ["sign"],
   );
 
+  const cleanSub = String(vapid.subject || "mailto:admin@spotly.app").replace(/[\r\n\s]+/g, "") || "mailto:admin@spotly.app";
   const headerB64 = base64UrlEncode(encoder.encode(JSON.stringify({ typ: "JWT", alg: "ES256" })));
   const exp = Math.floor(Date.now() / 1000) + 12 * 3600;
   const claimsB64 = base64UrlEncode(
-    encoder.encode(JSON.stringify({ aud: origin, exp, sub: vapid.subject || "mailto:admin@spotly.app" })),
+    encoder.encode(JSON.stringify({ aud: origin, exp, sub: cleanSub })),
   );
   const unsigned = `${headerB64}.${claimsB64}`;
 
@@ -144,7 +153,7 @@ export async function createVapidAuthHeader(endpoint: string, vapid: VapidConfig
     await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privKey, encoder.encode(unsigned)),
   );
   const jwt = `${unsigned}.${base64UrlEncode(signature)}`;
-  return `vapid t=${jwt}, k=${vapid.publicKey}`;
+  return `vapid t=${jwt}, k=${cleanPub}`;
 }
 
 export function isValidPushEndpoint(endpoint: string): boolean {
