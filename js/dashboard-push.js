@@ -2,7 +2,6 @@
 (() => {
   const byId = (id) => document.getElementById(id);
   const supa = window.SpotlySupabase;
-  const pushApi = window.SpotlyPush;
 
   const esc = (v) =>
     String(v ?? "")
@@ -125,12 +124,12 @@
     if (byId("pkpi-clicks")) byId("pkpi-clicks").textContent = String(o.click_count ?? 0);
     if (byId("pkpi-scheduled")) byId("pkpi-scheduled").textContent = String(o.scheduled_count ?? 0);
     if (byId("badge-push")) byId("badge-push").textContent = String(o.scheduled_count ?? 0);
-    if (byId("pn-admin-device-status")) {
-      const n = Number(o.admin_devices ?? 0);
-      byId("pn-admin-device-status").textContent =
+    if (byId("pn-broadcast-status")) {
+      const n = Number(o.active_subscriptions ?? 0);
+      byId("pn-broadcast-status").textContent =
         n > 0
-          ? `لديك ${n} جهاز أدمن مشترك وجاهز لاستقبال الإشعارات التجريبية ✅`
-          : "لم يتم تسجيل جهاز أدمن للتجربة بعد. اضغط على «تفعيل هذا الجهاز كجهاز أدمن».";
+          ? `سيصل الإشعار مباشرة إلى كل الأجهزة التي اشتركت من الموقع (${n} جهاز نشط حاليًا) ✅`
+          : "لا توجد أجهزة مشتركة بعد. عند موافقة أي زائر من جرس الإشعارات في الموقع سيظهر هنا.";
     }
   }
 
@@ -468,45 +467,6 @@
       byId("pn-target").value = tpl.target_url;
       byId("pn-category").value = tpl.category === "custom" ? "custom" : tpl.category;
       updatePreview();
-    });
-
-    // Register current browser as admin test device
-    byId("pn-register-admin-btn")?.addEventListener("click", async () => {
-      const btn = byId("pn-register-admin-btn");
-      btn.disabled = true;
-      try {
-        if (!pushApi) throw new Error("ملف push-client.js غير محمل.");
-        await pushApi.subscribeCurrentDevice({
-          prefs: pushApi.DEFAULT_PREFS,
-          markAdminDevice: true,
-        });
-        toast("تم تسجيل هذا الجهاز كجهاز أدمن للتجربة بنجاح ✅");
-        await loadAllPushData();
-      } catch (err) {
-        toast(err?.message || "تعذر تسجيل جهاز الأدمن.");
-      } finally {
-        btn.disabled = false;
-      }
-    });
-
-    // Send test push strictly to admin's subscribed device
-    byId("pn-send-test-btn")?.addEventListener("click", async () => {
-      const btn = byId("pn-send-test-btn");
-      btn.disabled = true;
-      try {
-        const res = await callSendPushEdge({
-          action: "test_admin_device",
-          title: byId("pn-title").value.trim() || "Spotly — تجربة",
-          body: byId("pn-body").value.trim() || "إشعار تجريبي وصل من لوحة تحكم Spotly 🎉",
-          target_url: byId("pn-target").value || "outing.html",
-        });
-        toast(`تم قبول الإرسال التجريبي من خدمة Push (${res.accepted_count ?? 0} جهاز).`);
-        await loadAllPushData();
-      } catch (err) {
-        toast(err?.message || "تعذر إرسال الإشعار التجريبي.");
-      } finally {
-        btn.disabled = false;
-      }
     });
 
     // Send immediately to all active matching subscribers
