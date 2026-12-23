@@ -1657,6 +1657,22 @@
     hydrateMissingFavorites();
   }
 
+  window.addEventListener("spotly:location-ready", (e) => {
+    const lat = Number(e?.detail?.lat);
+    const lng = Number(e?.detail?.lng);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && (!state.userLocation || !state.userLocation.isManual)) {
+      applyLocation(lat, lng, "موقعك الحالي", false);
+    }
+  });
+
+  const firstVisitHandled = (() => {
+    try {
+      return Boolean(localStorage.getItem("spotly_first_visit_prompt_v1"));
+    } catch {
+      return true;
+    }
+  })();
+
   if (restoredLocation) {
     applyLocation(
       savedPrefs.userLocation.lat,
@@ -1689,12 +1705,14 @@
             "إذن الموقع مرفوض حاليًا في المتصفح — اختار المدينة أو المنطقة يدويًا من القائمة لاكتشاف الأماكن القريبة.",
             "warn",
           );
-        } else {
+        } else if (perm.state === "granted" || firstVisitHandled) {
           requestUserLocation();
         }
       })
-      .catch(() => requestUserLocation());
-  } else {
+      .catch(() => {
+        if (firstVisitHandled) requestUserLocation();
+      });
+  } else if (firstVisitHandled) {
     requestUserLocation();
   }
 })();

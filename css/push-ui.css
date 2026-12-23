@@ -173,6 +173,47 @@
   color: #8f1451;
 }
 
+.sp-push-perm-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+
+.sp-push-perm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: #f7fafd;
+  border: 1px solid rgba(20, 34, 74, 0.1);
+}
+
+.sp-push-perm-item__badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: rgba(25, 200, 230, 0.14);
+  font-size: 1.05rem;
+  flex: none;
+}
+
+.sp-push-perm-item__title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #14224a;
+}
+
+.sp-push-perm-item__desc {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #4f5c82;
+}
+
 .sp-push-ios-steps {
   margin: 0 0 14px;
   padding: 12px 26px 12px 14px;

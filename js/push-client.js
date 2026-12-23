@@ -276,7 +276,61 @@
     }
   }
 
-  /* Expose small API so admin dashboard can reuse subscription helper for test device */
+  const FIRST_VISIT_KEY = "spotly_first_visit_prompt_v1";
+  const OUTING_PREFS_KEY = "wtp_user_selection_v1";
+
+  function hasHandledFirstVisit() {
+    try {
+      return Boolean(localStorage.getItem(FIRST_VISIT_KEY));
+    } catch {
+      return false;
+    }
+  }
+
+  function markFirstVisitHandled(val = "done") {
+    try {
+      localStorage.setItem(FIRST_VISIT_KEY, val);
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function saveGeolocationToPrefs(lat, lng) {
+    try {
+      const raw = localStorage.getItem(OUTING_PREFS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const next = parsed && typeof parsed === "object" ? parsed : {};
+      next.gpsLocation = { lat, lng, label: "موقعك الحالي" };
+      if (!next.userLocation || !next.userLocation.isManual) {
+        next.userLocation = { lat, lng, label: "موقعك الحالي", isManual: false };
+      }
+      localStorage.setItem(OUTING_PREFS_KEY, JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent("spotly:location-ready", { detail: { lat, lng } }));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function requestMapLocationOnce() {
+    return new Promise((resolve) => {
+      if (!("geolocation" in navigator)) {
+        resolve({ ok: false, reason: "unsupported" });
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          saveGeolocationToPrefs(pos.coords.latitude, pos.coords.longitude);
+          resolve({ ok: true });
+        },
+        (err) => {
+          resolve({ ok: false, reason: err?.code === 1 ? "denied" : "error" });
+        },
+        { enableHighAccuracy: false, timeout: 9000, maximumAge: 5 * 60 * 1000 },
+      );
+    });
+  }
+
+  /* Expose small API without any floating corner button */
   window.SpotlyPush = {
     DEFAULT_PREFS,
     detectDeviceInfo,
@@ -288,25 +342,36 @@
     fetchPublicVapidKey,
   };
 
-  /* ---------- Render Floating Opt-in UI on Public Pages ---------- */
-  function mountOptInUI() {
+  /* ---------- First-Visit One-Time Two-Permission Prompt (Map + Push) ---------- */
+  async function mountFirstVisitPrompt() {
     if (document.body?.getAttribute("data-disable-push-fab") === "true") return;
-    if (document.getElementById("sp-push-fab")) return;
+    if (hasHandledFirstVisit()) return;
+    if (document.getElementById("sp-push-modal")) return;
 
-    const fab = document.createElement("button");
-    fab.type = "button";
-    fab.id = "sp-push-fab";
-    fab.className = "sp-push-fab";
-    fab.setAttribute("aria-label", "تذكير وإشعارات Spotly");
-    fab.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>
-      <span>تذكيرات الخروجات</span>
-      <span class="sp-push-fab__dot" aria-hidden="true"></span>
-    `;
-    document.body.appendChild(fab);
+    const device = detectDeviceInfo();
+    const pushPossible = isPushSupported() && !(device.isIOS && !device.isStandalone);
+    const notifState = typeof Notification !== "undefined" ? Notification.permission : "unsupported";
+    let geoState = "prompt";
+    if (!("geolocation" in navigator)) {
+      geoState = "unsupported";
+    } else if (navigator.permissions?.query) {
+      try {
+        const perm = await navigator.permissions.query({ name: "geolocation" });
+        geoState = perm.state;
+      } catch {
+        geoState = "prompt";
+      }
+    }
+
+    const existingSub = pushPossible ? await getCurrentSubscription() : null;
+    const needsPush = pushPossible && (notifState === "default" || (notifState === "granted" && !existingSub));
+    const needsGeo = geoState === "prompt";
+
+    // If neither permission can/needs to be asked, silently mark handled and do not show modal
+    if (!needsPush && !needsGeo) {
+      markFirstVisitHandled("skipped_already_set");
+      return;
+    }
 
     const backdrop = document.createElement("div");
     backdrop.id = "sp-push-modal";
@@ -318,224 +383,113 @@
           <div class="sp-push-dialog__title-wrap">
             <span class="sp-push-dialog__icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10z"/>
+                <circle cx="12" cy="11" r="2.2"/>
               </svg>
             </span>
             <div>
-              <h2 class="sp-push-dialog__title" id="sp-push-title">تذكيرات Spotly الخفيفة</h2>
-              <p class="sp-push-dialog__sub">بدون حساب — وبتوقيتك أنت</p>
+              <h2 class="sp-push-dialog__title" id="sp-push-title">أهلاً بيك في Spotly 👋</h2>
+              <p class="sp-push-dialog__sub">خطوة سريعة لأول زيارة فقط</p>
             </div>
           </div>
           <button type="button" class="sp-push-close" id="sp-push-close" aria-label="إغلاق">×</button>
         </div>
 
         <p class="sp-push-desc">
-          فكّرك كل خميس وجمعة بأفكار خروجات، كافيهات، مطاعم، أو خروجة رايقة لوحدك. الإشعارات بتوصل باختيارك وتقدر توقفها في أي وقت.
+          عشان نطلعلك أقرب الأماكن على الخريطة ونبعتلك اقتراحات خروجات حلوة، اسمح بالإذنين دول مرة واحدة:
         </p>
+
+        <div class="sp-push-perm-list">
+          <div class="sp-push-perm-item">
+            <span class="sp-push-perm-item__badge" aria-hidden="true">📍</span>
+            <div>
+              <p class="sp-push-perm-item__title">إذن الخريطة والموقع</p>
+              <p class="sp-push-perm-item__desc">لتحديد موقعك وعرض الكافيهات والمطاعم والخروجات القريبة منك.</p>
+            </div>
+          </div>
+          <div class="sp-push-perm-item">
+            <span class="sp-push-perm-item__badge" aria-hidden="true">🔔</span>
+            <div>
+              <p class="sp-push-perm-item__title">إذن الإشعارات</p>
+              <p class="sp-push-perm-item__desc">لتنبيهات الخروجات والويك إند والأماكن الجديدة (بدون إزعاج).</p>
+            </div>
+          </div>
+        </div>
 
         <div id="sp-push-status" class="sp-push-state" hidden></div>
-        <div id="sp-push-ios-guide" hidden></div>
-        <div id="sp-push-prefs" class="sp-push-prefs" aria-label="أنواع التذكيرات"></div>
-        <div id="sp-push-actions" class="sp-push-actions"></div>
 
-        <p class="sp-push-note">
-          بنحترم وقتك: بحد أقصى رسالتين أسبوعيًا تلقائيًا، وبدون إزعاج في ساعات الهدوء، ومفيش طلب إذن تلقائي عند فتح الموقع.
-        </p>
+        <div class="sp-push-actions">
+          <button type="button" class="sp-push-btn sp-push-btn--primary" id="sp-allow-both-btn">
+            السماح بالموقع والإشعارات
+          </button>
+          <button type="button" class="sp-push-btn sp-push-btn--ghost" id="sp-later-btn">
+            لاحقًا
+          </button>
+        </div>
       </div>
     `;
     document.body.appendChild(backdrop);
 
     const statusEl = backdrop.querySelector("#sp-push-status");
-    const iosGuideEl = backdrop.querySelector("#sp-push-ios-guide");
-    const prefsEl = backdrop.querySelector("#sp-push-prefs");
-    const actionsEl = backdrop.querySelector("#sp-push-actions");
+    const allowBtn = backdrop.querySelector("#sp-allow-both-btn");
+    const laterBtn = backdrop.querySelector("#sp-later-btn");
     const closeBtn = backdrop.querySelector("#sp-push-close");
 
-    function setStatus(text, tone = "") {
-      if (!text) {
-        statusEl.hidden = true;
-        return;
-      }
-      statusEl.hidden = false;
-      statusEl.className = `sp-push-state${tone ? " sp-push-state--" + tone : ""}`;
-      statusEl.textContent = text;
-    }
-
-    function readSelectedPrefs() {
-      const next = { ...DEFAULT_PREFS };
-      prefsEl.querySelectorAll("input[data-pref]").forEach((input) => {
-        next[input.getAttribute("data-pref")] = input.checked;
-      });
-      return next;
-    }
-
-    function renderPrefs(prefs, disabled = false) {
-      prefsEl.innerHTML = PREF_ITEMS.map((item) => {
-        const checked = prefs[item.key] !== false ? "checked" : "";
-        const dis = disabled ? "disabled" : "";
-        return `
-          <label class="sp-push-pref">
-            <input type="checkbox" data-pref="${item.key}" ${checked} ${dis} />
-            <span>${item.label}</span>
-          </label>
-        `;
-      }).join("");
-    }
-
-    async function refreshDialog() {
-      const device = detectDeviceInfo();
-      const prefs = loadLocalPrefs();
-      iosGuideEl.hidden = true;
-      iosGuideEl.innerHTML = "";
-      actionsEl.innerHTML = "";
-      setStatus("");
-
-      // 1) iOS / iPadOS outside standalone Home Screen mode
-      if (device.isIOS && !device.isStandalone) {
-        fab.classList.remove("is-subscribed");
-        setStatus("على iPhone وiPad تحتاج إضافة Spotly إلى الشاشة الرئيسية أولًا لتفعيل الإشعارات.", "warn");
-        iosGuideEl.hidden = false;
-        iosGuideEl.innerHTML = `
-          <ol class="sp-push-ios-steps">
-            <li>افتح الموقع من متصفح <strong>Safari</strong>.</li>
-            <li>اضغط على زر <strong>المشاركة (Share)</strong> أسفل أو أعلى الشاشة.</li>
-            <li>اختر <strong>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</strong>.</li>
-            <li>افتح Spotly من الأيقونة الجديدة على شاشتك الرئيسية، واضغط زر التذكيرات لتفعيلها.</li>
-          </ol>
-        `;
-        renderPrefs(prefs, true);
-        return;
-      }
-
-      // 2) Unsupported browser / non-HTTPS context
-      if (!isPushSupported()) {
-        fab.classList.remove("is-subscribed");
-        setStatus("جهازك أو المتصفح الحالي لا يدعم إشعارات الويب (Web Push). جرّب Chrome أو Edge أو Firefox على اتصال HTTPS آمن.", "warn");
-        renderPrefs(prefs, true);
-        return;
-      }
-
-      // 3) Permission already denied/blocked — NEVER re-prompt automatically!
-      if (Notification.permission === "denied") {
-        fab.classList.remove("is-subscribed");
-        setStatus("تم رفض أو حظر إذن الإشعارات من المتصفح. مش هنطلب الإذن تاني تلقائيًا — تقدر تسمح به يدويًا من أيقونة القفل/إعدادات الموقع في المتصفح لو غيرت رأيك.", "err");
-        renderPrefs(prefs, true);
-        return;
-      }
-
-      // 4) Check if actively subscribed
-      const currentSub = await getCurrentSubscription();
-      if (Notification.permission === "granted" && currentSub) {
-        fab.classList.add("is-subscribed");
-        setStatus("إشعارات Spotly مفعّلة على الجهاز ده ✅ تقدر تعدّل الأنواع اللي تهمك أو توقفها في أي وقت.", "ok");
-        renderPrefs(prefs, false);
-
-        const saveBtn = document.createElement("button");
-        saveBtn.type = "button";
-        saveBtn.className = "sp-push-btn sp-push-btn--cyan";
-        saveBtn.textContent = "حفظ الاختيارات";
-        saveBtn.addEventListener("click", async () => {
-          saveBtn.disabled = true;
-          try {
-            await updatePreferences(readSelectedPrefs());
-            setStatus("تم حفظ تفضيلات التذكيرات بنجاح ✅", "ok");
-          } catch (err) {
-            setStatus(err?.message || "تعذر حفظ التفضيلات حاليًا.", "err");
-          } finally {
-            saveBtn.disabled = false;
-          }
-        });
-
-        const offBtn = document.createElement("button");
-        offBtn.type = "button";
-        offBtn.className = "sp-push-btn sp-push-btn--danger";
-        offBtn.textContent = "إيقاف الإشعارات";
-        offBtn.addEventListener("click", async () => {
-          offBtn.disabled = true;
-          try {
-            await unsubscribeCurrentDevice();
-            setStatus("تم إيقاف التذكيرات وإلغاء اشتراك هذا الجهاز.", "warn");
-            await refreshDialog();
-          } catch (err) {
-            setStatus(err?.message || "تعذر إيقاف الإشعارات.", "err");
-            offBtn.disabled = false;
-          }
-        });
-
-        actionsEl.append(saveBtn, offBtn);
-        return;
-      }
-
-      // 5) Ready to opt in (default or granted without active push subscription)
-      fab.classList.remove("is-subscribed");
-      renderPrefs(prefs, false);
-
-      const vapidKey = await fetchPublicVapidKey();
-      if (!vapidKey) {
-        setStatus("ميزة الإشعارات قيد الإعداد حاليًا من الإدارة. جرّب مرة تانية بعد إكمال الربط.", "warn");
-      }
-
-      const enableBtn = document.createElement("button");
-      enableBtn.type = "button";
-      enableBtn.className = "sp-push-btn sp-push-btn--primary";
-      enableBtn.textContent = "فعّل إشعارات Spotly";
-      enableBtn.disabled = !vapidKey;
-      enableBtn.addEventListener("click", async () => {
-        enableBtn.disabled = true;
-        enableBtn.textContent = "جاري التفعيل…";
-        try {
-          await subscribeCurrentDevice({ prefs: readSelectedPrefs(), markAdminDevice: false });
-          await refreshDialog();
-        } catch (err) {
-          setStatus(err?.message || "تعذر تفعيل الإشعارات حاليًا.", err?.code === "permission_denied" ? "err" : "warn");
-          if (Notification.permission === "denied") {
-            await refreshDialog();
-          } else {
-            enableBtn.disabled = false;
-            enableBtn.textContent = "فعّل إشعارات Spotly";
-          }
-        }
-      });
-
-      const laterBtn = document.createElement("button");
-      laterBtn.type = "button";
-      laterBtn.className = "sp-push-btn sp-push-btn--ghost";
-      laterBtn.textContent = "لاحقًا";
-      laterBtn.addEventListener("click", closeDialog);
-
-      actionsEl.append(enableBtn, laterBtn);
-    }
-
-    function openDialog() {
-      backdrop.hidden = false;
-      refreshDialog();
-    }
-
-    function closeDialog() {
+    function closeAndMark(reason = "dismissed") {
+      markFirstVisitHandled(reason);
       backdrop.hidden = true;
     }
 
-    fab.addEventListener("click", openDialog);
-    closeBtn.addEventListener("click", closeDialog);
-    backdrop.addEventListener("click", (e) => {
-      if (e.target === backdrop) closeDialog();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !backdrop.hidden) closeDialog();
+    allowBtn.addEventListener("click", async () => {
+      markFirstVisitHandled("accepted_flow");
+      allowBtn.disabled = true;
+      allowBtn.textContent = "جاري التفعيل…";
+
+      // Trigger BOTH native browser permission prompts synchronously inside the click gesture
+      const notifPromise = needsPush
+        ? Notification.requestPermission().catch(() => "default")
+        : Promise.resolve(notifState);
+
+      const geoPromise = needsGeo ? requestMapLocationOnce() : Promise.resolve({ ok: true });
+
+      const [permResult] = await Promise.all([notifPromise, geoPromise]);
+
+      if (permResult === "granted" && pushPossible) {
+        try {
+          await subscribeCurrentDevice({ prefs: DEFAULT_PREFS, markAdminDevice: false });
+        } catch {
+          // Silently skip if VAPID key not yet set or browser blocked push endpoint
+        }
+      }
+
+      statusEl.hidden = false;
+      statusEl.className = "sp-push-state sp-push-state--ok";
+      statusEl.textContent = "تمام! تم حفظ اختياراتك بنجاح ✅";
+      setTimeout(() => {
+        backdrop.hidden = true;
+      }, 750);
     });
 
-    // Reflect current subscription state on the floating button silently (never prompts!)
-    getCurrentSubscription().then((sub) => {
-      if (sub && Notification.permission === "granted") {
-        fab.classList.add("is-subscribed");
+    laterBtn.addEventListener("click", () => closeAndMark("later"));
+    closeBtn.addEventListener("click", () => closeAndMark("closed"));
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeAndMark("backdrop");
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !backdrop.hidden) closeAndMark("escape");
+    });
+
+    // Show softly after page settles on first visit only
+    setTimeout(() => {
+      if (!hasHandledFirstVisit()) {
+        backdrop.hidden = false;
       }
-    }).catch(() => {});
+    }, 550);
   }
 
   function init() {
     handleArrivalTracking();
-    mountOptInUI();
+    mountFirstVisitPrompt();
   }
 
   if (document.readyState === "loading") {
