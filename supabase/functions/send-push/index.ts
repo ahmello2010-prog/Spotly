@@ -6,7 +6,7 @@
 //  - action: "run_scheduler"     (x-cron-secret required — invoked by pg_cron every 15 min)
 //  - action: "get_public_key"    (Public — returns only VAPID_PUBLIC_KEY)
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import { sendWebPush, type VapidConfig } from "../_shared/webpush.ts";
 import {
@@ -247,8 +247,8 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return jsonResponse({ ok: false, error: "Method not allowed" }, 405);
 
   const supabaseUrl = getEnv("SUPABASE_URL");
-  const serviceRoleKey = getEnv("SUPABASE_SERVICE_ROLE_KEY");
-  const anonKey = getEnv("SUPABASE_ANON_KEY");
+  const serviceRoleKey = getEnv("SUPABASE_SECRET_KEY") || getEnv("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = getEnv("SUPABASE_ANON_KEY") || getEnv("SUPABASE_PUBLISHABLE_KEY");
   const cronSecret = getEnv("PUSH_CRON_SECRET");
 
   if (!supabaseUrl || !serviceRoleKey || !anonKey) {
@@ -290,7 +290,8 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: false, error: "Unauthorized scheduler call" }, 401);
     }
 
-    const { data: settings } = await supabaseAdmin.from("push_settings").select("*").eq("id", 1).maybeSingle();
+    const { data: settings, error: settingsErr } = await supabaseAdmin.from("push_settings").select("*").eq("id", 1).maybeSingle();
+    if (settingsErr) return jsonResponse({ ok: false, error: `push_settings error: ${settingsErr.message}` }, 500);
     if (!settings) return jsonResponse({ ok: false, error: "push_settings row missing" }, 500);
 
     const tz = settings.timezone || "Africa/Cairo";
@@ -493,12 +494,16 @@ Deno.serve(async (req: Request) => {
     const msg = String(body.body || "مبروك! إشعارات Spotly شغالة بنجاح على جهازك 🎉").trim().slice(0, 260);
     const targetUrl = sanitizeSpotlyUrl(String(body.target_url || "outing.html"));
 
-    const { data: devices } = await supabaseAdmin
+    const { data: devices, error: devErr } = await supabaseAdmin
       .from("push_subscriptions")
       .select("*")
       .eq("is_active", true)
       .eq("is_admin_device", true)
       .eq("admin_user_id", admin.id);
+
+    if (devErr) {
+      return jsonResponse({ ok: false, error: `تعذر قراءة أجهزة الأدمن: ${devErr.message}` }, 500);
+    }
 
     if (!devices || devices.length === 0) {
       return jsonResponse(
@@ -546,7 +551,8 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: false, error: "العنوان ونص الإشعار مطلوبان." }, 400);
     }
 
-    const { data: subs } = await supabaseAdmin.from("push_subscriptions").select("*").eq("is_active", true);
+    const { data: subs, error: subsErr } = await supabaseAdmin.from("push_subscriptions").select("*").eq("is_active", true);
+    if (subsErr) return jsonResponse({ ok: false, error: `تعذر قراءة الاشتراكات: ${subsErr.message}` }, 500);
     const { data: camp, error: campErr } = await supabaseAdmin
       .from("push_campaigns")
       .insert({
@@ -583,7 +589,8 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (!camp) return jsonResponse({ ok: false, error: "الإشعار غير موجود أو تم إرساله/إلغاؤه بالفعل." }, 404);
-    const { data: subs } = await supabaseAdmin.from("push_subscriptions").select("*").eq("is_active", true);
+    const { data: subs, error: subsErr } = await supabaseAdmin.from("push_subscriptions").select("*").eq("is_active", true);
+    if (subsErr) return jsonResponse({ ok: false, error: `تعذر قراءة الاشتراكات: ${subsErr.message}` }, 500);
     const summary = await dispatchCampaignToTargets(supabaseAdmin, vapid, camp as CampaignRow, (subs || []) as SubRow[], {
       enforceWeeklyCap: false,
     });

@@ -774,6 +774,7 @@ grant execute on function public.admin_cancel_push_campaign(uuid) to authenticat
 -- 9. Explicit Table Grants (strict least privilege; RLS enforced)
 -- ---------------------------------------------------------------------
 revoke all on public.push_subscriptions from public, anon, authenticated;
+grant all on public.push_settings, public.push_templates, public.push_subscriptions, public.push_campaigns, public.push_delivery_logs to service_role;
 grant select, insert, update, delete on public.push_settings to authenticated;
 grant select, insert, update, delete on public.push_templates to authenticated;
 grant select, insert, update, delete on public.push_campaigns to authenticated;
