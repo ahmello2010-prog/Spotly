@@ -46,9 +46,13 @@ function getEnv(name: string): string {
   return (Deno.env.get(name) || "").trim();
 }
 
+function cleanSecret(value: string, envPrefix: string): string {
+  return value.replace(new RegExp(`^${envPrefix}=`, "i"), "").replace(/\s+/g, "");
+}
+
 function getVapidConfig(): VapidConfig | null {
-  const publicKey = getEnv("VAPID_PUBLIC_KEY").replace(/^VAPID_PUBLIC_KEY=/i, "").replace(/\s+/g, "");
-  const privateKey = getEnv("VAPID_PRIVATE_KEY").replace(/^VAPID_PRIVATE_KEY=/i, "").replace(/\s+/g, "");
+  const publicKey = cleanSecret(getEnv("VAPID_PUBLIC_KEY"), "VAPID_PUBLIC_KEY");
+  const privateKey = cleanSecret(getEnv("VAPID_PRIVATE_KEY"), "VAPID_PRIVATE_KEY");
   const subject =
     getEnv("VAPID_SUBJECT").replace(/^VAPID_SUBJECT=/i, "").replace(/[\r\n\s]+/g, "") || "mailto:admin@spotly.app";
   if (!publicKey || !privateKey) return null;
@@ -160,7 +164,7 @@ async function dispatchCampaignToTargets(
         last_error: null,
         updated_at: new Date(nowMs).toISOString(),
       };
-      if (campaign.source !== "test") {
+      if (campaign.source === "auto_weekly") {
         updateSub.weekly_sent_count = nextCount;
         if (capState.resetWindow) updateSub.weekly_window_start = new Date(nowMs).toISOString();
       }
@@ -250,7 +254,7 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = getEnv("SUPABASE_URL");
   const serviceRoleKey = getEnv("SUPABASE_SECRET_KEY") || getEnv("SUPABASE_SERVICE_ROLE_KEY");
   const anonKey = getEnv("SUPABASE_ANON_KEY") || getEnv("SUPABASE_PUBLISHABLE_KEY");
-  const cronSecret = getEnv("PUSH_CRON_SECRET");
+  const cronSecret = cleanSecret(getEnv("PUSH_CRON_SECRET"), "PUSH_CRON_SECRET");
 
   if (!supabaseUrl || !serviceRoleKey || !anonKey) {
     return jsonResponse({ ok: false, error: "Missing Supabase runtime environment variables" }, 500);
@@ -286,7 +290,7 @@ Deno.serve(async (req: Request) => {
 
   // ---- 1) Automated Cron Scheduler ----
   if (action === "run_scheduler") {
-    const reqSecret = (req.headers.get("x-cron-secret") || "").trim();
+    const reqSecret = (req.headers.get("x-cron-secret") || "").replace(/\s+/g, "");
     if (!cronSecret || !constantTimeEqual(reqSecret, cronSecret)) {
       return jsonResponse({ ok: false, error: "Unauthorized scheduler call" }, 401);
     }
@@ -308,6 +312,7 @@ Deno.serve(async (req: Request) => {
       .select("id");
 
     const results: unknown[] = [];
+    const errors: string[] = [];
 
     if (!inQuietHours) {
       // A) Create due weekly auto-campaigns (dedupe_key prevents duplicate sends on retries)
@@ -329,7 +334,8 @@ Deno.serve(async (req: Request) => {
 
         for (const slot of slotMap) {
           if (!slot.enabled || local.weekday !== slot.weekday) continue;
-          if (!isSlotDue(local, slot.hour, slot.minute, 29)) continue;
+          // 179-minute catch-up window (dedupe_key prevents any duplicate send on the same day)
+          if (!isSlotDue(local, slot.hour, slot.minute, 179)) continue;
 
           const dedupeKey = `auto-${slot.key}-${local.dateKey}`;
           const { data: existing } = await supabaseAdmin
@@ -340,12 +346,16 @@ Deno.serve(async (req: Request) => {
           if (existing) continue;
 
           // Load preferred template + fallback enabled varied templates
-          const { data: templates } = await supabaseAdmin
+          const { data: templates, error: tplErr } = await supabaseAdmin
             .from("push_templates")
             .select("*")
             .eq("is_enabled", true)
             .order("last_used_at", { ascending: true, nullsFirst: true });
 
+          if (tplErr) {
+            errors.push(`push_templates: ${tplErr.message}`);
+            continue;
+          }
           if (!templates || templates.length === 0) continue;
 
           const eligible = templates.filter((t) => !t.requires_new_places || (recentPlacesCount || 0) > 0);
@@ -374,7 +384,9 @@ Deno.serve(async (req: Request) => {
             .select("*")
             .maybeSingle();
 
-          if (!createErr && created) {
+          if (createErr) {
+            errors.push(`create(${slot.key}): ${createErr.message}`);
+          } else if (created) {
             await supabaseAdmin
               .from("push_templates")
               .update({ last_used_at: new Date().toISOString() })
@@ -384,7 +396,7 @@ Deno.serve(async (req: Request) => {
       }
 
       // B) Dispatch due pending campaigns (manual scheduled + newly queued auto)
-      const { data: dueCampaigns } = await supabaseAdmin
+      const { data: dueCampaigns, error: dueErr } = await supabaseAdmin
         .from("push_campaigns")
         .select("*")
         .eq("status", "pending")
@@ -393,20 +405,26 @@ Deno.serve(async (req: Request) => {
         .order("scheduled_for", { ascending: true })
         .limit(10);
 
-      if (dueCampaigns && dueCampaigns.length > 0) {
-        const { data: subs } = await supabaseAdmin
+      if (dueErr) {
+        errors.push(`dueCampaigns: ${dueErr.message}`);
+      } else if (dueCampaigns && dueCampaigns.length > 0) {
+        const { data: subs, error: subsErr } = await supabaseAdmin
           .from("push_subscriptions")
           .select("*")
           .eq("is_active", true);
 
-        const activeSubs = (subs || []) as SubRow[];
-        for (const camp of dueCampaigns as CampaignRow[]) {
-          results.push(
-            await dispatchCampaignToTargets(supabaseAdmin, vapid, camp, activeSubs, {
-              enforceWeeklyCap: camp.source === "auto_weekly",
-              maxPerWeek: settings.max_per_week || 2,
-            }),
-          );
+        if (subsErr) {
+          errors.push(`push_subscriptions: ${subsErr.message}`);
+        } else {
+          const activeSubs = (subs || []) as SubRow[];
+          for (const camp of dueCampaigns as CampaignRow[]) {
+            results.push(
+              await dispatchCampaignToTargets(supabaseAdmin, vapid, camp, activeSubs, {
+                enforceWeeklyCap: camp.source === "auto_weekly",
+                maxPerWeek: settings.max_per_week || 2,
+              }),
+            );
+          }
         }
       }
 
@@ -476,11 +494,12 @@ Deno.serve(async (req: Request) => {
     }
 
     return jsonResponse({
-      ok: true,
+      ok: errors.length === 0,
       local_time: local,
       quiet_hours: inQuietHours,
       expired_campaigns: expiredRows?.length || 0,
       dispatched: results,
+      errors,
     });
   }
 

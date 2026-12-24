@@ -172,6 +172,15 @@ test("5. schedule.ts helpers handle Africa/Cairo, quiet hours wraparound, URL al
   assert.equal(winterLocal.minute, 5);
   assert.equal(schedule.isSlotDue(winterLocal, 15, 0), true);
   assert.equal(schedule.isSlotDue(winterLocal, 14, 0), false);
+  const delayedThu = schedule.getLocalTimeInZone(new Date("2026-12-24T14:05:00Z"), "Africa/Cairo");
+  assert.equal(delayedThu.weekday, "Thu");
+  assert.equal(delayedThu.hour, 16);
+  assert.equal(schedule.isSlotDue(delayedThu, 15, 0, 179), true);
+  assert.equal(schedule.isSlotDue(delayedThu, 15, 0, 29), false);
+
+  const sendPushSrc = readFileSync(path.join(ROOT, "supabase", "functions", "send-push", "index.ts"), "utf8");
+  assert.match(sendPushSrc, /campaign\.source === "auto_weekly"/);
+  assert.match(sendPushSrc, /isSlotDue\(local, slot\.hour, slot\.minute, 179\)/);
 
   // DST summer check (UTC+3 in Cairo: 2026-07-02T12:00:00Z -> 15:00 Thu)
   const summerLocal = schedule.getLocalTimeInZone(new Date("2026-07-02T12:00:00Z"), "Africa/Cairo");
