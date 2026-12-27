@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>بحث مباشر عن الأماكن — Spotly</title>
+  <link rel="icon" href="img/spotly-app.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/search.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="index.html"><img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" /><span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span></a>
+      <a class="back-link" href="outing.html">الأماكن القريبة</a>
+    </div>
+  </header>
+  <main class="search-page">
+    <h1>بحث مباشر</h1>
+    <p>دوّر في دليل الأماكن المسجلة في مصر بالاسم أو النوع أو المنطقة، من غير ما تحدد موقعك.</p>
+    <form id="directory-search-form" role="search">
+      <label for="directory-search-input">اسم المكان أو النوع أو العنوان</label>
+      <input type="search" id="directory-search-input" name="search" placeholder="مثلاً كافيه في المعادي" enterkeyhint="search" autocomplete="off" maxlength="200" />
+      <button type="submit">بحث</button>
+    </form>
+    <p id="directory-status" role="status" aria-live="polite"></p>
+    <ul id="directory-results" class="directory-results"></ul>
+  </main>
+  <script type="module" src="js/search-page.js"></script>
+</body>
+</html>

@@ -2001,7 +2001,28 @@
     }
   }
 
-  async function fetchPlaceById(osmId, { signal } = {}) {
+  async function fetchDirectoryPlace(id, signal) {
+    if (!scriptSrc) return null;
+    const response = await fetch(new URL("../data/search-index.json", scriptSrc), { signal });
+    if (!response.ok) return null;
+    const index = await response.json();
+    const entry = index.places?.find(place => place.id === id);
+    if (!entry) return null;
+    if (Number.isFinite(entry.lat) && Number.isFinite(entry.lng)) {
+      const manifest = await loadLocalManifest(signal);
+      const size = Number(manifest?.tileSizeDeg) || 0.25;
+      const key = `${Math.floor(entry.lat / size)}_${Math.floor(entry.lng / size)}`;
+      const tile = manifest?.tiles?.[key];
+      if (tile) {
+        const records = await loadLocalTile(key, tile.file, signal);
+        const full = records.find(place => place.id === id);
+        if (full) return (await applySourceVerification([full]))[0];
+      }
+    }
+    return entry;
+  }
+
+  async function fetchPlaceById(osmId, { signal, directory = false } = {}) {
     const idStr = String(osmId || "");
     if (idStr.startsWith("spotly/") && window.SpotlySupabase?.fetchCommunityPlaceById) {
       return window.SpotlySupabase.fetchCommunityPlaceById(idStr, getSessionUserLocation());
@@ -2010,6 +2031,14 @@
       const curatedList = await loadCuratedPlaces();
       const found = curatedList.find((item) => item.id === idStr);
       return found ? buildCuratedPlaceRecord(found, getSessionUserLocation()) : null;
+    }
+    if (directory) {
+      try {
+        const local = await fetchDirectoryPlace(idStr, signal);
+        if (local) return local;
+      } catch (err) {
+        if (signal?.aborted) throw err;
+      }
     }
     const match = /^(node|way|relation)\/(\d+)$/.exec(idStr);
     if (!match) return null;

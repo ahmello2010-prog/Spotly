@@ -755,7 +755,7 @@
 
     const savedFavSnap = api.getFavoriteSnapshot?.(placeId) || null;
     try {
-      const fetched = await api.fetchPlaceById(placeId);
+      const fetched = await api.fetchPlaceById(placeId, { directory: params.get("source") === "directory" });
       if (fetched) {
         renderPlace(fetched);
         return;

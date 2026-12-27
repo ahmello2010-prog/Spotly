@@ -1,0 +1,24 @@
+.search-page {
+  max-width: 900px;
+  margin: 32px auto;
+  padding: 20px;
+  color: #14224a;
+}
+.search-page h1 { margin: 0 0 10px; }
+.search-page form { display: grid; gap: 10px; margin: 24px 0; }
+.search-page input, .search-page button { font: inherit; font-size: 16px; padding: 12px; border-radius: 10px; }
+.search-page input { border: 1px solid #9ba8ba; }
+.search-page button { border: 0; background: #14224a; color: white; cursor: pointer; }
+.directory-results { list-style: none; padding: 0; display: grid; gap: 12px; }
+.directory-results a {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid #dce3ec;
+  border-radius: 12px;
+  color: #14224a;
+  background: white;
+  text-decoration: none;
+}
+.directory-results a:hover, .directory-results a:focus-visible { border-color: #087a90; }
+.directory-results small { color: #475569; }

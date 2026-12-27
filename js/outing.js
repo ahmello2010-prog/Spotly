@@ -1612,6 +1612,15 @@
       state.activeCategory = urlCategory;
       state.favoritesOnly = false;
     }
+    const urlSearch = new URLSearchParams(window.location.search).get("search");
+    if (urlSearch !== null) {
+      state.search = urlSearch.trim().slice(0, 200);
+      els.searchInput.value = state.search;
+      state.activeCategory = "all";
+      state.favoritesOnly = false;
+      state.verifiedOnly = false;
+      if (els.verifiedToggle) els.verifiedToggle.checked = false;
+    }
   } catch {
     // Ignore invalid URL search strings
   }

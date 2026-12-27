@@ -10,6 +10,7 @@ const distDir = path.join(rootDir, "dist");
 const STATIC_FILES = [
   "index.html",
   "outing.html",
+  "search.html",
   "add.html",
   "reports.html",
   "dashboard.html",
