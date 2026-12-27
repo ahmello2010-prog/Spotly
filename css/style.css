@@ -41,9 +41,66 @@ body { font-family: var(--font); color: var(--navy); background: var(--white); }
 .home-brand {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   padding: 10px clamp(20px, 5vw, 72px);
   border-bottom: 1px solid rgba(20, 34, 74, .08);
 }
+.premium-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border: 1px solid #d5a52c;
+  border-radius: 999px;
+  background: #fff5d4;
+  color: #74500a;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.premium-trigger svg { width: 22px; height: 22px; }
+.premium-trigger:hover { background: #ffe8a2; }
+.premium-trigger:focus-visible, .premium-dialog button:focus-visible {
+  outline: 3px solid #087a90;
+  outline-offset: 3px;
+}
+.premium-dialog {
+  box-sizing: border-box;
+  width: min(540px, calc(100% - 28px));
+  max-height: min(85vh, 760px);
+  overflow-y: auto;
+  border: 1px solid #e6c365;
+  border-radius: 22px;
+  padding: clamp(18px, 4vw, 30px);
+  color: var(--navy);
+  background: #fffdf6;
+  box-shadow: 0 20px 60px #14224a40;
+}
+.premium-dialog::backdrop { background: #14224a80; }
+.premium-dialog__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.premium-dialog__badge { color: #74500a; font-weight: 800; }
+.premium-dialog__head button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 28px;
+  cursor: pointer;
+}
+.premium-dialog h2 { margin: 12px 0 6px; }
+.premium-dialog p { margin: 0 0 16px; }
+.premium-dialog .premium-price {
+  display: inline-block;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #ffe8a2;
+  color: #74500a;
+  font-weight: 700;
+}
+.premium-price strong { font-size: 1.3em; }
+.premium-features { display: grid; gap: 10px; list-style: none; padding: 0; margin: 0; }
+.premium-features li { display: grid; gap: 5px; padding: 12px; background: white; border: 1px solid #eadcb3; border-radius: 12px; }
+.premium-features strong { color: #74500a; }
+.premium-features span { line-height: 1.7; }
 .site-footer .brand__mark { width: 32px; height: 32px; }
 .site-footer .brand__text { font-size: 2.2rem; }
 

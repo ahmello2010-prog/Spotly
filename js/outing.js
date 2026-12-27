@@ -97,7 +97,6 @@
     userLayer: null,
     markersLayer: null,
     markersById: new Map(),
-    generatedPlans: [],
     lastFetchMeta: null,
   };
   let confirmedManualSelection = null;
@@ -178,15 +177,6 @@
     refreshBtn: document.getElementById("refresh-btn"),
     retryBtn: document.getElementById("retry-btn"),
     resetBtn: document.getElementById("reset-filters-btn"),
-    plannerForm: document.getElementById("planner-form"),
-    planBudget: document.getElementById("plan-budget"),
-    planPeople: document.getElementById("plan-people"),
-    planType: document.getElementById("plan-type"),
-    planDistance: document.getElementById("plan-distance"),
-    planStops: document.getElementById("plan-stops"),
-    plansGrid: document.getElementById("plans-grid"),
-    savedPlansWrap: document.getElementById("saved-plans-wrap"),
-    savedPlansGrid: document.getElementById("saved-plans-grid"),
   };
 
   const escapeHtml = (value) =>
@@ -585,7 +575,6 @@
       const r = Number(btn.getAttribute("data-radius"));
       btn.classList.toggle("is-active", r === state.radiusKm);
     });
-    if (els.planDistance) els.planDistance.value = String(state.radiusKm);
   }
 
   /* ---------- Interactive Leaflet + OpenStreetMap ---------- */
@@ -1240,93 +1229,6 @@
     );
   }
 
-  /* ---------- Planner UI ---------- */
-  function renderPlanCard(plan, isSavedView = false) {
-    const shareText = window.WTPPlanner.formatPlanShareText(plan);
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-    const budgetClass = plan.overBudget ? "plan-badge--warn" : "plan-badge--ok";
-    const budgetLabel = plan.overBudget
-      ? `تقدير تقريبي أعلى من الميزانية (~${plan.estimatedGroupCost} / ${plan.budgetTotal} ج.م)`
-      : `تقدير تقريبي ضمن الميزانية (~${plan.estimatedGroupCost} / ${plan.budgetTotal} ج.م)`;
-
-    const stopsHtml = plan.stops
-      .map((stop, idx) => {
-        const legNote =
-          idx > 0 && typeof plan.legs?.[idx - 1] === "number"
-            ? `<span class="stop-leg">يبعد ~${plan.legs[idx - 1]} كم عن المحطة السابقة</span>`
-            : `<span class="stop-leg">يبعد ${api.formatDistance(stop.distance_km)} عن موقعك</span>`;
-        return `
-          <li class="plan-stop">
-            <span class="plan-stop__num">${idx + 1}</span>
-            <div class="plan-stop__info">
-              <a href="pages/place.html?id=${encodeURIComponent(stop.id)}">${escapeHtml(stop.name)}</a>
-              <p>${escapeHtml(stop.subcategory || getCategoryLabel(stop.category))} · السعر غير متوفر من المصدر</p>
-              ${legNote}
-            </div>
-          </li>
-        `;
-      })
-      .join("");
-
-    const altHtml =
-      Array.isArray(plan.alternatives) && plan.alternatives.length
-        ? `<div class="plan-alts">
-            <strong>بدائل قريبة أوفر (تقدير فئة فقط):</strong>
-            <ul>
-              ${plan.alternatives
-                .map(
-                  (alt) =>
-                    `<li>بدل <b>${escapeHtml(alt.replaceName)}</b> جرب <b>${escapeHtml(alt.withPlace.name)}</b></li>`,
-                )
-                .join("")}
-            </ul>
-          </div>`
-        : "";
-
-    return `
-      <article class="plan-card">
-        <div class="plan-card__head">
-          <div>
-            <h3 class="plan-card__title">${escapeHtml(plan.title)}</h3>
-            <p class="plan-card__sub">${escapeHtml(plan.subtitle)}</p>
-          </div>
-          <span class="plan-badge ${budgetClass}">${escapeHtml(budgetLabel)}</span>
-        </div>
-
-        <div class="plan-stats">
-          <span>المدة: ~${escapeHtml(plan.totalDurationHours)} س</span>
-          <span>المسافة بين المحطات: ~${escapeHtml(plan.totalDistanceKm)} كم</span>
-          <span>${escapeHtml(plan.people)} أشخاص</span>
-        </div>
-
-        <ol class="plan-stops">${stopsHtml}</ol>
-        ${altHtml}
-
-        <div class="plan-actions">
-          ${
-            isSavedView
-              ? `<button type="button" class="card-link card-link--secondary" data-delete-plan="${escapeHtml(plan.savedId)}">حذف</button>`
-              : `<button type="button" class="card-link" data-save-plan-id="${escapeHtml(plan.id)}">احفظ الخطة</button>`
-          }
-          <a class="card-link card-link--secondary" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">شارك واتساب</a>
-          <button type="button" class="card-link card-link--secondary" data-copy-plan="${escapeHtml(shareText)}">نسخ</button>
-        </div>
-      </article>
-    `;
-  }
-
-  function renderSavedPlans() {
-    if (!window.WTPPlanner) return;
-    const saved = window.WTPPlanner.loadSavedPlans();
-    if (!saved.length) {
-      els.savedPlansWrap.hidden = true;
-      els.savedPlansGrid.innerHTML = "";
-      return;
-    }
-    els.savedPlansWrap.hidden = false;
-    els.savedPlansGrid.innerHTML = saved.map((p) => renderPlanCard(p, true)).join("");
-  }
-
   /* ---------- Events ---------- */
   els.locateBtn.addEventListener("click", () => requestUserLocation({ switchToGps: true }));
   els.idleLocateBtn.addEventListener("click", () => requestUserLocation({ switchToGps: true }));
@@ -1505,84 +1407,6 @@
   els.refreshBtn.addEventListener("click", () => loadNearby({ forceRefresh: true }));
   els.retryBtn.addEventListener("click", () => loadNearby({ forceRefresh: true }));
 
-  els.plannerForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (!state.userLocation || !getEligiblePlaces().length) {
-      els.plansGrid.innerHTML = `<p class="section-note">حدد موقعك الأول أو اختار منطقة يدويًا عشان نقدر نقترحلك خطة من الأماكن القريبة الموثّقة.</p>`;
-      return;
-    }
-    const maxDist = Number(els.planDistance.value) || state.radiusKm;
-    if (maxDist > state.radiusKm) {
-      state.radiusKm = maxDist;
-      updateRadiusButtons();
-      loadNearby().then(() => runPlanner(maxDist));
-      return;
-    }
-    runPlanner(maxDist);
-  });
-
-  function runPlanner(maxDist) {
-    state.generatedPlans = window.WTPPlanner.generatePlans(
-      getEligiblePlaces(),
-      state.userLocation,
-      {
-        budget: els.planBudget.value,
-        people: els.planPeople.value,
-        type: els.planType.value,
-        maxDistanceKm: maxDist,
-        stops: els.planStops.value,
-      },
-    );
-    if (!state.generatedPlans.length) {
-      els.plansGrid.innerHTML = `<p class="section-note">مفيش أماكن كافية في نطاق ${maxDist} كم — جرب توسّع المسافة إلى 10 أو 20 كم.</p>`;
-      return;
-    }
-    els.plansGrid.innerHTML = state.generatedPlans
-      .map((p) => renderPlanCard(p, false))
-      .join("");
-  }
-
-  function handlePlanActions(container) {
-    container.addEventListener("click", async (e) => {
-      const saveBtn = e.target.closest("[data-save-plan-id]");
-      if (saveBtn) {
-        const found = state.generatedPlans.find(
-          (p) => p.id === saveBtn.getAttribute("data-save-plan-id"),
-        );
-        if (found) {
-          window.WTPPlanner.savePlan(found);
-          saveBtn.textContent = "تم الحفظ ✓";
-          renderSavedPlans();
-        }
-        return;
-      }
-
-      const deleteBtn = e.target.closest("[data-delete-plan]");
-      if (deleteBtn) {
-        window.WTPPlanner.deleteSavedPlan(deleteBtn.getAttribute("data-delete-plan"));
-        renderSavedPlans();
-        return;
-      }
-
-      const copyBtn = e.target.closest("[data-copy-plan]");
-      if (copyBtn && navigator.clipboard) {
-        try {
-          await navigator.clipboard.writeText(copyBtn.getAttribute("data-copy-plan") || "");
-          const orig = copyBtn.textContent;
-          copyBtn.textContent = "تم النسخ ✓";
-          setTimeout(() => {
-            copyBtn.textContent = orig;
-          }, 1500);
-        } catch {
-          // Ignore clipboard errors
-        }
-      }
-    });
-  }
-
-  handlePlanActions(els.plansGrid);
-  handlePlanActions(els.savedPlansGrid);
-
   /* ---------- Init ---------- */
   // استعادة اختيارات المستخدم المحفوظة على الجهاز (لا تتغير بالريفريش إلا بقرار يدوي)
   if (savedPrefs) {
@@ -1660,7 +1484,6 @@
   updateRadiusButtons();
   ensureMap();
   renderFilters();
-  renderSavedPlans();
   if (state.favoritesOnly) {
     render();
     hydrateMissingFavorites();

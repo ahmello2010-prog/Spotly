@@ -58,6 +58,27 @@
         <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
         <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
       </a>
+      <nav aria-label="القائمة الرئيسية">
+        <button
+          class="premium-trigger"
+          id="premium-trigger"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="premium-dialog">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z" />
+            <path d="M5 16h14" />
+          </svg>
+          <span>Premium</span>
+        </button>
+      </nav>
     </header>
     <!-- ============================ HERO MARKUP ============================ -->
     <section class="hero" id="hero" aria-labelledby="hero-title">
@@ -145,8 +166,19 @@
           <a class="hero__add-link" href="add.html">+ ضيف مكان</a>
           <a class="hero__add-link" href="track.html" style="margin-inline-start: 14px; opacity: 0.9">متابعة طلب</a>
           <a class="hero__add-link" href="#about" style="margin-inline-start: 14px">عن Spotly</a>
-          <button class="hero__add-link home-search-trigger" id="home-search-trigger" type="button" aria-haspopup="dialog" aria-controls="home-search-dialog">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <button
+            class="hero__add-link home-search-trigger"
+            id="home-search-trigger"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="home-search-dialog">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3.5-3.5" />
             </svg>
@@ -498,8 +530,8 @@
               <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
             </a>
             <p class="site-footer__about">
-              منصتك لاكتشاف الأماكن والخروجات في مصر بسهولة، مع خريطة تفاعلية، تخطيط للخروجات، ومجتمع يساعد في تحديث
-              البيانات.
+              منصتك لاكتشاف الأماكن والخروجات في مصر بسهولة، مع خريطة تفاعلية ومجتمع يساعد في تحديث البيانات. مخطط
+              الخروجة ضمن مميزات بريميوم القادمة.
             </p>
           </div>
 
@@ -552,6 +584,40 @@
         </p>
       </div>
     </footer>
+    <dialog class="premium-dialog" id="premium-dialog" aria-labelledby="premium-title">
+      <div class="premium-dialog__head">
+        <span class="premium-dialog__badge">👑 Spotly Premium</span>
+        <button type="button" id="premium-close" aria-label="إغلاق">×</button>
+      </div>
+      <h2 id="premium-title">باقة بريميوم قريبًا</h2>
+      <p class="premium-price"><strong>50 جنيه</strong> شهريًا</p>
+      <p>بنجهّز مميزات إضافية تساعدك تلاقي خروجة تناسبك.</p>
+      <ul class="premium-features">
+        <li>
+          <strong>بحث أقوى وأماكن أكتر</strong
+          ><span
+            >نتطلع لاستخدام Google Maps وبيانات Google Places بدل الاعتماد على OpenStreetMap وحده لتوسيع تغطية الأماكن
+            وتحسين البحث.</span
+          >
+        </li>
+        <li>
+          <strong>البحث بالصور</strong
+          ><span>صوّر المكان بالكاميرا أو ارفع صورة من جهازك لمحاولة العثور عليه أو اقتراح أماكن مشابهة.</span>
+        </li>
+        <li><strong>مقارنة الأماكن</strong><span>قارن الأماكن جنب بعض حسب المسافة والتقييم والتكلفة المتاحة.</span></li>
+        <li>
+          <strong>التعليقات والتقييمات</strong><span>اكتب تعليقك وقيّم المكان بعد زيارته، واقرأ تجارب الزوار.</span>
+        </li>
+        <li>
+          <strong>مخطط الخروجة</strong
+          ><span>Spotly هيساعدك تلقائيًا يقترح عليك اماكن خروجات حسب رغباتك اللي تحددها</span>
+        </li>
+        <li>
+          <strong>فلترة دقيقة للبحث</strong
+          ><span>حدد شروطك مثل الأماكن المفتوحة الآن والجلسات الخارجية والواي فاي حسب توفر البيانات.</span>
+        </li>
+      </ul>
+    </dialog>
     <dialog class="home-search-dialog" id="home-search-dialog" aria-labelledby="home-search-title">
       <form action="search.html" method="get">
         <div class="home-search-dialog__header">
@@ -569,6 +635,7 @@
         <button class="home-search-submit" type="submit">بحث عن الأماكن</button>
       </form>
     </dialog>
+    <script src="js/premium-dialog.js" defer></script>
     <script src="js/home-search.js" defer></script>
     <script src="js/script.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
