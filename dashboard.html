@@ -328,14 +328,16 @@
                     <span>الحد الأقصى أسبوعيًا لكل جهاز</span>
                     <input type="number" id="ps-max-per-week" min="1" max="7" value="2" />
                   </label>
-                  <label class="push-field">
+                  <div class="push-field">
                     <span>ساعات الهدوء (لا يُرسل خلالها)</span>
-                    <div style="display:flex;gap:8px;align-items:center;" dir="ltr">
-                      <input type="number" id="ps-quiet-start" min="0" max="23" value="2" aria-label="بداية الهدوء" />
-                      <span>→</span>
-                      <input type="number" id="ps-quiet-end" min="0" max="23" value="12" aria-label="نهاية الهدوء" />
+                    <div style="display:flex;gap:8px;align-items:center;">
+                      <span style="font-size:0.8rem;color:#4f5c82;white-space:nowrap;">من</span>
+                      <input type="number" id="ps-quiet-start" min="0" max="23" value="2" dir="ltr" aria-label="بداية الهدوء" />
+                      <span style="font-size:0.8rem;color:#4f5c82;white-space:nowrap;">إلى</span>
+                      <input type="number" id="ps-quiet-end" min="0" max="23" value="12" dir="ltr" aria-label="نهاية الهدوء" />
                     </div>
-                  </label>
+                    <span id="ps-quiet-hint" style="font-size:0.78rem;color:#4f5c82;font-weight:600;"></span>
+                  </div>
                   <div class="push-field">
                     <label class="push-switch-row" style="margin-top:6px;">
                       <input type="checkbox" id="ps-inactivity-enabled" checked />

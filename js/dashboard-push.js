@@ -133,6 +133,54 @@
     }
   }
 
+  function formatHourAr(h) {
+    const hour = ((Number(h) || 0) % 24 + 24) % 24;
+    if (hour === 0) return "12:00 منتصف الليل";
+    if (hour === 12) return "12:00 ظهرًا";
+    return hour < 12 ? `${hour}:00 ص` : `${hour - 12}:00 م`;
+  }
+
+  function updateQuietHoursHint() {
+    const hint = byId("ps-quiet-hint");
+    if (!hint) return;
+    const start = Number(byId("ps-quiet-start")?.value);
+    const end = Number(byId("ps-quiet-end")?.value);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) {
+      hint.textContent = "";
+      return;
+    }
+    if (start === end) {
+      hint.style.color = "#4f5c82";
+      hint.textContent = "ساعات الهدوء معطلة (نفس الساعة).";
+      return;
+    }
+    const coversDaytime =
+      (start < end && start <= 14 && end >= 17) ||
+      (start > end && (start <= 14 || end >= 17));
+    hint.style.color = coversDaytime ? "#c2186a" : "#4f5c82";
+    hint.textContent = coversDaytime
+      ? `تنبيه: سيتم إيقاف الإرسال من ${formatHourAr(start)} حتى ${formatHourAr(end)} (يشمل أوقات الخروجات بالنهار/المساء!)`
+      : `لن يُرسل أي إشعار من ${formatHourAr(start)} حتى ${formatHourAr(end)}.`;
+  }
+
+  function cleanVapidPublicKey(raw) {
+    return String(raw || "")
+      .replace(/^VAPID_PUBLIC_KEY=/i, "")
+      .replace(/\s+/g, "");
+  }
+
+  function isValidVapidPublicKey(key) {
+    if (!key) return true;
+    if (!/^[A-Za-z0-9_-]{86,90}$/.test(key)) return false;
+    try {
+      const padded = key.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(key.length / 4) * 4, "=");
+      const bin = window.atob(padded);
+      return bin.length === 65 && bin.charCodeAt(0) === 4;
+    } catch {
+      return false;
+    }
+  }
+
   function renderSettings() {
     const s = state.settings;
     if (!s) return;
@@ -140,6 +188,7 @@
     byId("ps-max-per-week").value = String(s.max_per_week ?? 2);
     byId("ps-quiet-start").value = String(s.quiet_start_hour ?? 2);
     byId("ps-quiet-end").value = String(s.quiet_end_hour ?? 12);
+    updateQuietHoursHint();
     byId("ps-inactivity-enabled").checked = Boolean(s.inactivity_enabled);
     byId("ps-inactivity-days").value = String(s.inactivity_days ?? 10);
     byId("ps-vapid-public").value = s.vapid_public_key || "";
@@ -458,6 +507,11 @@
       byId(id)?.addEventListener("change", updatePreview);
     });
 
+    ["ps-quiet-start", "ps-quiet-end"].forEach((id) => {
+      byId(id)?.addEventListener("input", updateQuietHoursHint);
+      byId(id)?.addEventListener("change", updateQuietHoursHint);
+    });
+
     // Template quick picker
     byId("pn-template-picker")?.addEventListener("change", (e) => {
       const tpl = state.templates.find((t) => t.id === e.target.value);
@@ -545,6 +599,14 @@
           const n = Number(raw);
           return raw !== "" && raw != null && Number.isFinite(n) ? n : fallback;
         };
+        const cleanVapid = cleanVapidPublicKey(byId("ps-vapid-public").value);
+        if (cleanVapid && !isValidVapidPublicKey(cleanVapid)) {
+          toast("مفتاح VAPID Public Key غير صالح — تأكد من نسخه كسطر واحد متصل بدون مسافات (87 حرفًا يبدأ بـ B).");
+          btn.disabled = false;
+          return;
+        }
+        byId("ps-vapid-public").value = cleanVapid;
+
         const payload = {
           weekly_enabled: byId("ps-weekly-enabled").checked,
           max_per_week: numOr("ps-max-per-week", 2),
@@ -552,7 +614,7 @@
           quiet_end_hour: numOr("ps-quiet-end", 12),
           inactivity_enabled: byId("ps-inactivity-enabled").checked,
           inactivity_days: numOr("ps-inactivity-days", 10),
-          vapid_public_key: byId("ps-vapid-public").value.trim() || null,
+          vapid_public_key: cleanVapid || null,
           thursday_enabled: byId("ps-thu-enabled").checked,
           thursday_hour: numOr("ps-thu-h", 0),
           thursday_minute: numOr("ps-thu-m", 0),

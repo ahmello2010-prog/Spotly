@@ -51,6 +51,10 @@ app.get(["/track.html", "/track"], (_req, res) => {
   res.sendFile(path.join(__dirname, "track.html"));
 });
 
+app.get(["/search.html", "/search"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "search.html"));
+});
+
 app.get("/sw.js", (_req, res) => {
   res.setHeader("Content-Type", "application/javascript; charset=utf-8");
   res.setHeader("Service-Worker-Allowed", "/");

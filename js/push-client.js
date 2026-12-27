@@ -49,8 +49,14 @@
     }
   }
 
+  function cleanVapidPublicKey(raw) {
+    return String(raw || "")
+      .replace(/^VAPID_PUBLIC_KEY=/i, "")
+      .replace(/\s+/g, "");
+  }
+
   function urlBase64ToUint8Array(base64String) {
-    const clean = String(base64String || "").trim();
+    const clean = cleanVapidPublicKey(base64String);
     const padding = "=".repeat((4 - (clean.length % 4)) % 4);
     const base64 = (clean + padding).replace(/-/g, "+").replace(/_/g, "/");
     const rawData = window.atob(base64);
@@ -126,7 +132,8 @@
     if (!client) return null;
     const { data, error } = await client.rpc("get_push_public_config");
     if (error || !data?.vapid_public_key) return null;
-    return String(data.vapid_public_key).trim();
+    const cleaned = cleanVapidPublicKey(data.vapid_public_key);
+    return cleaned || null;
   }
 
   async function subscribeCurrentDevice({ prefs = DEFAULT_PREFS, markAdminDevice = false } = {}) {
