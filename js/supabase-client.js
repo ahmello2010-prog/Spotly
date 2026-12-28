@@ -69,6 +69,7 @@
   }
 
   const OFFICIAL_ADMIN_AVATAR = "/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg";
+  const OFFICIAL_ADMIN_BIO = "الصفحة الرسمية للمنصة";
 
   function isOfficialAdminUsername(username) {
     return /^spotlyadmin\d+$/i.test(String(username || "").trim());
@@ -101,6 +102,13 @@
       return OFFICIAL_ADMIN_AVATAR;
     }
     return sanitizeUrl(profile?.avatar_url || "");
+  }
+
+  function resolveProfileBio(profile) {
+    if (isOfficialAdminUsername(profile?.username)) {
+      return OFFICIAL_ADMIN_BIO;
+    }
+    return String(profile?.bio || "").trim();
   }
 
   function normalizeCategory(cat) {
@@ -589,19 +597,24 @@
     return data;
   }
 
-  async function adminRemoveSupportMember(userId) {
+  async function adminRemoveSupportMember(userId, deleteAccount = false) {
     const client = getClient();
     if (!client) throw new Error("لم يتم ربط Supabase بعد.");
-    const { data, error } = await client.rpc("admin_remove_support_member", { p_user_id: userId });
+    const { data, error } = await client.rpc("admin_remove_support_member", {
+      p_user_id: userId,
+      p_delete_account: Boolean(deleteAccount),
+    });
     if (error) throw error;
     return data;
   }
 
   window.SpotlySupabase = {
     OFFICIAL_ADMIN_AVATAR,
+    OFFICIAL_ADMIN_BIO,
     isOfficialAdminUsername,
     isReservedAdminUsername,
     resolveProfileAvatar,
+    resolveProfileBio,
     getConfig,
     isConfigured,
     getClient,

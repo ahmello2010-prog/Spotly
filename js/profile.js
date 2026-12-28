@@ -73,6 +73,7 @@ import { searchPlaces } from "./search-matching.js";
     inputUsername: byId("prof-input-username"),
     usernameLockNote: byId("prof-username-lock-note"),
     inputBio: byId("prof-input-bio"),
+    bioLockNote: byId("prof-bio-lock-note"),
     bioCounter: byId("prof-bio-counter"),
     editFeedback: byId("prof-edit-feedback"),
     editSave: byId("prof-edit-save"),
@@ -245,10 +246,18 @@ import { searchPlaces } from "./search-matching.js";
   }
 
   function applyStaffEditLocks(username) {
-    const isStaff = supa?.isOfficialAdminUsername?.(username);
-    if (els.inputUsername) els.inputUsername.disabled = Boolean(isStaff);
+    const isStaff = Boolean(supa?.isOfficialAdminUsername?.(username));
+    if (els.inputUsername) els.inputUsername.disabled = isStaff;
     if (els.usernameLockNote) els.usernameLockNote.hidden = !isStaff;
-    if (els.avatarUploadLabel) els.avatarUploadLabel.hidden = Boolean(isStaff);
+    if (els.inputBio) {
+      els.inputBio.disabled = isStaff;
+      if (isStaff) {
+        els.inputBio.value = supa?.OFFICIAL_ADMIN_BIO || "الصفحة الرسمية للمنصة";
+        updateBioCounter();
+      }
+    }
+    if (els.bioLockNote) els.bioLockNote.hidden = !isStaff;
+    if (els.avatarUploadLabel) els.avatarUploadLabel.hidden = isStaff;
     if (els.avatarHelp) {
       els.avatarHelp.textContent = isStaff
         ? "الصورة الرسمية لحسابات الإدارة والدعم الفني ثابتة ولا يمكن تغييرها."
@@ -264,7 +273,9 @@ import { searchPlaces } from "./search-matching.js";
     const avatarUrl =
       (supa?.resolveProfileAvatar ? supa.resolveProfileAvatar({ username: rawUsername, avatar_url: targetProfile ? targetProfile.avatar_url : st.avatarUrl }) : "") ||
       sanitizeUrl((targetProfile ? targetProfile.avatar_url : st.avatarUrl) || "");
-    const bioText = String(profileObj.bio || "").trim();
+    const bioText = supa?.resolveProfileBio
+      ? supa.resolveProfileBio({ username: rawUsername, bio: profileObj.bio })
+      : String(profileObj.bio || "").trim();
     const isStaff = supa?.isOfficialAdminUsername?.(rawUsername);
 
     els.displayName.textContent = name;
@@ -301,7 +312,11 @@ import { searchPlaces } from "./search-matching.js";
       els.sidebarUsername.textContent = ownUname;
       els.inputName.value = ownName;
       els.inputUsername.value = st.username || "";
-      els.inputBio.value = String(st.profile?.bio || "").slice(0, 160);
+      els.inputBio.value = (
+        supa?.isOfficialAdminUsername?.(st.username)
+          ? supa.OFFICIAL_ADMIN_BIO
+          : String(st.profile?.bio || "")
+      ).slice(0, 160);
       updateBioCounter();
       applyStaffEditLocks(st.username || "");
 
@@ -1150,8 +1165,10 @@ import { searchPlaces } from "./search-matching.js";
     try {
       const payload = {
         displayName: els.inputName.value,
-        bio: els.inputBio.value,
       };
+      if (!els.inputBio.disabled) {
+        payload.bio = els.inputBio.value;
+      }
       if (!els.inputUsername.disabled) {
         payload.username = els.inputUsername.value;
       }

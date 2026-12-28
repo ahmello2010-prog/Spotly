@@ -151,6 +151,7 @@ as $$
 declare
   v_admin_username text;
   v_official_avatar constant text := '/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg';
+  v_official_bio constant text := 'الصفحة الرسمية للمنصة';
 begin
   select a.admin_username
   into v_admin_username
@@ -160,6 +161,7 @@ begin
   if v_admin_username is not null then
     new.username := v_admin_username;
     new.avatar_url := v_official_avatar;
+    new.bio := v_official_bio;
   else
     if public.is_reserved_spotlyadmin_username(new.username) then
       if tg_op = 'INSERT' then
@@ -169,11 +171,11 @@ begin
           using errcode = '42501';
       end if;
     end if;
-  end if;
 
-  -- Enforce 160-character bio cap on new/updated bios
-  if tg_op = 'INSERT' or new.bio is distinct from old.bio then
-    new.bio := left(nullif(btrim(coalesce(new.bio, '')), ''), 160);
+    -- Enforce 160-character bio cap on non-admin bios
+    if tg_op = 'INSERT' or new.bio is distinct from old.bio then
+      new.bio := left(nullif(btrim(coalesce(new.bio, '')), ''), 160);
+    end if;
   end if;
 
   return new;
@@ -195,6 +197,7 @@ as $$
 declare
   v_display text;
   v_official_avatar constant text := '/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg';
+  v_official_bio constant text := 'الصفحة الرسمية للمنصة';
 begin
   select left(
     btrim(
@@ -213,11 +216,12 @@ begin
 
   v_display := coalesce(nullif(v_display, ''), 'فريق Spotly');
 
-  insert into public.profiles (user_id, display_name, username, avatar_url)
-  values (new.user_id, v_display, new.admin_username, v_official_avatar)
+  insert into public.profiles (user_id, display_name, username, avatar_url, bio)
+  values (new.user_id, v_display, new.admin_username, v_official_avatar, v_official_bio)
   on conflict (user_id) do update set
     username = excluded.username,
     avatar_url = excluded.avatar_url,
+    bio = excluded.bio,
     updated_at = now();
 
   return new;
@@ -235,18 +239,21 @@ do $$
 declare
   rec record;
   v_official_avatar constant text := '/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg';
+  v_official_bio constant text := 'الصفحة الرسمية للمنصة';
 begin
   for rec in select user_id, admin_username, email, admin_number from public.admin_users loop
-    insert into public.profiles (user_id, display_name, username, avatar_url)
+    insert into public.profiles (user_id, display_name, username, avatar_url, bio)
     values (
       rec.user_id,
       left(coalesce(nullif(split_part(rec.email, '@', 1), ''), case when rec.admin_number = 1 then 'إدارة Spotly' else 'دعم Spotly' end), 50),
       rec.admin_username,
-      v_official_avatar
+      v_official_avatar,
+      v_official_bio
     )
     on conflict (user_id) do update set
       username = excluded.username,
       avatar_url = excluded.avatar_url,
+      bio = excluded.bio,
       updated_at = now();
   end loop;
 end $$;
@@ -263,7 +270,11 @@ as $$
     select 1
     from public.admin_users a
     where a.user_id = auth.uid()
-      and (a.role = 'owner' or a.admin_number = 1)
+      and (
+        a.role = 'owner'
+        or a.admin_number = 1
+        or lower(coalesce(a.email, '')) = 'ahmadello775@gmail.com'
+      )
   );
 $$;
 
@@ -279,8 +290,8 @@ as $$
 declare
   v_items jsonb;
 begin
-  if not public.is_admin() then
-    raise exception 'Unauthorized' using errcode = '42501';
+  if not public.is_owner_admin() then
+    raise exception 'ليس لك صلاحية الوصول' using errcode = '42501';
   end if;
 
   select coalesce(
@@ -328,7 +339,7 @@ declare
   v_official_avatar constant text := '/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg';
 begin
   if not public.is_owner_admin() then
-    return jsonb_build_object('ok', false, 'message', 'إضافة حسابات الدعم الفني متاحة للأدمن الرئيسي (spotlyadmin1) فقط.');
+    return jsonb_build_object('ok', false, 'message', 'ليس لك صلاحية الوصول.');
   end if;
 
   if v_clean_email = '' or v_clean_email !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then
@@ -345,7 +356,7 @@ begin
     return jsonb_build_object(
       'ok', false,
       'code', 'user_not_found',
-      'message', 'لم يُعثر على حساب بهذا البريد. أدخل كلمة مرور لإنشاء الحساب من هنا أو اطلب من عضو الدعم التسجيل أولًا.'
+      'message', 'لم يُعثر على حساب بهذا البريد. أدخل كلمة مرور لإنشاء الحساب من هنا أو اطلب من الموظف التسجيل أولًا.'
     );
   end if;
 
@@ -378,7 +389,7 @@ begin
     'email', v_clean_email,
     'admin_number', v_next_num,
     'admin_username', v_username,
-    'message', 'تمت إضافة عضو الدعم الفني بنجاح باسم مستخدم ' || v_username
+    'message', 'تمت إضافة الموظف بنجاح باسم مستخدم ' || v_username
   );
 end;
 $$;
@@ -386,25 +397,32 @@ $$;
 revoke all on function public.admin_add_support_member(text, text) from public;
 grant execute on function public.admin_add_support_member(text, text) to authenticated;
 
-create or replace function public.admin_remove_support_member(p_user_id uuid)
+drop function if exists public.admin_remove_support_member(uuid);
+drop function if exists public.admin_remove_support_member(uuid, boolean);
+
+create or replace function public.admin_remove_support_member(
+  p_user_id uuid,
+  p_delete_account boolean default false
+)
 returns jsonb
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, auth
 as $$
 declare
   v_target record;
   v_fallback_username text;
+  v_deleted_auth boolean := false;
 begin
   if not public.is_owner_admin() then
-    return jsonb_build_object('ok', false, 'message', 'حذف حسابات الدعم متاح للأدمن الرئيسي (spotlyadmin1) فقط.');
+    return jsonb_build_object('ok', false, 'message', 'ليس لك صلاحية الوصول.');
   end if;
 
   if p_user_id is null or p_user_id = auth.uid() then
     return jsonb_build_object('ok', false, 'message', 'لا يمكن حذف حساب الأدمن الرئيسي.');
   end if;
 
-  select user_id, admin_number, role
+  select user_id, email, admin_number, role
   into v_target
   from public.admin_users
   where user_id = p_user_id;
@@ -413,8 +431,10 @@ begin
     return jsonb_build_object('ok', false, 'message', 'الحساب غير موجود في قائمة الإدارة.');
   end if;
 
-  if v_target.role = 'owner' or v_target.admin_number = 1 then
-    return jsonb_build_object('ok', false, 'message', 'لا يمكن إزالة الأدمن الرئيسي.');
+  if v_target.role = 'owner'
+     or v_target.admin_number = 1
+     or lower(coalesce(v_target.email, '')) = 'ahmadello775@gmail.com' then
+    return jsonb_build_object('ok', false, 'message', 'لا يمكن حذف حساب الأدمن الرئيسي.');
   end if;
 
   delete from public.admin_users where user_id = p_user_id;
@@ -423,14 +443,32 @@ begin
   update public.profiles
   set username = v_fallback_username,
       avatar_url = null,
+      bio = case when bio = 'الصفحة الرسمية للمنصة' then null else bio end,
       updated_at = now()
   where user_id = p_user_id;
 
-  return jsonb_build_object('ok', true, 'message', 'تمت إزالة صلاحية الدعم الفني وسحب اسم spotlyadmin من الحساب.');
+  if coalesce(p_delete_account, false) then
+    begin
+      delete from auth.users where id = p_user_id;
+      v_deleted_auth := true;
+    exception when others then
+      v_deleted_auth := false;
+    end;
+  end if;
+
+  return jsonb_build_object(
+    'ok', true,
+    'deleted_account', v_deleted_auth,
+    'message',
+      case
+        when v_deleted_auth then 'تم حذف حساب الموظف نهائيًا من النظام وسحب صلاحية الأدمن.'
+        else 'تمت إزالة صلاحية الأدمن والدعم وسحب اسم spotlyadmin من الحساب.'
+      end
+  );
 end;
 $$;
 
-revoke all on function public.admin_remove_support_member(uuid) from public;
-grant execute on function public.admin_remove_support_member(uuid) to authenticated;
+revoke all on function public.admin_remove_support_member(uuid, boolean) from public;
+grant execute on function public.admin_remove_support_member(uuid, boolean) to authenticated;
 
 notify pgrst, 'reload schema';

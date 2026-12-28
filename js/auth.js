@@ -347,7 +347,15 @@
       }
     }
     if (bio !== undefined) {
-      patch.bio = String(bio).trim().slice(0, 160) || null;
+      if (isOfficialStaff) {
+        const officialBio = supa?.OFFICIAL_ADMIN_BIO || "الصفحة الرسمية للمنصة";
+        if (String(bio).trim() !== officialBio) {
+          throw new Error("النبذة الخاصة بحسابات الإدارة ثابتة (الصفحة الرسمية للمنصة) ولا يمكن تعديلها.");
+        }
+        patch.bio = officialBio;
+      } else {
+        patch.bio = String(bio).trim().slice(0, 160) || null;
+      }
     }
     if (avatarUrl !== undefined) {
       if (isOfficialStaff) {

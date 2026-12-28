@@ -503,60 +503,69 @@
           </div>
 
           <div id="team-content" class="dash-cards">
-            <article class="dash-card" id="team-add-card" hidden>
-              <div class="dash-card__head">
-                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                  <img
-                    class="dash-team-member__avatar"
-                    src="/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg"
-                    alt="صورة فريق Spotly الرسمية"
-                    width="52"
-                    height="52" />
-                  <div>
-                    <h2 class="dash-card__title">إضافة حساب دعم فني جديد</h2>
-                    <p class="dash-card__sub">
-                      حسابك الأساسي يحمل اسم <strong dir="ltr">@spotlyadmin1</strong> بشكل دائم، وكل حساب دعم فني تضيفه هنا يحصل تلقائيًا بالترتيب على
-                      <strong dir="ltr">@spotlyadmin2</strong> ثم <strong dir="ltr">@spotlyadmin3</strong>... وبنفس الصورة الرسمية الثابتة.
-                    </p>
-                  </div>
-                </div>
+            <article class="dash-card dash-no-access" id="team-no-access" hidden>
+              <div class="dash-no-access__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" width="30" height="30">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
               </div>
-
-              <form id="team-add-form" class="dash-form" novalidate>
-                <div class="dash-team-grid">
-                  <label class="dash-field">
-                    <span>البريد الإلكتروني لحساب الدعم</span>
-                    <input type="email" id="team-email" dir="ltr" required placeholder="support@example.com" />
-                  </label>
-                  <label class="dash-field">
-                    <span>الاسم الظاهر (اختياري)</span>
-                    <input type="text" id="team-display-name" maxlength="50" placeholder="مثال: دعم Spotly" />
-                  </label>
-                  <label class="dash-field">
-                    <span>كلمة مرور مؤقتة (اختياري لحساب جديد)</span>
-                    <input
-                      type="password"
-                      id="team-password"
-                      dir="ltr"
-                      minlength="6"
-                      autocomplete="new-password"
-                      placeholder="اتركه فارغًا إذا كان الحساب مسجلًا بالفعل" />
-                  </label>
-                </div>
-                <p id="team-feedback" class="dash-team-feedback" role="alert" hidden></p>
-                <div class="dash-card__actions" style="border-top:0;padding-top:0;">
-                  <button type="submit" class="dash-btn dash-btn--primary" id="team-add-submit">+ إضافة عضو دعم فني</button>
-                </div>
-              </form>
+              <h2 class="dash-no-access__title">ليس لك صلاحية الوصول</h2>
+              <p class="dash-no-access__desc">
+                صلاحية إضافة أو حذف حسابات الموظفين وفريق الدعم متاحة للأدمن الرئيسي فقط. يمكنك استخدام جميع باقي أقسام لوحة التحكم بشكل طبيعي.
+              </p>
             </article>
 
-            <div class="dash-toolbar dash-toolbar--trash" id="team-readonly-note" hidden>
-              <p class="dash-toolbar__hint">
-                إضافة أو إزالة حسابات الدعم الفني متاحة للأدمن الرئيسي (<strong dir="ltr">@spotlyadmin1</strong>) فقط.
-              </p>
-            </div>
+            <div id="team-owner-wrap" class="dash-cards" hidden>
+              <article class="dash-card" id="team-add-card">
+                <div class="dash-card__head">
+                  <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                    <img
+                      class="dash-team-member__avatar"
+                      src="/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg"
+                      alt="صورة فريق Spotly الرسمية"
+                      width="52"
+                      height="52" />
+                    <div>
+                      <h2 class="dash-card__title">إضافة حساب موظف / دعم فني جديد</h2>
+                      <p class="dash-card__sub">
+                        حسابك الأساسي يحمل اسم <strong dir="ltr">@spotlyadmin1</strong> بشكل دائم، وكل حساب موظف تضيفه هنا يحصل تلقائيًا بالترتيب على
+                        <strong dir="ltr">@spotlyadmin2</strong> ثم <strong dir="ltr">@spotlyadmin3</strong>... وبنفس الصورة الرسمية الثابتة، وله كل صلاحيات الداشبورد عدا هذا القسم.
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-            <div id="team-list" class="dash-cards"></div>
+                <form id="team-add-form" class="dash-form" novalidate>
+                  <div class="dash-team-grid">
+                    <label class="dash-field">
+                      <span>البريد الإلكتروني لحساب الموظف</span>
+                      <input type="email" id="team-email" dir="ltr" required placeholder="support@example.com" />
+                    </label>
+                    <label class="dash-field">
+                      <span>الاسم الظاهر (اختياري)</span>
+                      <input type="text" id="team-display-name" maxlength="50" placeholder="مثال: دعم Spotly" />
+                    </label>
+                    <label class="dash-field">
+                      <span>كلمة مرور مؤقتة (اختياري لحساب جديد)</span>
+                      <input
+                        type="password"
+                        id="team-password"
+                        dir="ltr"
+                        minlength="6"
+                        autocomplete="new-password"
+                        placeholder="اتركه فارغًا إذا كان الحساب مسجلًا بالفعل" />
+                    </label>
+                  </div>
+                  <p id="team-feedback" class="dash-team-feedback" role="alert" hidden></p>
+                  <div class="dash-card__actions" style="border-top:0;padding-top:0;">
+                    <button type="submit" class="dash-btn dash-btn--primary" id="team-add-submit">+ إضافة موظف جديد</button>
+                  </div>
+                </form>
+              </article>
+
+              <div id="team-list" class="dash-cards"></div>
+            </div>
           </div>
         </section>
       </section>
