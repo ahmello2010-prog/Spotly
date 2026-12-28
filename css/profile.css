@@ -44,19 +44,19 @@
 .prof-sidebar {
   position: fixed;
   top: 0;
-  right: 0;
+  left: 0;
   bottom: 0;
   width: min(310px, 84vw);
   background: #ffffff;
   z-index: 960;
-  box-shadow: -12px 0 40px rgba(20, 34, 74, 0.18);
+  box-shadow: 12px 0 40px rgba(20, 34, 74, 0.18);
   padding: 22px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: 18px;
   overflow-y: auto;
-  transform: translateX(100%);
+  transform: translateX(-100%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 

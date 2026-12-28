@@ -128,7 +128,18 @@ import { searchPlaces } from "./search-matching.js";
     }, 240);
   }
 
-  function switchView(viewName) {
+  const profileViews = ["posts", "edit", "memories", "passport", "premium"];
+
+  function viewFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (profileViews.includes(tab)) return tab;
+    if (window.location.hash === "#premium") return "premium";
+    if (params.get("action") === "add-memory" || params.get("recap") === "monthly") return "memories";
+    return "posts";
+  }
+
+  function switchView(viewName, updateUrl = true) {
     const valid = ["posts", "edit", "memories", "passport", "premium"].includes(viewName) ? viewName : "posts";
     document.querySelectorAll("[data-profile-view]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.getAttribute("data-profile-view") === valid);
@@ -139,6 +150,18 @@ import { searchPlaces } from "./search-matching.js";
     byId("panel-prof-passport").hidden = valid !== "passport";
     const premiumEl = byId("panel-prof-premium");
     if (premiumEl) premiumEl.hidden = valid !== "premium";
+    const returnButton = byId("prof-return-btn");
+    if (returnButton) returnButton.hidden = valid === "posts";
+    if (updateUrl) {
+      const url = new URL(window.location.href);
+      if (valid === "posts") url.searchParams.delete("tab");
+      else url.searchParams.set("tab", valid);
+      if (url.hash === "#premium") url.hash = "";
+      if (["add-memory", "new-post"].includes(url.searchParams.get("action"))) url.searchParams.delete("action");
+      url.searchParams.delete("recap");
+      url.searchParams.delete("editPost");
+      if (url.href !== window.location.href) window.history.pushState(null, "", url);
+    }
     closeSidebar();
   }
 
@@ -637,6 +660,8 @@ import { searchPlaces } from "./search-matching.js";
       openSidebar();
     }
   });
+  byId("prof-return-btn")?.addEventListener("click", () => switchView("posts"));
+  window.addEventListener("popstate", () => switchView(viewFromUrl(), false));
   els.sidebarClose?.addEventListener("click", closeSidebar);
   els.sidebarBackdrop?.addEventListener("click", closeSidebar);
 
@@ -1057,14 +1082,7 @@ import { searchPlaces } from "./search-matching.js";
   });
 
   async function init() {
-    const params = new URLSearchParams(window.location.search);
-    const initialTab =
-      params.get("action") === "add-memory" || params.get("recap") === "monthly"
-        ? "memories"
-        : window.location.hash === "#premium"
-          ? "premium"
-          : params.get("tab") || "posts";
-    switchView(["posts", "edit", "memories", "passport", "premium"].includes(initialTab) ? initialTab : "posts");
+    switchView(viewFromUrl(), false);
 
     const st = await auth.init();
     await syncProfileState(st);
