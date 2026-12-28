@@ -29,6 +29,7 @@ interface SubRow {
   fail_count: number;
   is_admin_device: boolean;
   admin_user_id: string | null;
+  user_id?: string | null;
 }
 
 interface CampaignRow {
@@ -109,6 +110,33 @@ async function dispatchCampaignToTargets(
   let failedCount = 0;
   let expiredCleanedCount = 0;
 
+  // Lookup display_name for any authenticated subscriptions so {name} or (...) personalizes cleanly
+  const userIds = Array.from(
+    new Set(
+      targets
+        .map((s) => s.user_id || s.admin_user_id)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const nameByUserId = new Map<string, string>();
+  if (userIds.length > 0) {
+    const { data: profilesData } = await supabaseAdmin
+      .from("profiles")
+      .select("user_id, display_name")
+      .in("user_id", userIds);
+    if (Array.isArray(profilesData)) {
+      for (const p of profilesData) {
+        if (p?.user_id && p?.display_name) {
+          nameByUserId.set(String(p.user_id), String(p.display_name).trim());
+        }
+      }
+    }
+  }
+
+  const personalizeText = (raw: string, displayName: string) =>
+    String(raw || "")
+      .replace(/\{name\}|\(\.\.\.\)|\(…\)/g, displayName);
+
   for (const sub of targets) {
     if (campaign.source !== "test" && !matchesPreferences(sub, campaign.category)) {
       await supabaseAdmin.from("push_delivery_logs").insert({
@@ -134,9 +162,12 @@ async function dispatchCampaignToTargets(
       }
     }
 
+    const uid = sub.user_id || sub.admin_user_id || "";
+    const subscriberName = (uid && nameByUserId.get(uid)) || "مستكشف Spotly";
+
     const payload = {
-      title: campaign.title,
-      body: campaign.body,
+      title: personalizeText(campaign.title, subscriberName),
+      body: personalizeText(campaign.body, subscriberName),
       url: safeUrl,
       campaignId: campaign.id,
       tag: `spotly-${campaign.category}-${campaign.id.slice(0, 8)}`,
@@ -491,6 +522,66 @@ Deno.serve(async (req: Request) => {
           }
         }
       }
+
+      // D) End-of-Month Personalized Recap Reminder ("مرحبا {name}، عدى شهر! ...")
+      const tomorrowLocal = getLocalTimeInZone(new Date(Date.now() + 24 * 60 * 60 * 1000), tz);
+      const isLastDayOfMonth = tomorrowLocal.dateKey.slice(5, 7) !== local.dateKey.slice(5, 7);
+      if (isLastDayOfMonth && local.hour >= 17) {
+        const monthKey = local.dateKey.slice(0, 7);
+        const monthlyDedupeKey = `auto-monthly-${monthKey}`;
+        const { data: existingMonthly } = await supabaseAdmin
+          .from("push_campaigns")
+          .select("id")
+          .eq("dedupe_key", monthlyDedupeKey)
+          .maybeSingle();
+
+        if (!existingMonthly) {
+          const { data: monthlyTpl } = await supabaseAdmin
+            .from("push_templates")
+            .select("*")
+            .eq("template_key", "monthly_recap")
+            .eq("is_enabled", true)
+            .maybeSingle();
+
+          const mTitle = monthlyTpl?.title || "Spotly — ملخص شهرك جاهز ✨";
+          const mBody =
+            monthlyTpl?.body ||
+            "مرحبا {name}، عدى شهر! خش اتفرج على ملخص خروجاتك هذا الشهر وشاركهم مع المجتمع 🌟";
+          const mUrl = sanitizeSpotlyUrl(monthlyTpl?.target_url || "profile.html?tab=memories&recap=monthly");
+
+          const { data: activeSubsAll } = await supabaseAdmin
+            .from("push_subscriptions")
+            .select("*")
+            .eq("is_active", true);
+
+          if (activeSubsAll && activeSubsAll.length > 0) {
+            const { data: mCamp } = await supabaseAdmin
+              .from("push_campaigns")
+              .insert({
+                dedupe_key: monthlyDedupeKey,
+                source: "auto_weekly",
+                template_id: monthlyTpl?.id || null,
+                category: "monthly",
+                title: mTitle,
+                body: mBody,
+                target_url: mUrl,
+                scheduled_for: new Date().toISOString(),
+                expires_at: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+                status: "pending",
+              })
+              .select("*")
+              .maybeSingle();
+
+            if (mCamp) {
+              results.push(
+                await dispatchCampaignToTargets(supabaseAdmin, vapid, mCamp as CampaignRow, activeSubsAll as SubRow[], {
+                  enforceWeeklyCap: false,
+                }),
+              );
+            }
+          }
+        }
+      }
     }
 
     return jsonResponse({
@@ -563,7 +654,7 @@ Deno.serve(async (req: Request) => {
     const msg = String(body.body || "").trim().slice(0, 260);
     const targetUrl = sanitizeSpotlyUrl(String(body.target_url || "outing.html"));
     const category = String(body.category || "weekly").trim().toLowerCase();
-    const safeCat = ["weekly", "cafes", "restaurants", "planning", "add_place", "solo", "comeback", "custom"].includes(category)
+    const safeCat = ["weekly", "cafes", "restaurants", "planning", "add_place", "solo", "comeback", "monthly", "custom"].includes(category)
       ? category
       : "custom";
 

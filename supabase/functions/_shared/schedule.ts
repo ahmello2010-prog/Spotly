@@ -61,7 +61,11 @@ export function sanitizeSpotlyUrl(input: string | null | undefined): string {
   if (/^(https?:|javascript:|data:|vbscript:|\/\/)/i.test(stripped) || stripped.includes("..")) {
     return "outing.html";
   }
-  if (/^(index\.html|outing\.html|add\.html|track\.html|pages\/place\.html)([?#][A-Za-z0-9_=&%+.\-/]*)?$/.test(stripped)) {
+  if (
+    /^(index\.html|main\.html|outing\.html|profile\.html|community\.html|post\.html|challenges\.html|add\.html|track\.html|pages\/place\.html)([?#][A-Za-z0-9_=&%+.\-/]*)?$/.test(
+      stripped,
+    )
+  ) {
     return stripped;
   }
   return "outing.html";

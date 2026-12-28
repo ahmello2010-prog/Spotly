@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>تحديات الأماكن الغامضة (Blind Date) — Spotly</title>
+    <title>تحديات الأماكن الغامضة — Spotly</title>
     <meta
       name="description"
-      content="اقبل تحديًا غامضًا بناءً على الوصف والتلميحات فقط، واكشف المكان بعد القبول لتحصل على نقاط XP وأوسمة خاصة." />
+      content="فعّل تحديًا حول الجمهورية كلها واحصل على 4 أماكن غامضة كل 24 ساعة، واختر مكانًا واحدًا لتنشر صوره وتكسب +100 نقطة XP." />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,13 +40,18 @@
     <main class="comm-page">
       <section class="comm-hero">
         <div>
-          <h1 class="comm-hero__title">تحدي <span>المكان الغامض</span> (Blind Date)</h1>
+          <h1 class="comm-hero__title">تحدي <span>المكان الغامض</span></h1>
           <p class="comm-hero__desc">
-            اقرأ الوصف والأجواء والتلميحات بدون معرفة اسم المكان مسبقًا. عند قبول التحدي يُكشف لك المكان، وعند إكماله
-            تُضاف نقاط XP لرصيدك في جواز الاستكشاف!
+            فعّل التحدي حول الجمهورية كلها لتحصل على 4 أماكن غامضة متتالية. عند اختيار مكان واحد بالضغط على «تم» يُكشف لك
+            اسمه وموقعه وتُغلق بقية الأماكن لمدة 24 ساعة — وانشر صور المكان في بوست جديد لتكسب <strong>+100 نقطة XP</strong>!
           </p>
         </div>
-        <a class="comm-btn comm-btn--cyan" href="profile.html?tab=passport">عرض جواز الاستكشاف</a>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <button type="button" class="comm-btn comm-btn--primary" id="challenges-activate-btn">
+            🗝️ تفعيل التحدي (4 أماكن جديدة)
+          </button>
+          <span id="challenges-cooldown-note" style="font-size:0.86rem;font-weight:800;color:#74500a;" hidden></span>
+        </div>
       </section>
 
       <div id="challenges-feedback" class="auth-feedback" role="status" hidden></div>
@@ -54,9 +59,13 @@
       <section aria-live="polite">
         <div class="state-box" id="challenges-loading">
           <div class="spinner" aria-hidden="true"></div>
-          <p>جاري تحميل التحديات الغامضة…</p>
+          <p>جاري تحميل حالة التحديات الغامضة…</p>
         </div>
-        <div id="challenges-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px;"></div>
+        <div id="challenges-empty" class="state-box" hidden>
+          <h2>جاهز لتحدي مكان سري جديد؟</h2>
+          <p>اضغط على زر «تفعيل التحدي» بالأعلى لتظهر لك 4 أماكن غامضة من أنحاء الجمهورية، متاحة لمدة 24 ساعة.</p>
+        </div>
+        <div id="challenges-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:18px;"></div>
       </section>
     </main>
 

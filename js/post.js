@@ -120,7 +120,13 @@
       ${
         images.length
           ? `<div class="comm-gallery">
-              ${images.map((u) => `<img src="${escapeHtml(u)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(u)}" />`).join("")}
+              ${images
+                .map((u) =>
+                  /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u)
+                    ? `<video src="${escapeHtml(u)}" controls playsinline preload="metadata"></video>`
+                    : `<img src="${escapeHtml(u)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(u)}" />`,
+                )
+                .join("")}
             </div>`
           : ""
       }

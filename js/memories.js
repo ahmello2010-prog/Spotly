@@ -1,11 +1,22 @@
-/* ===== SPOTLY — Private Personal Memories (Owner-Only RLS + Signed Private Storage) ===== */
+/* ===== SPOTLY — Private Personal Memories + Live Monthly Recap Carousel ===== */
 import { searchPlaces } from "./search-matching.js";
 
 (() => {
   const supa = window.SpotlySupabase;
   const auth = window.SpotlyAuth;
   const escapeHtml = supa?.escapeHtml || ((v) => String(v ?? ""));
+  const sanitizeUrl = supa?.sanitizeUrl || ((u) => String(u || ""));
   const byId = (id) => document.getElementById(id);
+
+  const ALLOWED_MEDIA = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "video/quicktime": "mov",
+  };
+  const MAX_MEDIA_BYTES = 25 * 1024 * 1024;
 
   const els = {
     newBtn: byId("mem-new-btn"),
@@ -26,6 +37,18 @@ import { searchPlaces } from "./search-matching.js";
     feedback: byId("mem-feedback"),
     submitBtn: byId("mem-submit-btn"),
     list: byId("mem-list"),
+    recapOpenBtn: byId("mem-recap-open-btn"),
+    recapPanel: byId("mem-recap-panel"),
+    recapHeading: byId("mem-recap-heading"),
+    recapPlayBtn: byId("mem-recap-play-btn"),
+    recapCloseBtn: byId("mem-recap-close-btn"),
+    recapTrack: byId("mem-recap-track"),
+    recapPrev: byId("mem-recap-prev"),
+    recapNext: byId("mem-recap-next"),
+    recapDots: byId("mem-recap-dots"),
+    recapSummary: byId("mem-recap-summary"),
+    recapFeedback: byId("mem-recap-feedback"),
+    recapToPostBtn: byId("mem-recap-to-post-btn"),
   };
 
   let editingMemoryId = null;
@@ -34,6 +57,22 @@ import { searchPlaces } from "./search-matching.js";
   let searchIndexPromise = null;
   let cachedMemories = [];
   let deleteModal = null;
+
+  // Monthly carousel state
+  let recapSlides = [];
+  let recapPlaces = [];
+  let recapIndex = 0;
+  let recapTimer = null;
+  let recapPlaying = true;
+  let handledMonthlyDeepLink = false;
+
+  function isVideoUrl(url) {
+    return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(url || ""));
+  }
+
+  function isVideoFile(file) {
+    return Boolean(file && String(file.type || "").startsWith("video/"));
+  }
 
   function setFeedback(msg = "", type = "error") {
     if (!els.feedback) return;
@@ -45,6 +84,18 @@ import { searchPlaces } from "./search-matching.js";
     els.feedback.hidden = false;
     els.feedback.className = `auth-feedback auth-feedback--${type}`;
     els.feedback.textContent = msg;
+  }
+
+  function setRecapFeedback(msg = "", type = "error") {
+    if (!els.recapFeedback) return;
+    if (!msg) {
+      els.recapFeedback.hidden = true;
+      els.recapFeedback.textContent = "";
+      return;
+    }
+    els.recapFeedback.hidden = false;
+    els.recapFeedback.className = `auth-feedback auth-feedback--${type}`;
+    els.recapFeedback.textContent = msg;
   }
 
   async function loadSearchIndex() {
@@ -79,9 +130,12 @@ import { searchPlaces } from "./search-matching.js";
     els.photoPreviews.innerHTML = chosenFiles
       .map((f, idx) => {
         const url = URL.createObjectURL(f);
+        const mediaEl = isVideoFile(f)
+          ? `<video src="${url}" muted playsinline preload="metadata"></video>`
+          : `<img src="${url}" alt="معاينة" />`;
         return `
           <div class="comm-photo-thumb">
-            <img src="${url}" alt="معاينة" />
+            ${mediaEl}
             <button type="button" data-mem-remove-photo="${idx}" aria-label="إزالة">×</button>
           </div>
         `;
@@ -133,15 +187,14 @@ import { searchPlaces } from "./search-matching.js";
     els.composer.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  async function uploadPrivateImages(userId, files) {
+  async function uploadPrivateMedia(userId, files) {
     const client = supa.getClient();
-    const allowed = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
     const paths = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const ext = allowed[file.type];
-      if (!ext || file.size > 5 * 1024 * 1024) {
-        throw new Error("الصور يجب أن تكون JPG أو PNG أو WebP وبحد أقصى 5 ميجابايت.");
+      const ext = ALLOWED_MEDIA[file.type];
+      if (!ext || file.size > MAX_MEDIA_BYTES) {
+        throw new Error("الملفات المسموح بها: صور (JPG / PNG / WebP) أو فيديو (MP4 / WebM / MOV) بحد أقصى 25 ميجابايت.");
       }
       const path = `${userId}/${Date.now()}-${i + 1}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error } = await client.storage.from("memories-images").upload(path, file, {
@@ -166,6 +219,214 @@ import { searchPlaces } from "./search-matching.js";
       });
     }
     return map;
+  }
+
+  /* ---------- End-of-Month Live Horizontal RTL Carousel Recap ---------- */
+  function stopCarouselTimer() {
+    if (recapTimer) {
+      clearInterval(recapTimer);
+      recapTimer = null;
+    }
+  }
+
+  function updateCarouselPosition() {
+    if (!els.recapTrack || !recapSlides.length) return;
+    const total = recapSlides.length;
+    recapIndex = ((recapIndex % total) + total) % total;
+    // Track viewport is direction:ltr while slides are direction:rtl,
+    // so translating -recapIndex*100% glides each card smoothly from RIGHT to LEFT!
+    els.recapTrack.style.transform = `translate3d(-${recapIndex * 100}%, 0, 0)`;
+
+    if (els.recapDots) {
+      els.recapDots.querySelectorAll(".mem-carousel__dot").forEach((dot, idx) => {
+        dot.classList.toggle("is-active", idx === recapIndex);
+      });
+    }
+  }
+
+  function startCarouselTimer() {
+    stopCarouselTimer();
+    if (!recapPlaying || recapSlides.length <= 1) return;
+    recapTimer = setInterval(() => {
+      recapIndex = (recapIndex + 1) % recapSlides.length;
+      updateCarouselPosition();
+    }, 3600);
+  }
+
+  function formatMonthLabelAr(date = new Date()) {
+    try {
+      return new Intl.DateTimeFormat("ar-EG", { month: "long", year: "numeric" }).format(date);
+    } catch {
+      return "هذا الشهر";
+    }
+  }
+
+  function formatShortDateAr(isoOrYmd) {
+    const ms = Date.parse(isoOrYmd);
+    if (!Number.isFinite(ms)) return String(isoOrYmd || "");
+    try {
+      return new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "short" }).format(new Date(ms));
+    } catch {
+      return String(isoOrYmd || "");
+    }
+  }
+
+  async function openMonthlyRecap() {
+    if (!els.recapPanel) return;
+    setRecapFeedback("");
+    stopCarouselTimer();
+
+    const uid = auth?.getState()?.user?.id;
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!uid || !client) return;
+
+    els.recapPanel.hidden = false;
+    els.recapTrack.innerHTML = `<div class="mem-carousel__slide"><div class="mem-carousel__media">جاري تجهيز ملخص خروجات الشهر…</div></div>`;
+    els.recapDots.innerHTML = "";
+
+    const monthCutoff = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString();
+    const [postsRes, memRes] = await Promise.all([
+      client
+        .from("posts")
+        .select("id, title, content, places, created_at, post_images(image_url, sort_order)")
+        .eq("user_id", uid)
+        .eq("is_deleted", false)
+        .gte("created_at", monthCutoff)
+        .order("created_at", { ascending: true }),
+      client
+        .from("memories")
+        .select("*")
+        .eq("user_id", uid)
+        .gte("created_at", monthCutoff)
+        .order("visited_on", { ascending: true }),
+    ]);
+
+    const monthlyPosts = Array.isArray(postsRes.data) ? postsRes.data : [];
+    const monthlyMems = Array.isArray(memRes.data) ? memRes.data : [];
+
+    const memPaths = monthlyMems.flatMap((m) => (Array.isArray(m.images) ? m.images : [])).filter((p) => !/^https?:\/\//i.test(p));
+    const signedMap = await resolveSignedUrls(memPaths);
+
+    const combined = [];
+    const uniquePlacesMap = new Map();
+
+    monthlyPosts.forEach((p) => {
+      const sortedMedia = (p.post_images || [])
+        .slice()
+        .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+        .map((i) => sanitizeUrl(i.image_url))
+        .filter(Boolean);
+      const places = Array.isArray(p.places) ? p.places : [];
+      places.forEach((pl) => {
+        if (pl?.name && !uniquePlacesMap.has(pl.name)) {
+          uniquePlacesMap.set(pl.name, pl);
+        }
+      });
+      combined.push({
+        sourceLabel: "منشور مجتمع",
+        dateIso: p.created_at,
+        title: p.title || places[0]?.name || "خروجة في Spotly",
+        placeName: places.map((x) => x.name).filter(Boolean).join("، "),
+        excerpt: String(p.content || "").slice(0, 140),
+        mediaUrl: sortedMedia[0] || "",
+      });
+    });
+
+    monthlyMems.forEach((m) => {
+      const imgs = (Array.isArray(m.images) ? m.images : [])
+        .map((p) => (/^https?:\/\//i.test(p) ? p : signedMap.get(p) || ""))
+        .filter(Boolean);
+      if (m.place_name && !uniquePlacesMap.has(m.place_name)) {
+        uniquePlacesMap.set(m.place_name, {
+          id: m.place_id || null,
+          name: m.place_name,
+          category: m.place_category || "",
+          area: m.place_address || "",
+        });
+      }
+      combined.push({
+        sourceLabel: "ذكرى خاصة 🔒",
+        dateIso: m.visited_on || m.created_at,
+        title: m.title || m.place_name || "ذكرى خروجة",
+        placeName: m.place_name || "",
+        excerpt: String(m.description || "").slice(0, 140),
+        mediaUrl: imgs[0] || "",
+      });
+    });
+
+    combined.sort((a, b) => (Date.parse(a.dateIso) || 0) - (Date.parse(b.dateIso) || 0));
+    recapSlides = combined;
+    recapPlaces = Array.from(uniquePlacesMap.values());
+    recapIndex = 0;
+
+    const monthName = formatMonthLabelAr(new Date());
+    if (els.recapHeading) els.recapHeading.textContent = `✨ ملخص خروجات ${monthName}`;
+
+    if (!recapSlides.length) {
+      els.recapTrack.innerHTML = `
+        <div class="mem-carousel__slide">
+          <div class="mem-carousel__media">ابدأ بتوثيق خروجاتك هذا الشهر ليظهر هنا عرض حي لذكرياتك ✨</div>
+          <h4>لا توجد خروجات مسجّلة خلال آخر 30 يومًا</h4>
+          <p>أضف ذكرى خاصة أو انشر بوست بخروجة جديدة ليتم تجميعها تلقائيًا في ملخص نهاية الشهر.</p>
+        </div>
+      `;
+      els.recapDots.innerHTML = "";
+      els.recapSummary.value = `ملخص خروجاتي خلال ${monthName} على Spotly ✨\nمستعد لبداية شهر جديد مليان أماكن وخروجات حلوة!`;
+      return;
+    }
+
+    els.recapTrack.innerHTML = recapSlides
+      .map((slide) => {
+        const mediaHtml = slide.mediaUrl
+          ? isVideoUrl(slide.mediaUrl)
+            ? `<video src="${escapeHtml(slide.mediaUrl)}" controls muted playsinline preload="metadata"></video>`
+            : `<img src="${escapeHtml(slide.mediaUrl)}" alt="${escapeHtml(slide.title)}" />`
+          : `<span>✨ ${escapeHtml(slide.title)}</span>`;
+
+        return `
+          <div class="mem-carousel__slide">
+            <div class="mem-carousel__media">${mediaHtml}</div>
+            <div class="mem-carousel__slide-meta">
+              <span>${escapeHtml(formatShortDateAr(slide.dateIso))}${slide.placeName ? ` · 📍 ${escapeHtml(slide.placeName)}` : ""}</span>
+              <span class="comment-status-badge" style="background:#eef4ff;color:#14224a;">${escapeHtml(slide.sourceLabel)}</span>
+            </div>
+            <h4>${escapeHtml(slide.title)}</h4>
+            ${slide.excerpt ? `<p>${escapeHtml(slide.excerpt)}${slide.excerpt.length >= 140 ? "…" : ""}</p>` : ""}
+          </div>
+        `;
+      })
+      .join("");
+
+    els.recapDots.innerHTML = recapSlides
+      .map(
+        (_, idx) =>
+          `<button type="button" class="mem-carousel__dot ${idx === 0 ? "is-active" : ""}" data-recap-dot="${idx}" aria-label="شريحة ${idx + 1}"></button>`,
+      )
+      .join("");
+
+    // Auto-generate monthly recap summary caption
+    const placeNamesList = recapPlaces.map((p) => p.name).slice(0, 8);
+    const lines = [
+      `✨ ملخص خروجاتي في ${monthName} على Spotly!`,
+      `طلعت ${recapSlides.length} خروجة هذا الشهر${placeNamesList.length ? ` وزرنا أماكن جميلة مثل: ${placeNamesList.join("، ")}` : ""}.`,
+    ];
+    const highlights = recapSlides
+      .slice(0, 4)
+      .map((s) => `• ${s.title}${s.placeName && s.placeName !== s.title ? ` (${s.placeName})` : ""}`);
+    if (highlights.length) {
+      lines.push("");
+      lines.push("أبرز لحظات الشهر:");
+      lines.push(...highlights);
+    }
+    lines.push("");
+    lines.push("#Spotly #ملخص_الشهر #خروجات");
+
+    els.recapSummary.value = lines.join("\n");
+    recapPlaying = true;
+    if (els.recapPlayBtn) els.recapPlayBtn.textContent = "إيقاف مؤقت ⏸";
+    updateCarouselPosition();
+    startCarouselTimer();
+    els.recapPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   async function loadMemories() {
@@ -196,7 +457,7 @@ import { searchPlaces } from "./search-matching.js";
 
     els.list.innerHTML = cachedMemories
       .map((m) => {
-        const imgs = (Array.isArray(m.images) ? m.images : [])
+        const media = (Array.isArray(m.images) ? m.images : [])
           .map((p) => (/^https?:\/\//i.test(p) ? p : signedMap.get(p) || ""))
           .filter(Boolean);
 
@@ -219,9 +480,15 @@ import { searchPlaces } from "./search-matching.js";
             ${m.description ? `<p class="comm-card__body">${escapeHtml(m.description)}</p>` : ""}
 
             ${
-              imgs.length
+              media.length
                 ? `<div class="comm-gallery">
-                    ${imgs.map((u) => `<img src="${escapeHtml(u)}" alt="${escapeHtml(m.title)}" loading="lazy" />`).join("")}
+                    ${media
+                      .map((u) =>
+                        isVideoUrl(u)
+                          ? `<video src="${escapeHtml(u)}" controls playsinline preload="metadata"></video>`
+                          : `<img src="${escapeHtml(u)}" alt="${escapeHtml(m.title)}" loading="lazy" />`,
+                      )
+                      .join("")}
                   </div>`
                 : ""
             }
@@ -289,6 +556,53 @@ import { searchPlaces } from "./search-matching.js";
     els.composer.hidden = true;
   });
 
+  els.recapOpenBtn?.addEventListener("click", () => openMonthlyRecap());
+  els.recapCloseBtn?.addEventListener("click", () => {
+    stopCarouselTimer();
+    els.recapPanel.hidden = true;
+  });
+  els.recapPlayBtn?.addEventListener("click", () => {
+    recapPlaying = !recapPlaying;
+    els.recapPlayBtn.textContent = recapPlaying ? "إيقاف مؤقت ⏸" : "تشغيل العرض ▶";
+    if (recapPlaying) startCarouselTimer();
+    else stopCarouselTimer();
+  });
+  els.recapPrev?.addEventListener("click", () => {
+    recapIndex -= 1;
+    updateCarouselPosition();
+    if (recapPlaying) startCarouselTimer();
+  });
+  els.recapNext?.addEventListener("click", () => {
+    recapIndex += 1;
+    updateCarouselPosition();
+    if (recapPlaying) startCarouselTimer();
+  });
+  els.recapDots?.addEventListener("click", (e) => {
+    const dot = e.target.closest("[data-recap-dot]");
+    if (!dot) return;
+    recapIndex = Number(dot.getAttribute("data-recap-dot"));
+    updateCarouselPosition();
+    if (recapPlaying) startCarouselTimer();
+  });
+
+  els.recapToPostBtn?.addEventListener("click", () => {
+    const summaryText = els.recapSummary?.value?.trim() || "";
+    if (summaryText.length < 2) {
+      setRecapFeedback("اكتب ملخصًا قصيرًا أولًا قبل التحويل إلى بوست.");
+      return;
+    }
+    stopCarouselTimer();
+    els.recapPanel.hidden = true;
+    document.dispatchEvent(
+      new CustomEvent("spotly:open-post-prefill", {
+        detail: {
+          text: summaryText,
+          places: recapPlaces.slice(0, 6),
+        },
+      }),
+    );
+  });
+
   let timer = null;
   els.placeSearch?.addEventListener("input", () => {
     clearTimeout(timer);
@@ -340,7 +654,7 @@ import { searchPlaces } from "./search-matching.js";
   });
 
   els.photosInput?.addEventListener("change", () => {
-    chosenFiles = [...chosenFiles, ...Array.from(els.photosInput.files || [])].slice(0, 5);
+    chosenFiles = [...chosenFiles, ...Array.from(els.photosInput.files || [])].slice(0, 6);
     renderPhotoPreviews();
   });
 
@@ -395,7 +709,7 @@ import { searchPlaces } from "./search-matching.js";
           .eq("user_id", uid);
         if (error) throw error;
       } else {
-        const uploadedPaths = chosenFiles.length ? await uploadPrivateImages(uid, chosenFiles) : [];
+        const uploadedPaths = chosenFiles.length ? await uploadPrivateMedia(uid, chosenFiles) : [];
         const { error } = await client.from("memories").insert({
           user_id: uid,
           place_id: chosenPlace.id || `custom:${chosenPlace.name}`,
@@ -437,6 +751,7 @@ import { searchPlaces } from "./search-matching.js";
   window.SpotlyMemories = {
     load: loadMemories,
     openForCreate,
+    openMonthlyRecap,
   };
 
   document.addEventListener("spotly:profile-ready", async () => {
@@ -449,6 +764,9 @@ import { searchPlaces } from "./search-matching.js";
         category: params.get("placeCategory") || "",
         address: params.get("placeAddress") || "",
       });
+    } else if (!handledMonthlyDeepLink && params.get("recap") === "monthly") {
+      handledMonthlyDeepLink = true;
+      await openMonthlyRecap();
     }
   });
 })();

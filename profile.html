@@ -121,80 +121,98 @@
             <button type="button" class="comm-btn comm-btn--primary" id="prof-new-post-btn">+ أضف منشور بخروجة</button>
           </div>
 
-          <!-- Post Composer (for creating/editing posts, earning XP & optionally saving private memory) -->
-          <section class="comm-composer" id="prof-post-composer" hidden aria-label="إضافة أو تعديل منشور خروجة">
+          <!-- Fast Streamlined Post Composer -->
+          <section class="comm-composer prof-fast-composer" id="prof-post-composer" hidden aria-label="إضافة أو تعديل منشور خروجة">
             <div class="comm-composer__head">
-              <h2 id="prof-post-composer-title">شارك خروجتك واكسب نقاط</h2>
+              <h2 id="prof-post-composer-title">شارك خروجتك</h2>
               <button type="button" class="comm-btn comm-btn--ghost" id="prof-post-cancel">إلغاء</button>
             </div>
 
+            <div id="prof-post-challenge-banner" class="prof-challenge-banner" hidden>
+              <span aria-hidden="true">🗝️</span>
+              <div>
+                <strong id="prof-post-challenge-title">تحدي المكان الغامض (+100 نقطة XP)</strong>
+                <span>ارفع صورة أو فيديو للمكان واكتب تجربتك لاحتساب النقاط والإنجاز.</span>
+              </div>
+            </div>
+
             <form id="prof-post-form" style="display:grid;gap:14px;" novalidate>
+              <!-- Optional Place Picker -->
               <div class="comm-field">
-                <label for="prof-post-place-search">المكان الذي زرته (يُسجّل زيارتك في الجواز تلقائيًا)</label>
+                <label for="prof-post-place-search">المكان <span class="prof-opt-label">(اختياري)</span></label>
                 <div class="comm-place-picker">
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <input
                       id="prof-post-place-search"
                       type="search"
-                      placeholder="ابحث باسم المكان في الدليل أو اكتب اسم مكان…"
+                      placeholder="اسم المكان (اختياري) — ابحث أو اكتبه…"
                       autocomplete="off"
                       style="flex:1 1 220px;" />
-                    <button type="button" class="comm-btn comm-btn--ghost" id="prof-post-add-custom">اعتماد الاسم</button>
+                    <button type="button" class="comm-btn comm-btn--ghost" id="prof-post-add-custom">إضافة</button>
                   </div>
                   <ul id="prof-post-place-results" class="comm-place-results" hidden></ul>
                   <div id="prof-post-selected-places" class="comm-place-tags"></div>
                 </div>
               </div>
 
-              <div class="comm-field">
-                <label for="prof-post-title">عنوان الخروجة</label>
-                <input id="prof-post-title" type="text" maxlength="120" placeholder="مثال: خروجة النهارده ❤️" required />
+              <!-- Centered Layered Colorful Photo/Video Picker -->
+              <div class="comm-field" id="prof-post-photos-field">
+                <input
+                  id="prof-post-photos"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+                  multiple
+                  hidden />
+
+                <button
+                  type="button"
+                  id="prof-media-drop-trigger"
+                  class="prof-media-picker"
+                  aria-label="إضافة صور أو فيديوهات من جهازك">
+                  <span class="prof-media-stack" aria-hidden="true">
+                    <span class="prof-media-card prof-media-card--pink">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="6" width="13.5" height="12" rx="2.5" />
+                        <path d="m16 10 5.5-3.2v10.4L16 14z" />
+                      </svg>
+                    </span>
+                    <span class="prof-media-card prof-media-card--cyan">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <circle cx="8.5" cy="9.5" r="1.6" />
+                        <path d="m21 15-4.5-4.5L7 20" />
+                      </svg>
+                    </span>
+                    <span class="prof-media-card prof-media-card--blue">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="10 8 16 12 10 16 10 8" />
+                      </svg>
+                    </span>
+                  </span>
+                  <span class="prof-media-plus" aria-hidden="true">+</span>
+                  <span class="prof-media-picker__label">أضف صورًا أو فيديوهات من جهازك</span>
+                </button>
+
+                <div id="prof-post-photo-previews" class="comm-photo-previews"></div>
               </div>
 
+              <!-- Fast Experience Textarea -->
               <div class="comm-field">
                 <label for="prof-post-content">احكي تجربتك</label>
                 <textarea
                   id="prof-post-content"
+                  rows="4"
                   maxlength="3000"
-                  placeholder="احكي عن الأجواء، الأكل أو القعدة، واللي عجبك في المكان…"
+                  placeholder="اكتب سريعًا عن خروجتك أو عدّل تفاصيل المكان…"
                   required></textarea>
               </div>
 
-              <div class="comm-field" id="prof-post-photos-field">
-                <label for="prof-post-photos">صور المكان والخروجة (حتى 6 صور — JPG / PNG / WebP)</label>
-                <input id="prof-post-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
-                <div id="prof-post-photo-previews" class="comm-photo-previews"></div>
-              </div>
-
-              <div id="prof-post-rewards-options" style="display:grid;gap:10px;">
-                <label class="prof-check-card prof-check-card--gold">
-                  <input type="checkbox" id="prof-post-hidden-spot" />
-                  <div>
-                    <strong>🗝️ أعلن أن المكان / الصورة كانت خفية بالنسبة لي (+100 نقطة XP)</strong>
-                    <span>اختر هذا الخيار لو المكان أو زاوية التصوير اكتشاف جديد ومميز، وسيُضاف إعلانك مع تجربتك.</span>
-                  </div>
-                </label>
-
-                <div class="comm-field" id="prof-post-hidden-note-wrap" hidden>
-                  <label for="prof-post-hidden-note">احكي ليه الصورة / المكان كان خفي بالنسبة لك (اختياري)</label>
-                  <input
-                    id="prof-post-hidden-note"
-                    type="text"
-                    maxlength="220"
-                    placeholder="مثال: قعدة هادية على السطح محدش يعرفها إلا قليل…" />
-                </div>
-
-                <label class="prof-check-card">
-                  <input type="checkbox" id="prof-post-save-memory" />
-                  <div>
-                    <strong>🔒 أضف هذه الخروجة أيضًا إلى ذكرياتي الخاصة</strong>
-                    <span>ستُحفظ نسخة خاصة لك وحدك مع الصور في قسم «ذكرياتي الخاصة».</span>
-                  </div>
-                </label>
-              </div>
-
               <p id="prof-post-feedback" class="auth-feedback" role="alert" hidden></p>
-              <button type="submit" class="comm-btn comm-btn--primary" id="prof-post-submit">نشر الخروجة وحساب النقاط</button>
+
+              <div class="prof-composer-actions">
+                <button type="submit" class="comm-btn comm-btn--primary" id="prof-post-submit">نشر الخروجة (+50 XP)</button>
+                <button type="button" class="comm-btn prof-btn-memory" id="prof-post-save-memory-btn">🔒 حفظ كذكرى خاصة</button>
+              </div>
             </form>
           </section>
 
@@ -258,6 +276,47 @@
             <span>ذكرياتك هنا خاصة تمامًا بك وحدك — محمية بسياسات RLS على الخادم ولا تظهر لأي مستخدم آخر.</span>
           </div>
 
+          <!-- Monthly Live Carousel Recap Card -->
+          <article class="mem-recap-banner" id="mem-recap-banner">
+            <div>
+              <strong>✨ قالب ملخص خروجات الشهر</strong>
+              <p>استعرض خروجاتك وصورك هذا الشهر في عرض حي متحرك من اليمين لليسار مع ملخص جاهز للنشر بنقرة واحدة.</p>
+            </div>
+            <button type="button" class="comm-btn comm-btn--cyan" id="mem-recap-open-btn">شاهد ملخص الشهر</button>
+          </article>
+
+          <section class="comm-composer mem-recap-panel" id="mem-recap-panel" hidden aria-label="عرض ملخص خروجات الشهر">
+            <div class="comm-composer__head">
+              <h3 id="mem-recap-heading" style="margin:0;">ملخص خروجاتك هذا الشهر</h3>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="comm-btn comm-btn--ghost" id="mem-recap-play-btn">إيقاف مؤقت ⏸</button>
+                <button type="button" class="comm-btn comm-btn--ghost" id="mem-recap-close-btn">إغلاق ×</button>
+              </div>
+            </div>
+
+            <div class="mem-carousel" id="mem-recap-carousel">
+              <div class="mem-carousel__viewport">
+                <div class="mem-carousel__track" id="mem-recap-track"></div>
+              </div>
+              <div class="mem-carousel__controls">
+                <button type="button" class="mem-carousel__nav" id="mem-recap-prev" aria-label="السابق">→</button>
+                <div class="mem-carousel__dots" id="mem-recap-dots"></div>
+                <button type="button" class="mem-carousel__nav" id="mem-recap-next" aria-label="التالي">←</button>
+              </div>
+            </div>
+
+            <div class="comm-field">
+              <label for="mem-recap-summary">ملخص خروجاتك التلقائي (قابل للتعديل قبل النشر)</label>
+              <textarea id="mem-recap-summary" rows="4" maxlength="2500"></textarea>
+            </div>
+
+            <p id="mem-recap-feedback" class="auth-feedback" hidden></p>
+
+            <button type="button" class="comm-btn comm-btn--primary" id="mem-recap-to-post-btn">
+              🚀 تحويل تلقائي إلى بوست جاهز للنشر (+50 XP)
+            </button>
+          </section>
+
           <section class="comm-composer" id="mem-composer" hidden>
             <div class="comm-composer__head">
               <h3 id="mem-form-title" style="margin:0;">ذكرى جديدة</h3>
@@ -293,8 +352,8 @@
               </div>
 
               <div class="comm-field" id="mem-photos-wrap">
-                <label for="mem-photos">صور خاصة للذكرى (تُحفظ في مخزن خاص لك فقط)</label>
-                <input id="mem-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+                <label for="mem-photos">صور أو فيديوهات خاصة للذكرى (تُحفظ في مخزن خاص لك فقط)</label>
+                <input id="mem-photos" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple />
                 <div id="mem-photo-previews" class="comm-photo-previews"></div>
               </div>
 

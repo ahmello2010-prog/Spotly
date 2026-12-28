@@ -1,4 +1,4 @@
-/* ===== SPOTLY — Profile Controller (Flowing View, Sidebar Drawer, Post Composer + XP Rewards) ===== */
+/* ===== SPOTLY — Profile Controller (Flowing View, Sidebar Drawer, Fast Post Composer + XP Rewards) ===== */
 import { searchPlaces } from "./search-matching.js";
 
 (() => {
@@ -7,6 +7,28 @@ import { searchPlaces } from "./search-matching.js";
   const escapeHtml = supa?.escapeHtml || ((v) => String(v ?? ""));
   const sanitizeUrl = supa?.sanitizeUrl || ((u) => String(u || ""));
   const byId = (id) => document.getElementById(id);
+
+  const CATEGORY_LABELS = {
+    cafe: "كافيه ومشروبات",
+    restaurant: "مطعم وأكل",
+    park: "حديقة أو مكان مفتوح",
+    entertainment: "ترفيه وفسح",
+    cinema: "سينما",
+    mall: "مول وتسوق",
+    attraction: "معلم سياحي / خروجة",
+    club: "نادي",
+    hotel: "فندق",
+  };
+
+  const ALLOWED_MEDIA = {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "video/quicktime": "mov",
+  };
+  const MAX_MEDIA_BYTES = 25 * 1024 * 1024; // 25 MB for photos/videos
 
   const els = {
     loading: byId("profile-loading"),
@@ -40,23 +62,21 @@ import { searchPlaces } from "./search-matching.js";
     postComposer: byId("prof-post-composer"),
     postComposerTitle: byId("prof-post-composer-title"),
     postCancel: byId("prof-post-cancel"),
+    postChallengeBanner: byId("prof-post-challenge-banner"),
+    postChallengeTitle: byId("prof-post-challenge-title"),
     postForm: byId("prof-post-form"),
     postPlaceSearch: byId("prof-post-place-search"),
     postAddCustom: byId("prof-post-add-custom"),
     postPlaceResults: byId("prof-post-place-results"),
     postSelectedPlaces: byId("prof-post-selected-places"),
-    postTitle: byId("prof-post-title"),
     postContent: byId("prof-post-content"),
     postPhotosField: byId("prof-post-photos-field"),
     postPhotos: byId("prof-post-photos"),
+    mediaDropTrigger: byId("prof-media-drop-trigger"),
     postPhotoPreviews: byId("prof-post-photo-previews"),
-    postRewardsOptions: byId("prof-post-rewards-options"),
-    postHiddenSpot: byId("prof-post-hidden-spot"),
-    postHiddenNoteWrap: byId("prof-post-hidden-note-wrap"),
-    postHiddenNote: byId("prof-post-hidden-note"),
-    postSaveMemory: byId("prof-post-save-memory"),
     postFeedback: byId("prof-post-feedback"),
     postSubmit: byId("prof-post-submit"),
+    postSaveMemoryBtn: byId("prof-post-save-memory-btn"),
     lightbox: byId("prof-lightbox"),
     lightboxImg: byId("prof-lightbox-img"),
     lightboxClose: byId("prof-lightbox-close"),
@@ -64,11 +84,21 @@ import { searchPlaces } from "./search-matching.js";
 
   let cachedPosts = [];
   let editingPostId = null;
+  let editingOriginalTitle = "";
   let selectedPlaces = [];
   let selectedFiles = [];
+  let activeChallenge = null; // { challengeId, batchId, placeName }
   let searchIndexPromise = null;
   let deleteConfirmModal = null;
   let handledInitialAction = false;
+
+  function isVideoUrl(url) {
+    return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(url || ""));
+  }
+
+  function isVideoFile(file) {
+    return Boolean(file && String(file.type || "").startsWith("video/"));
+  }
 
   /* ---------- Sidebar Drawer Controls ---------- */
   function openSidebar() {
@@ -215,76 +245,128 @@ import { searchPlaces } from "./search-matching.js";
     renderSelectedPlaces();
   }
 
-  function renderPhotoPreviews() {
+  function renderMediaPreviews() {
     if (!els.postPhotoPreviews) return;
     els.postPhotoPreviews.innerHTML = selectedFiles
       .map((file, idx) => {
         const url = URL.createObjectURL(file);
+        const mediaEl = isVideoFile(file)
+          ? `<video src="${url}" muted playsinline preload="metadata"></video>`
+          : `<img src="${url}" alt="معاينة ${idx + 1}" />`;
         return `
           <div class="comm-photo-thumb">
-            <img src="${url}" alt="معاينة صورة ${idx + 1}" />
-            <button type="button" data-remove-photo="${idx}" aria-label="حذف الصورة">×</button>
+            ${mediaEl}
+            <button type="button" data-remove-photo="${idx}" aria-label="حذف الملف">×</button>
           </div>
         `;
       })
       .join("");
   }
 
+  function derivePostTitle(content) {
+    const firstLine = String(content || "")
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^[📍🗝️🔒✨🚀\s-]+/, "").trim())
+      .find((line) => line.length >= 2);
+    if (selectedPlaces[0]?.name) {
+      return String(selectedPlaces[0].name).slice(0, 110);
+    }
+    if (firstLine) {
+      return firstLine.slice(0, 80);
+    }
+    return "خروجة جديدة في Spotly";
+  }
+
   function resetPostComposer() {
     editingPostId = null;
+    editingOriginalTitle = "";
+    activeChallenge = null;
     selectedPlaces = [];
     selectedFiles = [];
     els.postForm?.reset();
-    if (els.postComposerTitle) els.postComposerTitle.textContent = "شارك خروجتك واكسب نقاط";
-    if (els.postSubmit) els.postSubmit.textContent = "نشر الخروجة وحساب النقاط";
+    if (els.postComposerTitle) els.postComposerTitle.textContent = "شارك خروجتك";
+    if (els.postSubmit) els.postSubmit.textContent = "نشر الخروجة (+50 XP)";
     if (els.postPhotosField) els.postPhotosField.hidden = false;
-    if (els.postRewardsOptions) els.postRewardsOptions.hidden = false;
-    if (els.postHiddenNoteWrap) els.postHiddenNoteWrap.hidden = true;
+    if (els.postSaveMemoryBtn) els.postSaveMemoryBtn.hidden = false;
+    if (els.postChallengeBanner) els.postChallengeBanner.hidden = true;
     if (els.postPlaceResults) els.postPlaceResults.hidden = true;
     renderSelectedPlaces();
-    renderPhotoPreviews();
+    renderMediaPreviews();
     setPostFeedback("");
   }
 
-  function openComposerForCreate(prefillPlace = null) {
+  function openComposerForCreate(prefillPlace = null, options = {}) {
     switchView("posts");
     resetPostComposer();
-    if (prefillPlace?.name) {
+
+    if (options.challenge?.challengeId) {
+      activeChallenge = { ...options.challenge };
+      if (els.postChallengeBanner) els.postChallengeBanner.hidden = false;
+      if (els.postChallengeTitle) {
+        els.postChallengeTitle.textContent = `تحدي المكان الغامض: ${activeChallenge.placeName || ""} (+100 نقطة XP)`;
+      }
+      if (els.postComposerTitle) els.postComposerTitle.textContent = "نشر صور تحدي المكان الغامض";
+      if (els.postSubmit) els.postSubmit.textContent = "نشر وإتمام التحدي (+100 XP)";
+    }
+
+    if (Array.isArray(options.placesList)) {
+      options.placesList.forEach((pl) => addPlaceItem(pl));
+    } else if (prefillPlace?.name) {
       addPlaceItem(prefillPlace);
     }
+
+    if (options.prefillText) {
+      els.postContent.value = options.prefillText;
+    } else if (prefillPlace?.name) {
+      const lines = [`📍 ${prefillPlace.name}`];
+      if (prefillPlace.fullAddress || prefillPlace.area) {
+        lines.push(`العنوان: ${prefillPlace.fullAddress || prefillPlace.area}`);
+      }
+      const catLabel = CATEGORY_LABELS[prefillPlace.category] || prefillPlace.category;
+      if (catLabel) lines.push(`النوع: ${catLabel}`);
+      if (prefillPlace.hours) lines.push(`المواعيد: ${prefillPlace.hours}`);
+      els.postContent.value = `${lines.join("\n")}\n\n`;
+    }
+
     els.postComposer.hidden = false;
     els.postComposer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    els.postTitle?.focus();
+    els.postContent?.focus();
   }
 
   function openComposerForEdit(post) {
     switchView("posts");
     resetPostComposer();
     editingPostId = post.id;
+    editingOriginalTitle = post.title || "";
     els.postComposerTitle.textContent = "تعديل المنشور";
     els.postSubmit.textContent = "حفظ التعديلات";
-    els.postTitle.value = post.title || "";
     els.postContent.value = post.content || "";
     selectedPlaces = Array.isArray(post.places) ? post.places.map((p) => ({ ...p })) : [];
     els.postPhotosField.hidden = true;
-    els.postRewardsOptions.hidden = true;
+    if (els.postSaveMemoryBtn) els.postSaveMemoryBtn.hidden = true;
     renderSelectedPlaces();
     els.postComposer.hidden = false;
     els.postComposer.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  async function uploadPostPhotos(userId, postId, files, alsoSavePrivate) {
+  function validateSelectedFiles(files) {
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const ext = ALLOWED_MEDIA[file.type];
+      if (!ext || file.size > MAX_MEDIA_BYTES) {
+        throw new Error("الملفات المسموح بها: صور (JPG / PNG / WebP) أو فيديو (MP4 / WebM / MOV) بحد أقصى 25 ميجابايت.");
+      }
+    }
+  }
+
+  async function uploadPostMedia(userId, postId, files) {
+    validateSelectedFiles(files);
     const client = supa.getClient();
-    const allowed = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
     const publicRecords = [];
-    const privatePaths = [];
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      const ext = allowed[file.type];
-      if (!ext || file.size > 5 * 1024 * 1024) {
-        throw new Error("الصور المسموح بها JPG أو PNG أو WebP وبحد أقصى 5 ميجابايت لكل صورة.");
-      }
+      const ext = ALLOWED_MEDIA[file.type];
       const uniqueSuffix = `${Date.now()}-${i + 1}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const pubPath = `${userId}/${postId}/${uniqueSuffix}`;
       const { error: uploadErr } = await client.storage.from("community-images").upload(pubPath, file, {
@@ -293,7 +375,7 @@ import { searchPlaces } from "./search-matching.js";
         upsert: false,
       });
       if (uploadErr) {
-        throw new Error(`تعذر رفع الصورة ${i + 1}: ${uploadErr.message}`);
+        throw new Error(`تعذر رفع الملف ${i + 1}: ${uploadErr.message}`);
       }
       const { data: pub } = client.storage.from("community-images").getPublicUrl(pubPath);
       if (pub?.publicUrl) {
@@ -305,23 +387,35 @@ import { searchPlaces } from "./search-matching.js";
           sort_order: i,
         });
       }
-
-      if (alsoSavePrivate) {
-        const memPath = `${userId}/${uniqueSuffix}`;
-        const { error: memErr } = await client.storage.from("memories-images").upload(memPath, file, {
-          contentType: file.type,
-          cacheControl: "3600",
-          upsert: false,
-        });
-        if (!memErr) {
-          privatePaths.push(memPath);
-        }
-      }
     }
 
     if (publicRecords.length) {
       const { error: insertErr } = await client.from("post_images").insert(publicRecords);
       if (insertErr) throw insertErr;
+    }
+
+    return publicRecords;
+  }
+
+  async function uploadPrivateMemoryMedia(userId, files) {
+    validateSelectedFiles(files);
+    const client = supa.getClient();
+    const privatePaths = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const ext = ALLOWED_MEDIA[file.type];
+      const uniqueSuffix = `${Date.now()}-${i + 1}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const memPath = `${userId}/${uniqueSuffix}`;
+      const { error: memErr } = await client.storage.from("memories-images").upload(memPath, file, {
+        contentType: file.type,
+        cacheControl: "3600",
+        upsert: false,
+      });
+      if (memErr) {
+        throw new Error(`تعذر حفظ الملف الخاص ${i + 1}: ${memErr.message}`);
+      }
+      privatePaths.push(memPath);
     }
 
     return privatePaths;
@@ -411,7 +505,7 @@ import { searchPlaces } from "./search-matching.js";
     els.postsHead.hidden = false;
     els.postsList.innerHTML = cachedPosts
       .map((p) => {
-        const images = (p.post_images || [])
+        const mediaItems = (p.post_images || [])
           .slice()
           .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
           .map((img) => sanitizeUrl(img.image_url))
@@ -431,9 +525,15 @@ import { searchPlaces } from "./search-matching.js";
             </div>`
           : "";
 
-        const galleryHtml = images.length
+        const galleryHtml = mediaItems.length
           ? `<div class="comm-gallery">
-              ${images.map((url) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(p.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`).join("")}
+              ${mediaItems
+                .map((url) =>
+                  isVideoUrl(url)
+                    ? `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
+                    : `<img src="${escapeHtml(url)}" alt="${escapeHtml(p.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`,
+                )
+                .join("")}
             </div>`
           : "";
 
@@ -447,7 +547,7 @@ import { searchPlaces } from "./search-matching.js";
               <span>${escapeHtml(formatDateAr(p.created_at))}</span>
               ${
                 p.is_hidden_spot
-                  ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">🗝️ اكتشاف مكان خفي (+100 XP)</span>`
+                  ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">🗝️ تحدي المكان الغامض (+100 XP)</span>`
                   : ""
               }
             </div>
@@ -487,7 +587,7 @@ import { searchPlaces } from "./search-matching.js";
       loadUserPosts(st.user.id),
       window.SpotlyPassport?.load?.(st.user.id),
     ]);
-    document.dispatchEvent(new CustomEvent("spotly:profile-ready"));
+    document.dispatchEvent(new CustomEvent("spotly:profile-ready", { detail: { posts: cachedPosts } }));
 
     if (!handledInitialAction) {
       handledInitialAction = true;
@@ -495,13 +595,28 @@ import { searchPlaces } from "./search-matching.js";
       const action = params.get("action");
       const editPostId = params.get("editPost");
       if (action === "new-post") {
-        openComposerForCreate({
-          id: params.get("placeId") || null,
-          name: params.get("placeName") || "",
-          category: params.get("placeCategory") || "",
-          area: params.get("placeAddress") || "",
-          governorateName: params.get("govName") || "",
-        });
+        const challengeId = params.get("challengeId");
+        const batchId = params.get("batchId");
+        openComposerForCreate(
+          {
+            id: params.get("placeId") || null,
+            name: params.get("placeName") || "",
+            category: params.get("placeCategory") || "",
+            area: params.get("placeArea") || params.get("placeAddress") || "",
+            fullAddress: params.get("placeAddress") || "",
+            hours: params.get("placeHours") || "",
+            governorateName: params.get("govName") || "",
+          },
+          challengeId
+            ? {
+                challenge: {
+                  challengeId,
+                  batchId: batchId || null,
+                  placeName: params.get("placeName") || "",
+                },
+              }
+            : {},
+        );
       } else if (editPostId) {
         const post = cachedPosts.find((p) => p.id === editPostId);
         if (post) openComposerForEdit(post);
@@ -598,10 +713,8 @@ import { searchPlaces } from "./search-matching.js";
     els.postComposer.hidden = true;
   });
 
-  els.postHiddenSpot?.addEventListener("change", () => {
-    if (els.postHiddenNoteWrap) {
-      els.postHiddenNoteWrap.hidden = !els.postHiddenSpot.checked;
-    }
+  els.mediaDropTrigger?.addEventListener("click", () => {
+    els.postPhotos?.click();
   });
 
   let placeTimer = null;
@@ -616,7 +729,7 @@ import { searchPlaces } from "./search-matching.js";
       const index = await loadSearchIndex();
       const matches = searchPlaces(index, query, 8);
       if (!matches.length) {
-        els.postPlaceResults.innerHTML = `<li style="padding:8px 10px;color:#5b678c;font-size:0.86rem;">لم يُعثر على اسم مطابق — اضغط «اعتماد الاسم».</li>`;
+        els.postPlaceResults.innerHTML = `<li style="padding:8px 10px;color:#5b678c;font-size:0.86rem;">لم يُعثر على اسم مطابق — اضغط «إضافة».</li>`;
         els.postPlaceResults.hidden = false;
         return;
       }
@@ -666,16 +779,71 @@ import { searchPlaces } from "./search-matching.js";
   els.postPhotos?.addEventListener("change", () => {
     const incoming = Array.from(els.postPhotos.files || []);
     selectedFiles = [...selectedFiles, ...incoming].slice(0, 6);
-    renderPhotoPreviews();
+    renderMediaPreviews();
   });
 
   els.postPhotoPreviews?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-remove-photo]");
     if (!btn) return;
     selectedFiles.splice(Number(btn.getAttribute("data-remove-photo")), 1);
-    renderPhotoPreviews();
+    renderMediaPreviews();
   });
 
+  /* Direct Save as Private Memory inside Fast Composer */
+  els.postSaveMemoryBtn?.addEventListener("click", async () => {
+    setPostFeedback("");
+    const st = auth?.getState();
+    const user = st?.user;
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!user || !client) return;
+
+    if (!selectedPlaces.length && els.postPlaceSearch?.value.trim()) {
+      addPlaceItem({ id: null, name: els.postPlaceSearch.value.trim() });
+      els.postPlaceSearch.value = "";
+    }
+
+    const content = els.postContent.value.trim();
+    if (content.length < 2 && !selectedFiles.length && !selectedPlaces.length) {
+      setPostFeedback("اكتب كلمتين أو أضف صورة لحفظها كذكرى خاصة.");
+      return;
+    }
+
+    const title = derivePostTitle(content);
+    const primaryPlace = selectedPlaces[0] || { id: `custom:${title}`, name: title, category: "", area: "" };
+
+    els.postSaveMemoryBtn.disabled = true;
+    els.postSaveMemoryBtn.textContent = "جاري الحفظ كذكرى خاصة…";
+    try {
+      const privatePaths = selectedFiles.length ? await uploadPrivateMemoryMedia(user.id, selectedFiles) : [];
+      const { error } = await client.from("memories").insert({
+        user_id: user.id,
+        place_id: primaryPlace.id ? String(primaryPlace.id) : `custom:${primaryPlace.name}`,
+        place_name: primaryPlace.name,
+        place_category: primaryPlace.category || null,
+        place_address: primaryPlace.area || null,
+        title,
+        description: content || null,
+        images: privatePaths,
+        visited_on: new Date().toISOString().slice(0, 10),
+      });
+      if (error) throw error;
+
+      resetPostComposer();
+      els.postComposer.hidden = true;
+      await window.SpotlyMemories?.load?.();
+      if (els.postsRewardBanner) {
+        els.postsRewardBanner.textContent = "تم حفظ الخروجة في «ذكرياتي الخاصة» بنجاح 🔒 (تظهر لك وحدك).";
+        els.postsRewardBanner.hidden = false;
+      }
+    } catch (err) {
+      setPostFeedback(err?.message || "تعذر حفظ الذكرى الخاصة.");
+    } finally {
+      els.postSaveMemoryBtn.disabled = false;
+      els.postSaveMemoryBtn.textContent = "🔒 حفظ كذكرى خاصة";
+    }
+  });
+
+  /* Publish Outing Post (+50 XP normal, +100 XP challenge with photo) */
   els.postForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     setPostFeedback("");
@@ -691,29 +859,18 @@ import { searchPlaces } from "./search-matching.js";
       els.postPlaceSearch.value = "";
     }
 
-    const title = els.postTitle.value.trim();
-    let content = els.postContent.value.trim();
-    if (title.length < 2) {
-      setPostFeedback("اكتب عنوانًا واضحًا للخروجة (حرفين على الأقل).");
-      return;
-    }
+    const content = els.postContent.value.trim();
     if (content.length < 2) {
       setPostFeedback("احكي تجربتك في نص المنشور قبل النشر.");
       return;
     }
 
-    const isHiddenSpot = Boolean(els.postHiddenSpot?.checked);
-    const hiddenNote = els.postHiddenNote?.value.trim() || "";
-    const alsoSaveMemory = Boolean(els.postSaveMemory?.checked);
-
-    if (!editingPostId && isHiddenSpot) {
-      const tagLine = hiddenNote
-        ? `\n\n🗝️ إعلان صورة/مكان خفي (+100 نقطة XP): ${hiddenNote}`
-        : "\n\n🗝️ أعلنت أن هذه الصورة والمكان اكتشاف خفي (+100 نقطة XP)";
-      if (!content.includes("🗝️")) {
-        content += tagLine;
-      }
+    if (!editingPostId && activeChallenge && !selectedFiles.length) {
+      setPostFeedback("لاحتساب +100 نقطة للتحدي السري، يجب رفع صورة أو فيديو واحد على الأقل للمكان داخل البوست.");
+      return;
     }
+
+    const title = editingPostId ? editingOriginalTitle || derivePostTitle(content) : derivePostTitle(content);
 
     els.postSubmit.disabled = true;
     els.postSubmit.textContent = editingPostId ? "جاري حفظ التعديل…" : "جاري النشر…";
@@ -745,53 +902,67 @@ import { searchPlaces } from "./search-matching.js";
           .single();
         if (error) throw error;
 
-        let privateMemPaths = [];
         if (selectedFiles.length && created?.id) {
-          privateMemPaths = await uploadPostPhotos(user.id, created.id, selectedFiles, alsoSaveMemory);
+          await uploadPostMedia(user.id, created.id, selectedFiles);
         }
 
-        // Award visit XP (+50 normal or +100 hidden spot) via server-side RPC
         let rewardMsg = "تم نشر خروجتك بنجاح!";
-        if (selectedPlaces.length && created?.id) {
-          let totalXp = 0;
-          const allBadges = [];
-          for (const pl of selectedPlaces) {
-            const { data: rewardRes, error: rewardErr } = await client.rpc("claim_post_visit_reward", {
-              p_post_id: created.id,
-              p_place_id: pl.id ? String(pl.id) : `custom:${pl.name}`,
-              p_place_name: pl.name,
-              p_place_category: pl.category || null,
-              p_area_name: pl.area || null,
-              p_governorate_name: pl.governorateName || null,
-              p_is_hidden_spot: isHiddenSpot,
-            });
-            if (!rewardErr && rewardRes?.ok) {
-              totalXp += Number(rewardRes.xp_awarded || 0);
-              if (Array.isArray(rewardRes.new_badges)) {
-                allBadges.push(...rewardRes.new_badges);
-              }
-            }
-          }
-          if (totalXp > 0) {
-            const badgesNote = allBadges.length ? ` · أوسمة جديدة: ${[...new Set(allBadges)].join("، ")}` : "";
-            rewardMsg = `تم نشر خروجتك وتسجيل الزيارة (+${totalXp} XP)!${badgesNote}`;
-          }
-        }
+        let totalXp = 0;
+        const allBadges = [];
 
-        if (alsoSaveMemory) {
-          const primaryPlace = selectedPlaces[0] || { id: `custom:${title}`, name: title };
-          await client.from("memories").insert({
-            user_id: user.id,
-            place_id: primaryPlace.id ? String(primaryPlace.id) : `custom:${primaryPlace.name}`,
-            place_name: primaryPlace.name,
-            place_category: primaryPlace.category || null,
-            place_address: primaryPlace.area || null,
-            title,
-            description: content,
-            images: privateMemPaths,
-            visited_on: new Date().toISOString().slice(0, 10),
-          });
-          await window.SpotlyMemories?.load?.();
+        if (created?.id) {
+          const primary = selectedPlaces[0] || {};
+          const payload9 = {
+            p_post_id: created.id,
+            p_place_id: primary.id ? String(primary.id) : primary.name ? `custom:${primary.name}` : null,
+            p_place_name: primary.name || null,
+            p_place_category: primary.category || null,
+            p_area_name: primary.area || null,
+            p_governorate_name: primary.governorateName || null,
+            p_is_hidden_spot: Boolean(activeChallenge),
+            p_challenge_id: activeChallenge?.challengeId || null,
+            p_batch_id: activeChallenge?.batchId || null,
+          };
+
+          let { data: rewardRes, error: rewardErr } = await client.rpc("claim_post_visit_reward", payload9);
+          if (rewardErr && /Could not find the function/i.test(rewardErr.message || "") && primary.name) {
+            // Backwards-compatible fallback before SQL 06 is executed
+            const fallback = await client.rpc("claim_post_visit_reward", {
+              p_post_id: created.id,
+              p_place_id: primary.id ? String(primary.id) : `custom:${primary.name}`,
+              p_place_name: primary.name,
+              p_place_category: primary.category || null,
+              p_area_name: primary.area || null,
+              p_governorate_name: primary.governorateName || null,
+              p_is_hidden_spot: false,
+            });
+            rewardRes = fallback.data;
+            rewardErr = fallback.error;
+          }
+
+          if (!rewardErr && rewardRes?.ok) {
+            totalXp += Number(rewardRes.xp_awarded || 0);
+            if (Array.isArray(rewardRes.new_badges)) allBadges.push(...rewardRes.new_badges);
+          }
+
+          // Also stamp additional selected places if user tagged >1 place
+          for (let i = 1; i < selectedPlaces.length; i++) {
+            const extraPl = selectedPlaces[i];
+            await client.rpc("claim_post_visit_reward", {
+              p_post_id: created.id,
+              p_place_id: extraPl.id ? String(extraPl.id) : `custom:${extraPl.name}`,
+              p_place_name: extraPl.name,
+              p_place_category: extraPl.category || null,
+              p_area_name: extraPl.area || null,
+              p_governorate_name: extraPl.governorateName || null,
+              p_is_hidden_spot: false,
+            });
+          }
+
+          if (totalXp > 0 || allBadges.length) {
+            const badgesNote = allBadges.length ? ` · إنجاز جديد: ${[...new Set(allBadges)].join("، ")}` : "";
+            rewardMsg = `تم نشر خروجتك (+${totalXp} XP)!${badgesNote}`;
+          }
         }
 
         if (els.postsRewardBanner) {
@@ -810,8 +981,21 @@ import { searchPlaces } from "./search-matching.js";
       setPostFeedback(err?.message || "تعذر حفظ المنشور. حاول مرة أخرى.");
     } finally {
       els.postSubmit.disabled = false;
-      els.postSubmit.textContent = editingPostId ? "حفظ التعديلات" : "نشر الخروجة وحساب النقاط";
+      els.postSubmit.textContent = editingPostId
+        ? "حفظ التعديلات"
+        : activeChallenge
+          ? "نشر وإتمام التحدي (+100 XP)"
+          : "نشر الخروجة (+50 XP)";
     }
+  });
+
+  /* Monthly Recap -> Auto-convert to Ready Post */
+  document.addEventListener("spotly:open-post-prefill", (e) => {
+    const detail = e.detail || {};
+    openComposerForCreate(null, {
+      prefillText: detail.text || "",
+      placesList: Array.isArray(detail.places) ? detail.places : [],
+    });
   });
 
   els.postsList?.addEventListener("click", (e) => {
@@ -844,7 +1028,7 @@ import { searchPlaces } from "./search-matching.js";
   async function init() {
     const params = new URLSearchParams(window.location.search);
     const initialTab =
-      params.get("action") === "add-memory"
+      params.get("action") === "add-memory" || params.get("recap") === "monthly"
         ? "memories"
         : window.location.hash === "#premium"
           ? "premium"

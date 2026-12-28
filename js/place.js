@@ -657,14 +657,16 @@
             placeId: String(place.id),
             placeName: String(place.name || ""),
             placeCategory: String(place.category || ""),
-            placeAddress: String(place.district || place.city || place.address || ""),
+            placeAddress: String(place.address || place.district || place.city || ""),
+            placeArea: String(place.district || place.city || ""),
             govName: String(place.governorateName || ""),
+            placeHours: String(place.openingHours || ""),
           });
           window.location.href = `../profile.html?${q.toString()}`;
         },
         {
           title: "شارك خروجتك وسجّل زيارتك",
-          message: "سجّل دخولك لنشر تجربتك بهذا المكان وكسب نقاط XP أو إضافته كذكرى خاصة.",
+          message: "سجّل دخولك لنشر تجربتك بهذا المكان وكسب +50 نقطة XP أو حفظها كذكرى خاصة.",
         },
       );
     });

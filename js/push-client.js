@@ -15,6 +15,7 @@
     add_place: true,
     solo: true,
     comeback: true,
+    monthly: true,
   };
 
   const PREF_ITEMS = [
@@ -25,6 +26,7 @@
     { key: "add_place", label: "تذكير إضافة مكان" },
     { key: "solo", label: "أفكار خروجة لوحدك" },
     { key: "comeback", label: "أماكن جديدة بعد غيابك" },
+    { key: "monthly", label: "ملخص خروجات الشهر" },
   ];
 
   const supa = window.SpotlySupabase;
@@ -210,7 +212,23 @@
     }
 
     saveLocalPrefs(prefs);
+    linkUserSubscription().catch(() => {});
     return { ok: true, subscription: sub, result: data };
+  }
+
+  async function linkUserSubscription() {
+    if (!supa?.isConfigured?.()) return;
+    const client = supa.getClient();
+    if (!client) return;
+    const session = await supa.getSession?.();
+    if (!session?.user?.id) return;
+    try {
+      await client.rpc("link_push_subscription_user", {
+        p_client_token: supa.getClientToken(),
+      });
+    } catch {
+      // Ignore safely if Phase 6 SQL not yet executed
+    }
   }
 
   async function updatePreferences(prefs) {
@@ -272,11 +290,12 @@
       // Ignore invalid URL
     }
 
-    // 2) Silently update last_seen_at if already subscribed (for inactivity reminders)
+    // 2) Silently update last_seen_at & link user profile if already subscribed
     try {
       const sub = await getCurrentSubscription();
       if (sub) {
         client.rpc("touch_push_last_seen", { p_client_token: supa.getClientToken() }).then(() => {}).catch(() => {});
+        linkUserSubscription().catch(() => {});
       }
     } catch {
       // Ignore

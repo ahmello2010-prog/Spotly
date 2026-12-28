@@ -19,6 +19,7 @@
     add_place: "إضافة مكان",
     solo: "خروجة لوحدك",
     comeback: "عودة للموقع",
+    monthly: "ملخص شهري",
     custom: "مخصص",
     test: "تجريبي",
   };
@@ -31,6 +32,7 @@
     { value: "outing.html?category=park", label: "الحدائق (outing.html?category=park)" },
     { value: "outing.html?category=entertainment", label: "الأماكن الترفيهية" },
     { value: "outing.html?category=mall", label: "المولات والتسوق" },
+    { value: "profile.html?tab=memories&recap=monthly", label: "ملخص خروجات الشهر (profile.html?tab=memories&recap=monthly)" },
     { value: "profile.html?tab=premium", label: "باقة بريميوم قريبًا" },
     { value: "add.html", label: "صفحة إضافة مكان (add.html)" },
     { value: "track.html", label: "صفحة متابعة طلب (track.html)" },

@@ -120,7 +120,13 @@
 
         const galleryHtml = images.length
           ? `<div class="comm-gallery">
-              ${images.map((url) => `<img src="${escapeHtml(url)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`).join("")}
+              ${images
+                .map((url) =>
+                  /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)
+                    ? `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
+                    : `<img src="${escapeHtml(url)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`,
+                )
+                .join("")}
             </div>`
           : "";
 
