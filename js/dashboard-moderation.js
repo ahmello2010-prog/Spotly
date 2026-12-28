@@ -230,7 +230,7 @@
       const [commentsRes, reportsRes, rulesRes, logsRes] = await Promise.all([
         client
           .from("post_comments")
-          .select("id, post_id, user_id, body, status, moderation_reason, created_at, profiles(display_name, username), posts(title)")
+          .select("id, post_id, user_id, body, status, moderation_reason, created_at, profiles!post_comments_user_id_fkey(display_name, username), posts!post_comments_post_id_fkey(title)")
           .order("created_at", { ascending: false })
           .limit(80),
         client.from("comment_reports").select("*").order("created_at", { ascending: false }).limit(80),

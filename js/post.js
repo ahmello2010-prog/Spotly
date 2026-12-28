@@ -308,7 +308,7 @@
 
     const { data, error } = await client
       .from("post_comments")
-      .select("id, post_id, user_id, body, status, moderation_reason, is_edited, edited_at, created_at, profiles(display_name, username, avatar_url)")
+      .select("id, post_id, user_id, body, status, moderation_reason, is_edited, edited_at, created_at, profiles!post_comments_user_id_fkey(display_name, username, avatar_url)")
       .eq("post_id", postId)
       .order("created_at", { ascending: true });
 
@@ -333,7 +333,7 @@
     try {
       const { data: post, error } = await client
         .from("posts")
-        .select("id, user_id, title, content, places, created_at, profiles(display_name, username, avatar_url), post_images(id, image_url, sort_order)")
+        .select("id, user_id, title, content, places, is_hidden_spot, created_at, profiles!posts_user_id_fkey(display_name, username, avatar_url), post_images(id, image_url, sort_order)")
         .eq("id", postId)
         .eq("is_deleted", false)
         .maybeSingle();

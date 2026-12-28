@@ -190,7 +190,7 @@
       const { data, error } = await client
         .from("posts")
         .select(
-          "id, user_id, title, content, places, is_hidden_spot, created_at, updated_at, profiles(display_name, username, avatar_url), post_images(id, image_url, sort_order), post_comments(id, status)",
+          "id, user_id, title, content, places, is_hidden_spot, created_at, updated_at, profiles!posts_user_id_fkey(display_name, username, avatar_url), post_images(id, image_url, sort_order), post_comments(id, status)",
         )
         .eq("is_public", true)
         .eq("is_deleted", false)
