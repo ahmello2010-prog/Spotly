@@ -424,12 +424,11 @@
 
 .sp-sup-msg {
   max-width: 86%;
-  padding: 9px 12px;
-  border-radius: 15px;
-  font-size: 0.86rem;
-  line-height: 1.55;
+  padding: 7px 11px;
+  border-radius: 13px;
+  font-size: 0.85rem;
+  line-height: 1.45;
   word-break: break-word;
-  white-space: pre-line;
 }
 
 .sp-sup-msg--user {
@@ -452,10 +451,15 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
   font-size: 0.72rem;
   font-weight: 800;
   opacity: 0.85;
+}
+
+.sp-sup-msg__text {
+  white-space: pre-line;
+  margin: 0;
 }
 
 .sp-sup-msg__avatar {
@@ -468,7 +472,7 @@
 
 .sp-sup-msg__time {
   display: block;
-  margin-top: 4px;
+  margin-top: 3px;
   font-size: 0.68rem;
   opacity: 0.7;
 }

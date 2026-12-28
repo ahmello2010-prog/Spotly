@@ -8,10 +8,12 @@
   const byId = (id) => document.getElementById(id);
 
   let tickets = [];
+  let ticketsDigest = "";
   let schemaMissing = false;
   let toastTimer = null;
   let realtimeChannel = null;
   let pollTimer = null;
+  const draftReplies = new Map();
 
   function showToast(msg) {
     const el = byId("dash-toast");
@@ -34,23 +36,48 @@
     }
   }
 
-  function renderTickets() {
-    const missingEl = byId("support-schema-missing");
-    const contentEl = byId("support-content");
-    const listEl = byId("support-tickets-list");
-    const badgeEl = byId("badge-support");
+  function getTicketsDigest(list) {
+    if (!Array.isArray(list) || !list.length) return "";
+    return list
+      .map((t) => {
+        const msgs = Array.isArray(t.messages) ? t.messages : [];
+        const lastMsg = msgs[msgs.length - 1];
+        return `${t.id}:${t.status}:${msgs.length}:${lastMsg?.id || ""}:${t.closed_at || ""}`;
+      })
+      .join("|");
+  }
 
-    if (missingEl) missingEl.hidden = !schemaMissing;
-    if (contentEl) contentEl.hidden = schemaMissing;
-    if (schemaMissing || !listEl) return;
+  function renderThreadMessagesHtml(t, avatarUrl) {
+    const msgs = Array.isArray(t.messages) ? t.messages : [];
+    return msgs
+      .map((m) => {
+        const isSupport = m.sender_role === "support";
+        const senderText = isSupport
+          ? `${m.sender_name || "فريق الدعم"}${m.sender_username ? ` (@${m.sender_username})` : ""}`
+          : m.sender_name || t.sender_name || "المستخدم";
+        return `
+          <div class="dash-sup-msg ${isSupport ? "dash-sup-msg--support" : "dash-sup-msg--user"}">
+            <div class="dash-sup-msg__meta">
+              ${
+                isSupport
+                  ? `<img class="dash-sup-msg__avatar" src="${escapeHtml(avatarUrl)}" alt="" width="18" height="18" />`
+                  : ""
+              }
+              <span>${escapeHtml(senderText)}</span>
+            </div>
+            <p class="dash-sup-msg__text">${escapeHtml(m.body)}</p>
+            <span class="dash-sup-msg__time">${escapeHtml(formatDateAr(m.created_at))}</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
 
-    const openOrActiveCount = tickets.filter((t) => t.status === "open").length;
-    if (badgeEl) badgeEl.textContent = String(openOrActiveCount);
-
+  function getFilteredTickets() {
     const statusFilter = byId("support-status-filter")?.value || "active";
     const query = byId("support-search")?.value?.trim().toLowerCase() || "";
 
-    const filtered = tickets.filter((t) => {
+    return tickets.filter((t) => {
       if (statusFilter === "active" && t.status === "closed") return false;
       if (statusFilter === "open" && t.status !== "open") return false;
       if (statusFilter === "closed" && t.status !== "closed") return false;
@@ -69,13 +96,73 @@
         .toLowerCase();
       return hay.includes(query);
     });
+  }
+
+  function saveActiveDrafts() {
+    const listEl = byId("support-tickets-list");
+    if (!listEl) return;
+    listEl.querySelectorAll("[data-support-reply-form]").forEach((form) => {
+      const id = form.getAttribute("data-support-reply-form");
+      const ta = form.querySelector('textarea[name="reply"]');
+      if (id && ta) {
+        draftReplies.set(id, ta.value);
+      }
+    });
+  }
+
+  function updateThreadsInPlaceIfSafe(filtered, avatarUrl) {
+    const listEl = byId("support-tickets-list");
+    if (!listEl) return false;
+    const activeEl = document.activeElement;
+    const activeForm = activeEl?.closest?.("[data-support-reply-form]");
+    if (!activeForm) return false;
+
+    const focusedTicketId = activeForm.getAttribute("data-support-reply-form");
+    const focusedTicket = filtered.find((t) => t.id === focusedTicketId);
+    // Only skip full rebuild if the ticket being replied to is still open in the filtered view
+    if (!focusedTicket || focusedTicket.status === "closed") return false;
+
+    // Update each existing card's message thread in place without touching any focused textarea
+    for (const t of filtered) {
+      const card = listEl.querySelector(`[data-ticket-card="${CSS.escape(t.id)}"]`);
+      if (!card) continue;
+      const thread = card.querySelector(".dash-sup-thread");
+      if (thread) {
+        const atBottom = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 30;
+        thread.innerHTML = renderThreadMessagesHtml(t, avatarUrl);
+        if (atBottom) thread.scrollTop = thread.scrollHeight;
+      }
+      card.classList.toggle("dash-card--alert", t.status === "open");
+    }
+    return true;
+  }
+
+  function renderTickets({ preserveFocus = false } = {}) {
+    const missingEl = byId("support-schema-missing");
+    const contentEl = byId("support-content");
+    const listEl = byId("support-tickets-list");
+    const badgeEl = byId("badge-support");
+
+    if (missingEl) missingEl.hidden = !schemaMissing;
+    if (contentEl) contentEl.hidden = schemaMissing;
+    if (schemaMissing || !listEl) return;
+
+    const openOrActiveCount = tickets.filter((t) => t.status === "open").length;
+    if (badgeEl) badgeEl.textContent = String(openOrActiveCount);
+
+    const filtered = getFilteredTickets();
+    const avatarUrl = sanitizeUrl(OFFICIAL_AVATAR) || OFFICIAL_AVATAR;
+
+    if (preserveFocus && updateThreadsInPlaceIfSafe(filtered, avatarUrl)) {
+      return;
+    }
+
+    saveActiveDrafts();
 
     if (!filtered.length) {
       listEl.innerHTML = `<div class="dash-empty">لا توجد محادثات دعم فني مطابقة للتصفية الحالية.</div>`;
       return;
     }
-
-    const avatarUrl = sanitizeUrl(OFFICIAL_AVATAR) || OFFICIAL_AVATAR;
 
     listEl.innerHTML = filtered
       .map((t) => {
@@ -88,11 +175,11 @@
               ? { label: "تم الرد — جارية", cls: "dash-pill--cyan" }
               : { label: "المحادثة انتهت", cls: "dash-pill--navy" };
 
-        const msgs = Array.isArray(t.messages) ? t.messages : [];
         const profileLink = t.user_id ? `profile.html?user=${encodeURIComponent(t.user_id)}` : "";
+        const savedDraft = draftReplies.get(t.id) || "";
 
         return `
-          <article class="dash-card ${isOpen ? "dash-card--alert" : ""}">
+          <article class="dash-card ${isOpen ? "dash-card--alert" : ""}" data-ticket-card="${escapeHtml(t.id)}">
             <div class="dash-card__head">
               <div>
                 <h2 class="dash-card__title">${escapeHtml(t.sender_name || "مستخدم Spotly")}</h2>
@@ -110,28 +197,7 @@
             </div>
 
             <div class="dash-sup-thread">
-              ${msgs
-                .map((m) => {
-                  const isSupport = m.sender_role === "support";
-                  const senderText = isSupport
-                    ? `${m.sender_name || "فريق الدعم"}${m.sender_username ? ` (@${m.sender_username})` : ""}`
-                    : m.sender_name || t.sender_name || "المستخدم";
-                  return `
-                    <div class="dash-sup-msg ${isSupport ? "dash-sup-msg--support" : "dash-sup-msg--user"}">
-                      <div class="dash-sup-msg__meta">
-                        ${
-                          isSupport
-                            ? `<img class="dash-sup-msg__avatar" src="${escapeHtml(avatarUrl)}" alt="" width="20" height="20" />`
-                            : ""
-                        }
-                        <span>${escapeHtml(senderText)}</span>
-                      </div>
-                      <div>${escapeHtml(m.body)}</div>
-                      <span class="dash-sup-msg__time">${escapeHtml(formatDateAr(m.created_at))}</span>
-                    </div>
-                  `;
-                })
-                .join("")}
+              ${renderThreadMessagesHtml(t, avatarUrl)}
             </div>
 
             ${
@@ -141,8 +207,9 @@
                     <textarea
                       name="reply"
                       maxlength="2000"
+                      autocomplete="off"
                       placeholder="اكتب ردك للمستخدم هنا…"
-                      required></textarea>
+                      required>${escapeHtml(savedDraft)}</textarea>
                     <button type="submit" class="dash-btn dash-btn--cyan">إرسال الرد</button>
                   </form>
                 `
@@ -180,17 +247,25 @@
       .join("");
   }
 
-  async function loadSupportTickets({ silent = false } = {}) {
+  async function loadSupportTickets({ silent = false, forceRender = false } = {}) {
     if (!supa?.adminListSupportTickets) return;
     schemaMissing = false;
     try {
-      tickets = await supa.adminListSupportTickets("all");
-      renderTickets();
+      const nextTickets = await supa.adminListSupportTickets("all");
+      const nextDigest = getTicketsDigest(nextTickets);
+      const changed = nextDigest !== ticketsDigest;
+      tickets = nextTickets;
+      ticketsDigest = nextDigest;
+
+      if (changed || forceRender) {
+        renderTickets({ preserveFocus: silent && !forceRender });
+      }
     } catch (err) {
       const msg = String(err?.message || "");
       if (/admin_list_support_tickets|support_tickets|PGRST202|does not exist/i.test(msg)) {
         schemaMissing = true;
         tickets = [];
+        ticketsDigest = "";
         renderTickets();
       } else if (!silent) {
         showToast(msg || "تعذر تحميل رسائل الدعم الفني.");
@@ -222,8 +297,16 @@
   }
 
   /* ---------- Events ---------- */
-  byId("support-status-filter")?.addEventListener("change", renderTickets);
-  byId("support-search")?.addEventListener("input", renderTickets);
+  byId("support-status-filter")?.addEventListener("change", () => renderTickets({ preserveFocus: false }));
+  byId("support-search")?.addEventListener("input", () => renderTickets({ preserveFocus: false }));
+
+  byId("support-tickets-list")?.addEventListener("input", (e) => {
+    const ta = e.target.closest('textarea[name="reply"]');
+    if (!ta) return;
+    const form = ta.closest("[data-support-reply-form]");
+    const id = form?.getAttribute("data-support-reply-form");
+    if (id) draftReplies.set(id, ta.value);
+  });
 
   byId("support-tickets-list")?.addEventListener("submit", async (e) => {
     const form = e.target.closest("[data-support-reply-form]");
@@ -245,8 +328,10 @@
       if (res && res.ok === false) {
         throw new Error(res.message || "تعذر إرسال الرد.");
       }
+      draftReplies.delete(ticketId);
+      if (textarea) textarea.value = "";
       showToast("تم إرسال الرد للمستخدم.");
-      await loadSupportTickets();
+      await loadSupportTickets({ forceRender: true });
     } catch (err) {
       showToast(err?.message || "تعذر إرسال الرد.");
       if (btn) {
@@ -268,8 +353,9 @@
         if (res && res.ok === false) {
           throw new Error(res.message || "تعذر إنهاء المحادثة.");
         }
+        draftReplies.delete(ticketId);
         showToast(res?.message || "تم إنهاء المحادثة وتحديث الدعم الفني.");
-        await loadSupportTickets();
+        await loadSupportTickets({ forceRender: true });
       } catch (err) {
         showToast(err?.message || "تعذر إنهاء المحادثة.");
         closeBtn.disabled = false;
@@ -308,8 +394,9 @@
       if (res && res.ok === false) {
         throw new Error(res.message || "تعذر حذف المحادثة.");
       }
+      draftReplies.delete(ticketId);
       showToast(res?.message || "تم حذف المحادثة.");
-      await loadSupportTickets();
+      await loadSupportTickets({ forceRender: true });
     } catch (err) {
       showToast(err?.message || "تعذر حذف المحادثة.");
       delBtn.disabled = false;
@@ -318,13 +405,13 @@
   });
 
   document.addEventListener("spotly:admin-ready", () => {
-    loadSupportTickets();
+    loadSupportTickets({ forceRender: true });
     setupRealtimeAndPolling();
   });
-  document.addEventListener("spotly:admin-refresh", () => loadSupportTickets());
+  document.addEventListener("spotly:admin-refresh", () => loadSupportTickets({ forceRender: true }));
   document.addEventListener("spotly:tab-change", (e) => {
     if (e.detail?.tab === "support") {
-      loadSupportTickets({ silent: true });
+      loadSupportTickets({ silent: true, forceRender: true });
     }
   });
 })();

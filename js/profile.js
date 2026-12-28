@@ -378,11 +378,12 @@ import { searchPlaces } from "./search-matching.js";
     if (!els.followSheet) return;
     els.followSheet.classList.remove("is-open");
     els.followSheetBackdrop.hidden = true;
+    document.body.style.overflow = "";
     setTimeout(() => {
       if (!els.followSheet.classList.contains("is-open")) {
         els.followSheet.hidden = true;
       }
-    }, 240);
+    }, 260);
   }
 
   async function openFollowSheet(kind) {
@@ -392,6 +393,7 @@ import { searchPlaces } from "./search-matching.js";
     els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">جاري التحميل…</div>`;
     els.followSheetBackdrop.hidden = false;
     els.followSheet.hidden = false;
+    document.body.style.overflow = "hidden";
     requestAnimationFrame(() => {
       els.followSheet.classList.add("is-open");
     });

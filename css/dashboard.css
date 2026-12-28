@@ -815,22 +815,21 @@
 .dash-sup-thread {
   display: flex;
   flex-direction: column;
-  gap: 9px;
-  padding: 12px;
+  gap: 8px;
+  padding: 10px 12px;
   border-radius: 14px;
   background: #f5f9fd;
   border: 1px solid #e2eaf3;
-  max-height: 320px;
+  max-height: 300px;
   overflow-y: auto;
 }
 
 .dash-sup-msg {
   max-width: 82%;
-  padding: 10px 13px;
-  border-radius: 14px;
-  font-size: 0.9rem;
-  line-height: 1.6;
-  white-space: pre-line;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  line-height: 1.45;
   word-break: break-word;
 }
 
@@ -852,16 +851,21 @@
 .dash-sup-msg__meta {
   display: flex;
   align-items: center;
-  gap: 7px;
-  margin-bottom: 4px;
-  font-size: 0.76rem;
+  gap: 6px;
+  margin-bottom: 2px;
+  font-size: 0.74rem;
   font-weight: 800;
-  opacity: 0.88;
+  opacity: 0.85;
+}
+
+.dash-sup-msg__text {
+  white-space: pre-line;
+  margin: 0;
 }
 
 .dash-sup-msg__avatar {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   object-fit: cover;
   flex: none;
@@ -870,9 +874,9 @@
 
 .dash-sup-msg__time {
   display: block;
-  margin-top: 4px;
-  font-size: 0.72rem;
-  opacity: 0.72;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  opacity: 0.7;
 }
 
 .dash-sup-reply-form {
@@ -884,15 +888,21 @@
 
 .dash-sup-reply-form textarea {
   flex: 1 1 280px;
-  min-height: 46px;
-  max-height: 140px;
+  min-height: 44px;
+  max-height: 130px;
   border: 1.5px solid var(--d-line);
   border-radius: 12px;
-  padding: 10px 13px;
+  padding: 9px 12px;
   background: #f9fbfd;
   color: var(--d-navy);
-  font: 600 0.92rem/1.5 var(--font, "Zain", "Changa", sans-serif);
+  font: 600 0.92rem/1.45 var(--font, "Zain", "Changa", sans-serif);
   resize: vertical;
+}
+
+@media (max-width: 900px) {
+  .dash-sup-reply-form textarea {
+    font-size: 1rem;
+  }
 }
 
 .dash-sup-reply-form textarea:focus {

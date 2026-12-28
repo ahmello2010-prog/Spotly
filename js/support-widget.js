@@ -277,7 +277,7 @@
                   }
                   <span>${escapeHtml(senderLabel)}</span>
                 </div>
-                <div>${escapeHtml(m.body)}</div>
+                <div><p class="sp-sup-msg__text">${escapeHtml(m.body)}</p></div>
                 <span class="sp-sup-msg__time">${escapeHtml(formatTimeAr(m.created_at))}</span>
               </div>
             `;
