@@ -17,13 +17,14 @@
 
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/outing.css" />
+    <link rel="stylesheet" href="css/home-sections.css" />
     <link rel="stylesheet" href="css/auth.css" />
     <link rel="stylesheet" href="css/community.css" />
     <link rel="stylesheet" href="css/bottom-nav.css" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14224A" />
   </head>
-  <body class="outing-body">
+  <body class="outing-body comm-body">
     <header class="site-header">
       <div class="site-header__inner">
         <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
@@ -64,17 +65,85 @@
         </div>
         <div class="comm-feed" id="comm-feed"></div>
       </section>
-
-      <footer class="comm-hero comm-hero--footer">
-        <div>
-          <h2 class="comm-hero__title">مجتمع <span>Spotly</span></h2>
-          <p class="comm-hero__desc">
-            تصفح خروجات وتجارب مجتمع Spotly في أنحاء مصر واكتشف أماكن جديدة من صور وتجارب الآخرين. لإضافة منشور جديد،
-            افتح صفحة البروفايل الخاصة بك.
-          </p>
-        </div>
-      </footer>
     </main>
+
+    <footer class="site-footer" aria-label="تذييل مجتمع Spotly">
+      <svg class="site-footer__bg" viewBox="0 0 560 220" fill="none" aria-hidden="true">
+        <path
+          d="M0 190 C 120 120, 210 210, 340 130 C 420 80, 490 120, 560 55"
+          stroke="#19C8E6"
+          stroke-width="2.2"
+          stroke-dasharray="7 9" />
+        <path d="M20 45 C 140 95, 220 35, 360 85 C 440 112, 500 180, 560 175" stroke="#FFFFFF" stroke-width="1.6" />
+        <circle cx="340" cy="130" r="6" fill="#FFC21A" />
+        <circle cx="145" cy="70" r="5" fill="#FF2E93" />
+      </svg>
+
+      <div class="section-shell site-footer__inner">
+        <div class="site-footer__grid">
+          <div>
+            <a class="brand brand--dark" href="main.html" aria-label="Spotly — الرئيسية">
+              <img class="brand__mark" src="img/spotly-mark-dark.svg" alt="" width="38" height="38" />
+              <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+            </a>
+            <p class="site-footer__about">
+              مجتمع Spotly — تصفح خروجات وتجارب مجتمع Spotly في أنحاء مصر واكتشف أماكن جديدة من صور وتجارب الآخرين.
+              لإضافة منشور جديد، اضغط «+ إضافة منشور» أو افتح صفحة البروفايل الخاصة بك.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">روابط سريعة</h3>
+            <ul class="site-footer__links">
+              <li><a href="main.html">الرئيسية</a></li>
+              <li><a href="about.html">عن Spotly</a></li>
+              <li><a href="outing.html">اكتشف الأماكن</a></li>
+              <li><a href="community.html">مجتمع Spotly</a></li>
+              <li><a href="challenges.html">تحديات غامضة</a></li>
+              <li><a href="profile.html">البروفايل</a></li>
+              <li><a href="add.html">اقترح مكانًا</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">اكتشف الأماكن</h3>
+            <ul class="site-footer__links">
+              <li><a href="outing.html?category=cafe">كافيهات</a></li>
+              <li><a href="outing.html?category=restaurant">مطاعم</a></li>
+              <li><a href="outing.html?category=cinema">سينمات</a></li>
+              <li><a href="outing.html?category=park">حدائق ومتنزهات</a></li>
+              <li><a href="outing.html?category=entertainment">أماكن ترفيهية</a></li>
+              <li><a href="outing.html?category=mall">مولات</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">معلومات المنصة</h3>
+            <p class="site-footer__note">
+              شارك تجاربك الحقيقية وصورك من الخروجات وساعد غيرك يختار مكان مناسب لمزاجه وميزانيته.
+            </p>
+            <p class="site-footer__note">
+              تقدر تحفظ ذكرياتك الخاصة في صفحتك الشخصية وتجمع نقاط XP وأوسمة الاستكشاف مع كل مشاركة.
+            </p>
+          </div>
+        </div>
+
+        <div class="site-footer__bottom">
+          <p>© <span id="comm-footer-year">2026</span> Spotly — جميع الحقوق محفوظة</p>
+          <p class="site-footer__tagline">خروجات أكتر.. حيرة أقل.</p>
+        </div>
+
+        <p class="site-footer__credit" dir="ltr">
+          developed by
+          <a href="https://ahmello-web.vercel.app/" target="_blank" rel="noopener noreferrer">Ahmed|Web</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const cfy = document.getElementById("comm-footer-year");
+      if (cfy) cfy.textContent = String(new Date().getFullYear());
+    </script>
 
     <dialog id="comm-lightbox" class="comm-lightbox">
       <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">

@@ -1,16 +1,35 @@
 /* ===== SPOTLY — Community Feed, Post Details & Comments ===== */
 
+.comm-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
 .comm-page {
   width: min(1060px, calc(100% - 28px));
   margin: 0 auto;
-  padding: 20px 0 64px;
+  padding: 20px 0 42px;
   display: grid;
+  align-content: start;
   gap: 18px;
+  flex: 1 0 auto;
 }
 
 .comm-top-bar {
   display: grid;
   gap: 8px;
+  margin-bottom: clamp(16px, 3.2vw, 28px);
+}
+
+@media (max-width: 900px) {
+  body.comm-body.has-spotly-bottom-nav {
+    padding-bottom: 0;
+  }
+
+  body.comm-body.has-spotly-bottom-nav .site-footer {
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 .comm-top-bar__row {
@@ -73,18 +92,6 @@
   color: var(--navy-soft, #3a4670);
   line-height: 1.7;
   max-width: 56ch;
-}
-
-.comm-hero--footer {
-  margin-top: 8px;
-}
-
-.comm-hero--footer .comm-hero__title {
-  font-size: clamp(1.3rem, 2.5vw, 1.7rem);
-}
-
-.comm-hero--footer .comm-hero__desc {
-  font-size: 0.92rem;
 }
 
 .comm-btn {
