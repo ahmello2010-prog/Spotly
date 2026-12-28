@@ -99,33 +99,79 @@
 
 /* ---------- Welcome & Login Gate Page (index.html) ---------- */
 .welcome-body {
-  min-height: 100vh;
+  position: relative;
+  min-height: 100dvh;
   margin: 0;
   font-family: var(--font, "Zain", "Changa", system-ui, sans-serif);
-  color: var(--navy, #14224a);
-  background:
-    radial-gradient(circle at 12% 14%, rgba(25, 200, 230, 0.15), transparent 36%),
-    radial-gradient(circle at 88% 18%, rgba(255, 194, 26, 0.18), transparent 34%),
-    radial-gradient(circle at 84% 88%, rgba(255, 46, 147, 0.11), transparent 38%),
-    #f9fbff;
+  color: #ffffff;
+  background: #14224a;
   display: flex;
   flex-direction: column;
+  overflow-x: clip;
+}
+
+.welcome-video-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.welcome-video-backdrop__ambient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(25, 200, 230, 0.25), transparent 40%),
+    radial-gradient(circle at 86% 20%, rgba(255, 194, 26, 0.17), transparent 36%),
+    radial-gradient(circle at 80% 86%, rgba(255, 46, 147, 0.12), transparent 40%),
+    linear-gradient(145deg, #101c3d 0%, #14224a 52%, #0f2c4e 100%);
+}
+
+.welcome-video-backdrop__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.welcome-video-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(25, 200, 230, 0.12), transparent 55%),
+    linear-gradient(180deg, rgba(16, 28, 61, 0.64) 0%, rgba(20, 34, 74, 0.56) 46%, rgba(15, 27, 60, 0.84) 100%);
+  backdrop-filter: blur(2px);
+}
+
+.welcome-body .home-brand {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
 }
 
 .welcome-shell {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 760px;
   margin: auto;
-  padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 32px);
+  padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 28px);
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 440px);
-  gap: clamp(24px, 4vw, 56px);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: clamp(22px, 3.6vw, 32px);
 }
 
 .welcome-intro {
   display: grid;
-  gap: 18px;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+  max-width: 640px;
 }
 
 .welcome-eyebrow {
@@ -133,73 +179,131 @@
   align-items: center;
   gap: 8px;
   width: fit-content;
-  padding: 6px 14px;
+  padding: 6px 15px;
   border-radius: 999px;
-  background: #e6f9fd;
-  border: 1px solid rgba(15, 182, 218, 0.3);
-  color: #087a90;
-  font-size: 0.86rem;
+  background: rgba(25, 200, 230, 0.16);
+  border: 1px solid rgba(25, 200, 230, 0.45);
+  color: #bdf4ff;
+  font-size: 0.88rem;
   font-weight: 800;
+  backdrop-filter: blur(8px);
 }
 
 .welcome-title {
   margin: 0;
-  font-size: clamp(2.1rem, 4.4vw, 3.3rem);
+  font-size: clamp(2.15rem, 5vw, 3.6rem);
   font-weight: 800;
-  line-height: 1.2;
-  color: var(--navy, #14224a);
+  line-height: 1.18;
+  color: #ffffff;
+  text-shadow: 0 8px 28px rgba(8, 16, 40, 0.45);
 }
 
 .welcome-title span {
-  color: var(--turquoise-2, #0fb6da);
+  color: var(--turquoise, #19c8e6);
 }
 
 .welcome-desc {
   margin: 0;
-  font-size: clamp(1rem, 1.5vw, 1.14rem);
+  font-size: clamp(1rem, 1.65vw, 1.18rem);
   line-height: 1.85;
-  color: var(--navy-soft, #3a4670);
-  max-width: 52ch;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 54ch;
+  text-shadow: 0 2px 14px rgba(8, 16, 40, 0.4);
 }
 
-.welcome-highlights {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
+.welcome-actions {
+  width: min(100%, 480px);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+}
+
+.welcome-cta-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-.welcome-highlights li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: #ffffff;
-  border: 1px solid rgba(20, 34, 74, 0.08);
-  border-radius: 16px;
-  padding: 12px 14px;
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--navy, #14224a);
-  box-shadow: 0 8px 24px rgba(20, 34, 74, 0.04);
+.welcome-cta-btn {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 }
 
-.welcome-highlights li svg {
-  width: 17px;
-  height: 17px;
-  color: var(--turquoise-2, #0fb6da);
-  flex: none;
+.welcome-cta-btn--primary {
+  border: 1.5px solid var(--turquoise, #19c8e6);
+  background: var(--turquoise, #19c8e6);
+  color: var(--navy, #14224a);
+  box-shadow: 0 12px 28px rgba(25, 200, 230, 0.28);
+}
+
+.welcome-cta-btn--primary:hover {
+  background: #33d3ee;
+  border-color: #33d3ee;
+  transform: translateY(-1px);
+}
+
+.welcome-cta-btn--secondary {
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--navy, #14224a);
+  box-shadow: 0 10px 26px rgba(8, 16, 40, 0.22);
+}
+
+.welcome-cta-btn--secondary:hover {
+  background: #ffffff;
+  border-color: var(--turquoise, #19c8e6);
+  transform: translateY(-1px);
+}
+
+.welcome-actions .guest-continue-btn {
+  border: 1.5px dashed rgba(255, 194, 26, 0.72);
+  background: rgba(20, 34, 74, 0.48);
+  color: #fffdf5;
+  backdrop-filter: blur(8px);
+}
+
+.welcome-actions .guest-continue-btn:hover {
+  background: rgba(255, 194, 26, 0.18);
+  border-color: var(--yellow, #ffc21a);
 }
 
 .welcome-card {
+  position: relative;
+  width: min(100%, 480px);
   background: #ffffff;
-  border: 1px solid rgba(20, 34, 74, 0.1);
+  color: var(--navy, #14224a);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 26px;
   padding: clamp(20px, 3.4vw, 32px);
-  box-shadow: 0 22px 60px rgba(20, 34, 74, 0.1);
+  box-shadow: 0 26px 70px rgba(8, 16, 40, 0.36);
   display: grid;
   gap: 16px;
+}
+
+.welcome-card__close {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f5fb;
+  color: var(--navy, #14224a);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.welcome-card__close:hover {
+  background: #e4ebf7;
 }
 
 .welcome-card__head {
@@ -505,28 +609,26 @@
 
 @media (max-width: 880px) {
   .welcome-shell {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    padding: 14px 16px;
+    gap: 16px;
+    padding: 16px 16px 28px;
   }
 }
 
 @media (max-width: 560px) {
   .welcome-body {
-    height: 100dvh;
-    max-height: 100dvh;
-    overflow: hidden;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
   .welcome-body .home-brand {
     flex: none;
-    padding: 6px 14px;
+    padding: 8px 14px;
   }
   .welcome-body .brand__mark {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
   .welcome-body .brand__text {
-    font-size: 1.85rem;
+    font-size: 1.95rem;
   }
   .welcome-body .auth-pill-btn {
     padding: 6px 12px;
@@ -534,101 +636,76 @@
   }
   .welcome-shell {
     flex: 1 1 auto;
-    min-height: 0;
-    margin: 0 auto;
-    padding: clamp(6px, 1.4dvh, 14px) 12px;
-    gap: clamp(6px, 1.2dvh, 12px);
+    margin: auto;
+    padding: 20px 14px 32px;
+    gap: 18px;
     align-content: center;
   }
   .welcome-intro {
-    gap: clamp(4px, 0.9dvh, 8px);
+    gap: 10px;
     text-align: center;
     justify-items: center;
   }
   .welcome-eyebrow {
-    padding: 3px 10px;
-    font-size: 0.74rem;
+    padding: 4px 12px;
+    font-size: 0.78rem;
   }
   .welcome-title {
-    font-size: clamp(1.35rem, 3.6dvh, 1.75rem);
-    line-height: 1.12;
+    font-size: clamp(1.7rem, 7vw, 2.2rem);
+    line-height: 1.18;
   }
   .welcome-desc {
-    font-size: 0.76rem;
-    line-height: 1.4;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: 0.92rem;
+    line-height: 1.7;
   }
-  .welcome-highlights {
-    width: 100%;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
-    margin-top: 2px;
+  .welcome-cta-pair {
+    gap: 8px;
   }
-  .welcome-highlights li {
-    padding: 6px 8px;
-    border-radius: 10px;
-    font-size: 0.68rem;
-    line-height: 1.25;
-    gap: 5px;
-    text-align: right;
-  }
-  .welcome-highlights li svg {
-    width: 14px;
-    height: 14px;
+  .welcome-cta-btn {
+    padding: 12px 10px;
+    font-size: 0.9rem;
+    border-radius: 12px;
   }
   .welcome-card {
-    padding: clamp(10px, 2dvh, 16px) 13px;
-    border-radius: 18px;
-    gap: clamp(6px, 1.2dvh, 10px);
+    padding: 18px 14px;
+    border-radius: 20px;
+    gap: 12px;
   }
   .welcome-card__head h2 {
-    font-size: 1.08rem;
+    font-size: 1.15rem;
   }
   .welcome-card__head p {
-    font-size: 0.74rem;
-    line-height: 1.38;
+    font-size: 0.8rem;
+    line-height: 1.5;
   }
   #welcome-auth-content {
-    gap: clamp(6px, 1.1dvh, 10px) !important;
+    gap: 10px !important;
   }
   .auth-tab {
-    padding: 6px 8px;
-    font-size: 0.8rem;
+    padding: 8px 8px;
+    font-size: 0.84rem;
   }
   .auth-form {
-    gap: 7px;
+    gap: 9px;
   }
   .auth-field {
-    gap: 3px;
+    gap: 4px;
   }
   .auth-field label {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
   }
   .auth-field input {
-    padding: 8px 10px;
-    font-size: 0.84rem;
+    padding: 9px 11px;
+    font-size: 0.88rem;
     border-radius: 10px;
   }
   .auth-link-btn {
-    font-size: 0.76rem;
+    font-size: 0.8rem;
   }
   .auth-submit-btn,
   .guest-continue-btn {
-    padding: 9px 14px;
-    font-size: 0.86rem;
-    border-radius: 11px;
-  }
-  .auth-divider {
-    font-size: 0.74rem;
-  }
-}
-
-@media (max-width: 560px) and (max-height: 670px) {
-  .welcome-eyebrow,
-  .welcome-desc {
-    display: none;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+    border-radius: 12px;
   }
 }

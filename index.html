@@ -27,6 +27,12 @@
   </head>
 
   <body class="welcome-body">
+    <div class="welcome-video-backdrop" id="welcome-video-slot" data-video-slot="spotly-intro" aria-hidden="true">
+      <div class="welcome-video-backdrop__ambient"></div>
+      <!-- أضف عنصر <video class="welcome-video-backdrop__media" autoplay muted loop playsinline preload="metadata" src="..."></video> هنا لاحقًا -->
+      <div class="welcome-video-overlay"></div>
+    </div>
+
     <header class="home-brand">
       <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
         <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
@@ -45,38 +51,50 @@
           اكتشف أجمل الكافيهات والمطاعم والحدائق والأماكن الترفيهية في مصر، وتابع تجارب المجتمع، واحفظ ذكرياتك وجواز
           استكشافك في مكان واحد.
         </p>
-
-        <ul class="welcome-highlights">
-          <li>
-            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-            <span>خريطة وأماكن قريبة منك</span>
-          </li>
-          <li>
-            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
-            <span>تجارب ومشاركات مجتمع Spotly</span>
-          </li>
-          <li>
-            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            <span>ذكرياتك الخاصة مع كل مكان</span>
-          </li>
-          <li>
-            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
-            <span>جواز استكشاف وأوسمة ونقاط XP</span>
-          </li>
-        </ul>
       </section>
 
-      <section class="welcome-card" aria-label="تسجيل الدخول أو الدخول كضيف">
+      <section class="welcome-actions" id="welcome-actions" aria-label="خيارات الدخول">
+        <div class="welcome-cta-pair">
+          <button
+            type="button"
+            class="welcome-cta-btn welcome-cta-btn--primary"
+            id="welcome-open-login-btn"
+            aria-controls="welcome-auth-card"
+            aria-expanded="false">
+            تسجيل الدخول
+          </button>
+          <button
+            type="button"
+            class="welcome-cta-btn welcome-cta-btn--secondary"
+            id="welcome-open-signup-btn"
+            aria-controls="welcome-auth-card"
+            aria-expanded="false">
+            إنشاء حساب جديد
+          </button>
+        </div>
+
+        <button type="button" class="guest-continue-btn" id="welcome-guest-btn">استمر كضيف</button>
+      </section>
+
+      <section class="welcome-card" id="welcome-auth-card" hidden aria-label="تسجيل الدخول أو إنشاء حساب">
+        <button
+          type="button"
+          class="welcome-card__close"
+          id="welcome-card-close"
+          aria-label="إغلاق نافذة تسجيل الدخول">
+          ×
+        </button>
+
         <div class="welcome-card__head">
           <h2 id="welcome-card-title">ابدأ رحلتك في Spotly</h2>
           <p id="welcome-card-desc">أنشئ حسابًا بالبريد الإلكتروني لتحفظ ذكرياتك وإنجازاتك، أو تصفح التطبيق مباشرة كضيف.</p>
         </div>
 
-        <div id="welcome-loading" class="auth-gate-loading">
+        <div id="welcome-loading" class="auth-gate-loading" hidden>
           <span>جاري التحقق من جلستك…</span>
         </div>
 
-        <div id="welcome-auth-content" hidden style="display:grid;gap:14px;">
+        <div id="welcome-auth-content" style="display:grid;gap:14px;">
           <div class="auth-tabs" id="welcome-tabs-wrap" role="tablist" aria-label="طريقة الدخول">
             <button type="button" class="auth-tab is-active" role="tab" aria-selected="true" data-welcome-tab="login">
               تسجيل الدخول
@@ -137,10 +155,6 @@
 
             <button type="submit" class="auth-submit-btn" id="welcome-submit-btn">تسجيل الدخول</button>
           </form>
-
-          <div class="auth-divider" id="welcome-guest-divider">أو تصفح بحرية</div>
-
-          <button type="button" class="guest-continue-btn" id="welcome-guest-btn">استمر كضيف</button>
         </div>
       </section>
     </main>

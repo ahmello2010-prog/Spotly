@@ -4,13 +4,17 @@
   const supa = window.SpotlySupabase;
   if (!auth) return;
 
+  const authCard = document.getElementById("welcome-auth-card");
+  const openLoginBtn = document.getElementById("welcome-open-login-btn");
+  const openSignupBtn = document.getElementById("welcome-open-signup-btn");
+  const closeCardBtn = document.getElementById("welcome-card-close");
+  const actionsWrap = document.getElementById("welcome-actions");
   const loadingBox = document.getElementById("welcome-loading");
   const cardContent = document.getElementById("welcome-auth-content");
   const cardTitle = document.getElementById("welcome-card-title");
   const cardDesc = document.getElementById("welcome-card-desc");
   const tabsWrap = document.getElementById("welcome-tabs-wrap");
   const recoveryHint = document.getElementById("welcome-recovery-hint");
-  const guestDivider = document.getElementById("welcome-guest-divider");
   const guestBtn = document.getElementById("welcome-guest-btn");
   const form = document.getElementById("welcome-auth-form");
   const tabBtns = [...document.querySelectorAll("[data-welcome-tab]")];
@@ -30,8 +34,40 @@
 
   // Modes: 'login' | 'signup' | 'forgot' | 'update-password'
   let mode = "login";
+  let userOpenedCard = false;
   let resetCooldownSec = 0;
   let resetTimer = null;
+
+  function syncTriggerExpanded() {
+    const isCardOpen = Boolean(authCard && !authCard.hidden);
+    if (openLoginBtn) {
+      openLoginBtn.setAttribute("aria-expanded", String(isCardOpen && mode === "login"));
+    }
+    if (openSignupBtn) {
+      openSignupBtn.setAttribute("aria-expanded", String(isCardOpen && mode === "signup"));
+    }
+  }
+
+  function openAuthCard(targetMode) {
+    userOpenedCard = true;
+    if (loadingBox) loadingBox.hidden = true;
+    if (cardContent) cardContent.hidden = false;
+    if (authCard) authCard.hidden = false;
+    setMode(targetMode);
+    if (authCard && typeof authCard.scrollIntoView === "function") {
+      authCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+    if (targetMode === "signup") {
+      nameInput?.focus();
+    } else if (targetMode === "login") {
+      emailInput?.focus();
+    }
+  }
+
+  function closeAuthCard() {
+    if (authCard) authCard.hidden = true;
+    syncTriggerExpanded();
+  }
 
   function showFeedback(message = "", type = "error") {
     if (!feedback) return;
@@ -94,8 +130,9 @@
     if (confirmPasswordWrap) confirmPasswordWrap.hidden = !isUpdatePassword;
     if (forgotBtn) forgotBtn.hidden = !isLogin;
     if (backLoginBtn) backLoginBtn.hidden = !isForgot;
-    if (guestDivider) guestDivider.hidden = isUpdatePassword;
+    if (actionsWrap) actionsWrap.hidden = isUpdatePassword;
     if (guestBtn) guestBtn.hidden = isUpdatePassword;
+    syncTriggerExpanded();
 
     if (emailInput) emailInput.required = !isUpdatePassword;
     if (passwordInput) {
@@ -140,6 +177,18 @@
 
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => setMode(btn.dataset.welcomeTab));
+  });
+
+  openLoginBtn?.addEventListener("click", () => {
+    openAuthCard("login");
+  });
+
+  openSignupBtn?.addEventListener("click", () => {
+    openAuthCard("signup");
+  });
+
+  closeCardBtn?.addEventListener("click", () => {
+    closeAuthCard();
   });
 
   guestBtn?.addEventListener("click", () => {
@@ -240,6 +289,7 @@
   const client = supa?.getClient ? supa.getClient() : null;
   client?.auth?.onAuthStateChange((event) => {
     if (event === "PASSWORD_RECOVERY") {
+      if (authCard) authCard.hidden = false;
       if (loadingBox) loadingBox.hidden = true;
       if (cardContent) cardContent.hidden = false;
       setMode("update-password");
@@ -249,6 +299,7 @@
   auth.init().then((state) => {
     const isRecoveryHash = /type=recovery/i.test(`${window.location.search || ""}${window.location.hash || ""}`);
     if (state.isRecovery || isRecoveryHash) {
+      if (authCard) authCard.hidden = false;
       if (loadingBox) loadingBox.hidden = true;
       if (cardContent) cardContent.hidden = false;
       setMode("update-password");
@@ -262,6 +313,9 @@
 
     if (loadingBox) loadingBox.hidden = true;
     if (cardContent) cardContent.hidden = false;
-    setMode("login");
+    if (!userOpenedCard) {
+      if (authCard) authCard.hidden = true;
+      setMode("login");
+    }
   });
 })();
