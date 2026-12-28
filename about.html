@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>عن Spotly — خروجات أكتر.. حيرة أقل</title>
+    <meta
+      name="description"
+      content="تعرف على منصة Spotly لاكتشاف الكافيهات والمطاعم والسينمات والحدائق والأماكن الترفيهية في مصر حسب موقعك واهتماماتك." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Jomhuria&display=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/home-sections.css" />
+    <link rel="stylesheet" href="css/about.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/bottom-nav.css" />
+    <link rel="stylesheet" href="css/push-ui.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#14224A" />
+    <style>
+      .sp-kinds li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sp-about {
+        border-top: 12px solid #00daff;
+      }
+      .sp-ic {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="home-brand">
+      <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
+        <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
+        <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+      </a>
+      <nav class="home-brand__nav" aria-label="القائمة الرئيسية">
+        <div class="desktop-nav-slot" data-spotly-desktop-nav></div>
+        <div class="auth-header-slot" data-spotly-auth-slot></div>
+      </nav>
+    </header>
+
+    <main class="sp-about" id="about" aria-labelledby="about-title">
+      <div class="sp-wrap">
+        <header class="sp-head">
+          <h1 id="about-title">الخروجة الحلوة بتبدأ بمكان مناسب</h1>
+          <p>
+            Spotly منصة بتساعدك تكتشف أماكن الخروج في مصر حسب موقعك واهتماماتك، وتوصل لتفاصيلها بسهولة. بدل ما تسأل كل
+            صحابك وتلف على الفاضي، شوف اللي حواليك وقرّر.
+          </p>
+        </header>
+
+        <ol class="sp-route">
+          <li>
+            <img src="img/img1.jpeg" width="1456" height="1568" loading="lazy" decoding="async" alt="برج القاهرة على النيل وقت الغروب" />
+            <div>
+              <h3>حدد إنت فين</h3>
+              <p>اكتشف الأماكن القريبة منك، أو اختار المحافظة والمنطقة اللي ناوي تخرج فيها.</p>
+            </div>
+          </li>
+          <li>
+            <img src="img/img3.jpeg" width="1600" height="1600" loading="lazy" decoding="async" alt="واجهة مبنى حديث منورة وقت المغرب" />
+            <div>
+              <h3>استكشف على الخريطة</h3>
+              <p>استعرض الأماكن على الخريطة، وشوف تفاصيل كل مكان وموقعه قبل ما تنزل.</p>
+            </div>
+          </li>
+          <li>
+            <img src="img/img2.jpeg" width="1600" height="1600" loading="lazy" decoding="async" alt="شاطئ وكورنيش على البحر" />
+            <div>
+              <h3>خطط واتبسط</h3>
+              <p>احفظ أماكنك المفضلة، ورتّب خروجتك مع أهلك أو صحابك.</p>
+            </div>
+          </li>
+        </ol>
+
+        <section class="sp-kinds" aria-labelledby="kinds-title">
+          <h3 id="kinds-title">مزاجك إيه النهارده؟</h3>
+          <ul>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1.5M8 3v3M12 3v3" /></svg
+              >كافيهات ولاونجات
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-3 2-4 5-4 10h4" /></svg
+              >مطاعم
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10h18v10H3zM3 10l-1-4 17-4 1 4zM8 5l3 3M13 4l3 3" /></svg
+              >سينمات
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v7a8 9 0 0 1-16 0zM8 9h2M14 9h2M8 14q4 3 8 0" /></svg
+              >مسارح
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 1 4 10.5Q12 17 8 13.5A6 6 0 0 1 12 3zM12 10v11M8 21h8" /></svg
+              >حدائق ومتنزهات
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4" /></svg
+              >مولات وتسوق
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9l9-6 9 6zM5 12v6M10 12v6M14 12v6M19 12v6M3 21h18" /></svg
+              >أماكن سياحية
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 2v16M4 10h16M6.5 4.5l11 11M17.5 4.5l-11 11M12 10L7 22M12 10l5 12" /></svg
+              >أماكن ترفيهية
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8l4 3-1.5 4.5h-5L8 11zM12 8V3M16 11l5-2M14.5 15.5l3 4M9.5 15.5l-3 4M8 11L3 9" /></svg
+              >أنشطة رياضية
+            </li>
+          </ul>
+        </section>
+
+        <section class="sp-share" aria-labelledby="share-title">
+          <div>
+            <h3 id="share-title">إنت كمان عارف أماكن حلوة؟</h3>
+            <p>اقترح مكان جديد، ولو لقيت بيانات غلط بلّغنا عنها، علشان غيرك يلاقي معلومة أدق.</p>
+          </div>
+          <div class="sp-actions">
+            <a class="sp-btn" href="add.html">ضيف مكان</a>
+            <a class="sp-btn sp-btn--line" href="outing.html">اكتشف خروجات</a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer" aria-label="تذييل موقع Spotly">
+      <div class="section-shell site-footer__inner">
+        <div class="site-footer__bottom">
+          <p>© <span id="footer-year">2026</span> Spotly — جميع الحقوق محفوظة</p>
+          <p class="site-footer__tagline">خروجات أكتر.. حيرة أقل.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase-config.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/nav.js" defer></script>
+    <script src="js/push-client.js" defer></script>
+  </body>
+</html>

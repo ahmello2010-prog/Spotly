@@ -55,6 +55,26 @@ app.get(["/track.html", "/track"], (_req, res) => {
   res.sendFile(path.join(__dirname, "track.html"));
 });
 
+app.get(["/about.html", "/about"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "about.html"));
+});
+
+app.get(["/community.html", "/community"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "community.html"));
+});
+
+app.get(["/post.html", "/post"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "post.html"));
+});
+
+app.get(["/profile.html", "/profile"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "profile.html"));
+});
+
+app.get(["/challenges.html", "/challenges"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "challenges.html"));
+});
+
 app.get(["/search.html", "/search"], (_req, res) => {
   res.sendFile(path.join(__dirname, "search.html"));
 });

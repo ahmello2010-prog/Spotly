@@ -1,0 +1,236 @@
+/* ===== SPOTLY — Profile, Private Memories & Exploration Passport ===== */
+
+.prof-page {
+  width: min(1080px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 24px 0 72px;
+  display: grid;
+  gap: 20px;
+}
+
+.prof-card {
+  background: #ffffff;
+  border: 1px solid rgba(20, 34, 74, 0.1);
+  border-radius: 26px;
+  padding: clamp(18px, 3vw, 28px);
+  box-shadow: 0 12px 34px rgba(20, 34, 74, 0.06);
+}
+
+.prof-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.prof-identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.prof-avatar-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex: none;
+}
+
+.prof-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: linear-gradient(135deg, #19c8e6, #ffc21a);
+  color: #14224a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 800;
+  border: 3px solid #ffffff;
+  box-shadow: 0 8px 20px rgba(20, 34, 74, 0.14);
+}
+
+.prof-avatar-upload {
+  position: absolute;
+  bottom: -2px;
+  left: -2px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--navy, #14224a);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.prof-name {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.prof-handle {
+  margin: 2px 0 6px;
+  color: #087a90;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.prof-bio {
+  margin: 0;
+  color: #3a4670;
+  line-height: 1.6;
+  max-width: 52ch;
+}
+
+.prof-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.prof-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.prof-stat {
+  background: #ffffff;
+  border: 1px solid rgba(20, 34, 74, 0.09);
+  border-radius: 20px;
+  padding: 16px;
+  display: grid;
+  gap: 4px;
+  box-shadow: 0 8px 22px rgba(20, 34, 74, 0.04);
+}
+
+.prof-stat span {
+  font-size: 0.84rem;
+  color: #5b678c;
+  font-weight: 700;
+}
+
+.prof-stat strong {
+  font-size: 1.4rem;
+  color: var(--navy, #14224a);
+  font-weight: 800;
+}
+
+.prof-stat--accent {
+  background: linear-gradient(135deg, #eaf9fd 0%, #fff9e6 100%);
+  border-color: rgba(15, 182, 218, 0.35);
+}
+
+.prof-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prof-tab {
+  border: 1.5px solid rgba(20, 34, 74, 0.12);
+  background: #ffffff;
+  color: var(--navy, #14224a);
+  border-radius: 14px;
+  padding: 10px 18px;
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.prof-tab.is-active {
+  background: var(--navy, #14224a);
+  border-color: var(--navy, #14224a);
+  color: #ffffff;
+}
+
+.privacy-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: #f5f3ff;
+  border: 1px solid rgba(109, 85, 217, 0.25);
+  color: #3f2b96;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.badge-card {
+  border: 1px solid rgba(20, 34, 74, 0.1);
+  border-radius: 18px;
+  padding: 16px;
+  background: #fcfdff;
+  display: grid;
+  gap: 6px;
+}
+
+.badge-card--earned {
+  background: linear-gradient(135deg, #fffdf0 0%, #eefbfe 100%);
+  border-color: rgba(255, 194, 26, 0.65);
+}
+
+.badge-card--locked {
+  opacity: 0.65;
+  filter: grayscale(0.45);
+}
+
+.badge-card__icon {
+  font-size: 1.9rem;
+}
+
+.badge-card__title {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+}
+
+.badge-card__desc {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #4a567a;
+}
+
+.passport-list {
+  display: grid;
+  gap: 10px;
+}
+
+.passport-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(20, 34, 74, 0.09);
+  background: #fcfdff;
+}
+
+.passport-xp-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff3c4;
+  color: #74500a;
+  font-size: 0.82rem;
+  font-weight: 800;
+}

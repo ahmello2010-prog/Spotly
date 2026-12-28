@@ -152,6 +152,7 @@
     byId("panel-submissions").hidden = tab !== "submissions";
     byId("panel-trash").hidden = tab !== "trash";
     if (byId("panel-push")) byId("panel-push").hidden = tab !== "push";
+    if (byId("panel-moderation")) byId("panel-moderation").hidden = tab !== "moderation";
 
     if (tab === "submissions") {
       setTimeout(() => {
@@ -504,6 +505,7 @@
       renderReports();
       renderSubmissions();
       renderTrash();
+      document.dispatchEvent(new CustomEvent("spotly:admin-refresh"));
     } catch (err) {
       showToast(err?.message || "تعذر تحميل بيانات لوحة التحكم.");
     } finally {

@@ -15,6 +15,8 @@
     <link rel="stylesheet" href="css/outing.css" />
     <link rel="stylesheet" href="css/add.css" />
     <link rel="stylesheet" href="css/push-ui.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/bottom-nav.css" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14224A" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,6 +31,8 @@
           <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
         </a>
         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+          <div class="desktop-nav-slot" data-spotly-desktop-nav></div>
+          <div class="auth-header-slot" data-spotly-auth-slot></div>
           <a class="back-link" href="main.html">العودة للرئيسية</a>
         </div>
       </div>
@@ -181,6 +185,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/nav.js" defer></script>
     <script src="js/egypt-locations.js" defer></script>
     <script src="js/add.js" defer></script>
     <script src="js/push-client.js" defer></script>

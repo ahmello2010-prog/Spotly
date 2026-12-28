@@ -645,7 +645,35 @@
           <div id="detail-map" class="detail-map"></div>
         </div>
 
+        <section class="detail-map-section" id="live-pulse-section" style="background:#f9fcff;border:1px solid rgba(15,182,218,0.25);border-radius:18px;padding:16px;display:grid;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <h2 class="detail-map-title" style="margin:0;">⚡ Spotly Plus — النبض المباشر الآن</h2>
+            <span style="font-size:0.8rem;font-weight:800;color:#08687b;background:#e6f9fd;padding:4px 10px;border-radius:999px;">صلاحية كل تقرير 3 ساعات فقط</span>
+          </div>
+          <div id="live-pulse-list" style="display:grid;gap:8px;">
+            <p style="margin:0;color:#5b678c;font-size:0.9rem;">جاري التحقق من آخر التقارير المباشرة…</p>
+          </div>
+          <form id="live-pulse-form" style="display:grid;gap:8px;padding-top:10px;border-top:1px solid rgba(20,34,74,0.08);" novalidate>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="live-crowd-select" style="padding:8px 10px;border-radius:10px;border:1px solid rgba(20,34,74,0.18);font-family:inherit;font-weight:700;">
+                <option value="هادئ">هادئ</option>
+                <option value="متوسط" selected>متوسط</option>
+                <option value="مزدحم">مزدحم</option>
+              </select>
+              <input id="live-vibe-input" type="text" maxlength="80" placeholder="الأجواء الآن (مثال: جلسة هادية، زحمة شباب)" style="flex:1 1 180px;padding:8px 10px;border-radius:10px;border:1px solid rgba(20,34,74,0.18);font-family:inherit;" />
+              <button type="submit" id="live-pulse-submit" class="btn-secondary-detail" style="background:var(--navy);color:#fff;border-color:var(--navy);">شارك النبض الآن</button>
+            </div>
+            <p id="live-pulse-feedback" class="auth-feedback" hidden></p>
+          </form>
+        </section>
+
         <div class="detail-actions">
+          <button type="button" id="detail-checkin-btn" class="btn-secondary-detail" style="background:#fff6d6;border-color:#ffc21a;color:#74500a;font-weight:800;">
+            🧭 سجّل زيارتي في الجواز (+50 XP)
+          </button>
+          <button type="button" id="detail-memory-btn" class="btn-secondary-detail" style="background:#f3efff;border-color:#b8a7f5;color:#462a9d;font-weight:800;">
+            🔒 أضف ذكرى خاصة
+          </button>
           ${
             dirUrl
               ? `<a class="btn-google-maps" href="${escapeHtml(dirUrl)}" target="_blank" rel="noopener noreferrer">
@@ -676,6 +704,7 @@
           }
           <a class="btn-secondary-detail" href="../outing.html">العودة للنتائج</a>
         </div>
+        <p id="detail-passport-feedback" class="auth-feedback" hidden style="margin-top:8px;"></p>
         ${
           websiteUrl
             ? `<p class="gps-photos-status" style="margin-top:-6px">روابط المواقع مسجّلة من متطوعي OpenStreetMap وقد يتوقف بعضها مع الوقت — لو الرابط متعطل استخدم زر «بحث جوجل» بجانب اسم المكان.</p>`
@@ -718,6 +747,145 @@
       });
     });
 
+    const checkinBtn = document.getElementById("detail-checkin-btn");
+    const passportFeedback = document.getElementById("detail-passport-feedback");
+    checkinBtn?.addEventListener("click", () => {
+      window.SpotlyAuth?.requireAuth(
+        async () => {
+          const client = window.SpotlySupabase?.getClient?.();
+          if (!client) return;
+          checkinBtn.disabled = true;
+          try {
+            const { data, error } = await client.rpc("record_passport_visit", {
+              p_place_id: String(place.id),
+              p_place_name: String(place.name || place.id),
+              p_place_category: place.category || null,
+              p_area_name: place.district || place.city || null,
+              p_governorate_name: place.governorateName || null,
+              p_lat: typeof place.lat === "number" ? place.lat : null,
+              p_lng: typeof place.lng === "number" ? place.lng : null,
+            });
+            if (error) throw error;
+            passportFeedback.hidden = false;
+            passportFeedback.className = `auth-feedback auth-feedback--${data?.ok ? "success" : "error"}`;
+            const badgesNote =
+              Array.isArray(data?.new_badges) && data.new_badges.length
+                ? ` · أوسمة جديدة: ${data.new_badges.join("، ")}`
+                : "";
+            passportFeedback.textContent = (data?.message || "تم تسجيل الزيارة.") + badgesNote;
+          } catch (err) {
+            passportFeedback.hidden = false;
+            passportFeedback.className = "auth-feedback auth-feedback--error";
+            passportFeedback.textContent = err?.message || "تعذر تسجيل الزيارة.";
+          } finally {
+            checkinBtn.disabled = false;
+          }
+        },
+        {
+          title: "سجّل زيارتك في جواز الاستكشاف",
+          message: "أنشئ حسابًا لتسجيل زياراتك وجمع نقاط XP والحصول على أوسمة المستكشفين.",
+        },
+      );
+    });
+
+    const memoryBtn = document.getElementById("detail-memory-btn");
+    memoryBtn?.addEventListener("click", () => {
+      window.SpotlyAuth?.requireAuth(
+        () => {
+          const q = new URLSearchParams({
+            action: "add-memory",
+            placeId: String(place.id),
+            placeName: String(place.name || ""),
+            placeCategory: String(place.category || ""),
+            placeAddress: String(place.address || ""),
+          });
+          window.location.href = `../profile.html?${q.toString()}`;
+        },
+        {
+          title: "أضف ذكرى خاصة",
+          message: "سجّل دخولك أو أنشئ حسابًا لحفظ ذكرياتك الخاصة في هذا المكان (تظهر لك وحدك).",
+        },
+      );
+    });
+
+    async function loadLivePulse() {
+      const listEl = document.getElementById("live-pulse-list");
+      const client = window.SpotlySupabase?.getClient?.();
+      if (!listEl || !client) return;
+      const nowIso = new Date().toISOString();
+      const { data, error } = await client
+        .from("live_reports")
+        .select("id, crowd_level, vibe, event_note, reported_at, expires_at")
+        .eq("place_id", String(place.id))
+        .gt("expires_at", nowIso)
+        .order("reported_at", { ascending: false })
+        .limit(5);
+
+      if (error || !data?.length) {
+        listEl.innerHTML = `<p style="margin:0;color:#5b678c;font-size:0.88rem;font-weight:700;">لا توجد تقارير مباشرة خلال آخر 3 ساعات — كن أول من يشارك الأجواء الحالية للمكان.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = data
+        .map((r) => {
+          const minsAgo = Math.max(1, Math.round((Date.now() - Date.parse(r.reported_at)) / 60000));
+          const ageText = minsAgo < 60 ? `منذ ${minsAgo} دقيقة` : `منذ ${Math.round(minsAgo / 60)} ساعة`;
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:12px;background:#ffffff;border:1px solid rgba(20,34,74,0.08);">
+              <div>
+                <strong>الازدحام: ${escapeHtml(r.crowd_level)}</strong>
+                ${r.vibe ? `<span style="color:#3a4670;"> · ${escapeHtml(r.vibe)}</span>` : ""}
+              </div>
+              <span style="font-size:0.78rem;color:#087a90;font-weight:800;">${escapeHtml(ageText)}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    const pulseForm = document.getElementById("live-pulse-form");
+    const pulseFeedback = document.getElementById("live-pulse-feedback");
+    pulseForm?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      pulseFeedback.hidden = true;
+      window.SpotlyAuth?.requireAuth(
+        async (_session, user) => {
+          const client = window.SpotlySupabase?.getClient?.();
+          if (!client) return;
+          const crowdLevel = document.getElementById("live-crowd-select").value;
+          const vibe = document.getElementById("live-vibe-input").value.trim() || null;
+          const submitBtn = document.getElementById("live-pulse-submit");
+          submitBtn.disabled = true;
+          try {
+            const { error } = await client.from("live_reports").insert({
+              place_id: String(place.id),
+              place_name: String(place.name || place.id),
+              user_id: user.id,
+              crowd_level: crowdLevel,
+              vibe,
+            });
+            if (error) throw error;
+            document.getElementById("live-vibe-input").value = "";
+            pulseFeedback.hidden = false;
+            pulseFeedback.className = "auth-feedback auth-feedback--success";
+            pulseFeedback.textContent = "تم إرسال تقرير النبض المباشر (صالح لمدة 3 ساعات).";
+            await loadLivePulse();
+          } catch (err) {
+            pulseFeedback.hidden = false;
+            pulseFeedback.className = "auth-feedback auth-feedback--error";
+            pulseFeedback.textContent = err?.message || "تعذر إرسال التقرير.";
+          } finally {
+            submitBtn.disabled = false;
+          }
+        },
+        {
+          title: "شارك النبض المباشر",
+          message: "سجّل دخولك لإضافة تقرير مباشر عن الازدحام والأجواء الآن.",
+        },
+      );
+    });
+
+    loadLivePulse();
     initDetailMap(place, gpsLocation, meta.color);
     renderGpsPhotos(place);
   }

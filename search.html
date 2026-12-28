@@ -7,12 +7,18 @@
   <link rel="icon" href="img/spotly-app.svg" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/search.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/bottom-nav.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="site-header__inner">
       <a class="brand" href="main.html"><img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" /><span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span></a>
-      <a class="back-link" href="outing.html">الأماكن القريبة</a>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div class="desktop-nav-slot" data-spotly-desktop-nav></div>
+        <div class="auth-header-slot" data-spotly-auth-slot></div>
+        <a class="back-link" href="outing.html">الأماكن القريبة</a>
+      </div>
     </div>
   </header>
   <main class="search-page">
@@ -26,6 +32,11 @@
     <p id="directory-status" role="status" aria-live="polite"></p>
     <ul id="directory-results" class="directory-results"></ul>
   </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/supabase-config.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
+  <script src="js/auth.js" defer></script>
+  <script src="js/nav.js" defer></script>
   <script type="module" src="js/search-page.js"></script>
 </body>
 </html>

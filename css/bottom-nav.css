@@ -1,0 +1,112 @@
+/* ===== SPOTLY — Desktop Nav & Mobile Bottom Navigation ===== */
+
+.desktop-nav-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.spotly-dnav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--navy, #14224a);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.spotly-dnav-link:hover {
+  background: rgba(25, 200, 230, 0.1);
+  color: #087a90;
+}
+
+.spotly-dnav-link.is-active {
+  background: #eaf9fd;
+  border-color: rgba(15, 182, 218, 0.35);
+  color: #087a90;
+}
+
+/* Mobile Bottom Nav Bar */
+.spotly-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .desktop-nav-slot {
+    display: none;
+  }
+
+  body.has-spotly-bottom-nav {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .spotly-bottom-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 60;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(20, 34, 74, 0.12);
+    box-shadow: 0 -8px 26px rgba(20, 34, 74, 0.08);
+  }
+
+  .spotly-bnav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 4px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: #4a567a;
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    line-height: 1.2;
+    min-width: 0;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .spotly-bnav-item svg {
+    width: 21px;
+    height: 21px;
+    flex: none;
+  }
+
+  .spotly-bnav-item span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  .spotly-bnav-item.is-active {
+    background: #eaf9fd;
+    color: #087a90;
+  }
+
+  /* Keep Web Push FAB above bottom nav on mobile */
+  .push-fab-wrap {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}

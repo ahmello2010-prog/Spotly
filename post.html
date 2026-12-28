@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>تفاصيل المنشور — مجتمع Spotly</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Jomhuria&display=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/outing.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/community.css" />
+    <link rel="stylesheet" href="css/bottom-nav.css" />
+  </head>
+  <body class="outing-body">
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
+          <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
+          <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+        </a>
+        <div class="header-actions">
+          <a class="back-link" href="community.html">العودة للمجتمع</a>
+          <div class="auth-header-slot" data-spotly-auth-slot></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="comm-page">
+      <div class="state-box" id="post-loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>جاري تحميل تفاصيل المنشور…</p>
+      </div>
+
+      <div class="state-box state-box--error" id="post-error" hidden>
+        <h2>المنشور غير موجود</h2>
+        <p>ربما تم حذف هذا المنشور أو الرابط غير صحيح.</p>
+        <a class="comm-btn comm-btn--primary" href="community.html" style="display:inline-flex;">الرجوع للمجتمع</a>
+      </div>
+
+      <article id="post-detail" class="comm-card" hidden></article>
+
+      <section id="comments-section" class="comments-box" hidden>
+        <div class="comments-head">
+          <h2>التعليقات (<span id="comments-count">0</span>)</h2>
+          <span id="comment-quota-note" class="comment-quota-note"></span>
+        </div>
+
+        <form id="comment-form" style="display:grid;gap:10px;" novalidate>
+          <div class="comm-field">
+            <label for="comment-body">أضف تعليقك</label>
+            <textarea
+              id="comment-body"
+              rows="3"
+              maxlength="1000"
+              placeholder="شارك رأيك أو سؤالك باحترام…"></textarea>
+          </div>
+          <p id="comment-feedback" class="auth-feedback" role="alert" hidden></p>
+          <div style="display:flex;justify-content:flex-start;">
+            <button type="submit" class="comm-btn comm-btn--primary" id="comment-submit-btn">إرسال التعليق</button>
+          </div>
+        </form>
+
+        <div id="comments-list" class="comment-list"></div>
+      </section>
+    </main>
+
+    <!-- Report Comment Dialog -->
+    <dialog id="comment-report-dialog" class="spotly-auth-dialog" aria-labelledby="cr-title">
+      <div class="spotly-auth-dialog__head">
+        <div>
+          <h2 id="cr-title" class="spotly-auth-dialog__title">الإبلاغ عن تعليق</h2>
+          <p class="spotly-auth-dialog__msg">اختر سبب البلاغ ليتم مراجعته من إدارة Spotly.</p>
+        </div>
+        <button type="button" class="spotly-auth-dialog__close" id="cr-close" aria-label="إغلاق">×</button>
+      </div>
+      <form id="cr-form" class="auth-form" novalidate>
+        <div class="auth-field">
+          <label for="cr-reason">السبب</label>
+          <select id="cr-reason" required style="padding:11px;border-radius:12px;border:1.5px solid rgba(20,34,74,.16);font-family:inherit;">
+            <option value="سبام">سبام</option>
+            <option value="إعلان غير مصرح به">إعلان غير مصرح به</option>
+            <option value="شتائم أو إساءة">شتائم أو إساءة</option>
+            <option value="تنمر أو تحرش">تنمر أو تحرش</option>
+            <option value="محتوى غير مناسب">محتوى غير مناسب</option>
+            <option value="سبب آخر">سبب آخر</option>
+          </select>
+        </div>
+        <div class="auth-field">
+          <label for="cr-details">تفاصيل إضافية (اختياري)</label>
+          <textarea id="cr-details" rows="3" maxlength="500" style="padding:11px;border-radius:12px;border:1.5px solid rgba(20,34,74,.16);font-family:inherit;"></textarea>
+        </div>
+        <p id="cr-feedback" class="auth-feedback" hidden></p>
+        <button type="submit" class="auth-submit-btn" id="cr-submit">إرسال البلاغ</button>
+      </form>
+    </dialog>
+
+    <dialog id="comm-lightbox" class="comm-lightbox">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <button type="button" class="comm-btn comm-btn--ghost" id="comm-lightbox-close">إغلاق ×</button>
+      </div>
+      <img id="comm-lightbox-img" alt="معاينة الصورة" />
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase-config.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/nav.js" defer></script>
+    <script src="js/post.js" defer></script>
+  </body>
+</html>

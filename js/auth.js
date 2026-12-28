@@ -15,6 +15,7 @@
   let initialized = false;
   let initPromise = null;
   let modalEl = null;
+  let logoutModalEl = null;
 
   function setGuestFlag(enabled) {
     try {
@@ -384,9 +385,8 @@
         `;
         const logoutBtn = slot.querySelector("[data-spotly-logout]");
         if (logoutBtn) {
-          logoutBtn.addEventListener("click", async () => {
-            logoutBtn.disabled = true;
-            await signOut();
+          logoutBtn.addEventListener("click", () => {
+            requestSignOut();
           });
         }
       } else {
@@ -597,6 +597,58 @@
     return false;
   }
 
+  function ensureLogoutModal() {
+    if (logoutModalEl) return logoutModalEl;
+
+    logoutModalEl = document.createElement("dialog");
+    logoutModalEl.id = "spotly-logout-modal";
+    logoutModalEl.className = "spotly-auth-dialog";
+    logoutModalEl.setAttribute("aria-labelledby", "spotly-logout-title");
+    logoutModalEl.innerHTML = `
+      <div class="spotly-auth-dialog__head">
+        <div>
+          <h2 id="spotly-logout-title" class="spotly-auth-dialog__title">تأكيد تسجيل الخروج</h2>
+          <p class="spotly-auth-dialog__msg">
+            هل أنت متأكد من تسجيل خروجك؟ بياناتك وذكرياتك وإنجازاتك سيتم حفظها بأمان على هذا الحساب، ويمكنك تسجيل
+            الدخول مجددًا في أي وقت.
+          </p>
+        </div>
+        <button type="button" class="spotly-auth-dialog__close" data-logout-cancel aria-label="إغلاق">×</button>
+      </div>
+      <div class="spotly-confirm-actions">
+        <button type="button" class="spotly-confirm-danger" id="spotly-logout-confirm">نعم، تسجيل الخروج</button>
+        <button type="button" class="spotly-confirm-cancel" data-logout-cancel>إلغاء</button>
+      </div>
+    `;
+    document.body.appendChild(logoutModalEl);
+
+    const confirmBtn = logoutModalEl.querySelector("#spotly-logout-confirm");
+    logoutModalEl.querySelectorAll("[data-logout-cancel]").forEach((btn) => {
+      btn.addEventListener("click", () => logoutModalEl.close());
+    });
+    logoutModalEl.addEventListener("click", (e) => {
+      if (e.target === logoutModalEl) logoutModalEl.close();
+    });
+    confirmBtn.addEventListener("click", async () => {
+      confirmBtn.disabled = true;
+      try {
+        await signOut();
+        logoutModalEl.close();
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    });
+
+    return logoutModalEl;
+  }
+
+  function requestSignOut() {
+    const modal = ensureLogoutModal();
+    if (!modal.open) {
+      modal.showModal();
+    }
+  }
+
   window.SpotlyAuth = {
     init,
     getState,
@@ -611,6 +663,7 @@
     refreshProfile,
     updateProfile,
     signOut,
+    requestSignOut,
     continueAsGuest,
     openAuthModal,
     requireAuth,

@@ -23,6 +23,8 @@
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/outing.css" />
     <link rel="stylesheet" href="css/track.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/bottom-nav.css" />
   </head>
 
   <body class="outing-body track-page">
@@ -32,7 +34,9 @@
           <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
           <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
         </a>
-        <div class="track-header-links">
+        <div class="track-header-links" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div class="desktop-nav-slot" data-spotly-desktop-nav></div>
+          <div class="auth-header-slot" data-spotly-auth-slot></div>
           <a class="back-link" href="main.html">الصفحة الرئيسية</a>
         </div>
       </div>
@@ -87,6 +91,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/nav.js" defer></script>
     <script src="js/track.js" defer></script>
   </body>
 </html>

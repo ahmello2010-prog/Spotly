@@ -140,6 +140,9 @@
           <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="push">
             إدارة الإشعارات <span class="tab-badge" id="badge-push">0</span>
           </button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="moderation">
+            إشراف التعليقات <span class="tab-badge" id="badge-moderation">0</span>
+          </button>
         </nav>
 
         <!-- TAB 1: REPORTS -->
@@ -418,6 +421,71 @@
             </article>
           </div>
         </section>
+
+        <!-- TAB 5: COMMUNITY MODERATION -->
+        <section class="dash-panel" id="panel-moderation" role="tabpanel" hidden>
+          <div class="dash-toolbar">
+            <select id="mod-comments-filter" class="dash-select" aria-label="تصفية التعليقات">
+              <option value="attention" selected>بانتظار المراجعة أو مُبلَّغ عنها</option>
+              <option value="pending_review">قيد المراجعة فقط</option>
+              <option value="reported">تحتوي على بلاغات معلقة</option>
+              <option value="all">جميع التعليقات الحديثة</option>
+            </select>
+            <button type="button" class="dash-btn dash-btn--cyan" id="mod-refresh-btn">تحديث قائمة الإشراف</button>
+          </div>
+
+          <div id="mod-comments-list" class="dash-cards" style="margin-bottom:24px;"></div>
+
+          <article class="push-card" style="margin-bottom:20px;">
+            <div class="push-card__head">
+              <h2 class="push-card__title">قواعد الفلترة والحدود التلقائية (moderation_rules)</h2>
+            </div>
+            <div id="mod-rules-list" class="push-list" style="margin-bottom:16px;"></div>
+
+            <form id="mod-add-rule-form" class="push-form-grid" style="padding-top:14px;border-top:1px solid rgba(20,34,74,0.1);">
+              <label class="push-field">
+                <span>نوع القاعدة</span>
+                <select id="mod-rule-type" required>
+                  <option value="profanity">ألفاظ مسيئة (profanity)</option>
+                  <option value="ad_pattern">إعلان / رقم / رابط (ad_pattern)</option>
+                  <option value="spam">سبام متكرر (spam)</option>
+                  <option value="allowed_brand">اسم مسموح استثناؤه (allowed_brand)</option>
+                </select>
+              </label>
+              <label class="push-field">
+                <span>الإجراء عند التطابق</span>
+                <select id="mod-rule-severity" required>
+                  <option value="reject">رفض تلقائي (reject)</option>
+                  <option value="review">إيقاف للمراجعة (review)</option>
+                </select>
+              </label>
+              <label class="push-field span-2">
+                <span>النص أو النمط (Pattern / Regex)</span>
+                <input type="text" id="mod-rule-pattern" placeholder="مثال: كلمة1|كلمة2" required />
+              </label>
+              <label class="push-field span-2">
+                <span>وصف مختصر</span>
+                <input type="text" id="mod-rule-desc" placeholder="مثال: حظر إعلان تليجرام" />
+              </label>
+              <div class="push-field span-2">
+                <label class="push-switch-row">
+                  <input type="checkbox" id="mod-rule-regex" checked />
+                  <span>تفعيل مطابقة Regex (التعبيرات النمطية)</span>
+                </label>
+              </div>
+              <div class="push-actions-row span-2">
+                <button type="submit" class="dash-btn dash-btn--primary">إضافة قاعدة جديدة</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="push-card">
+            <div class="push-card__head">
+              <h2 class="push-card__title">أحدث سجلات الإشراف الآلي والإداري</h2>
+            </div>
+            <div id="mod-logs-list" class="push-list"></div>
+          </article>
+        </section>
       </section>
     </main>
 
@@ -462,5 +530,6 @@
     <script src="js/push-client.js" defer></script>
     <script src="js/dashboard.js" defer></script>
     <script src="js/dashboard-push.js" defer></script>
+    <script src="js/dashboard-moderation.js" defer></script>
   </body>
 </html>
