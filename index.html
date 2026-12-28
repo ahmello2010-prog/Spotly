@@ -29,7 +29,9 @@
   <body class="welcome-body">
     <div class="welcome-video-backdrop" id="welcome-video-slot" data-video-slot="spotly-intro" aria-hidden="true">
       <div class="welcome-video-backdrop__ambient"></div>
-      <!-- أضف عنصر <video class="welcome-video-backdrop__media" autoplay muted loop playsinline preload="metadata" src="..."></video> هنا لاحقًا -->
+      <video class="welcome-video-backdrop__media" autoplay muted loop playsinline preload="auto">
+        <source src="img/spotly-bg.mp4" type="video/mp4" />
+      </video>
       <div class="welcome-video-overlay"></div>
     </div>
 
@@ -111,6 +113,13 @@
             أدخل بريدك الإلكتروني المسجّل في Spotly وسنرسل لك رابطًا آمنًا لإعادة تعيين كلمة المرور.
           </div>
 
+          <div
+            id="welcome-otp-hint"
+            hidden
+            style="padding:11px 13px;border-radius:14px;background:#eefbfe;border:1px solid rgba(15,182,218,0.3);color:#08687b;font-size:0.88rem;font-weight:700;line-height:1.6;">
+            أرسلنا كود تأكيد من 6 أرقام إلى بريدك الإلكتروني. أدخله هنا لتفعيل حسابك مباشرة داخل التطبيق.
+          </div>
+
           <form id="welcome-auth-form" class="auth-form" novalidate>
             <div class="auth-field" id="welcome-name-wrap" hidden>
               <label for="welcome-name">الاسم</label>
@@ -149,8 +158,26 @@
                 autocomplete="new-password" />
             </div>
 
+            <div class="auth-field" id="welcome-otp-wrap" hidden>
+              <label for="welcome-otp">كود التأكيد (6 أرقام)</label>
+              <input
+                id="welcome-otp"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="8"
+                dir="ltr"
+                placeholder="123456" />
+            </div>
+
+            <div id="welcome-otp-actions" hidden style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="auth-link-btn" id="welcome-resend-otp-btn">إعادة إرسال الكود</button>
+              <button type="button" class="auth-link-btn" id="welcome-back-signup-btn">تعديل البريد الإلكتروني</button>
+            </div>
+
             <button type="button" class="auth-link-btn" id="welcome-forgot-btn">نسيت كلمة المرور؟</button>
             <button type="button" class="auth-link-btn" id="welcome-back-login-btn" hidden>العودة إلى تسجيل الدخول</button>
+            <button type="button" class="auth-link-btn" id="welcome-go-verify-btn" hidden>أدخل كود التأكيد داخل التطبيق</button>
             <p id="welcome-feedback" class="auth-feedback" role="alert" hidden></p>
 
             <button type="submit" class="auth-submit-btn" id="welcome-submit-btn">تسجيل الدخول</button>

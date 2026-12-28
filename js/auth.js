@@ -222,7 +222,10 @@
       return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
     }
     if (msg.includes("email not confirmed")) {
-      return "يرجى تأكيد بريدك الإلكتروني أولًا من الرسالة المرسلة إليك.";
+      return "يرجى تأكيد بريدك الإلكتروني أولًا من خلال إدخال كود التفعيل داخل التطبيق.";
+    }
+    if (msg.includes("token has expired") || msg.includes("otp_expired") || (msg.includes("token") && msg.includes("invalid"))) {
+      return "كود التأكيد غير صحيح أو انتهت صلاحيته. اطلب كودًا جديدًا وحاول مرة أخرى.";
     }
     if (msg.includes("user already registered")) {
       return "هذا البريد الإلكتروني مسجل بالفعل. جرّب تسجيل الدخول.";
@@ -276,6 +279,47 @@
       await applySession(data.session, "SIGNED_IN");
     }
     return data;
+  }
+
+  async function verifySignupOtp(email, token) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
+    const cleanEmail = String(email || "").trim();
+    const cleanToken = String(token || "").replace(/\s+/g, "").trim();
+    if (!cleanEmail) {
+      throw new Error("أدخل البريد الإلكتروني أولًا.");
+    }
+    if (!/^\d{6,8}$/.test(cleanToken)) {
+      throw new Error("أدخل كود التأكيد المكوّن من 6 أرقام.");
+    }
+    const { data, error } = await client.auth.verifyOtp({
+      email: cleanEmail,
+      token: cleanToken,
+      type: "signup",
+    });
+    if (error) throw new Error(mapAuthError(error));
+    if (data?.session) {
+      await applySession(data.session, "SIGNED_IN");
+    }
+    return data;
+  }
+
+  async function resendSignupOtp(email) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
+    const cleanEmail = String(email || "").trim();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error("أدخل بريدًا إلكترونيًا صحيحًا أولًا.");
+    }
+    const { error } = await client.auth.resend({
+      type: "signup",
+      email: cleanEmail,
+      options: {
+        emailRedirectTo: getRedirectUrl("main.html"),
+      },
+    });
+    if (error) throw new Error(mapAuthError(error));
+    return true;
   }
 
   async function resetPassword(email) {
@@ -474,6 +518,22 @@
         </form>
       </div>
 
+      <form id="spotly-modal-otp-form" class="auth-form" hidden novalidate>
+        <p id="spotly-modal-otp-hint" style="margin:0;padding:10px 12px;border-radius:12px;background:#eefbfe;border:1px solid rgba(15,182,218,0.3);color:#08687b;font-size:0.86rem;font-weight:700;line-height:1.55;">
+          أدخل كود التأكيد المرسل إلى بريدك الإلكتروني لتفعيل حسابك داخل التطبيق.
+        </p>
+        <div class="auth-field">
+          <label for="spotly-modal-otp">كود التأكيد (6 أرقام)</label>
+          <input id="spotly-modal-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" dir="ltr" placeholder="123456" required />
+        </div>
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="auth-link-btn" id="spotly-modal-otp-resend">إعادة إرسال الكود</button>
+          <button type="button" class="auth-link-btn" id="spotly-modal-otp-back">تعديل البريد</button>
+        </div>
+        <p id="spotly-modal-otp-feedback" class="auth-feedback" hidden></p>
+        <button type="submit" class="auth-submit-btn" id="spotly-modal-otp-submit">تأكيد الحساب والدخول</button>
+      </form>
+
       <form id="spotly-modal-recovery-form" class="auth-form" hidden novalidate>
         <div class="auth-field">
           <label for="spotly-modal-new-password">كلمة المرور الجديدة</label>
@@ -487,9 +547,17 @@
     document.body.appendChild(modalEl);
 
     let mode = "login";
+    let pendingModalEmail = "";
     const titleEl = modalEl.querySelector("#spotly-auth-modal-title");
     const msgEl = modalEl.querySelector("#spotly-auth-modal-msg");
     const mainWrap = modalEl.querySelector("#spotly-auth-modal-main");
+    const otpForm = modalEl.querySelector("#spotly-modal-otp-form");
+    const otpHint = modalEl.querySelector("#spotly-modal-otp-hint");
+    const otpInput = modalEl.querySelector("#spotly-modal-otp");
+    const otpResendBtn = modalEl.querySelector("#spotly-modal-otp-resend");
+    const otpBackBtn = modalEl.querySelector("#spotly-modal-otp-back");
+    const otpFeedback = modalEl.querySelector("#spotly-modal-otp-feedback");
+    const otpSubmitBtn = modalEl.querySelector("#spotly-modal-otp-submit");
     const recForm = modalEl.querySelector("#spotly-modal-recovery-form");
     const nameWrap = modalEl.querySelector("#spotly-modal-name-wrap");
     const nameInput = modalEl.querySelector("#spotly-modal-name");
@@ -511,15 +579,44 @@
       feedback.textContent = text;
     }
 
+    function setOtpFeedback(text = "", type = "error") {
+      if (!text) {
+        otpFeedback.hidden = true;
+        otpFeedback.textContent = "";
+        return;
+      }
+      otpFeedback.hidden = false;
+      otpFeedback.className = `auth-feedback auth-feedback--${type}`;
+      otpFeedback.textContent = text;
+    }
+
     function setMode(nextMode) {
       mode = nextMode;
       setFeedback("");
+      setOtpFeedback("");
       if (nextMode === "update-password") {
         mainWrap.hidden = true;
+        otpForm.hidden = true;
         recForm.hidden = false;
         return;
       }
+      if (nextMode === "verify-otp") {
+        mainWrap.hidden = true;
+        recForm.hidden = true;
+        otpForm.hidden = false;
+        if (otpHint) {
+          otpHint.textContent = pendingModalEmail
+            ? `أرسلنا كود تأكيد إلى ${pendingModalEmail}. أدخل الكود هنا لتفعيل حسابك داخل التطبيق.`
+            : "أدخل كود التأكيد المرسل إلى بريدك الإلكتروني لتفعيل حسابك داخل التطبيق.";
+        }
+        if (otpInput) {
+          otpInput.value = "";
+          otpInput.focus();
+        }
+        return;
+      }
       mainWrap.hidden = false;
+      otpForm.hidden = true;
       recForm.hidden = true;
       tabBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.modalTab === nextMode));
       const isSignup = nextMode === "signup";
@@ -548,6 +645,37 @@
       }
     });
 
+    otpBackBtn.addEventListener("click", () => {
+      setMode("signup");
+    });
+
+    otpResendBtn.addEventListener("click", async () => {
+      setOtpFeedback("");
+      otpResendBtn.disabled = true;
+      try {
+        await resendSignupOtp(pendingModalEmail || emailInput.value);
+        setOtpFeedback("تم إرسال كود تأكيد جديد إلى بريدك الإلكتروني.", "success");
+      } catch (err) {
+        setOtpFeedback(err.message);
+      } finally {
+        otpResendBtn.disabled = false;
+      }
+    });
+
+    otpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setOtpFeedback("");
+      otpSubmitBtn.disabled = true;
+      try {
+        await verifySignupOtp(pendingModalEmail || emailInput.value, otpInput.value);
+        modalEl.close();
+      } catch (err) {
+        setOtpFeedback(err.message);
+      } finally {
+        otpSubmitBtn.disabled = false;
+      }
+    });
+
     modalEl.querySelector("#spotly-modal-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       setFeedback("");
@@ -562,7 +690,8 @@
           if (res?.session) {
             modalEl.close();
           } else {
-            setFeedback("تم إنشاء الحساب! راجع بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.", "success");
+            pendingModalEmail = String(emailInput.value || "").trim();
+            setMode("verify-otp");
           }
         } else {
           await signInWithEmail(emailInput.value, passInput.value);
@@ -682,6 +811,8 @@
     onAuthStateChange,
     signInWithEmail,
     signUpWithEmail,
+    verifySignupOtp,
+    resendSignupOtp,
     resetPassword,
     updatePassword,
     refreshProfile,

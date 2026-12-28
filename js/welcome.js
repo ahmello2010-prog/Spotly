@@ -15,6 +15,7 @@
   const cardDesc = document.getElementById("welcome-card-desc");
   const tabsWrap = document.getElementById("welcome-tabs-wrap");
   const recoveryHint = document.getElementById("welcome-recovery-hint");
+  const otpHint = document.getElementById("welcome-otp-hint");
   const guestBtn = document.getElementById("welcome-guest-btn");
   const form = document.getElementById("welcome-auth-form");
   const tabBtns = [...document.querySelectorAll("[data-welcome-tab]")];
@@ -27,16 +28,25 @@
   const passwordInput = document.getElementById("welcome-password");
   const confirmPasswordWrap = document.getElementById("welcome-confirm-password-wrap");
   const confirmPasswordInput = document.getElementById("welcome-confirm-password");
+  const otpWrap = document.getElementById("welcome-otp-wrap");
+  const otpInput = document.getElementById("welcome-otp");
+  const otpActions = document.getElementById("welcome-otp-actions");
+  const resendOtpBtn = document.getElementById("welcome-resend-otp-btn");
+  const backSignupBtn = document.getElementById("welcome-back-signup-btn");
   const forgotBtn = document.getElementById("welcome-forgot-btn");
   const backLoginBtn = document.getElementById("welcome-back-login-btn");
+  const goVerifyBtn = document.getElementById("welcome-go-verify-btn");
   const submitBtn = document.getElementById("welcome-submit-btn");
   const feedback = document.getElementById("welcome-feedback");
 
-  // Modes: 'login' | 'signup' | 'forgot' | 'update-password'
+  // Modes: 'login' | 'signup' | 'verify-otp' | 'forgot' | 'update-password'
   let mode = "login";
   let userOpenedCard = false;
+  let pendingVerifyEmail = "";
   let resetCooldownSec = 0;
   let resetTimer = null;
+  let otpCooldownSec = 0;
+  let otpTimer = null;
 
   function syncTriggerExpanded() {
     const isCardOpen = Boolean(authCard && !authCard.hidden);
@@ -106,9 +116,35 @@
     }, 1000);
   }
 
+  function updateResendOtpState() {
+    if (!resendOtpBtn) return;
+    if (otpCooldownSec > 0) {
+      resendOtpBtn.disabled = true;
+      resendOtpBtn.textContent = `إعادة الإرسال بعد ${otpCooldownSec} ثانية`;
+    } else {
+      resendOtpBtn.disabled = false;
+      resendOtpBtn.textContent = "إعادة إرسال الكود";
+    }
+  }
+
+  function startOtpCooldown(seconds = 60) {
+    clearInterval(otpTimer);
+    otpCooldownSec = seconds;
+    updateResendOtpState();
+    otpTimer = setInterval(() => {
+      otpCooldownSec -= 1;
+      if (otpCooldownSec <= 0) {
+        clearInterval(otpTimer);
+        otpCooldownSec = 0;
+      }
+      updateResendOtpState();
+    }, 1000);
+  }
+
   function setMode(nextMode) {
     mode = nextMode;
     showFeedback("");
+    if (goVerifyBtn) goVerifyBtn.hidden = true;
     if (submitBtn) submitBtn.disabled = false;
 
     tabBtns.forEach((btn) => {
@@ -119,24 +155,35 @@
 
     const isLogin = nextMode === "login";
     const isSignup = nextMode === "signup";
+    const isVerifyOtp = nextMode === "verify-otp";
     const isForgot = nextMode === "forgot";
     const isUpdatePassword = nextMode === "update-password";
 
-    if (tabsWrap) tabsWrap.hidden = isForgot || isUpdatePassword;
+    if (tabsWrap) tabsWrap.hidden = isForgot || isUpdatePassword || isVerifyOtp;
     if (recoveryHint) recoveryHint.hidden = !isForgot;
+    if (otpHint) {
+      otpHint.hidden = !isVerifyOtp;
+      if (isVerifyOtp) {
+        otpHint.textContent = pendingVerifyEmail
+          ? `أرسلنا كود تأكيد من 6 أرقام إلى ${pendingVerifyEmail}. أدخله هنا لتفعيل حسابك فورًا داخل التطبيق.`
+          : "أدخل كود التأكيد المرسل إلى بريدك الإلكتروني لتفعيل حسابك مباشرة داخل التطبيق.";
+      }
+    }
     if (nameWrap) nameWrap.hidden = !isSignup;
-    if (emailWrap) emailWrap.hidden = isUpdatePassword;
-    if (passwordWrap) passwordWrap.hidden = isForgot;
+    if (emailWrap) emailWrap.hidden = isUpdatePassword || isVerifyOtp;
+    if (passwordWrap) passwordWrap.hidden = isForgot || isVerifyOtp;
     if (confirmPasswordWrap) confirmPasswordWrap.hidden = !isUpdatePassword;
+    if (otpWrap) otpWrap.hidden = !isVerifyOtp;
+    if (otpActions) otpActions.hidden = !isVerifyOtp;
     if (forgotBtn) forgotBtn.hidden = !isLogin;
     if (backLoginBtn) backLoginBtn.hidden = !isForgot;
     if (actionsWrap) actionsWrap.hidden = isUpdatePassword;
     if (guestBtn) guestBtn.hidden = isUpdatePassword;
     syncTriggerExpanded();
 
-    if (emailInput) emailInput.required = !isUpdatePassword;
+    if (emailInput) emailInput.required = !isUpdatePassword && !isVerifyOtp;
     if (passwordInput) {
-      passwordInput.required = !isForgot;
+      passwordInput.required = !isForgot && !isVerifyOtp;
       passwordInput.autocomplete = isSignup || isUpdatePassword ? "new-password" : "current-password";
       passwordInput.placeholder = isUpdatePassword ? "6 أحرف على الأقل" : "••••••••";
     }
@@ -147,6 +194,10 @@
       confirmPasswordInput.required = isUpdatePassword;
       if (!isUpdatePassword) confirmPasswordInput.value = "";
     }
+    if (otpInput) {
+      otpInput.required = isVerifyOtp;
+      if (!isVerifyOtp) otpInput.value = "";
+    }
 
     if (cardTitle && cardDesc) {
       if (isForgot) {
@@ -155,6 +206,9 @@
       } else if (isUpdatePassword) {
         cardTitle.textContent = "تعيين كلمة مرور جديدة";
         cardDesc.textContent = "اختر كلمة مرور قوية جديدة لحسابك في Spotly ثم احفظها.";
+      } else if (isVerifyOtp) {
+        cardTitle.textContent = "تأكيد الحساب داخل Spotly";
+        cardDesc.textContent = "أدخل كود التفعيل المكون من 6 أرقام لإتمام التسجيل بدون مغادرة التطبيق.";
       } else {
         cardTitle.textContent = "ابدأ رحلتك في Spotly";
         cardDesc.textContent = "أنشئ حسابًا بالبريد الإلكتروني لتحفظ ذكرياتك وإنجازاتك، أو تصفح التطبيق مباشرة كضيف.";
@@ -163,6 +217,7 @@
 
     if (submitBtn) {
       if (isSignup) submitBtn.textContent = "إنشاء حساب جديد";
+      else if (isVerifyOtp) submitBtn.textContent = "تأكيد الحساب والدخول";
       else if (isForgot) updateResetButtonState();
       else if (isUpdatePassword) submitBtn.textContent = "حفظ كلمة المرور الجديدة";
       else submitBtn.textContent = "تسجيل الدخول";
@@ -172,6 +227,8 @@
       emailInput?.focus();
     } else if (isUpdatePassword) {
       passwordInput?.focus();
+    } else if (isVerifyOtp) {
+      otpInput?.focus();
     }
   }
 
@@ -201,6 +258,26 @@
 
   backLoginBtn?.addEventListener("click", () => {
     setMode("login");
+  });
+
+  backSignupBtn?.addEventListener("click", () => {
+    setMode("signup");
+  });
+
+  goVerifyBtn?.addEventListener("click", () => {
+    pendingVerifyEmail = String(emailInput?.value || pendingVerifyEmail || "").trim();
+    setMode("verify-otp");
+  });
+
+  resendOtpBtn?.addEventListener("click", async () => {
+    showFeedback("");
+    try {
+      await auth.resendSignupOtp(pendingVerifyEmail || emailInput?.value || "");
+      showFeedback("تم إرسال كود تأكيد جديد إلى بريدك الإلكتروني.", "success");
+      startOtpCooldown(60);
+    } catch (err) {
+      showFeedback(err?.message || "تعذر إعادة إرسال الكود حاليًا.");
+    }
   });
 
   async function sendPasswordResetEmail(email) {
@@ -257,9 +334,18 @@
         return;
       }
 
+      if (mode === "verify-otp") {
+        if (submitBtn) submitBtn.textContent = "جاري التأكيد…";
+        await auth.verifySignupOtp(pendingVerifyEmail || emailInput?.value || "", otpInput?.value || "");
+        showFeedback("تم تأكيد حسابك بنجاح! جاري تحويلك إلى Spotly…", "success");
+        window.location.replace("main.html");
+        return;
+      }
+
       if (mode === "signup") {
+        const signupEmail = String(emailInput?.value || "").trim();
         const res = await auth.signUpWithEmail({
-          email: emailInput?.value || "",
+          email: signupEmail,
           password: passwordInput?.value || "",
           displayName: nameInput?.value || "",
         });
@@ -267,19 +353,27 @@
           window.location.replace("main.html");
           return;
         }
-        showFeedback("تم إنشاء حسابك! افتح بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.", "success");
+        pendingVerifyEmail = signupEmail;
+        setMode("verify-otp");
+        startOtpCooldown(60);
         return;
       }
 
       await auth.signInWithEmail(emailInput?.value || "", passwordInput?.value || "");
       window.location.replace("main.html");
     } catch (err) {
-      showFeedback(err?.message || "حدث خطأ غير متوقع. حاول مجددًا.");
+      const msg = err?.message || "حدث خطأ غير متوقع. حاول مجددًا.";
+      showFeedback(msg);
+      if (mode === "login" && /تأكيد بريدك الإلكتروني|email not confirmed/i.test(msg) && goVerifyBtn) {
+        pendingVerifyEmail = String(emailInput?.value || "").trim();
+        goVerifyBtn.hidden = false;
+      }
       if (mode === "forgot") updateResetButtonState();
     } finally {
       if (submitBtn && mode !== "forgot") {
         submitBtn.disabled = false;
         if (mode === "signup") submitBtn.textContent = "إنشاء حساب جديد";
+        else if (mode === "verify-otp") submitBtn.textContent = "تأكيد الحساب والدخول";
         else if (mode === "update-password") submitBtn.textContent = "حفظ كلمة المرور الجديدة";
         else submitBtn.textContent = "تسجيل الدخول";
       }
