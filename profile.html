@@ -186,6 +186,14 @@
         </button>
       </section>
 
+      <section class="prof-guest-gate" id="profile-not-found" hidden>
+        <h1 style="margin: 0">لم يتم العثور على هذا الحساب</h1>
+        <p style="margin: 0; color: #4a567a; max-width: 50ch; line-height: 1.7">
+          قد يكون الرابط غير صحيح أو تم حذف الحساب.
+        </p>
+        <a class="comm-btn comm-btn--primary" href="community.html">العودة إلى مجتمع Spotly</a>
+      </section>
+
       <div id="profile-shell" class="prof-shell" hidden>
         <!-- VIEW 1 (Default): Clean flowing identity + Posts only -->
         <section id="panel-prof-posts" class="prof-view">
@@ -193,14 +201,36 @@
             <div class="prof-avatar-wrap">
               <div id="prof-avatar-box" class="prof-avatar">S</div>
             </div>
-            <h1 class="prof-name" id="prof-display-name">مستكشف Spotly</h1>
+            <div class="prof-name-row">
+              <h1 class="prof-name" id="prof-display-name">مستكشف Spotly</h1>
+              <span class="comm-staff-badge" id="prof-staff-badge" hidden></span>
+            </div>
             <p class="prof-handle" id="prof-username" dir="ltr">@spotly</p>
+            <p class="prof-bio" id="prof-bio" hidden></p>
+
+            <div class="prof-follow-stats" id="prof-follow-stats">
+              <button type="button" class="prof-follow-stat" id="prof-followers-btn">
+                <span>متابعين</span>
+                <strong id="prof-followers-count">0</strong>
+              </button>
+              <button type="button" class="prof-follow-stat" id="prof-following-btn">
+                <span>يتابع</span>
+                <strong id="prof-following-count">0</strong>
+              </button>
+            </div>
+
+            <div class="prof-follow-action-wrap" id="prof-follow-action-wrap" hidden>
+              <button type="button" class="comm-btn comm-btn--primary prof-follow-btn" id="prof-follow-btn">
+                متابعة
+              </button>
+              <a class="comm-btn comm-btn--ghost" href="community.html">العودة للمجتمع</a>
+            </div>
           </div>
 
           <hr class="prof-divider" />
 
           <div class="prof-posts-head" id="prof-posts-head" hidden>
-            <h2>منشوراتي</h2>
+            <h2 id="prof-posts-heading">منشوراتي</h2>
             <button type="button" class="comm-btn comm-btn--primary" id="prof-new-post-btn">+ أضف منشور بخروجة</button>
           </div>
 
@@ -367,6 +397,7 @@
                 <div id="prof-edit-avatar-box" class="prof-avatar">S</div>
                 <label
                   class="prof-avatar-upload"
+                  id="prof-avatar-upload-label"
                   for="prof-avatar-input"
                   title="تغيير الصورة الشخصية"
                   aria-label="تغيير الصورة الشخصية">
@@ -388,7 +419,7 @@
               </div>
               <div>
                 <strong>الصورة الشخصية</strong>
-                <p style="margin: 4px 0 0; color: #5b678c; font-size: 0.86rem">
+                <p id="prof-avatar-help" style="margin: 4px 0 0; color: #5b678c; font-size: 0.86rem">
                   اضغط أيقونة الكاميرا لرفع صورة جديدة (JPG / PNG / WebP).
                 </p>
               </div>
@@ -403,11 +434,17 @@
                 <div class="comm-field">
                   <label for="prof-input-username">اسم المستخدم (username — فريد لكل حساب)</label>
                   <input id="prof-input-username" type="text" dir="ltr" maxlength="24" required />
+                  <small id="prof-username-lock-note" class="prof-field-hint" hidden>
+                    اسم المستخدم الخاص بحسابات الإدارة والدعم الفني ثابت ولا يمكن تغييره.
+                  </small>
                 </div>
               </div>
               <div class="comm-field">
-                <label for="prof-input-bio">نبذة مختصرة عنك</label>
-                <textarea id="prof-input-bio" rows="3" maxlength="240" placeholder="تحب الخروجات فين؟"></textarea>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                  <label for="prof-input-bio">نبذة مختصرة عنك</label>
+                  <span id="prof-bio-counter" class="prof-bio-counter" dir="ltr">0 / 160</span>
+                </div>
+                <textarea id="prof-input-bio" rows="3" maxlength="160" placeholder="تحب الخروجات فين؟"></textarea>
               </div>
               <p id="prof-edit-feedback" class="auth-feedback" hidden></p>
               <div style="display: flex; gap: 10px; flex-wrap: wrap">
@@ -803,6 +840,23 @@
       </div>
       <img id="prof-lightbox-img" alt="معاينة الصورة" />
     </dialog>
+
+    <!-- Bottom Sheet Modal for Followers / Following -->
+    <div id="prof-follow-sheet-backdrop" class="prof-sheet-backdrop" hidden></div>
+    <section
+      id="prof-follow-sheet"
+      class="prof-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="prof-follow-sheet-title"
+      hidden>
+      <div class="prof-sheet__handle" aria-hidden="true"></div>
+      <div class="prof-sheet__head">
+        <h2 id="prof-follow-sheet-title">المتابعون</h2>
+        <button type="button" class="prof-sheet__close" id="prof-follow-sheet-close" aria-label="إغلاق">×</button>
+      </div>
+      <div id="prof-follow-sheet-body" class="prof-sheet__body"></div>
+    </section>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>

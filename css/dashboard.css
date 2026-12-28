@@ -666,3 +666,90 @@
     flex: 1 1 auto;
   }
 }
+
+/* ===== Admin & Support Team Tab ===== */
+.dash-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.dash-team-feedback {
+  margin: 0;
+  padding: 10px 13px;
+  border-radius: 11px;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.dash-team-feedback--error {
+  background: var(--d-danger-bg);
+  border: 1px solid #f5b9c5;
+  color: var(--d-danger);
+}
+
+.dash-team-feedback--success {
+  background: #ebfbf3;
+  border: 1px solid #96e0ba;
+  color: #0e6b3f;
+}
+
+.dash-team-member {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dash-team-member__info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.dash-team-member__avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--d-line);
+  background: #eef4fa;
+  flex: none;
+}
+
+.dash-team-member__meta {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.dash-team-member__name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dash-team-member__name-row strong {
+  font-size: 1.04rem;
+  font-weight: 900;
+  color: var(--d-navy);
+}
+
+.dash-team-member__email {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--d-muted);
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.dash-team-member__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+

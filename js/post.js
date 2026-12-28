@@ -65,11 +65,14 @@
     const author = post.profiles || {};
     const authorName = author.display_name || "مستكشف Spotly";
     const authorHandle = author.username ? `@${author.username}` : "";
-    const avatarUrl = sanitizeUrl(author.avatar_url || "");
+    const isStaff = supa?.isOfficialAdminUsername?.(author.username);
+    const staffRoleLabel = /^spotlyadmin1$/i.test(author.username || "") ? "إدارة Spotly" : "دعم Spotly";
+    const avatarUrl = supa?.resolveProfileAvatar ? supa.resolveProfileAvatar(author) : sanitizeUrl(author.avatar_url || "");
     const initial = escapeHtml((authorName || "S").trim().charAt(0).toUpperCase());
     const avatarHtml = avatarUrl
       ? `<img class="comm-author__avatar" src="${escapeHtml(avatarUrl)}" alt="" />`
       : `<span class="comm-author__avatar" aria-hidden="true">${initial}</span>`;
+    const profileHref = post.user_id ? `profile.html?user=${encodeURIComponent(post.user_id)}` : "";
 
     const images = (post.post_images || [])
       .slice()
@@ -83,17 +86,26 @@
 
     document.title = `${post.title} — مجتمع Spotly`;
 
+    const authorInner = `
+      ${avatarHtml}
+      <div>
+        <div class="comm-author__name">
+          <span>${escapeHtml(authorName)}</span>
+          ${isStaff ? `<span class="comm-staff-badge">${escapeHtml(staffRoleLabel)}</span>` : ""}
+        </div>
+        <div class="comm-author__meta">
+          ${authorHandle ? `<span dir="ltr">${escapeHtml(authorHandle)}</span> · ` : ""}${escapeHtml(formatDateAr(post.created_at))}
+        </div>
+      </div>
+    `;
+
     els.detail.innerHTML = `
       <div class="comm-card__top">
-        <div class="comm-author">
-          ${avatarHtml}
-          <div>
-            <div class="comm-author__name">${escapeHtml(authorName)}</div>
-            <div class="comm-author__meta">
-              ${authorHandle ? `<span dir="ltr">${escapeHtml(authorHandle)}</span> · ` : ""}${escapeHtml(formatDateAr(post.created_at))}
-            </div>
-          </div>
-        </div>
+        ${
+          profileHref
+            ? `<a class="comm-author comm-author--link" href="${escapeHtml(profileHref)}">${authorInner}</a>`
+            : `<div class="comm-author">${authorInner}</div>`
+        }
         ${
           isOwner
             ? `<button type="button" class="comm-btn comm-btn--danger" id="post-delete-btn">حذف المنشور</button>`
@@ -244,11 +256,14 @@
       .map((c) => {
         const author = c.profiles || {};
         const name = author.display_name || "مستكشف Spotly";
-        const avatar = sanitizeUrl(author.avatar_url || "");
+        const isStaff = supa?.isOfficialAdminUsername?.(author.username);
+        const staffRoleLabel = /^spotlyadmin1$/i.test(author.username || "") ? "إدارة" : "دعم";
+        const avatar = supa?.resolveProfileAvatar ? supa.resolveProfileAvatar(author) : sanitizeUrl(author.avatar_url || "");
         const initial = escapeHtml((name || "S").trim().charAt(0).toUpperCase());
         const avatarHtml = avatar
           ? `<img class="comm-author__avatar" src="${escapeHtml(avatar)}" alt="" style="width:34px;height:34px;" />`
           : `<span class="comm-author__avatar" style="width:34px;height:34px;font-size:0.85rem;" aria-hidden="true">${initial}</span>`;
+        const cProfileHref = c.user_id ? `profile.html?user=${encodeURIComponent(c.user_id)}` : "";
 
         const isOwner = Boolean(currentUid && c.user_id === currentUid);
         const statusBadge =
@@ -262,19 +277,27 @@
 
         const isEditing = editingCommentId === c.id;
         const canEdit = isOwner && (c.status === "published" || c.status === "pending_review");
+        const cAuthorInner = `
+          ${avatarHtml}
+          <div>
+            <div class="comm-author__name">
+              <span>${escapeHtml(name)}</span>
+              ${isStaff ? `<span class="comm-staff-badge comm-staff-badge--sm">${escapeHtml(staffRoleLabel)}</span>` : ""}
+            </div>
+            <div class="comm-author__meta">
+              ${escapeHtml(formatDateAr(c.created_at))}${c.is_edited ? " · (معدّل)" : ""}
+            </div>
+          </div>
+        `;
 
         return `
           <div class="comment-item ${c.status === "pending_review" ? "comment-item--pending" : ""}" data-comment-id="${escapeHtml(c.id)}">
             <div class="comment-item__head">
-              <div class="comm-author">
-                ${avatarHtml}
-                <div>
-                  <div class="comm-author__name">${escapeHtml(name)}</div>
-                  <div class="comm-author__meta">
-                    ${escapeHtml(formatDateAr(c.created_at))}${c.is_edited ? " · (معدّل)" : ""}
-                  </div>
-                </div>
-              </div>
+              ${
+                cProfileHref
+                  ? `<a class="comm-author comm-author--link" href="${escapeHtml(cProfileHref)}">${cAuthorInner}</a>`
+                  : `<div class="comm-author">${cAuthorInner}</div>`
+              }
               <div class="comment-actions">
                 ${statusBadge}
                 ${

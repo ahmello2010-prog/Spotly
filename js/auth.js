@@ -58,6 +58,9 @@
   }
 
   function getAvatarUrl(user = state.user, profile = state.profile) {
+    if (supa?.isOfficialAdminUsername?.(profile?.username)) {
+      return supa.OFFICIAL_ADMIN_AVATAR;
+    }
     const raw = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || "";
     if (!raw) return "";
     return supa?.sanitizeUrl ? supa.sanitizeUrl(raw) : raw;
@@ -93,12 +96,15 @@
 
       // Fallback creation if user existed before trigger was installed
       const fallbackName = getDisplayName(user, null);
-      const baseHandle = String(user.email ? user.email.split("@")[0] : "spotly")
+      let baseHandle = String(user.email ? user.email.split("@")[0] : "spotly")
         .toLowerCase()
         .replace(/[^a-z0-9_]/g, "_")
         .replace(/_+/g, "_")
         .replace(/^_|_$/g, "")
         .slice(0, 14) || "user";
+      if (supa?.isReservedAdminUsername?.(baseHandle)) {
+        baseHandle = "spotly";
+      }
       const suffix = String(user.id).replace(/-/g, "").slice(0, 6);
       const { data: inserted } = await client
         .from("profiles")
@@ -314,26 +320,39 @@
       if (!clean) throw new Error("اسم العرض مطلوب.");
       patch.display_name = clean;
     }
+    const isOfficialStaff = supa?.isOfficialAdminUsername?.(state.profile?.username);
     if (username !== undefined) {
       const cleanUser = String(username).trim().toLowerCase();
-      if (!/^[a-z0-9_]{3,24}$/.test(cleanUser)) {
-        throw new Error("اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو أرقامًا أو _.");
+      if (isOfficialStaff) {
+        if (cleanUser !== String(state.profile.username).toLowerCase()) {
+          throw new Error("اسم المستخدم الخاص بحسابات الإدارة والدعم الفني ثابت ولا يمكن تغييره.");
+        }
+      } else {
+        if (!/^[a-z0-9_]{3,24}$/.test(cleanUser)) {
+          throw new Error("اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو أرقامًا أو _.");
+        }
+        if (supa?.isReservedAdminUsername?.(cleanUser)) {
+          throw new Error("اسم المستخدم spotlyadmin ومشتقاته محجوز لإدارة وفريق دعم Spotly فقط.");
+        }
+        const { data: existingUser } = await client
+          .from("profiles")
+          .select("user_id")
+          .ilike("username", cleanUser)
+          .neq("user_id", state.user.id)
+          .maybeSingle();
+        if (existingUser?.user_id) {
+          throw new Error("اسم المستخدم مستخدم بالفعل في حساب آخر. اختر اسمًا آخر.");
+        }
+        patch.username = cleanUser;
       }
-      const { data: existingUser } = await client
-        .from("profiles")
-        .select("user_id")
-        .ilike("username", cleanUser)
-        .neq("user_id", state.user.id)
-        .maybeSingle();
-      if (existingUser?.user_id) {
-        throw new Error("اسم المستخدم مستخدم بالفعل في حساب آخر. اختر اسمًا آخر.");
-      }
-      patch.username = cleanUser;
     }
     if (bio !== undefined) {
-      patch.bio = String(bio).trim().slice(0, 240) || null;
+      patch.bio = String(bio).trim().slice(0, 160) || null;
     }
     if (avatarUrl !== undefined) {
+      if (isOfficialStaff) {
+        throw new Error("الصورة الرسمية لحسابات الإدارة والدعم الفني ثابتة ولا يمكن تغييرها.");
+      }
       patch.avatar_url = avatarUrl || null;
     }
     patch.updated_at = new Date().toISOString();

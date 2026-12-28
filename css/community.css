@@ -329,6 +329,23 @@
   gap: 10px;
 }
 
+.comm-author--link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 14px;
+  padding: 3px 4px;
+  margin: -3px -4px;
+  transition: background 0.14s ease;
+}
+
+.comm-author--link:hover {
+  background: rgba(25, 200, 230, 0.08);
+}
+
+.comm-author--link:hover .comm-author__name {
+  color: #087a90;
+}
+
 .comm-author__avatar {
   width: 42px;
   height: 42px;
@@ -346,6 +363,26 @@
 .comm-author__name {
   font-weight: 800;
   font-size: 0.98rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.comm-staff-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #14224a, #087a90);
+  color: #ffffff;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.comm-staff-badge--sm {
+  padding: 1px 6px;
+  font-size: 0.64rem;
 }
 
 .comm-author__meta {

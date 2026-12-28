@@ -68,15 +68,39 @@
       .replace(/'/g, "&#39;");
   }
 
+  const OFFICIAL_ADMIN_AVATAR = "/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg";
+
+  function isOfficialAdminUsername(username) {
+    return /^spotlyadmin\d+$/i.test(String(username || "").trim());
+  }
+
+  function isReservedAdminUsername(username) {
+    const normalized = String(username || "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "")
+      .replace(/[013457]/g, (ch) => ({ 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" }[ch] || ch));
+    return normalized.includes("spotlyadmin");
+  }
+
   function sanitizeUrl(value) {
     const raw = String(value || "").trim();
     if (!raw) return "";
+    if (/^\/(?!\/)[^\s"'<>]+$/.test(raw)) {
+      return raw;
+    }
     try {
       const parsed = new URL(raw);
       return parsed.protocol === "http:" || parsed.protocol === "https:" ? parsed.href : "";
     } catch {
       return "";
     }
+  }
+
+  function resolveProfileAvatar(profile) {
+    if (isOfficialAdminUsername(profile?.username)) {
+      return OFFICIAL_ADMIN_AVATAR;
+    }
+    return sanitizeUrl(profile?.avatar_url || "");
   }
 
   function normalizeCategory(cat) {
@@ -508,7 +532,76 @@
     return data;
   }
 
+  async function checkIsOwnerAdmin() {
+    const client = getClient();
+    if (!client) return false;
+    const { data, error } = await client.rpc("is_owner_admin");
+    if (error) return false;
+    return Boolean(data);
+  }
+
+  async function adminListSupportTeam() {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const { data, error } = await client.rpc("admin_list_support_team");
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function adminAddSupportMember({ email, displayName = "", password = "" }) {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanName = String(displayName || "").trim();
+    const cleanPass = String(password || "");
+
+    // First attempt to promote an already-registered user
+    let { data, error } = await client.rpc("admin_add_support_member", {
+      p_email: cleanEmail,
+      p_display_name: cleanName || null,
+    });
+    if (error) throw error;
+
+    // If not found and admin supplied an initial password, create Auth user via isolated non-persisted client
+    if (data && data.ok === false && data.code === "user_not_found" && cleanPass) {
+      if (cleanPass.length < 6) {
+        throw new Error("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+      }
+      const cfg = getConfig();
+      const tempClient = window.supabase.createClient(cfg.url, cfg.anonKey, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      });
+      const { error: signUpErr } = await tempClient.auth.signUp({
+        email: cleanEmail,
+        password: cleanPass,
+        options: cleanName ? { data: { display_name: cleanName, full_name: cleanName } } : undefined,
+      });
+      if (signUpErr) throw signUpErr;
+
+      const retry = await client.rpc("admin_add_support_member", {
+        p_email: cleanEmail,
+        p_display_name: cleanName || null,
+      });
+      if (retry.error) throw retry.error;
+      data = retry.data;
+    }
+
+    return data;
+  }
+
+  async function adminRemoveSupportMember(userId) {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const { data, error } = await client.rpc("admin_remove_support_member", { p_user_id: userId });
+    if (error) throw error;
+    return data;
+  }
+
   window.SpotlySupabase = {
+    OFFICIAL_ADMIN_AVATAR,
+    isOfficialAdminUsername,
+    isReservedAdminUsername,
+    resolveProfileAvatar,
     getConfig,
     isConfigured,
     getClient,
@@ -528,6 +621,7 @@
     trackPlaceRequest,
     getSession,
     checkIsAdmin,
+    checkIsOwnerAdmin,
     signInAdmin,
     signOutAdmin,
     adminGetDashboardStats,
@@ -541,5 +635,8 @@
     adminGetSubmissions,
     adminApproveSubmission,
     adminRejectSubmission,
+    adminListSupportTeam,
+    adminAddSupportMember,
+    adminRemoveSupportMember,
   };
 })();

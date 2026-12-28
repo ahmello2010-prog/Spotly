@@ -25,6 +25,9 @@
     reports: [],
     submissions: [],
     trashed: [],
+    team: [],
+    isOwnerAdmin: false,
+    teamSchemaMissing: false,
     stats: { new_reports: 0, places_at_three_reports: 0, pending_submissions: 0, trashed_count: 0 },
     submissionMaps: new Map(),
   };
@@ -153,6 +156,7 @@
     byId("panel-trash").hidden = tab !== "trash";
     if (byId("panel-push")) byId("panel-push").hidden = tab !== "push";
     if (byId("panel-moderation")) byId("panel-moderation").hidden = tab !== "moderation";
+    if (byId("panel-team")) byId("panel-team").hidden = tab !== "team";
 
     if (tab === "submissions") {
       setTimeout(() => {
@@ -485,6 +489,115 @@
     `).join("");
   }
 
+  /* ---------- Render & Load Admin/Support Team ---------- */
+  function setTeamFeedback(msg = "", type = "error") {
+    const el = byId("team-feedback");
+    if (!el) return;
+    if (!msg) {
+      el.hidden = true;
+      el.textContent = "";
+      return;
+    }
+    el.hidden = false;
+    el.className = `dash-team-feedback dash-team-feedback--${type}`;
+    el.textContent = msg;
+  }
+
+  async function loadTeamData() {
+    state.teamSchemaMissing = false;
+    try {
+      const [isOwner, members] = await Promise.all([
+        supa.checkIsOwnerAdmin ? supa.checkIsOwnerAdmin() : Promise.resolve(false),
+        supa.adminListSupportTeam ? supa.adminListSupportTeam() : Promise.resolve([]),
+      ]);
+      state.isOwnerAdmin = Boolean(isOwner);
+      state.team = Array.isArray(members) ? members : [];
+    } catch (err) {
+      const msg = String(err?.message || "");
+      if (/admin_list_support_team|is_owner_admin|PGRST202|does not exist/i.test(msg)) {
+        state.teamSchemaMissing = true;
+        state.team = [];
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  function renderTeam() {
+    const badgeEl = byId("badge-team");
+    if (badgeEl) badgeEl.textContent = String(state.team.length || 0);
+
+    const missingEl = byId("team-schema-missing");
+    const contentEl = byId("team-content");
+    if (missingEl) missingEl.hidden = !state.teamSchemaMissing;
+    if (contentEl) contentEl.hidden = state.teamSchemaMissing;
+    if (state.teamSchemaMissing) return;
+
+    const addCard = byId("team-add-card");
+    const readonlyNote = byId("team-readonly-note");
+    if (addCard) addCard.hidden = !state.isOwnerAdmin;
+    if (readonlyNote) readonlyNote.hidden = state.isOwnerAdmin;
+
+    const container = byId("team-list");
+    if (!container) return;
+
+    if (!state.team.length) {
+      container.innerHTML = `<div class="dash-empty">لا توجد حسابات إدارة أو دعم فني مسجلة بعد.</div>`;
+      return;
+    }
+
+    container.innerHTML = state.team
+      .map((m) => {
+        const num = Number(m.admin_number || 0);
+        const isOwner = m.role === "owner" || num === 1;
+        const uname = m.admin_username || (num ? `spotlyadmin${num}` : "spotlyadmin");
+        const avatar =
+          (supa?.resolveProfileAvatar
+            ? supa.resolveProfileAvatar({ username: uname, avatar_url: m.avatar_url })
+            : "") || supa?.OFFICIAL_ADMIN_AVATAR || "/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg";
+        const displayName = m.display_name || (isOwner ? "إدارة Spotly" : "دعم Spotly");
+        const roleLabel = isOwner ? "الأدمن الرئيسي" : `دعم فني #${num || "?"}`;
+        const roleCls = isOwner ? "dash-pill--yellow" : "dash-pill--cyan";
+        const profileHref = `profile.html?user=${encodeURIComponent(m.user_id)}`;
+
+        return `
+          <article class="dash-card">
+            <div class="dash-team-member">
+              <div class="dash-team-member__info">
+                <img class="dash-team-member__avatar" src="${escapeHtml(avatar)}" alt="${escapeHtml(displayName)}" width="52" height="52" />
+                <div class="dash-team-member__meta">
+                  <div class="dash-team-member__name-row">
+                    <strong>${escapeHtml(displayName)}</strong>
+                    <span class="dash-pill dash-pill--navy" dir="ltr">@${escapeHtml(uname)}</span>
+                    <span class="dash-pill ${roleCls}">${escapeHtml(roleLabel)}</span>
+                  </div>
+                  <p class="dash-team-member__email" dir="ltr">${escapeHtml(m.email || "")}</p>
+                </div>
+              </div>
+              <div class="dash-team-member__actions">
+                <a class="dash-btn dash-btn--outline" href="${escapeHtml(profileHref)}" target="_blank" rel="noopener noreferrer">
+                  عرض البروفايل
+                </a>
+                ${
+                  state.isOwnerAdmin && !isOwner
+                    ? `<button
+                        type="button"
+                        class="dash-btn dash-btn--danger"
+                        data-remove-support="${escapeHtml(m.user_id)}"
+                        data-support-username="${escapeHtml(uname)}"
+                        data-support-email="${escapeHtml(m.email || "")}">
+                        إزالة الصلاحية
+                      </button>`
+                    : ""
+                }
+              </div>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+  }
+
   /* ---------- Load All Data ---------- */
   async function refreshAll() {
     const btn = byId("refresh-all-btn");
@@ -496,6 +609,7 @@
         supa.adminGetReports(),
         supa.adminGetSubmissions(),
         supa.adminGetTrashedPlaces(),
+        loadTeamData(),
       ]);
       state.stats = stats || state.stats;
       state.reports = reports || [];
@@ -505,6 +619,7 @@
       renderReports();
       renderSubmissions();
       renderTrash();
+      renderTeam();
       document.dispatchEvent(new CustomEvent("spotly:admin-refresh"));
     } catch (err) {
       showToast(err?.message || "تعذر تحميل بيانات لوحة التحكم.");
@@ -681,6 +796,65 @@
       onConfirm: async () => {
         const res = await supa.adminEmptyTrash();
         showToast(`تم حذف ${res?.deleted_count ?? 0} مكان نهائيًا من سلة المهملات.`);
+        await refreshAll();
+      },
+    });
+  });
+
+  /* ---------- Team Management Events ---------- */
+  byId("team-add-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    setTeamFeedback("");
+    const email = byId("team-email")?.value?.trim() || "";
+    const displayName = byId("team-display-name")?.value?.trim() || "";
+    const password = byId("team-password")?.value || "";
+    const btn = byId("team-add-submit");
+
+    if (!email) {
+      setTeamFeedback("أدخل البريد الإلكتروني لحساب الدعم الفني.");
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "جاري الإضافة…";
+    }
+
+    try {
+      const res = await supa.adminAddSupportMember({ email, displayName, password });
+      if (!res || res.ok === false) {
+        setTeamFeedback(res?.message || "تعذر إضافة عضو الدعم الفني.");
+        return;
+      }
+      byId("team-add-form")?.reset();
+      setTeamFeedback(res.message || "تمت إضافة عضو الدعم الفني بنجاح.", "success");
+      showToast(res.message || "تمت إضافة عضو الدعم الفني بنجاح.");
+      await refreshAll();
+    } catch (err) {
+      setTeamFeedback(err?.message || "حدث خطأ أثناء إضافة عضو الدعم الفني.");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "+ إضافة عضو دعم فني";
+      }
+    }
+  });
+
+  byId("team-list")?.addEventListener("click", (e) => {
+    const removeBtn = e.target.closest("[data-remove-support]");
+    if (!removeBtn) return;
+    const userId = removeBtn.getAttribute("data-remove-support");
+    const uname = removeBtn.getAttribute("data-support-username") || "spotlyadmin";
+    const email = removeBtn.getAttribute("data-support-email") || "";
+    openModal({
+      title: "إزالة صلاحية الدعم الفني",
+      description: `سيتم سحب صلاحية الداشبورد واسم المستخدم @${uname} من الحساب (${email}) وإرجاعه إلى حساب مستخدم عادي.`,
+      confirmLabel: "نعم، إزالة الصلاحية",
+      confirmClass: "dash-btn--danger",
+      onConfirm: async () => {
+        const res = await supa.adminRemoveSupportMember(userId);
+        if (!res || res.ok === false) throw new Error(res?.message || "تعذر إزالة الصلاحية.");
+        showToast(res.message || "تمت إزالة صلاحية الدعم الفني.");
         await refreshAll();
       },
     });

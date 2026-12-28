@@ -42,6 +42,7 @@ import { searchPlaces } from "./search-matching.js";
   const els = {
     loading: byId("profile-loading"),
     guestGate: byId("profile-guest-gate"),
+    notFound: byId("profile-not-found"),
     shell: byId("profile-shell"),
     openLoginBtn: byId("profile-open-login-btn"),
     sidebarToggle: byId("prof-sidebar-toggle"),
@@ -55,16 +56,29 @@ import { searchPlaces } from "./search-matching.js";
     avatarBox: byId("prof-avatar-box"),
     editAvatarBox: byId("prof-edit-avatar-box"),
     avatarInput: byId("prof-avatar-input"),
+    avatarUploadLabel: byId("prof-avatar-upload-label"),
+    avatarHelp: byId("prof-avatar-help"),
     displayName: byId("prof-display-name"),
+    staffBadge: byId("prof-staff-badge"),
     username: byId("prof-username"),
+    bioDisplay: byId("prof-bio"),
+    followersBtn: byId("prof-followers-btn"),
+    followingBtn: byId("prof-following-btn"),
+    followersCount: byId("prof-followers-count"),
+    followingCount: byId("prof-following-count"),
+    followActionWrap: byId("prof-follow-action-wrap"),
+    followBtn: byId("prof-follow-btn"),
     editForm: byId("prof-edit-form"),
     inputName: byId("prof-input-name"),
     inputUsername: byId("prof-input-username"),
+    usernameLockNote: byId("prof-username-lock-note"),
     inputBio: byId("prof-input-bio"),
+    bioCounter: byId("prof-bio-counter"),
     editFeedback: byId("prof-edit-feedback"),
     editSave: byId("prof-edit-save"),
     editCancel: byId("prof-edit-cancel"),
     postsHead: byId("prof-posts-head"),
+    postsHeading: byId("prof-posts-heading"),
     newPostBtn: byId("prof-new-post-btn"),
     postsRewardBanner: byId("prof-posts-reward-banner"),
     postsList: byId("prof-posts-list"),
@@ -89,10 +103,20 @@ import { searchPlaces } from "./search-matching.js";
     lightbox: byId("prof-lightbox"),
     lightboxImg: byId("prof-lightbox-img"),
     lightboxClose: byId("prof-lightbox-close"),
+    followSheetBackdrop: byId("prof-follow-sheet-backdrop"),
+    followSheet: byId("prof-follow-sheet"),
+    followSheetTitle: byId("prof-follow-sheet-title"),
+    followSheetClose: byId("prof-follow-sheet-close"),
+    followSheetBody: byId("prof-follow-sheet-body"),
   };
 
   let cachedPosts = [];
   let currentPostsUserId = null;
+  let viewedProfileUserId = null;
+  let isViewingOther = false;
+  let isFollowingTarget = false;
+  let followersCountVal = 0;
+  let followingCountVal = 0;
   const expandedPostIds = new Set();
   let editingPostId = null;
   let editingOriginalTitle = "";
@@ -215,23 +239,220 @@ import { searchPlaces } from "./search-matching.js";
     return byId(id);
   }
 
-  function renderProfileHeader(st) {
-    const name = st.displayName || "مستكشف Spotly";
-    const uname = st.username ? `@${st.username}` : "@spotly";
-    const avatarUrl = sanitizeUrl(st.avatarUrl || "");
+  function updateBioCounter() {
+    if (!els.bioCounter || !els.inputBio) return;
+    els.bioCounter.textContent = `${els.inputBio.value.length} / 160`;
+  }
+
+  function applyStaffEditLocks(username) {
+    const isStaff = supa?.isOfficialAdminUsername?.(username);
+    if (els.inputUsername) els.inputUsername.disabled = Boolean(isStaff);
+    if (els.usernameLockNote) els.usernameLockNote.hidden = !isStaff;
+    if (els.avatarUploadLabel) els.avatarUploadLabel.hidden = Boolean(isStaff);
+    if (els.avatarHelp) {
+      els.avatarHelp.textContent = isStaff
+        ? "الصورة الرسمية لحسابات الإدارة والدعم الفني ثابتة ولا يمكن تغييرها."
+        : "اضغط أيقونة الكاميرا لرفع صورة جديدة (JPG / PNG / WebP).";
+    }
+  }
+
+  function renderProfileHeader(st, targetProfile = null) {
+    const profileObj = targetProfile || st.profile || {};
+    const name = (targetProfile ? targetProfile.display_name : st.displayName) || "مستكشف Spotly";
+    const rawUsername = (targetProfile ? targetProfile.username : st.username) || "";
+    const uname = rawUsername ? `@${rawUsername}` : "@spotly";
+    const avatarUrl =
+      (supa?.resolveProfileAvatar ? supa.resolveProfileAvatar({ username: rawUsername, avatar_url: targetProfile ? targetProfile.avatar_url : st.avatarUrl }) : "") ||
+      sanitizeUrl((targetProfile ? targetProfile.avatar_url : st.avatarUrl) || "");
+    const bioText = String(profileObj.bio || "").trim();
+    const isStaff = supa?.isOfficialAdminUsername?.(rawUsername);
 
     els.displayName.textContent = name;
     els.username.textContent = uname;
-    els.sidebarName.textContent = name;
-    els.sidebarUsername.textContent = uname;
-
-    els.inputName.value = name;
-    els.inputUsername.value = st.username || "";
-    els.inputBio.value = st.profile?.bio || "";
+    if (els.staffBadge) {
+      if (isStaff) {
+        els.staffBadge.textContent = /^spotlyadmin1$/i.test(rawUsername) ? "إدارة Spotly" : "دعم Spotly";
+        els.staffBadge.hidden = false;
+      } else {
+        els.staffBadge.hidden = true;
+        els.staffBadge.textContent = "";
+      }
+    }
+    if (els.bioDisplay) {
+      if (bioText) {
+        els.bioDisplay.textContent = bioText;
+        els.bioDisplay.hidden = false;
+      } else {
+        els.bioDisplay.textContent = "";
+        els.bioDisplay.hidden = true;
+      }
+    }
 
     els.avatarBox = renderAvatarElement(els.avatarBox, avatarUrl, name, "prof-avatar");
-    els.editAvatarBox = renderAvatarElement(els.editAvatarBox, avatarUrl, name, "prof-avatar");
-    els.sidebarAvatar = renderAvatarElement(els.sidebarAvatar, avatarUrl, name, "prof-sidebar__mini-avatar");
+
+    if (st.isAuthenticated && st.user) {
+      const ownName = st.displayName || "مستكشف Spotly";
+      const ownUname = st.username ? `@${st.username}` : "@spotly";
+      const ownAvatar =
+        (supa?.resolveProfileAvatar ? supa.resolveProfileAvatar({ username: st.username, avatar_url: st.avatarUrl }) : "") ||
+        sanitizeUrl(st.avatarUrl || "");
+
+      els.sidebarName.textContent = ownName;
+      els.sidebarUsername.textContent = ownUname;
+      els.inputName.value = ownName;
+      els.inputUsername.value = st.username || "";
+      els.inputBio.value = String(st.profile?.bio || "").slice(0, 160);
+      updateBioCounter();
+      applyStaffEditLocks(st.username || "");
+
+      els.editAvatarBox = renderAvatarElement(els.editAvatarBox, ownAvatar, ownName, "prof-avatar");
+      els.sidebarAvatar = renderAvatarElement(els.sidebarAvatar, ownAvatar, ownName, "prof-sidebar__mini-avatar");
+    }
+  }
+
+  function renderFollowCountsAndButton() {
+    if (els.followersCount) els.followersCount.textContent = String(followersCountVal);
+    if (els.followingCount) els.followingCount.textContent = String(followingCountVal);
+    if (els.followActionWrap) {
+      els.followActionWrap.hidden = !isViewingOther;
+    }
+    if (els.followBtn) {
+      els.followBtn.classList.toggle("is-following", isFollowingTarget);
+      els.followBtn.classList.toggle("comm-btn--primary", !isFollowingTarget);
+      els.followBtn.classList.toggle("comm-btn--ghost", isFollowingTarget);
+      els.followBtn.textContent = isFollowingTarget ? "تتابع ✓" : "متابعة";
+    }
+  }
+
+  async function loadFollowStats(targetUserId, currentUserId) {
+    followersCountVal = 0;
+    followingCountVal = 0;
+    isFollowingTarget = false;
+    renderFollowCountsAndButton();
+
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !targetUserId) return;
+
+    try {
+      const queries = [
+        client.from("user_follows").select("follower_id", { count: "exact", head: true }).eq("following_id", targetUserId),
+        client.from("user_follows").select("following_id", { count: "exact", head: true }).eq("follower_id", targetUserId),
+      ];
+      if (currentUserId && currentUserId !== targetUserId) {
+        queries.push(
+          client
+            .from("user_follows")
+            .select("follower_id")
+            .eq("follower_id", currentUserId)
+            .eq("following_id", targetUserId)
+            .maybeSingle(),
+        );
+      }
+
+      const [followersRes, followingRes, meFollowRes] = await Promise.all(queries);
+      if (!followersRes.error) followersCountVal = Number(followersRes.count || 0);
+      if (!followingRes.error) followingCountVal = Number(followingRes.count || 0);
+      if (meFollowRes && !meFollowRes.error) isFollowingTarget = Boolean(meFollowRes.data);
+      renderFollowCountsAndButton();
+    } catch {
+      // Table may not be created yet before running 08_follows_and_admin_accounts.sql
+    }
+  }
+
+  function closeFollowSheet() {
+    if (!els.followSheet) return;
+    els.followSheet.classList.remove("is-open");
+    els.followSheetBackdrop.hidden = true;
+    setTimeout(() => {
+      if (!els.followSheet.classList.contains("is-open")) {
+        els.followSheet.hidden = true;
+      }
+    }, 240);
+  }
+
+  async function openFollowSheet(kind) {
+    if (!els.followSheet || !viewedProfileUserId) return;
+    const isFollowers = kind === "followers";
+    els.followSheetTitle.textContent = isFollowers ? "المتابعون" : "يتابع";
+    els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">جاري التحميل…</div>`;
+    els.followSheetBackdrop.hidden = false;
+    els.followSheet.hidden = false;
+    requestAnimationFrame(() => {
+      els.followSheet.classList.add("is-open");
+    });
+
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) {
+      els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">تعذر الاتصال بقاعدة البيانات.</div>`;
+      return;
+    }
+
+    try {
+      const col = isFollowers ? "follower_id" : "following_id";
+      const filterCol = isFollowers ? "following_id" : "follower_id";
+      const { data: rows, error } = await client
+        .from("user_follows")
+        .select(col)
+        .eq(filterCol, viewedProfileUserId)
+        .order("created_at", { ascending: false })
+        .limit(120);
+
+      if (error) {
+        if (error.code === "PGRST205" || /user_follows|does not exist/i.test(error.message || "")) {
+          els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد متابعون بعد." : "لا يتابع أي حساب بعد."}</div>`;
+          return;
+        }
+        throw error;
+      }
+
+      const ids = [...new Set((rows || []).map((r) => r[col]).filter(Boolean))];
+      if (!ids.length) {
+        els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد متابعون بعد." : "لا يتابع أي حساب بعد."}</div>`;
+        return;
+      }
+
+      const { data: profs, error: profErr } = await client
+        .from("profiles")
+        .select("user_id, display_name, username, avatar_url")
+        .in("user_id", ids);
+      if (profErr) throw profErr;
+
+      const byUid = new Map((profs || []).map((p) => [p.user_id, p]));
+      const ordered = ids.map((id) => byUid.get(id)).filter(Boolean);
+
+      if (!ordered.length) {
+        els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد متابعون بعد." : "لا يتابع أي حساب بعد."}</div>`;
+        return;
+      }
+
+      els.followSheetBody.innerHTML = ordered
+        .map((u) => {
+          const name = u.display_name || "مستكشف Spotly";
+          const isStaff = supa?.isOfficialAdminUsername?.(u.username);
+          const staffLabel = /^spotlyadmin1$/i.test(u.username || "") ? "إدارة" : "دعم";
+          const avatar = supa?.resolveProfileAvatar ? supa.resolveProfileAvatar(u) : sanitizeUrl(u.avatar_url || "");
+          const initial = escapeHtml((name || "S").trim().charAt(0).toUpperCase());
+          const avatarHtml = avatar
+            ? `<img class="prof-sheet__avatar" src="${escapeHtml(avatar)}" alt="" />`
+            : `<span class="prof-sheet__avatar" aria-hidden="true">${initial}</span>`;
+          return `
+            <a class="prof-sheet__user" href="profile.html?user=${encodeURIComponent(u.user_id)}">
+              ${avatarHtml}
+              <div class="prof-sheet__meta">
+                <div class="prof-sheet__name">
+                  <span>${escapeHtml(name)}</span>
+                  ${isStaff ? `<span class="comm-staff-badge comm-staff-badge--sm">${escapeHtml(staffLabel)}</span>` : ""}
+                </div>
+                ${u.username ? `<div class="prof-sheet__handle" dir="ltr">@${escapeHtml(u.username)}</div>` : ""}
+              </div>
+              <span class="prof-sheet__open">فتح الحساب</span>
+            </a>
+          `;
+        })
+        .join("");
+    } catch (err) {
+      els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${escapeHtml(err?.message || "تعذر تحميل القائمة حاليًا.")}</div>`;
+    }
   }
 
   /* ---------- Post Composer Helpers ---------- */
@@ -503,22 +724,39 @@ import { searchPlaces } from "./search-matching.js";
   }
 
   /* ---------- Load & Render User Posts (Compact Squares + Expandable Detail) ---------- */
-  function renderUserPosts(userId = currentPostsUserId) {
+  function renderUserPosts(userId = currentPostsUserId, { readOnly = isViewingOther, profileName = "" } = {}) {
     if (!els.postsList) return;
     if (!cachedPosts.length) {
-      els.postsHead.hidden = true;
-      els.postsList.innerHTML = `
-        <div class="prof-first-empty">
-          <button type="button" class="prof-first-btn" id="prof-first-post-btn">
-            أضف منشورك الأول بخروجة عشان تكسب نقط
-          </button>
-        </div>
-      `;
-      byId("prof-first-post-btn")?.addEventListener("click", () => openComposerForCreate());
+      els.postsHead.hidden = !readOnly;
+      if (readOnly) {
+        if (els.postsHeading) els.postsHeading.textContent = `منشورات ${profileName || "المستخدم"}`;
+        if (els.newPostBtn) els.newPostBtn.hidden = true;
+        els.postsList.innerHTML = `
+          <div class="prof-first-empty">
+            <p style="margin:0;color:#5b678c;font-weight:700;">لا توجد منشورات عامة لهذا الحساب بعد.</p>
+          </div>
+        `;
+      } else {
+        els.postsList.innerHTML = `
+          <div class="prof-first-empty">
+            <button type="button" class="prof-first-btn" id="prof-first-post-btn">
+              أضف منشورك الأول بخروجة عشان تكسب نقط
+            </button>
+          </div>
+        `;
+        byId("prof-first-post-btn")?.addEventListener("click", () => openComposerForCreate());
+      }
       return;
     }
 
     els.postsHead.hidden = false;
+    if (els.postsHeading) {
+      els.postsHeading.textContent = readOnly ? `منشورات ${profileName || "المستخدم"}` : "منشوراتي";
+    }
+    if (els.newPostBtn) {
+      els.newPostBtn.hidden = readOnly;
+    }
+
     els.postsList.innerHTML = cachedPosts
       .map((p) => {
         const mediaItems = (p.post_images || [])
@@ -595,7 +833,8 @@ import { searchPlaces } from "./search-matching.js";
           : 0;
         const likesList = Array.isArray(p.post_likes) ? p.post_likes : [];
         const likesCount = likesList.length;
-        const likedByMe = Boolean(userId && likesList.some((l) => l.user_id === userId));
+        const viewerUid = auth?.getState()?.user?.id || null;
+        const likedByMe = Boolean(viewerUid && likesList.some((l) => l.user_id === viewerUid));
 
         return `
           <article class="prof-flow-post is-expanded" data-post-id="${escapeHtml(p.id)}">
@@ -626,8 +865,12 @@ import { searchPlaces } from "./search-matching.js";
             <div class="comm-card__actions" style="padding-top:6px;">
               <span class="prof-like-stat ${likedByMe ? "is-liked" : ""}" title="عدد الإعجابات" aria-label="عدد الإعجابات: ${likesCount}">${HEART_SVG}<span>${likesCount}</span></span>
               <a class="comm-btn comm-btn--cyan" href="post.html?id=${encodeURIComponent(p.id)}">${MSG_SVG}<span>التعليقات (${publishedComments})</span></a>
-              <button type="button" class="comm-btn comm-btn--ghost" data-edit-post="${escapeHtml(p.id)}">تعديل</button>
-              <button type="button" class="comm-btn comm-btn--danger" data-delete-post="${escapeHtml(p.id)}">حذف</button>
+              ${
+                readOnly
+                  ? ""
+                  : `<button type="button" class="comm-btn comm-btn--ghost" data-edit-post="${escapeHtml(p.id)}">تعديل</button>
+                     <button type="button" class="comm-btn comm-btn--danger" data-delete-post="${escapeHtml(p.id)}">حذف</button>`
+              }
             </div>
           </article>
         `;
@@ -635,25 +878,30 @@ import { searchPlaces } from "./search-matching.js";
       .join("");
   }
 
-  async function loadUserPosts(userId) {
+  async function loadUserPosts(userId, options = {}) {
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client || !els.postsList) return;
     currentPostsUserId = userId;
+    const readOnly = Boolean(options.readOnly);
 
-    let { data, error } = await client
-      .from("posts")
-      .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status), post_likes(user_id)")
-      .eq("user_id", userId)
-      .eq("is_deleted", false)
-      .order("created_at", { ascending: false });
+    const buildQuery = (selectCols) => {
+      let q = client
+        .from("posts")
+        .select(selectCols)
+        .eq("user_id", userId)
+        .eq("is_deleted", false);
+      if (readOnly) q = q.eq("is_public", true);
+      return q.order("created_at", { ascending: false });
+    };
+
+    let { data, error } = await buildQuery(
+      "id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status), post_likes(user_id)",
+    );
 
     if (error && (error.code === "PGRST200" || /post_likes/i.test(error.message || ""))) {
-      const fallback = await client
-        .from("posts")
-        .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status)")
-        .eq("user_id", userId)
-        .eq("is_deleted", false)
-        .order("created_at", { ascending: false });
+      const fallback = await buildQuery(
+        "id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status)",
+      );
       data = fallback.data;
       error = fallback.error;
     }
@@ -669,12 +917,81 @@ import { searchPlaces } from "./search-matching.js";
     expandedPostIds.forEach((id) => {
       if (!validIds.has(id)) expandedPostIds.delete(id);
     });
-    renderUserPosts(userId);
+    renderUserPosts(userId, options);
+  }
+
+  async function fetchPublicProfileByParams(params) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) return null;
+    const targetId = params.get("user");
+    const targetUsername = params.get("u");
+    if (targetId) {
+      const { data } = await client
+        .from("profiles")
+        .select("user_id, display_name, username, avatar_url, bio, created_at")
+        .eq("user_id", targetId)
+        .maybeSingle();
+      return data || null;
+    }
+    if (targetUsername) {
+      const { data } = await client
+        .from("profiles")
+        .select("user_id, display_name, username, avatar_url, bio, created_at")
+        .ilike("username", targetUsername.trim())
+        .maybeSingle();
+      return data || null;
+    }
+    return null;
   }
 
   async function syncProfileState(st) {
     els.loading.hidden = true;
+    if (els.notFound) els.notFound.hidden = true;
+
+    const params = new URLSearchParams(window.location.search);
+    const hasTargetParam = Boolean(params.get("user") || params.get("u"));
+
+    if (hasTargetParam) {
+      const targetProfile = await fetchPublicProfileByParams(params);
+      if (!targetProfile) {
+        els.shell.hidden = true;
+        els.guestGate.hidden = true;
+        if (els.notFound) els.notFound.hidden = false;
+        els.sidebarToggle.hidden = !st.isAuthenticated;
+        closeSidebar();
+        return;
+      }
+
+      isViewingOther = !st.user || st.user.id !== targetProfile.user_id;
+      viewedProfileUserId = targetProfile.user_id;
+
+      els.guestGate.hidden = true;
+      els.shell.hidden = false;
+      els.sidebarToggle.hidden = !(st.isAuthenticated && st.user);
+
+      if (isViewingOther) {
+        switchView("posts", false);
+        if (els.postComposer) els.postComposer.hidden = true;
+      }
+
+      renderProfileHeader(st, targetProfile);
+      await Promise.all([
+        loadFollowStats(targetProfile.user_id, st.user?.id || null),
+        loadUserPosts(targetProfile.user_id, {
+          readOnly: isViewingOther,
+          profileName: targetProfile.display_name || "",
+        }),
+        !isViewingOther ? window.SpotlyPassport?.load?.(targetProfile.user_id) : Promise.resolve(),
+      ]);
+      if (!isViewingOther) {
+        document.dispatchEvent(new CustomEvent("spotly:profile-ready", { detail: { posts: cachedPosts } }));
+      }
+      return;
+    }
+
+    isViewingOther = false;
     if (!st.isAuthenticated || !st.user) {
+      viewedProfileUserId = null;
       els.shell.hidden = true;
       els.sidebarToggle.hidden = true;
       els.guestGate.hidden = false;
@@ -682,20 +999,21 @@ import { searchPlaces } from "./search-matching.js";
       return;
     }
 
+    viewedProfileUserId = st.user.id;
     els.guestGate.hidden = true;
     els.shell.hidden = false;
     els.sidebarToggle.hidden = false;
-    renderProfileHeader(st);
+    renderProfileHeader(st, null);
 
     await Promise.all([
-      loadUserPosts(st.user.id),
+      loadFollowStats(st.user.id, st.user.id),
+      loadUserPosts(st.user.id, { readOnly: false }),
       window.SpotlyPassport?.load?.(st.user.id),
     ]);
     document.dispatchEvent(new CustomEvent("spotly:profile-ready", { detail: { posts: cachedPosts } }));
 
     if (!handledInitialAction) {
       handledInitialAction = true;
-      const params = new URLSearchParams(window.location.search);
       const action = params.get("action");
       const editPostId = params.get("editPost");
       if (action === "new-post") {
@@ -742,9 +1060,71 @@ import { searchPlaces } from "./search-matching.js";
 
   document.querySelectorAll("[data-profile-view]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      switchView(btn.getAttribute("data-profile-view"));
+      const view = btn.getAttribute("data-profile-view");
+      if (isViewingOther && view === "posts") {
+        window.location.href = "profile.html";
+        return;
+      }
+      if (isViewingOther) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("user");
+        url.searchParams.delete("u");
+        window.history.replaceState(null, "", url);
+        syncProfileState(auth.getState()).then(() => switchView(view));
+        return;
+      }
+      switchView(view);
     });
   });
+
+  els.followersBtn?.addEventListener("click", () => openFollowSheet("followers"));
+  els.followingBtn?.addEventListener("click", () => openFollowSheet("following"));
+  els.followSheetClose?.addEventListener("click", closeFollowSheet);
+  els.followSheetBackdrop?.addEventListener("click", closeFollowSheet);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && els.followSheet && !els.followSheet.hidden) closeFollowSheet();
+  });
+
+  els.followBtn?.addEventListener("click", async () => {
+    await auth.requireAuth(
+      async (_session, user) => {
+        if (!user?.id || !viewedProfileUserId || user.id === viewedProfileUserId || els.followBtn.disabled) return;
+        const client = supa?.getClient ? supa.getClient() : null;
+        if (!client) return;
+        els.followBtn.disabled = true;
+        try {
+          if (isFollowingTarget) {
+            const { error } = await client
+              .from("user_follows")
+              .delete()
+              .eq("follower_id", user.id)
+              .eq("following_id", viewedProfileUserId);
+            if (error) throw error;
+            isFollowingTarget = false;
+            followersCountVal = Math.max(0, followersCountVal - 1);
+          } else {
+            const { error } = await client
+              .from("user_follows")
+              .insert({ follower_id: user.id, following_id: viewedProfileUserId });
+            if (error && error.code !== "23505") throw error;
+            if (!isFollowingTarget) followersCountVal += 1;
+            isFollowingTarget = true;
+          }
+          renderFollowCountsAndButton();
+        } catch (err) {
+          console.error("[Profile] Follow toggle failed:", err);
+        } finally {
+          els.followBtn.disabled = false;
+        }
+      },
+      {
+        title: "متابعة المستخدم",
+        message: "سجّل دخولك أو أنشئ حسابًا لمتابعة مستكشفي Spotly.",
+      },
+    );
+  });
+
+  els.inputBio?.addEventListener("input", updateBioCounter);
 
   els.openLoginBtn?.addEventListener("click", () => {
     auth.openAuthModal({
@@ -768,11 +1148,14 @@ import { searchPlaces } from "./search-matching.js";
     setEditFeedback("");
     els.editSave.disabled = true;
     try {
-      await auth.updateProfile({
+      const payload = {
         displayName: els.inputName.value,
-        username: els.inputUsername.value,
         bio: els.inputBio.value,
-      });
+      };
+      if (!els.inputUsername.disabled) {
+        payload.username = els.inputUsername.value;
+      }
+      await auth.updateProfile(payload);
       setEditFeedback("تم حفظ تعديلات ملفك الشخصي بنجاح.", "success");
     } catch (err) {
       setEditFeedback(err?.message || "تعذر حفظ التعديلات.");

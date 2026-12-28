@@ -59,13 +59,17 @@
     list.innerHTML = visible.length
       ? visible
           .map((c) => {
+            const supa = window.SpotlySupabase;
             const author = c.profiles || {};
             const name = author.display_name || "مستكشف Spotly";
-            const avatar = sanitizeUrl(author.avatar_url || "");
+            const isStaff = supa?.isOfficialAdminUsername?.(author.username);
+            const staffRoleLabel = /^spotlyadmin1$/i.test(author.username || "") ? "إدارة" : "دعم";
+            const avatar = supa?.resolveProfileAvatar ? supa.resolveProfileAvatar(author) : sanitizeUrl(author.avatar_url || "");
             const initial = escape((name || "S").trim().charAt(0).toUpperCase());
             const avatarHtml = avatar
               ? `<img class="comm-author__avatar comm-author__avatar--sm" src="${escape(avatar)}" alt="" />`
               : `<span class="comm-author__avatar comm-author__avatar--sm" aria-hidden="true">${initial}</span>`;
+            const authorHref = c.user_id ? `profile.html?user=${encodeURIComponent(c.user_id)}` : "";
 
             const isOwner = Boolean(currentUid && c.user_id === currentUid);
             const canEdit = isOwner && (c.status === "published" || c.status === "pending_review");
@@ -84,16 +88,25 @@
                    <button type="button" class="comment-mini-btn comment-mini-btn--warn" data-social-del="${escape(c.id)}">حذف</button>`
               : "";
 
+            const authorInner = `
+              ${avatarHtml}
+              <div>
+                <div class="comm-author__name">
+                  <span>${escape(name)}</span>
+                  ${isStaff ? `<span class="comm-staff-badge comm-staff-badge--sm">${escape(staffRoleLabel)}</span>` : ""}
+                </div>
+                <div class="comm-author__meta">${escape(formatDateAr(c.created_at))}${c.is_edited ? " · (معدّل)" : ""}</div>
+              </div>
+            `;
+
             return `
               <article class="comment-item ${c.status === "pending_review" ? "comment-item--pending" : ""}" data-comment-id="${escape(c.id)}">
                 <div class="comment-item__head">
-                  <div class="comm-author">
-                    ${avatarHtml}
-                    <div>
-                      <div class="comm-author__name">${escape(name)}</div>
-                      <div class="comm-author__meta">${escape(formatDateAr(c.created_at))}${c.is_edited ? " · (معدّل)" : ""}</div>
-                    </div>
-                  </div>
+                  ${
+                    authorHref
+                      ? `<a class="comm-author comm-author--link" href="${escape(authorHref)}">${authorInner}</a>`
+                      : `<div class="comm-author">${authorInner}</div>`
+                  }
                   <div class="comment-actions">
                     ${statusBadge}
                     ${actionsHtml}

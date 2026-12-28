@@ -13,6 +13,7 @@ const HOST = "0.0.0.0";
 app.use("/css", express.static(path.join(__dirname, "css")));
 app.use("/js", express.static(path.join(__dirname, "js")));
 app.use("/img", express.static(path.join(__dirname, "img")));
+app.use("/assets", express.static(path.join(__dirname, "public", "assets")));
 app.use("/pages", express.static(path.join(__dirname, "pages")));
 app.use(
   "/data",

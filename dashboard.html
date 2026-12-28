@@ -143,6 +143,9 @@
           <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="moderation">
             إشراف التعليقات <span class="tab-badge" id="badge-moderation">0</span>
           </button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="team">
+            فريق الإدارة والدعم <span class="tab-badge" id="badge-team">0</span>
+          </button>
         </nav>
 
         <!-- TAB 1: REPORTS -->
@@ -487,6 +490,74 @@
             </div>
             <div id="mod-logs-list" class="push-list"></div>
           </article>
+        </section>
+
+        <!-- TAB 6: ADMIN & SUPPORT TEAM -->
+        <section class="dash-panel" id="panel-team" role="tabpanel" hidden>
+          <div class="dash-auth-card" id="team-schema-missing" hidden style="max-width:100%;margin-bottom:16px;">
+            <h2>يلزم تشغيل ملف إعداد نظام المتابعة وفريق الدعم في Supabase</h2>
+            <p>
+              لتفعيل أسماء الإدارة الثابتة (<span dir="ltr">@spotlyadmin1, @spotlyadmin2...</span>) وإضافة حسابات الدعم الفني من هنا، نفّذ محتوى ملف
+              <code dir="ltr">supabase/08_follows_and_admin_accounts.sql</code> داخل <strong>Supabase SQL Editor</strong> ثم اضغط «تحديث البيانات».
+            </p>
+          </div>
+
+          <div id="team-content" class="dash-cards">
+            <article class="dash-card" id="team-add-card" hidden>
+              <div class="dash-card__head">
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                  <img
+                    class="dash-team-member__avatar"
+                    src="/assets/aistudio/WhatsApp_Image_2026-12-28_at_2.50.11_PM_7ccceb57.jpeg"
+                    alt="صورة فريق Spotly الرسمية"
+                    width="52"
+                    height="52" />
+                  <div>
+                    <h2 class="dash-card__title">إضافة حساب دعم فني جديد</h2>
+                    <p class="dash-card__sub">
+                      حسابك الأساسي يحمل اسم <strong dir="ltr">@spotlyadmin1</strong> بشكل دائم، وكل حساب دعم فني تضيفه هنا يحصل تلقائيًا بالترتيب على
+                      <strong dir="ltr">@spotlyadmin2</strong> ثم <strong dir="ltr">@spotlyadmin3</strong>... وبنفس الصورة الرسمية الثابتة.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <form id="team-add-form" class="dash-form" novalidate>
+                <div class="dash-team-grid">
+                  <label class="dash-field">
+                    <span>البريد الإلكتروني لحساب الدعم</span>
+                    <input type="email" id="team-email" dir="ltr" required placeholder="support@example.com" />
+                  </label>
+                  <label class="dash-field">
+                    <span>الاسم الظاهر (اختياري)</span>
+                    <input type="text" id="team-display-name" maxlength="50" placeholder="مثال: دعم Spotly" />
+                  </label>
+                  <label class="dash-field">
+                    <span>كلمة مرور مؤقتة (اختياري لحساب جديد)</span>
+                    <input
+                      type="password"
+                      id="team-password"
+                      dir="ltr"
+                      minlength="6"
+                      autocomplete="new-password"
+                      placeholder="اتركه فارغًا إذا كان الحساب مسجلًا بالفعل" />
+                  </label>
+                </div>
+                <p id="team-feedback" class="dash-team-feedback" role="alert" hidden></p>
+                <div class="dash-card__actions" style="border-top:0;padding-top:0;">
+                  <button type="submit" class="dash-btn dash-btn--primary" id="team-add-submit">+ إضافة عضو دعم فني</button>
+                </div>
+              </form>
+            </article>
+
+            <div class="dash-toolbar dash-toolbar--trash" id="team-readonly-note" hidden>
+              <p class="dash-toolbar__hint">
+                إضافة أو إزالة حسابات الدعم الفني متاحة للأدمن الرئيسي (<strong dir="ltr">@spotlyadmin1</strong>) فقط.
+              </p>
+            </div>
+
+            <div id="team-list" class="dash-cards"></div>
+          </div>
         </section>
       </section>
     </main>

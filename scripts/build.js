@@ -49,6 +49,11 @@ for (const dir of STATIC_DIRS) {
   }
 }
 
+const publicAssetsSrc = path.join(rootDir, "public", "assets");
+if (fs.existsSync(publicAssetsSrc)) {
+  fs.cpSync(publicAssetsSrc, path.join(distDir, "assets"), { recursive: true });
+}
+
 const distManifestPath = path.join(distDir, "data", "local", "manifest.json");
 if (fs.existsSync(distManifestPath)) {
   const manifest = JSON.parse(fs.readFileSync(distManifestPath, "utf8"));
