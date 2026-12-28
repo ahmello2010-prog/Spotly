@@ -13,6 +13,9 @@ import { searchPlaces } from "./search-matching.js";
   const MSG_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`;
   const HEART_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.2-5.1 8-8.8 11-3.7-3-8.8-6.8-8.8-11a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/></svg>`;
   const LOCK_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+  const EXPAND_DASHED_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg>`;
+  const MINUS_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+  const VIDEO_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="m16 10 5.5-3.2v10.4L16 14z"/></svg>`;
 
   const CATEGORY_LABELS = {
     cafe: "كافيه ومشروبات",
@@ -89,6 +92,8 @@ import { searchPlaces } from "./search-matching.js";
   };
 
   let cachedPosts = [];
+  let currentPostsUserId = null;
+  const expandedPostIds = new Set();
   let editingPostId = null;
   let editingOriginalTitle = "";
   let selectedPlaces = [];
@@ -497,36 +502,9 @@ import { searchPlaces } from "./search-matching.js";
     dialog.showModal();
   }
 
-  /* ---------- Load & Render User Posts (Flowing Design) ---------- */
-  async function loadUserPosts(userId) {
-    const client = supa?.getClient ? supa.getClient() : null;
-    if (!client || !els.postsList) return;
-
-    let { data, error } = await client
-      .from("posts")
-      .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status), post_likes(user_id)")
-      .eq("user_id", userId)
-      .eq("is_deleted", false)
-      .order("created_at", { ascending: false });
-
-    if (error && (error.code === "PGRST200" || /post_likes/i.test(error.message || ""))) {
-      const fallback = await client
-        .from("posts")
-        .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status)")
-        .eq("user_id", userId)
-        .eq("is_deleted", false)
-        .order("created_at", { ascending: false });
-      data = fallback.data;
-      error = fallback.error;
-    }
-
-    if (error) {
-      els.postsHead.hidden = true;
-      els.postsList.innerHTML = `<div class="state-box state-box--error"><p>${escapeHtml(error.message)}</p></div>`;
-      return;
-    }
-
-    cachedPosts = Array.isArray(data) ? data : [];
+  /* ---------- Load & Render User Posts (Compact Squares + Expandable Detail) ---------- */
+  function renderUserPosts(userId = currentPostsUserId) {
+    if (!els.postsList) return;
     if (!cachedPosts.length) {
       els.postsHead.hidden = true;
       els.postsList.innerHTML = `
@@ -550,6 +528,43 @@ import { searchPlaces } from "./search-matching.js";
           .filter(Boolean);
 
         const places = Array.isArray(p.places) ? p.places : [];
+        const isExpanded = expandedPostIds.has(p.id);
+
+        if (!isExpanded) {
+          const firstMedia = mediaItems[0] || "";
+          const hasMedia = Boolean(firstMedia);
+          const isVideo = hasMedia && isVideoUrl(firstMedia);
+          const mediaHtml = hasMedia
+            ? isVideo
+              ? `<video class="prof-post-tile__media" src="${escapeHtml(firstMedia)}" muted playsinline preload="metadata"></video>`
+              : `<img class="prof-post-tile__media" src="${escapeHtml(firstMedia)}" alt="${escapeHtml(p.title)}" loading="lazy" />`
+            : "";
+
+          const topBadges = [
+            isVideo ? `<span class="prof-post-tile__badge" aria-hidden="true">${VIDEO_SVG}</span>` : "",
+            mediaItems.length > 1 ? `<span class="prof-post-tile__badge" dir="ltr">+${mediaItems.length - 1}</span>` : "",
+          ]
+            .filter(Boolean)
+            .join("");
+
+          const shortTitle = String(p.title || p.content || "خروجة في Spotly").trim();
+          const placeHint = !hasMedia && places[0]?.name ? `<span class="prof-post-tile__place">${PIN_SVG}<span>${escapeHtml(places[0].name)}</span></span>` : "";
+
+          return `
+            <button
+              type="button"
+              class="prof-post-tile ${hasMedia ? "prof-post-tile--media" : "prof-post-tile--text"}"
+              data-expand-post="${escapeHtml(p.id)}"
+              aria-label="تكبير وعرض تفاصيل المنشور: ${escapeHtml(shortTitle)}">
+              ${mediaHtml}
+              ${topBadges ? `<span class="prof-post-tile__badges">${topBadges}</span>` : ""}
+              ${placeHint}
+              <span class="prof-post-tile__expand" aria-hidden="true">${EXPAND_DASHED_SVG}</span>
+              <span class="prof-post-tile__caption">${escapeHtml(shortTitle)}</span>
+            </button>
+          `;
+        }
+
         const placesHtml = places.length
           ? `<div class="comm-place-tags">
               ${places
@@ -580,17 +595,27 @@ import { searchPlaces } from "./search-matching.js";
           : 0;
         const likesList = Array.isArray(p.post_likes) ? p.post_likes : [];
         const likesCount = likesList.length;
-        const likedByMe = likesList.some((l) => l.user_id === userId);
+        const likedByMe = Boolean(userId && likesList.some((l) => l.user_id === userId));
 
         return `
-          <article class="prof-flow-post" data-post-id="${escapeHtml(p.id)}">
-            <div class="prof-flow-post__meta">
-              <span>${escapeHtml(formatDateAr(p.created_at))}</span>
-              ${
-                p.is_hidden_spot
-                  ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">${KEY_SVG}<span>تحدي المكان الغامض (+100 XP)</span></span>`
-                  : ""
-              }
+          <article class="prof-flow-post is-expanded" data-post-id="${escapeHtml(p.id)}">
+            <div class="prof-flow-post__top">
+              <div class="prof-flow-post__meta">
+                <span>${escapeHtml(formatDateAr(p.created_at))}</span>
+                ${
+                  p.is_hidden_spot
+                    ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">${KEY_SVG}<span>تحدي المكان الغامض (+100 XP)</span></span>`
+                    : ""
+                }
+              </div>
+              <button
+                type="button"
+                class="prof-flow-post__collapse"
+                data-collapse-post="${escapeHtml(p.id)}"
+                aria-label="إعادة المنشور لحجمه الطبيعي"
+                title="إعادة المنشور لحجمه الطبيعي">
+                ${MINUS_SVG}
+              </button>
             </div>
             <h3 class="prof-flow-post__title">
               <a href="post.html?id=${encodeURIComponent(p.id)}">${escapeHtml(p.title)}</a>
@@ -608,6 +633,43 @@ import { searchPlaces } from "./search-matching.js";
         `;
       })
       .join("");
+  }
+
+  async function loadUserPosts(userId) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !els.postsList) return;
+    currentPostsUserId = userId;
+
+    let { data, error } = await client
+      .from("posts")
+      .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status), post_likes(user_id)")
+      .eq("user_id", userId)
+      .eq("is_deleted", false)
+      .order("created_at", { ascending: false });
+
+    if (error && (error.code === "PGRST200" || /post_likes/i.test(error.message || ""))) {
+      const fallback = await client
+        .from("posts")
+        .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status)")
+        .eq("user_id", userId)
+        .eq("is_deleted", false)
+        .order("created_at", { ascending: false });
+      data = fallback.data;
+      error = fallback.error;
+    }
+
+    if (error) {
+      els.postsHead.hidden = true;
+      els.postsList.innerHTML = `<div class="state-box state-box--error"><p>${escapeHtml(error.message)}</p></div>`;
+      return;
+    }
+
+    cachedPosts = Array.isArray(data) ? data : [];
+    const validIds = new Set(cachedPosts.map((p) => p.id));
+    expandedPostIds.forEach((id) => {
+      if (!validIds.has(id)) expandedPostIds.delete(id);
+    });
+    renderUserPosts(userId);
   }
 
   async function syncProfileState(st) {
@@ -1042,6 +1104,28 @@ import { searchPlaces } from "./search-matching.js";
   });
 
   els.postsList?.addEventListener("click", (e) => {
+    const expandTile = e.target.closest("[data-expand-post]");
+    if (expandTile) {
+      const id = expandTile.getAttribute("data-expand-post");
+      if (id) {
+        expandedPostIds.add(id);
+        renderUserPosts();
+        const expandedEl = els.postsList.querySelector(`[data-post-id="${CSS.escape(id)}"]`);
+        expandedEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      return;
+    }
+
+    const collapseBtn = e.target.closest("[data-collapse-post]");
+    if (collapseBtn) {
+      const id = collapseBtn.getAttribute("data-collapse-post");
+      if (id) {
+        expandedPostIds.delete(id);
+        renderUserPosts();
+      }
+      return;
+    }
+
     const zoomImg = e.target.closest("[data-zoom-src]");
     if (zoomImg && els.lightbox) {
       els.lightboxImg.src = zoomImg.getAttribute("data-zoom-src");
