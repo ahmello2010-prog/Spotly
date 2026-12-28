@@ -162,20 +162,26 @@
 
       ${
         images.length
-          ? `<div class="comm-gallery">
-              ${images
-                .map((u) =>
-                  /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u)
-                    ? `<video src="${escapeHtml(u)}" controls playsinline preload="metadata"></video>`
-                    : `<img src="${escapeHtml(u)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(u)}" />`,
-                )
-                .join("")}
-            </div>`
+          ? window.SpotlyMediaCarousel?.buildGalleryHtml
+            ? window.SpotlyMediaCarousel.buildGalleryHtml(images, {
+                altText: post.title,
+                zoomable: true,
+              })
+            : `<div class="comm-gallery">
+                ${images
+                  .map((u) =>
+                    /\.(mp4|webm|mov|m4v)(\?|$)/i.test(u)
+                      ? `<video src="${escapeHtml(u)}" controls playsinline preload="metadata"></video>`
+                      : `<img src="${escapeHtml(u)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(u)}" />`,
+                  )
+                  .join("")}
+              </div>`
           : ""
       }
     `;
 
     els.detail.hidden = false;
+    window.SpotlyMediaCarousel?.initAll?.(els.detail);
     byId("post-delete-btn")?.addEventListener("click", () => confirmDeletePost());
   }
 

@@ -106,15 +106,20 @@
           : "";
 
         const galleryHtml = images.length
-          ? `<div class="comm-gallery">
-              ${images
-                .map((url) =>
-                  /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)
-                    ? `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
-                    : `<img src="${escapeHtml(url)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`,
-                )
-                .join("")}
-            </div>`
+          ? window.SpotlyMediaCarousel?.buildGalleryHtml
+            ? window.SpotlyMediaCarousel.buildGalleryHtml(images, {
+                altText: post.title,
+                zoomable: true,
+              })
+            : `<div class="comm-gallery">
+                ${images
+                  .map((url) =>
+                    /\.(mp4|webm|mov|m4v)(\?|$)/i.test(url)
+                      ? `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
+                      : `<img src="${escapeHtml(url)}" alt="${escapeHtml(post.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`,
+                  )
+                  .join("")}
+              </div>`
           : "";
 
         const authorInner = `
@@ -159,6 +164,7 @@
         `;
       })
       .join("");
+    window.SpotlyMediaCarousel?.initAll?.(els.feed);
   }
 
   async function loadFeed() {

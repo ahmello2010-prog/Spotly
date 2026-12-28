@@ -235,156 +235,6 @@
             <button type="button" class="comm-btn comm-btn--primary" id="prof-new-post-btn">+ أضف منشور بخروجة</button>
           </div>
 
-          <!-- Fast Streamlined Post Composer -->
-          <section
-            class="comm-composer prof-fast-composer"
-            id="prof-post-composer"
-            hidden
-            aria-label="إضافة أو تعديل منشور خروجة">
-            <div class="comm-composer__head">
-              <h2 id="prof-post-composer-title">شارك خروجتك</h2>
-              <button type="button" class="comm-btn comm-btn--ghost" id="prof-post-cancel">إلغاء</button>
-            </div>
-
-            <div id="prof-post-challenge-banner" class="prof-challenge-banner" hidden>
-              <span class="prof-banner-svg" aria-hidden="true">
-                <svg
-                  class="sp-svg-ic"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.1"
-                  stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <circle cx="7.5" cy="15.5" r="5.5" />
-                  <path d="m21 2-9.6 9.6" />
-                  <path d="m15.5 7.5 3 3L22 7l-3-3" />
-                </svg>
-              </span>
-              <div>
-                <strong id="prof-post-challenge-title">تحدي المكان الغامض (+100 نقطة XP)</strong>
-                <span>ارفع صورة أو فيديو للمكان واكتب تجربتك لاحتساب النقاط والإنجاز.</span>
-              </div>
-            </div>
-
-            <form id="prof-post-form" style="display: grid; gap: 14px" novalidate>
-              <!-- Optional Verified Place Picker -->
-              <div class="comm-field prof-place-section" id="prof-post-place-section">
-                <div class="prof-place-section__head">
-                  <label for="prof-post-place-search">المكان <span class="prof-opt-label">(اختياري)</span></label>
-                  <span class="prof-reward-strip" id="prof-post-expected-reward" aria-live="polite">
-                    المكافأة المتوقعة: 0 نقطة XP
-                  </span>
-                </div>
-                <p class="prof-place-hint" id="prof-post-place-hint">
-                  اختيار المكان اختياري — ابحث عن اسم المكان لربطه بمنشورك (+50 نقطة XP).
-                </p>
-                <div class="comm-place-picker">
-                  <input
-                    id="prof-post-place-search"
-                    type="search"
-                    placeholder="ابحث عن مكان (اختياري)…"
-                    autocomplete="off" />
-                  <ul id="prof-post-place-results" class="comm-place-results" hidden></ul>
-                  <div id="prof-post-selected-places" class="prof-selected-place-wrap"></div>
-                </div>
-              </div>
-
-              <!-- Centered Layered Colorful Photo/Video Picker -->
-              <div class="comm-field" id="prof-post-photos-field">
-                <input
-                  id="prof-post-photos"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
-                  multiple
-                  hidden />
-
-                <button
-                  type="button"
-                  id="prof-media-drop-trigger"
-                  class="prof-media-picker"
-                  aria-label="إضافة صور أو فيديوهات من جهازك">
-                  <span class="prof-media-stack" aria-hidden="true">
-                    <span class="prof-media-card prof-media-card--pink">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="2.5" y="6" width="13.5" height="12" rx="2.5" />
-                        <path d="m16 10 5.5-3.2v10.4L16 14z" />
-                      </svg>
-                    </span>
-                    <span class="prof-media-card prof-media-card--cyan">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <rect x="3" y="4" width="18" height="16" rx="3" />
-                        <circle cx="8.5" cy="9.5" r="1.6" />
-                        <path d="m21 15-4.5-4.5L7 20" />
-                      </svg>
-                    </span>
-                    <span class="prof-media-card prof-media-card--blue">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.8"
-                        stroke-linecap="round"
-                        stroke-linejoin="round">
-                        <polygon points="10 8 16 12 10 16 10 8" />
-                      </svg>
-                    </span>
-                  </span>
-                  <span class="prof-media-plus" aria-hidden="true">+</span>
-                  <span class="prof-media-picker__label">أضف صورًا أو فيديوهات من جهازك</span>
-                </button>
-
-                <div id="prof-post-photo-previews" class="comm-photo-previews"></div>
-              </div>
-
-              <!-- Fast Experience Textarea -->
-              <div class="comm-field">
-                <label for="prof-post-content">احكي تجربتك</label>
-                <textarea
-                  id="prof-post-content"
-                  rows="4"
-                  maxlength="3000"
-                  placeholder="اكتب عن خروجتك…"
-                  required></textarea>
-              </div>
-
-              <p id="prof-post-feedback" class="auth-feedback" role="alert" hidden></p>
-
-              <div class="prof-composer-actions">
-                <button type="submit" class="comm-btn comm-btn--primary" id="prof-post-submit">
-                  نشر الخروجة (0 XP)
-                </button>
-                <button type="button" class="comm-btn prof-btn-memory" id="prof-post-save-memory-btn">
-                  <svg
-                    class="sp-svg-ic"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                  <span>حفظ كذكرى خاصة</span>
-                </button>
-              </div>
-            </form>
-          </section>
-
           <p id="prof-posts-reward-banner" class="auth-feedback auth-feedback--success" hidden></p>
           <div id="prof-posts-list" class="prof-posts-grid"></div>
         </section>
@@ -874,12 +724,171 @@
       <div id="prof-follow-sheet-body" class="prof-sheet__body"></div>
     </section>
 
+    <!-- Slide-up 90% Bottom Sheet Modal for Post Composer -->
+    <div id="prof-post-backdrop" class="prof-sheet-backdrop" hidden></div>
+    <section
+      id="prof-post-composer"
+      class="prof-sheet prof-post-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="prof-post-composer-title"
+      hidden>
+      <div class="prof-sheet__handle" aria-hidden="true"></div>
+      <div class="prof-sheet__head">
+        <h2 id="prof-post-composer-title">شارك خروجتك</h2>
+        <button type="button" class="prof-sheet__close" id="prof-post-cancel" aria-label="إغلاق">×</button>
+      </div>
+
+      <div id="prof-post-sheet-body" class="prof-sheet__body prof-post-sheet__body">
+        <div id="prof-post-challenge-banner" class="prof-challenge-banner" hidden>
+          <span class="prof-banner-svg" aria-hidden="true">
+            <svg
+              class="sp-svg-ic"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round">
+              <circle cx="7.5" cy="15.5" r="5.5" />
+              <path d="m21 2-9.6 9.6" />
+              <path d="m15.5 7.5 3 3L22 7l-3-3" />
+            </svg>
+          </span>
+          <div>
+            <strong id="prof-post-challenge-title">تحدي المكان الغامض (+100 نقطة XP)</strong>
+            <span>ارفع صورة أو فيديو للمكان واكتب تجربتك لاحتساب النقاط والإنجاز.</span>
+          </div>
+        </div>
+
+        <form id="prof-post-form" style="display: grid; gap: 14px" novalidate>
+          <!-- 1. عنوان المكان -->
+          <div class="comm-field prof-place-section" id="prof-post-place-section">
+            <div class="prof-place-section__head">
+              <label for="prof-post-place-search">عنوان المكان <span class="prof-opt-label">(اختياري)</span></label>
+              <span class="prof-reward-strip" id="prof-post-expected-reward" aria-live="polite">
+                المكافأة المتوقعة: 0 نقطة XP
+              </span>
+            </div>
+            <p class="prof-place-hint" id="prof-post-place-hint">
+              اختيار المكان اختياري — ابحث عن اسم المكان لربطه بمنشورك (+50 نقطة XP).
+            </p>
+            <div class="comm-place-picker">
+              <input
+                id="prof-post-place-search"
+                type="search"
+                placeholder="ابحث عن عنوان أو اسم المكان (اختياري)…"
+                autocomplete="off" />
+              <ul id="prof-post-place-results" class="comm-place-results" hidden></ul>
+              <div id="prof-post-selected-places" class="prof-selected-place-wrap"></div>
+            </div>
+          </div>
+
+          <!-- 2. البوست -->
+          <div class="comm-field">
+            <label for="prof-post-content">البوست</label>
+            <textarea
+              id="prof-post-content"
+              rows="4"
+              maxlength="3000"
+              placeholder="احكي تجربتك في الخروجة…"
+              required></textarea>
+          </div>
+
+          <!-- 3. اختيار الصورة -->
+          <div class="comm-field" id="prof-post-photos-field">
+            <label for="prof-media-drop-trigger">اختيار الصورة أو الفيديو</label>
+            <input
+              id="prof-post-photos"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime"
+              multiple
+              hidden />
+
+            <button
+              type="button"
+              id="prof-media-drop-trigger"
+              class="prof-media-picker"
+              aria-label="إضافة صور أو فيديوهات من جهازك">
+              <span class="prof-media-stack" aria-hidden="true">
+                <span class="prof-media-card prof-media-card--pink">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="2.5" y="6" width="13.5" height="12" rx="2.5" />
+                    <path d="m16 10 5.5-3.2v10.4L16 14z" />
+                  </svg>
+                </span>
+                <span class="prof-media-card prof-media-card--cyan">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="3" />
+                    <circle cx="8.5" cy="9.5" r="1.6" />
+                    <path d="m21 15-4.5-4.5L7 20" />
+                  </svg>
+                </span>
+                <span class="prof-media-card prof-media-card--blue">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <polygon points="10 8 16 12 10 16 10 8" />
+                  </svg>
+                </span>
+              </span>
+              <span class="prof-media-plus" aria-hidden="true">+</span>
+              <span class="prof-media-picker__label">أضف صورًا أو فيديوهات من جهازك</span>
+            </button>
+
+            <div id="prof-post-photo-previews" class="comm-photo-previews"></div>
+          </div>
+
+          <p id="prof-post-feedback" class="auth-feedback" role="alert" hidden></p>
+
+          <!-- 4. بقية الأزرار -->
+          <div class="prof-composer-actions">
+            <button type="submit" class="comm-btn comm-btn--primary" id="prof-post-submit">
+              نشر الخروجة (0 XP)
+            </button>
+            <button type="button" class="comm-btn prof-btn-memory" id="prof-post-save-memory-btn">
+              <svg
+                class="sp-svg-ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <span>حفظ كذكرى خاصة</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
     <script src="js/supabase-client.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/nav.js" defer></script>
     <script src="js/passport.js" defer></script>
+    <script src="js/media-carousel.js" defer></script>
     <script type="module" src="js/profile.js"></script>
     <script type="module" src="js/memories.js"></script>
     <script src="js/tutorial-video.js" defer></script>

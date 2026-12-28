@@ -492,15 +492,20 @@ import { searchPlaces } from "./search-matching.js";
 
             ${
               media.length
-                ? `<div class="comm-gallery">
-                    ${media
-                      .map((u) =>
-                        isVideoUrl(u)
-                          ? `<video src="${escapeHtml(u)}" controls playsinline preload="metadata"></video>`
-                          : `<img src="${escapeHtml(u)}" alt="${escapeHtml(m.title)}" loading="lazy" />`,
-                      )
-                      .join("")}
-                  </div>`
+                ? window.SpotlyMediaCarousel?.buildGalleryHtml
+                  ? window.SpotlyMediaCarousel.buildGalleryHtml(media, {
+                      altText: m.title,
+                      zoomable: false,
+                    })
+                  : `<div class="comm-gallery">
+                      ${media
+                        .map((u) =>
+                          isVideoUrl(u)
+                            ? `<video src="${escapeHtml(u)}" controls playsinline preload="metadata"></video>`
+                            : `<img src="${escapeHtml(u)}" alt="${escapeHtml(m.title)}" loading="lazy" />`,
+                        )
+                        .join("")}
+                    </div>`
                 : ""
             }
 
@@ -514,6 +519,7 @@ import { searchPlaces } from "./search-matching.js";
         `;
       })
       .join("");
+    window.SpotlyMediaCarousel?.initAll?.(els.list);
   }
 
   function ensureDeleteModal() {

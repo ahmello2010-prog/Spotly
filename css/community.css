@@ -436,6 +436,267 @@
   cursor: zoom-in;
 }
 
+/* ===== Multi-Media Coverflow Carousel (matches About Spotly carousel) ===== */
+.comm-coverflow {
+  --mc-card-w: min(68%, 340px);
+  --mc-peek-x: clamp(108px, 28vw, 215px);
+  --mc-far-x: clamp(168px, 42vw, 310px);
+  position: relative;
+  min-width: 0;
+  padding: 6px 0 8px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(244, 248, 255, 0.78) 0%, rgba(235, 243, 255, 0.45) 100%);
+  border: 1px solid rgba(20, 34, 74, 0.08);
+  overflow: hidden;
+}
+
+.comm-coverflow__stage {
+  position: relative;
+  height: clamp(230px, 46vw, 320px);
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.comm-coverflow__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--mc-card-w);
+  height: 92%;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  background: #0f1838;
+  box-shadow: 0 18px 36px -18px rgba(20, 34, 74, 0.45);
+  transform: translate3d(-50%, -50%, 0) scale(0.68);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition:
+    transform 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.34s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.22s ease;
+  will-change: transform, opacity;
+}
+
+.comm-coverflow__card[data-pos="center"] {
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  opacity: 1;
+  z-index: 4;
+  pointer-events: auto;
+  filter: none;
+  border-color: rgba(25, 200, 230, 0.72);
+  box-shadow: 0 22px 44px -18px rgba(20, 34, 74, 0.5);
+}
+
+.comm-coverflow__card[data-pos="prev"] {
+  transform: translate3d(calc(-50% + var(--mc-peek-x)), -50%, 0) scale(0.84) rotate(-2deg);
+  opacity: 0.45;
+  z-index: 3;
+  pointer-events: auto;
+  filter: saturate(0.82);
+  cursor: pointer;
+}
+
+.comm-coverflow__card[data-pos="next"] {
+  transform: translate3d(calc(-50% - var(--mc-peek-x)), -50%, 0) scale(0.84) rotate(2deg);
+  opacity: 0.45;
+  z-index: 3;
+  pointer-events: auto;
+  filter: saturate(0.82);
+  cursor: pointer;
+}
+
+.comm-coverflow__card[data-pos="prev"]:hover,
+.comm-coverflow__card[data-pos="prev"]:focus-visible {
+  opacity: 0.72;
+  transform: translate3d(calc(-50% + var(--mc-peek-x)), -51.5%, 0) scale(0.87) rotate(-1deg);
+  filter: saturate(0.95);
+}
+
+.comm-coverflow__card[data-pos="next"]:hover,
+.comm-coverflow__card[data-pos="next"]:focus-visible {
+  opacity: 0.72;
+  transform: translate3d(calc(-50% - var(--mc-peek-x)), -51.5%, 0) scale(0.87) rotate(1deg);
+  filter: saturate(0.95);
+}
+
+.comm-coverflow__card[data-pos="far-prev"] {
+  transform: translate3d(calc(-50% + var(--mc-far-x)), -50%, 0) scale(0.7) rotate(-3deg);
+  opacity: 0.16;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.comm-coverflow__card[data-pos="far-next"] {
+  transform: translate3d(calc(-50% - var(--mc-far-x)), -50%, 0) scale(0.7) rotate(3deg);
+  opacity: 0.16;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.comm-coverflow__card:focus-visible {
+  outline: 3px solid var(--pink, #ff2e93);
+  outline-offset: 3px;
+}
+
+.comm-coverflow__card img,
+.comm-coverflow__card video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0f1838;
+}
+
+.comm-coverflow__card[data-pos="center"] img {
+  cursor: zoom-in;
+}
+
+.comm-coverflow__card:not([data-pos="center"]) img,
+.comm-coverflow__card:not([data-pos="center"]) video {
+  pointer-events: none;
+}
+
+.comm-coverflow__badge,
+.comm-coverflow__zoom-hint {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: rgba(14, 24, 54, 0.72);
+  color: #ffffff;
+  backdrop-filter: blur(4px);
+}
+
+.comm-coverflow__badge {
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.comm-coverflow__zoom-hint {
+  width: 30px;
+  height: 30px;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.comm-coverflow__card[data-pos="center"] .comm-coverflow__zoom-hint {
+  opacity: 0.85;
+}
+
+.comm-coverflow__zoom-hint svg {
+  width: 16px;
+  height: 16px;
+}
+
+.comm-coverflow__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 0 10px;
+}
+
+.comm-coverflow__nav {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--navy, #14224a);
+  background: #ffffff;
+  color: var(--navy, #14224a);
+  cursor: pointer;
+  box-shadow: -2px 2px 0 var(--cyan, #19c8e6);
+  transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.comm-coverflow__nav--next {
+  box-shadow: -2px 2px 0 var(--yellow, #ffc21a);
+}
+
+.comm-coverflow__nav:hover {
+  background: var(--navy, #14224a);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.comm-coverflow__nav svg {
+  width: 18px;
+  height: 18px;
+}
+
+.comm-coverflow__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comm-coverflow__dot-btn {
+  min-width: 24px;
+  min-height: 36px;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.comm-coverflow__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(20, 34, 74, 0.24);
+  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
+}
+
+.comm-coverflow__dot-btn.is-active .comm-coverflow__dot {
+  width: 20px;
+  background: var(--navy, #14224a);
+}
+
+.comm-coverflow__counter {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #3a4670;
+  padding-inline-start: 4px;
+}
+
+@media (max-width: 560px) {
+  .comm-coverflow {
+    --mc-card-w: 72%;
+    --mc-peek-x: 44%;
+  }
+  .comm-coverflow__stage {
+    height: 230px;
+  }
+  .comm-coverflow__card[data-pos="far-prev"],
+  .comm-coverflow__card[data-pos="far-next"] {
+    opacity: 0;
+  }
+  .comm-coverflow__card {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comm-coverflow__card,
+  .comm-coverflow__nav,
+  .comm-coverflow__dot {
+    transition: none !important;
+  }
+}
+
 .comm-card__foot {
   display: flex;
   align-items: center;

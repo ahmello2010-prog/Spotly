@@ -83,7 +83,9 @@ import { searchPlaces } from "./search-matching.js";
     newPostBtn: byId("prof-new-post-btn"),
     postsRewardBanner: byId("prof-posts-reward-banner"),
     postsList: byId("prof-posts-list"),
+    postBackdrop: byId("prof-post-backdrop"),
     postComposer: byId("prof-post-composer"),
+    postSheetBody: byId("prof-post-sheet-body"),
     postComposerTitle: byId("prof-post-composer-title"),
     postCancel: byId("prof-post-cancel"),
     postChallengeBanner: byId("prof-post-challenge-banner"),
@@ -785,6 +787,31 @@ import { searchPlaces } from "./search-matching.js";
     setPostFeedback("");
   }
 
+  function openPostSheet() {
+    if (!els.postComposer) return;
+    if (els.postBackdrop) els.postBackdrop.hidden = false;
+    els.postComposer.hidden = false;
+    if (els.postSheetBody) els.postSheetBody.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      els.postComposer.classList.add("is-open");
+    });
+  }
+
+  function closePostSheet() {
+    if (!els.postComposer) return;
+    els.postComposer.classList.remove("is-open");
+    if (els.postBackdrop) els.postBackdrop.hidden = true;
+    if (!els.followSheet || els.followSheet.hidden) {
+      document.body.style.overflow = "";
+    }
+    setTimeout(() => {
+      if (!els.postComposer.classList.contains("is-open")) {
+        els.postComposer.hidden = true;
+      }
+    }, 260);
+  }
+
   async function openComposerForCreate(prefillPlace = null, options = {}) {
     switchView("posts");
     resetPostComposer();
@@ -798,8 +825,8 @@ import { searchPlaces } from "./search-matching.js";
       if (els.postComposerTitle) els.postComposerTitle.textContent = "نشر صور تحدي المكان الغامض";
     }
 
-    els.postComposer.hidden = false;
     if (els.postPlaceSection) els.postPlaceSection.hidden = false;
+    openPostSheet();
 
     const candidatePlace = Array.isArray(options.placesList) ? options.placesList[0] : prefillPlace;
     if (candidatePlace && (candidatePlace.id || candidatePlace.name)) {
@@ -814,7 +841,6 @@ import { searchPlaces } from "./search-matching.js";
     }
 
     updateExpectedRewardUi();
-    els.postComposer.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   function openComposerForEdit(post) {
@@ -831,8 +857,7 @@ import { searchPlaces } from "./search-matching.js";
     if (els.postSaveMemoryBtn) els.postSaveMemoryBtn.hidden = true;
     renderSelectedPlaces();
     updateExpectedRewardUi();
-    els.postComposer.hidden = false;
-    els.postComposer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    openPostSheet();
   }
 
   function validateSelectedFiles(files) {
@@ -1088,15 +1113,20 @@ import { searchPlaces } from "./search-matching.js";
           : "";
 
         const galleryHtml = mediaItems.length
-          ? `<div class="comm-gallery">
-              ${mediaItems
-                .map((url) =>
-                  isVideoUrl(url)
-                    ? `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
-                    : `<img src="${escapeHtml(url)}" alt="${escapeHtml(p.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`,
-                )
-                .join("")}
-            </div>`
+          ? window.SpotlyMediaCarousel?.buildGalleryHtml
+            ? window.SpotlyMediaCarousel.buildGalleryHtml(mediaItems, {
+                altText: p.title,
+                zoomable: true,
+              })
+            : `<div class="comm-gallery">
+                ${mediaItems
+                  .map((url) =>
+                    isVideoUrl(url)
+                      ? `<video src="${escapeHtml(url)}" controls playsinline preload="metadata"></video>`
+                      : `<img src="${escapeHtml(url)}" alt="${escapeHtml(p.title)}" loading="lazy" data-zoom-src="${escapeHtml(url)}" />`,
+                  )
+                  .join("")}
+              </div>`
           : "";
 
         const publishedComments = Array.isArray(p.post_comments)
@@ -1147,6 +1177,7 @@ import { searchPlaces } from "./search-matching.js";
         `;
       })
       .join("");
+    window.SpotlyMediaCarousel?.initAll?.(els.postsList);
   }
 
   async function loadUserPosts(userId, options = {}) {
@@ -1242,7 +1273,7 @@ import { searchPlaces } from "./search-matching.js";
 
       if (isViewingOther) {
         switchView("posts", false);
-        if (els.postComposer) els.postComposer.hidden = true;
+        closePostSheet();
       }
 
       renderProfileHeader(st, targetProfile);
@@ -1357,7 +1388,12 @@ import { searchPlaces } from "./search-matching.js";
   els.followSheetClose?.addEventListener("click", closeFollowSheet);
   els.followSheetBackdrop?.addEventListener("click", closeFollowSheet);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && els.followSheet && !els.followSheet.hidden) closeFollowSheet();
+    if (e.key !== "Escape") return;
+    if (els.followSheet && !els.followSheet.hidden) closeFollowSheet();
+    if (els.postComposer && !els.postComposer.hidden && !isPublishingPost) {
+      resetPostComposer();
+      closePostSheet();
+    }
   });
 
   els.followBtn?.addEventListener("click", async () => {
@@ -1473,10 +1509,13 @@ import { searchPlaces } from "./search-matching.js";
 
   /* Post Composer Events */
   els.newPostBtn?.addEventListener("click", () => openComposerForCreate());
-  els.postCancel?.addEventListener("click", () => {
+  const dismissPostComposer = () => {
+    if (isPublishingPost) return;
     resetPostComposer();
-    els.postComposer.hidden = true;
-  });
+    closePostSheet();
+  };
+  els.postCancel?.addEventListener("click", dismissPostComposer);
+  els.postBackdrop?.addEventListener("click", dismissPostComposer);
 
   els.mediaDropTrigger?.addEventListener("click", () => {
     els.postPhotos?.click();
@@ -1582,7 +1621,7 @@ import { searchPlaces } from "./search-matching.js";
       if (error) throw error;
 
       resetPostComposer();
-      els.postComposer.hidden = true;
+      closePostSheet();
       await window.SpotlyMemories?.load?.();
       if (els.postsRewardBanner) {
         els.postsRewardBanner.textContent = "تم حفظ الخروجة في «ذكرياتي الخاصة» بنجاح (تظهر لك وحدك).";
@@ -1759,7 +1798,7 @@ import { searchPlaces } from "./search-matching.js";
 
       activePublishRequestId = null;
       resetPostComposer();
-      els.postComposer.hidden = true;
+      closePostSheet();
       await Promise.all([
         loadUserPosts(user.id),
         window.SpotlyPassport?.load?.(user.id),
