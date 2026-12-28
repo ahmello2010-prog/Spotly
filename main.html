@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spotly — مش عارف تخرج فين؟</title>
+    <meta
+      name="description"
+      content="Spotly منصتك لاكتشاف الكافيهات والمطاعم والسينمات والحدائق والخروجات المختلفة في مصر حسب موقعك واهتماماتك." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Jomhuria&display=swap"
+      rel="stylesheet" />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <link rel="preload" as="image" href="img/hero-hd.png" fetchpriority="high" />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/home-sections.css" />
+    <link rel="stylesheet" href="css/about.css" />
+    <link rel="stylesheet" href="css/push-ui.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#14224A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Spotly" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
+    <style>
+      .sp-kinds li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sp-about {
+        border-top: 28px solid #00daff;
+      }
+      .sp-ic {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="home-brand">
+      <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
+        <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
+        <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+      </a>
+      <nav class="home-brand__nav" aria-label="القائمة الرئيسية">
+        <div class="auth-header-slot" data-spotly-auth-slot></div>
+        <button
+          class="premium-trigger"
+          id="premium-trigger"
+          type="button"
+          aria-haspopup="dialog"
+          aria-controls="premium-dialog">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="m3 7 5 4 4-7 4 7 5-4-2 12H5L3 7Z" />
+            <path d="M5 16h14" />
+          </svg>
+          <span>Premium</span>
+        </button>
+      </nav>
+    </header>
+    <!-- ============================ HERO MARKUP ============================ -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <!-- travel doodles -->
+      <svg class="doodle doodle--plane" viewBox="0 0 160 110" aria-hidden="true">
+        <g transform="translate(160 0) scale(-1 1)">
+          <path d="M6 14 L86 4 L52 38 Z" />
+          <path d="M86 4 L58 62 L52 38" />
+          <path d="M52 38 L58 62 L70 48" />
+          <path class="dash plane-trail" d="M96 34 C 140 40, 150 80, 116 98 C 100 106, 84 104, 76 98" />
+        </g>
+      </svg>
+      <svg class="doodle doodle--pin" viewBox="0 0 180 160" aria-hidden="true">
+        <path
+          d="M30 20 C 30 6, 62 6, 62 28 C 62 46, 46 60, 46 60 C 46 60, 30 46, 30 28 Z"
+          transform="translate(-4 0) scale(1.15) translate(4 2)" />
+        <circle cx="48" cy="33" r="7" />
+        <path d="M30 86 C 38 80, 62 80, 62 86 C 62 94, 38 94, 30 86 Z" transform="translate(4 6)" />
+        <path class="dash" d="M72 96 C 100 84, 130 112, 176 130" />
+      </svg>
+
+      <div class="hero__inner">
+        <!-- content (right side in RTL) -->
+        <div class="hero__content">
+          <h1 class="hero__title" id="hero-title">
+            <span class="line">مش عارف</span>
+            <span class="line"
+              ><span class="hl"
+                >تخرج
+                <svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true">
+                  <path
+                    class="draw-line"
+                    pathLength="1"
+                    d="M4 14 C 50 4, 120 6, 196 8"
+                    fill="none"
+                    stroke="#ffc21a"
+                    stroke-width="7"
+                    stroke-linecap="round" />
+                </svg>
+              </span>
+              فين؟</span
+            >
+          </h1>
+
+          <p class="hero__sub">
+            كفاية حيرة ولف كتير!
+            <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                class="draw-line"
+                pathLength="1"
+                d="M3 8 C 60 2, 140 3, 197 6"
+                fill="none"
+                stroke="#ffc21a"
+                stroke-width="4"
+                stroke-linecap="round" />
+            </svg>
+          </p>
+
+          <p class="hero__desc">اكتشف أماكن جديدة وتجارب مختلفة، واختار خروجة تناسب ميزانيتك ومزاجك.</p>
+
+          <div class="hero__cta-wrap">
+            <!-- Point href at your real outings page/section, e.g. "/outings" or "#outings" -->
+            <a class="hero__cta" href="outing.html" data-scroll>
+              <span>اكتشف خروجات</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+              </svg>
+            </a>
+            <svg class="hero__cta-sparks" viewBox="0 0 54 54" aria-hidden="true">
+              <g stroke="#ffc21a" stroke-width="5" stroke-linecap="round">
+                <path d="M44 6 L34 16" />
+                <path d="M50 26 L36 28" />
+                <path d="M28 2 L26 14" />
+              </g>
+            </svg>
+          </div>
+
+          <a class="hero__add-link" href="add.html">+ ضيف مكان</a>
+          <a class="hero__add-link" href="track.html" style="margin-inline-start: 14px; opacity: 0.9">متابعة طلب</a>
+          <a class="hero__add-link" href="#about" style="margin-inline-start: 14px">عن Spotly</a>
+          <button
+            class="hero__add-link home-search-trigger"
+            id="home-search-trigger"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="home-search-dialog">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            بحث مباشر
+          </button>
+
+          <p class="hero__tagline">
+            خروجات أكتر.. حيرة أقل.
+            <svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d="M3 7 C 60 11, 140 3, 197 6"
+                fill="none"
+                stroke="#19c8e6"
+                stroke-width="4"
+                stroke-linecap="round" />
+            </svg>
+          </p>
+        </div>
+
+        <!-- paint-splash composition (left side in RTL). Everything inside is generated by hero.js -->
+        <div class="hero__visual">
+          <!-- الرسمة الجديدة. القديمة تحتها مخفية علشان سكريبت الموقع يفضل لاقي عناصرها -->
+          <svg class="splash" viewBox="0 0 1000 1000" role="img" aria-label="برج القاهرة والنيل وقت الغروب">
+            <style>
+              @media (max-width: 900px) {
+                .splash .nfx {
+                  filter: none;
+                }
+                .hero .hero__visual {
+                  width: min(620px, 100%);
+                  transform: none;
+                  margin: 0;
+                }
+              }
+            </style>
+            <defs>
+              <filter id="nrough" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="5" result="n" />
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="20" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+              <clipPath id="nclip">
+                <path
+                  d="M893 500C890 546 879 590 865 633C851 676 837 725 808 759C779 792 733 812 693 834C653 857 613 884 569 893C526 902 475 898 432 888C388 878 347 856 307 834C268 812 223 790 195 756C167 722 153 674 138 632C123 589 104 544 104 500C104 456 121 409 137 368C154 327 176 287 204 252C231 216 264 183 302 157C340 132 385 105 429 99C474 93 523 108 567 118C612 129 655 141 695 162C735 183 776 209 808 242C839 275 872 317 886 360C900 403 897 454 893 500Z" />
+              </clipPath>
+            </defs>
+            <g class="nfx" filter="url(#nrough)" fill="none" stroke-linecap="round">
+              <path d="M124 378L43 316" stroke="#5bb8f0" stroke-width="13" />
+              <path d="M165 291L103 211" stroke="#6d55d9" stroke-width="8" />
+              <path d="M835 291L925 274" stroke="#f59bb6" stroke-width="13" />
+              <path d="M876 378L970 383" stroke="#f6b955" stroke-width="8" />
+              <path d="M803 754L857 844" stroke="#6d55d9" stroke-width="13" />
+              <path d="M743 811L772 903" stroke="#5bb8f0" stroke-width="8" />
+            </g>
+            <g class="photo">
+              <image href="img/hero-hd.png" x="-51" y="90" width="1171" height="820" clip-path="url(#nclip)" />
+            </g>
+            <g class="ring nfx" filter="url(#nrough)" fill="none" stroke-linecap="round">
+              <path
+                pathLength="1"
+                style="--d: 0.17s"
+                d="M138 709A418 418 0 0 1 609 95"
+                stroke="#5bb8f0"
+                stroke-width="34"
+                opacity="1" />
+              <path
+                pathLength="1"
+                style="--d: 0.21s"
+                d="M62 462A440 440 0 0 1 387 77"
+                stroke="#24306b"
+                stroke-width="10"
+                opacity="1" />
+              <path
+                pathLength="1"
+                style="--d: 0.33s"
+                d="M711 135A422 422 0 0 1 889 682"
+                stroke="#f59bb6"
+                stroke-width="30"
+                opacity="1" />
+              <path
+                pathLength="1"
+                style="--d: 0.36s"
+                d="M865 244A446 446 0 0 1 929 591"
+                stroke="#f6b955"
+                stroke-width="13"
+                opacity="1" />
+              <path
+                pathLength="1"
+                style="--d: 0.04s"
+                d="M841 739A416 416 0 0 1 302 872"
+                stroke="#6d55d9"
+                stroke-width="38"
+                opacity="1" />
+              <path
+                pathLength="1"
+                style="--d: 0.06s"
+                d="M755 864A444 444 0 0 1 162 783"
+                stroke="#f59bb6"
+                stroke-width="9"
+                opacity="0.8" />
+              <path
+                pathLength="1"
+                style="--d: 0.28s"
+                d="M374 112A408 408 0 0 1 799 231"
+                stroke="#f6b955"
+                stroke-width="15"
+                opacity="1" />
+              <path
+                pathLength="1"
+                style="--d: 0.14s"
+                d="M283 848A410 410 0 0 1 116 625"
+                stroke="#3f8f5f"
+                stroke-width="14"
+                opacity="1" />
+            </g>
+            <g class="nfx" filter="url(#nrough)">
+              <circle class="pop" style="--d: 0.5s" cx="135" cy="231" r="4" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.54s" cx="106" cy="294" r="4" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.58s" cx="92" cy="295" r="3" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.62s" cx="94" cy="272" r="7" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.66s" cx="65" cy="321" r="5" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.7s" cx="148" cy="202" r="5" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.74s" cx="131" cy="236" r="4" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.78s" cx="78" cy="364" r="7" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.82s" cx="99" cy="237" r="5" fill="#5bb8f0" />
+              <circle class="pop" style="--d: 0.5s" cx="856" cy="197" r="11" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.54s" cx="942" cy="376" r="4" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.58s" cx="926" cy="275" r="3" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.62s" cx="939" cy="319" r="5" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.66s" cx="893" cy="270" r="7" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.7s" cx="917" cy="291" r="3" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.74s" cx="934" cy="289" r="3" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.78s" cx="922" cy="365" r="11" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.82s" cx="971" cy="388" r="5" fill="#f6b955" />
+              <circle class="pop" style="--d: 0.5s" cx="892" cy="764" r="5" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.54s" cx="918" cy="641" r="4" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.58s" cx="940" cy="658" r="4" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.62s" cx="971" cy="555" r="4" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.66s" cx="875" cy="763" r="7" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.7s" cx="922" cy="638" r="11" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.74s" cx="949" cy="555" r="7" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.78s" cx="968" cy="600" r="7" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.82s" cx="933" cy="717" r="7" fill="#f59bb6" />
+              <circle class="pop" style="--d: 0.5s" cx="724" cy="928" r="4" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.54s" cx="572" cy="941" r="3" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.58s" cx="594" cy="952" r="5" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.62s" cx="711" cy="901" r="11" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.66s" cx="600" cy="946" r="4" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.7s" cx="617" cy="956" r="11" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.74s" cx="552" cy="967" r="7" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.78s" cx="541" cy="979" r="11" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.82s" cx="646" cy="934" r="3" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.5s" cx="139" cy="788" r="4" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.54s" cx="189" cy="816" r="4" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.58s" cx="120" cy="732" r="3" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.62s" cx="203" cy="825" r="3" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.66s" cx="86" cy="748" r="3" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.7s" cx="89" cy="746" r="4" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.74s" cx="56" cy="649" r="11" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.78s" cx="198" cy="842" r="7" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.82s" cx="109" cy="786" r="7" fill="#3f8f5f" />
+              <circle class="pop" style="--d: 0.5s" cx="478" cy="47" r="5" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.54s" cx="576" cy="33" r="4" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.58s" cx="495" cy="37" r="11" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.62s" cx="632" cy="63" r="3" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.66s" cx="523" cy="26" r="3" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.7s" cx="512" cy="29" r="5" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.74s" cx="540" cy="21" r="4" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.78s" cx="659" cy="64" r="5" fill="#6d55d9" />
+              <circle class="pop" style="--d: 0.82s" cx="614" cy="45" r="4" fill="#6d55d9" />
+            </g>
+            <!-- كارت المكان -->
+            <a href="outing.html" aria-label="برج القاهرة، اعرف خروجات">
+              <g transform="rotate(-5 260 780)" font-family="Almarai, sans-serif" text-anchor="middle">
+                <rect
+                  x="78"
+                  y="712"
+                  width="380"
+                  height="138"
+                  rx="69"
+                  fill="#14224a"
+                  opacity=".18"
+                  transform="translate(0 10)" />
+                <rect x="78" y="712" width="380" height="138" rx="69" fill="#fff" />
+                <circle cx="388" cy="781" r="48" fill="#ff2e93" />
+                <path d="M388 812C370 791 364 782 364 772a24 24 0 1 1 48 0c0 10-6 19-24 40Z" fill="#fff" />
+                <circle cx="388" cy="772" r="9" fill="#ff2e93" />
+                <text x="216" y="774" font-size="40" font-weight="800" fill="#14224a" direction="rtl">برج القاهرة</text>
+                <text x="216" y="818" font-size="27" font-weight="700" fill="#3a4670" direction="rtl">
+                  الزمالك، على النيل
+                </text>
+              </g>
+            </a>
+          </svg>
+          <svg
+            style="display: none"
+            class="splash"
+            id="splash"
+            viewBox="0 0 1000 1000"
+            role="img"
+            aria-label="أصحاب وعيلة بيضحكوا ووشوشهم عليها ألوان">
+            <defs>
+              <!-- rough brush edge for strokes & splashes -->
+              <filter id="rough" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n" />
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="16" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+              <filter id="rough-fine" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="9" result="n" />
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+              </filter>
+              <clipPath id="blobClip"><path id="blobPath" d="" /></clipPath>
+            </defs>
+
+            <g id="g-streaks" filter="url(#rough-fine)"></g>
+            <g class="photo" clip-path="url(#blobClip)">
+              <!-- replace with your own optimized photo (WebP/AVIF recommended) -->
+              <image
+                href="img/about/about-friends-hd.png"
+                x="70"
+                y="80"
+                width="860"
+                height="840"
+                preserveAspectRatio="xMidYMid slice" />
+            </g>
+            <g id="g-rings" class="ring" filter="url(#rough)"></g>
+            <g id="g-dots" filter="url(#rough-fine)"></g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <main class="sp-about" id="about" aria-labelledby="about-title">
+      <div class="sp-wrap">
+        <header class="sp-head">
+          <h2 id="about-title">الخروجة الحلوة بتبدأ بمكان مناسب</h2>
+          <p>
+            Spotly منصة بتساعدك تكتشف أماكن الخروج في مصر حسب موقعك واهتماماتك، وتوصل لتفاصيلها بسهولة. بدل ما تسأل كل
+            صحابك وتلف على الفاضي، شوف اللي حواليك وقرّر.
+          </p>
+        </header>
+
+        <ol class="sp-route">
+          <li>
+            <img src="img/img1.jpeg" width="1456" height="1568" loading="lazy" decoding="async" alt="برج القاهرة على النيل وقت الغروب" />
+            <div>
+              <h3>حدد إنت فين</h3>
+              <p>اكتشف الأماكن القريبة منك، أو اختار المحافظة والمنطقة اللي ناوي تخرج فيها.</p>
+            </div>
+          </li>
+          <li>
+            <img src="img/img3.jpeg" width="1600" height="1600" loading="lazy" decoding="async" alt="واجهة مبنى حديث منورة وقت المغرب" />
+            <div>
+              <h3>استكشف على الخريطة</h3>
+              <p>استعرض الأماكن على الخريطة، وشوف تفاصيل كل مكان وموقعه قبل ما تنزل.</p>
+            </div>
+          </li>
+          <li>
+            <img src="img/img2.jpeg" width="1600" height="1600" loading="lazy" decoding="async" alt="شاطئ وكورنيش على البحر" />
+            <div>
+              <h3>خطط واتبسط</h3>
+              <p>احفظ أماكنك المفضلة، ورتّب خروجتك مع أهلك أو صحابك.</p>
+            </div>
+          </li>
+        </ol>
+
+        <section class="sp-kinds" aria-labelledby="kinds-title">
+          <h3 id="kinds-title">مزاجك إيه النهارده؟</h3>
+          <ul>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1.5M8 3v3M12 3v3" /></svg
+              >كافيهات ولاونجات
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-3 2-4 5-4 10h4" /></svg
+              >مطاعم
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 10h18v10H3zM3 10l-1-4 17-4 1 4zM8 5l3 3M13 4l3 3" /></svg
+              >سينمات
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v7a8 9 0 0 1-16 0zM8 9h2M14 9h2M8 14q4 3 8 0" /></svg
+              >مسارح
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 1 4 10.5Q12 17 8 13.5A6 6 0 0 1 12 3zM12 10v11M8 21h8" /></svg
+              >حدائق ومتنزهات
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4" /></svg
+              >مولات وتسوق
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 9l9-6 9 6zM5 12v6M10 12v6M14 12v6M19 12v6M3 21h18" /></svg
+              >أماكن سياحية
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 2v16M4 10h16M6.5 4.5l11 11M17.5 4.5l-11 11M12 10L7 22M12 10l5 12" /></svg
+              >أماكن ترفيهية
+            </li>
+            <li>
+              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8l4 3-1.5 4.5h-5L8 11zM12 8V3M16 11l5-2M14.5 15.5l3 4M9.5 15.5l-3 4M8 11L3 9" /></svg
+              >أنشطة رياضية
+            </li>
+          </ul>
+        </section>
+
+        <section class="sp-share" aria-labelledby="share-title">
+          <div>
+            <h3 id="share-title">إنت كمان عارف أماكن حلوة؟</h3>
+            <p>اقترح مكان جديد، ولو لقيت بيانات غلط بلّغنا عنها، علشان غيرك يلاقي معلومة أدق.</p>
+          </div>
+          <div class="sp-actions">
+            <a class="sp-btn" href="add.html">ضيف مكان</a>
+            <a class="sp-btn sp-btn--line" href="outing.html">اكتشف خروجات</a>
+          </div>
+        </section>
+      </div>
+    </main>
+    <!-- ============================ FOOTER ============================ -->
+    <footer class="site-footer" aria-label="تذييل موقع Spotly">
+      <svg class="site-footer__bg" viewBox="0 0 560 220" fill="none" aria-hidden="true">
+        <path
+          d="M0 190 C 120 120, 210 210, 340 130 C 420 80, 490 120, 560 55"
+          stroke="#19C8E6"
+          stroke-width="2.2"
+          stroke-dasharray="7 9" />
+        <path d="M20 45 C 140 95, 220 35, 360 85 C 440 112, 500 180, 560 175" stroke="#FFFFFF" stroke-width="1.6" />
+        <circle cx="340" cy="130" r="6" fill="#FFC21A" />
+        <circle cx="145" cy="70" r="5" fill="#FF2E93" />
+      </svg>
+
+      <div class="section-shell site-footer__inner">
+        <div class="site-footer__grid">
+          <div>
+            <a class="brand brand--dark" href="main.html" aria-label="Spotly — الرئيسية">
+              <img class="brand__mark" src="img/spotly-mark-dark.svg" alt="" width="38" height="38" />
+              <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+            </a>
+            <p class="site-footer__about">
+              منصتك لاكتشاف الأماكن والخروجات في مصر بسهولة، مع خريطة تفاعلية ومجتمع يساعد في تحديث البيانات. مخطط
+              الخروجة ضمن مميزات بريميوم القادمة.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">روابط سريعة</h3>
+            <ul class="site-footer__links">
+              <li><a href="main.html">الرئيسية</a></li>
+              <li><a href="#about">عن Spotly</a></li>
+              <li><a href="outing.html">اكتشف الأماكن</a></li>
+              <li><a href="add.html">اقترح مكانًا</a></li>
+              <li><a href="track.html">متابعة طلب</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">اكتشف الأماكن</h3>
+            <ul class="site-footer__links">
+              <li><a href="outing.html?category=cafe">كافيهات</a></li>
+              <li><a href="outing.html?category=restaurant">مطاعم</a></li>
+              <li><a href="outing.html?category=cinema">سينمات</a></li>
+              <li><a href="outing.html?category=park">حدائق ومتنزهات</a></li>
+              <li><a href="outing.html?category=entertainment">أماكن ترفيهية</a></li>
+              <li><a href="outing.html?category=mall">مولات</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">معلومات المنصة</h3>
+            <p class="site-footer__note">
+              تعتمد بيانات الأماكن والخرائط على
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+                >OpenStreetMap</a
+              >
+              بجانب الأماكن المضافة بعد المراجعة.
+            </p>
+            <p class="site-footer__note">
+              لو لاحظت معلومة غير دقيقة أو مكان اتقفل، افتح صفحة تفاصيل المكان واضغط على «الإبلاغ عن مشكلة» لمراجعته.
+            </p>
+          </div>
+        </div>
+
+        <div class="site-footer__bottom">
+          <p>© <span id="footer-year">2026</span> Spotly — جميع الحقوق محفوظة</p>
+          <p class="site-footer__tagline">خروجات أكتر.. حيرة أقل.</p>
+        </div>
+
+        <p class="site-footer__credit" dir="ltr">
+          developed by
+          <a href="https://ahmello-web.vercel.app/" target="_blank" rel="noopener noreferrer">Ahmed|Web</a>
+        </p>
+      </div>
+    </footer>
+    <dialog class="premium-dialog" id="premium-dialog" aria-labelledby="premium-title">
+      <div class="premium-dialog__head">
+        <span class="premium-dialog__badge">👑 Spotly Premium</span>
+        <button type="button" id="premium-close" aria-label="إغلاق">×</button>
+      </div>
+      <h2 id="premium-title">باقة بريميوم قريبًا</h2>
+      <p class="premium-price"><strong>50 جنيه</strong> شهريًا</p>
+      <p>بنجهّز مميزات إضافية تساعدك تلاقي خروجة تناسبك.</p>
+      <ul class="premium-features">
+        <li>
+          <strong>بحث أقوى وأماكن أكتر</strong
+          ><span
+            >نتطلع لاستخدام Google Maps وبيانات Google Places بدل الاعتماد على OpenStreetMap وحده لتوسيع تغطية الأماكن
+            وتحسين البحث.</span
+          >
+        </li>
+        <li>
+          <strong>البحث بالصور</strong
+          ><span>صوّر المكان بالكاميرا أو ارفع صورة من جهازك لمحاولة العثور عليه أو اقتراح أماكن مشابهة.</span>
+        </li>
+        <li><strong>مقارنة الأماكن</strong><span>قارن الأماكن جنب بعض حسب المسافة والتقييم والتكلفة المتاحة.</span></li>
+        <li>
+          <strong>التعليقات والتقييمات</strong><span>اكتب تعليقك وقيّم المكان بعد زيارته، واقرأ تجارب الزوار.</span>
+        </li>
+        <li>
+          <strong>مخطط الخروجة</strong
+          ><span>Spotly هيساعدك تلقائيًا يقترح عليك اماكن خروجات حسب رغباتك اللي تحددها</span>
+        </li>
+        <li>
+          <strong>فلترة دقيقة للبحث</strong
+          ><span>حدد شروطك مثل الأماكن المفتوحة الآن والجلسات الخارجية والواي فاي حسب توفر البيانات.</span>
+        </li>
+      </ul>
+    </dialog>
+    <dialog class="home-search-dialog" id="home-search-dialog" aria-labelledby="home-search-title">
+      <form action="search.html" method="get">
+        <div class="home-search-dialog__header">
+          <h2 id="home-search-title">بحث مباشر</h2>
+          <button type="button" id="home-search-close" aria-label="إغلاق البحث">×</button>
+        </div>
+        <label for="home-search-input">اسم المكان أو النوع أو العنوان</label>
+        <input
+          id="home-search-input"
+          name="search"
+          type="search"
+          placeholder="دوّر على مكان…"
+          enterkeyhint="search"
+          required />
+        <button class="home-search-submit" type="submit">بحث عن الأماكن</button>
+      </form>
+    </dialog>
+    <script src="js/premium-dialog.js" defer></script>
+    <script src="js/home-search.js" defer></script>
+    <script src="js/script.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase-config.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/push-client.js" defer></script>
+  </body>
+</html>

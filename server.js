@@ -31,6 +31,10 @@ app.get(["/", "/index.html"], (_req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
 
+app.get(["/main.html", "/main"], (_req, res) => {
+  res.sendFile(path.join(__dirname, "main.html"));
+});
+
 app.get(["/outing.html", "/outing"], (_req, res) => {
   res.sendFile(path.join(__dirname, "outing.html"));
 });

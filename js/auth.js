@@ -1,0 +1,628 @@
+/* ===== SPOTLY — Central Auth, Profile & Guest Mode Controller ===== */
+(() => {
+  const GUEST_MODE_KEY = "spotly_guest_mode_v1";
+  const supa = window.SpotlySupabase;
+
+  const listeners = new Set();
+  const state = {
+    status: "loading", // 'loading' | 'guest' | 'authenticated'
+    session: null,
+    user: null,
+    profile: null,
+    isRecovery: false,
+  };
+
+  let initialized = false;
+  let initPromise = null;
+  let modalEl = null;
+
+  function setGuestFlag(enabled) {
+    try {
+      if (enabled) {
+        sessionStorage.setItem(GUEST_MODE_KEY, "1");
+      } else {
+        sessionStorage.removeItem(GUEST_MODE_KEY);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function hasGuestFlag() {
+    try {
+      return sessionStorage.getItem(GUEST_MODE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function getRedirectUrl(targetPage = "main.html") {
+    try {
+      return new URL(targetPage, window.location.href).href;
+    } catch {
+      return `${window.location.origin}/${targetPage}`;
+    }
+  }
+
+  function getDisplayName(user = state.user, profile = state.profile) {
+    if (profile?.display_name) return profile.display_name;
+    if (!user) return "مستخدم Spotly";
+    const meta = user.user_metadata || {};
+    return (
+      meta.display_name ||
+      meta.full_name ||
+      meta.name ||
+      (user.email ? user.email.split("@")[0] : "مستخدم Spotly")
+    );
+  }
+
+  function getAvatarUrl(user = state.user, profile = state.profile) {
+    const raw = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || "";
+    if (!raw) return "";
+    return supa?.sanitizeUrl ? supa.sanitizeUrl(raw) : raw;
+  }
+
+  function notify() {
+    renderHeaderAuthSlots();
+    const snapshot = getState();
+    listeners.forEach((cb) => {
+      try {
+        cb(snapshot);
+      } catch (err) {
+        console.error("[SpotlyAuth] Listener error:", err);
+      }
+    });
+  }
+
+  async function loadUserProfile(user) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !user?.id) return null;
+    try {
+      const { data, error } = await client
+        .from("profiles")
+        .select("user_id, display_name, username, avatar_url, bio, created_at")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        // Table may not exist yet before running 01_profiles_and_auth.sql
+        return null;
+      }
+      if (data) return data;
+
+      // Fallback creation if user existed before trigger was installed
+      const fallbackName = getDisplayName(user, null);
+      const baseHandle = String(user.email ? user.email.split("@")[0] : "spotly")
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "_")
+        .replace(/_+/g, "_")
+        .replace(/^_|_$/g, "")
+        .slice(0, 14) || "user";
+      const suffix = String(user.id).replace(/-/g, "").slice(0, 6);
+      const { data: inserted } = await client
+        .from("profiles")
+        .insert({
+          user_id: user.id,
+          display_name: fallbackName,
+          username: `${baseHandle}_${suffix}`,
+          avatar_url: getAvatarUrl(user, null) || null,
+        })
+        .select("user_id, display_name, username, avatar_url, bio, created_at")
+        .maybeSingle();
+      return inserted || null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function applySession(session, eventName = "") {
+    if (eventName === "PASSWORD_RECOVERY") {
+      state.isRecovery = true;
+    }
+    if (session?.user) {
+      state.status = "authenticated";
+      state.session = session;
+      state.user = session.user;
+      setGuestFlag(false);
+      state.profile = await loadUserProfile(session.user);
+    } else {
+      state.status = "guest";
+      state.session = null;
+      state.user = null;
+      state.profile = null;
+    }
+    notify();
+  }
+
+  async function init() {
+    if (initPromise) return initPromise;
+
+    initPromise = (async () => {
+      const client = supa?.getClient ? supa.getClient() : null;
+      if (!client) {
+        state.status = "guest";
+        state.session = null;
+        state.user = null;
+        state.profile = null;
+        initialized = true;
+        notify();
+        return getState();
+      }
+
+      client.auth.onAuthStateChange(async (event, session) => {
+        await applySession(session, event);
+        if (event === "PASSWORD_RECOVERY") {
+          openAuthModal({
+            mode: "update-password",
+            title: "تعيين كلمة مرور جديدة",
+            message: "أدخل كلمة المرور الجديدة لحسابك في Spotly.",
+          });
+        }
+      });
+
+      try {
+        const { data, error } = await client.auth.getSession();
+        if (error) {
+          console.warn("[SpotlyAuth] getSession warning:", error.message);
+        }
+        await applySession(data?.session || null);
+      } catch (err) {
+        console.warn("[SpotlyAuth] Session check failed:", err);
+        await applySession(null);
+      }
+
+      initialized = true;
+      return getState();
+    })();
+
+    return initPromise;
+  }
+
+  function getState() {
+    return {
+      status: state.status,
+      session: state.session,
+      user: state.user,
+      profile: state.profile,
+      isGuest: state.status === "guest",
+      isAuthenticated: state.status === "authenticated",
+      isLoading: state.status === "loading",
+      displayName: getDisplayName(state.user, state.profile),
+      username: state.profile?.username || null,
+      avatarUrl: getAvatarUrl(state.user, state.profile),
+    };
+  }
+
+  function onAuthStateChange(callback) {
+    if (typeof callback !== "function") return () => {};
+    listeners.add(callback);
+    if (initialized) {
+      callback(getState());
+    }
+    return () => listeners.delete(callback);
+  }
+
+  function mapAuthError(err) {
+    const msg = String(err?.message || "").toLowerCase();
+    if (!msg) return "حدث خطأ غير متوقع. حاول مرة أخرى.";
+    if (msg.includes("invalid login credentials")) {
+      return "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    }
+    if (msg.includes("email not confirmed")) {
+      return "يرجى تأكيد بريدك الإلكتروني أولًا من الرسالة المرسلة إليك.";
+    }
+    if (msg.includes("user already registered")) {
+      return "هذا البريد الإلكتروني مسجل بالفعل. جرّب تسجيل الدخول.";
+    }
+    if (msg.includes("password should be at least")) {
+      return "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+    }
+    if (msg.includes("rate limit")) {
+      return "تم إرسال محاولات كثيرة خلال وقت قصير. انتظر قليلاً ثم حاول مجددًا.";
+    }
+    return err.message;
+  }
+
+  async function signInWithEmail(email, password) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
+    const cleanEmail = String(email || "").trim();
+    if (!cleanEmail || !password) {
+      throw new Error("أدخل البريد الإلكتروني وكلمة المرور.");
+    }
+    const { data, error } = await client.auth.signInWithPassword({
+      email: cleanEmail,
+      password: String(password),
+    });
+    if (error) throw new Error(mapAuthError(error));
+    await applySession(data?.session || null, "SIGNED_IN");
+    return data;
+  }
+
+  async function signUpWithEmail({ email, password, displayName = "" }) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
+    const cleanEmail = String(email || "").trim();
+    const cleanName = String(displayName || "").trim();
+    if (!cleanEmail || !password) {
+      throw new Error("أدخل البريد الإلكتروني وكلمة المرور.");
+    }
+    if (String(password).length < 6) {
+      throw new Error("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+    }
+    const { data, error } = await client.auth.signUp({
+      email: cleanEmail,
+      password: String(password),
+      options: {
+        emailRedirectTo: getRedirectUrl("main.html"),
+        data: cleanName ? { full_name: cleanName, display_name: cleanName } : undefined,
+      },
+    });
+    if (error) throw new Error(mapAuthError(error));
+    if (data?.session) {
+      await applySession(data.session, "SIGNED_IN");
+    }
+    return data;
+  }
+
+  async function resetPassword(email) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
+    const cleanEmail = String(email || "").trim();
+    if (!cleanEmail) {
+      throw new Error("أدخل بريدك الإلكتروني أولًا لإرسال رابط استعادة كلمة المرور.");
+    }
+    const { error } = await client.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: getRedirectUrl("main.html"),
+    });
+    if (error) throw new Error(mapAuthError(error));
+    return true;
+  }
+
+  async function updatePassword(newPassword) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
+    if (String(newPassword || "").length < 6) {
+      throw new Error("كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل.");
+    }
+    const { error } = await client.auth.updateUser({ password: String(newPassword) });
+    if (error) throw new Error(mapAuthError(error));
+    state.isRecovery = false;
+    return true;
+  }
+
+  async function refreshProfile() {
+    if (!state.user) return null;
+    state.profile = await loadUserProfile(state.user);
+    notify();
+    return state.profile;
+  }
+
+  async function updateProfile({ displayName, username, bio, avatarUrl }) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !state.user) throw new Error("يجب تسجيل الدخول أولًا.");
+    const patch = {};
+    if (displayName !== undefined) {
+      const clean = String(displayName).trim().slice(0, 50);
+      if (!clean) throw new Error("اسم العرض مطلوب.");
+      patch.display_name = clean;
+    }
+    if (username !== undefined) {
+      const cleanUser = String(username).trim().toLowerCase();
+      if (!/^[a-z0-9_]{3,24}$/.test(cleanUser)) {
+        throw new Error("اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو أرقامًا أو _.");
+      }
+      patch.username = cleanUser;
+    }
+    if (bio !== undefined) {
+      patch.bio = String(bio).trim().slice(0, 240) || null;
+    }
+    if (avatarUrl !== undefined) {
+      patch.avatar_url = avatarUrl || null;
+    }
+    patch.updated_at = new Date().toISOString();
+
+    const { data, error } = await client
+      .from("profiles")
+      .update(patch)
+      .eq("user_id", state.user.id)
+      .select("user_id, display_name, username, avatar_url, bio, created_at")
+      .single();
+    if (error) {
+      if (String(error.message).toLowerCase().includes("duplicate")) {
+        throw new Error("اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.");
+      }
+      throw new Error(error.message || "تعذر تحديث الملف الشخصي.");
+    }
+    state.profile = data;
+    notify();
+    return data;
+  }
+
+  async function signOut() {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (client) {
+      await client.auth.signOut();
+    }
+    setGuestFlag(false);
+    await applySession(null, "SIGNED_OUT");
+  }
+
+  function continueAsGuest(targetPage = "main.html") {
+    setGuestFlag(true);
+    if (targetPage) {
+      window.location.href = targetPage;
+    }
+  }
+
+  /* ---------- Header Slot Rendering ---------- */
+  function renderHeaderAuthSlots() {
+    const slots = document.querySelectorAll("[data-spotly-auth-slot]");
+    if (!slots.length) return;
+    const escapeHtml = supa?.escapeHtml || ((v) => String(v ?? ""));
+
+    slots.forEach((slot) => {
+      if (state.status === "loading") {
+        slot.innerHTML = "";
+        return;
+      }
+
+      if (state.status === "authenticated" && state.user) {
+        const name = getDisplayName(state.user, state.profile);
+        const avatar = getAvatarUrl(state.user, state.profile);
+        const initial = escapeHtml((name || "S").trim().charAt(0).toUpperCase());
+        const avatarHtml = avatar
+          ? `<img class="auth-user-chip__avatar" src="${escapeHtml(avatar)}" alt="" referrerpolicy="no-referrer" />`
+          : `<span class="auth-user-chip__avatar" aria-hidden="true">${initial}</span>`;
+
+        slot.innerHTML = `
+          <div class="auth-user-chip">
+            ${avatarHtml}
+            <span class="auth-user-chip__name">${escapeHtml(name)}</span>
+            <button type="button" class="auth-logout-btn" data-spotly-logout>خروج</button>
+          </div>
+        `;
+        const logoutBtn = slot.querySelector("[data-spotly-logout]");
+        if (logoutBtn) {
+          logoutBtn.addEventListener("click", async () => {
+            logoutBtn.disabled = true;
+            await signOut();
+          });
+        }
+      } else {
+        slot.innerHTML = `
+          <button type="button" class="auth-pill-btn auth-pill-btn--primary" data-spotly-login>
+            تسجيل الدخول
+          </button>
+        `;
+        const loginBtn = slot.querySelector("[data-spotly-login]");
+        if (loginBtn) {
+          loginBtn.addEventListener("click", () => {
+            openAuthModal({
+              title: "تسجيل الدخول إلى Spotly",
+              message: "سجّل دخولك أو أنشئ حسابًا لحفظ ذكرياتك وجواز الاستكشاف والمشاركة في المجتمع.",
+            });
+          });
+        }
+      }
+    });
+  }
+
+  /* ---------- Reusable Guest Prompt Modal ---------- */
+  function ensureAuthModal() {
+    if (modalEl) return modalEl;
+
+    modalEl = document.createElement("dialog");
+    modalEl.id = "spotly-auth-modal";
+    modalEl.className = "spotly-auth-dialog";
+    modalEl.setAttribute("aria-labelledby", "spotly-auth-modal-title");
+    modalEl.innerHTML = `
+      <div class="spotly-auth-dialog__head">
+        <div>
+          <h2 id="spotly-auth-modal-title" class="spotly-auth-dialog__title">سجّل حسابك في Spotly</h2>
+          <p id="spotly-auth-modal-msg" class="spotly-auth-dialog__msg"></p>
+        </div>
+        <button type="button" class="spotly-auth-dialog__close" data-auth-close aria-label="إغلاق">×</button>
+      </div>
+
+      <div id="spotly-auth-modal-main" style="display:grid;gap:14px;">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab is-active" data-modal-tab="login">تسجيل الدخول</button>
+          <button type="button" class="auth-tab" data-modal-tab="signup">إنشاء حساب جديد</button>
+        </div>
+
+        <form id="spotly-modal-form" class="auth-form" novalidate>
+          <div class="auth-field" id="spotly-modal-name-wrap" hidden>
+            <label for="spotly-modal-name">الاسم</label>
+            <input id="spotly-modal-name" type="text" placeholder="اسمك الذي يظهر في المجتمع" autocomplete="name" />
+          </div>
+          <div class="auth-field">
+            <label for="spotly-modal-email">البريد الإلكتروني</label>
+            <input id="spotly-modal-email" type="email" dir="ltr" placeholder="you@example.com" autocomplete="email" required />
+          </div>
+          <div class="auth-field">
+            <label for="spotly-modal-password">كلمة المرور</label>
+            <input id="spotly-modal-password" type="password" dir="ltr" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <button type="button" class="auth-link-btn" id="spotly-modal-forgot">نسيت كلمة المرور؟</button>
+          <p id="spotly-modal-feedback" class="auth-feedback" hidden></p>
+          <button type="submit" class="auth-submit-btn" id="spotly-modal-submit">تسجيل الدخول</button>
+        </form>
+      </div>
+
+      <form id="spotly-modal-recovery-form" class="auth-form" hidden novalidate>
+        <div class="auth-field">
+          <label for="spotly-modal-new-password">كلمة المرور الجديدة</label>
+          <input id="spotly-modal-new-password" type="password" dir="ltr" placeholder="6 أحرف على الأقل" required />
+        </div>
+        <p id="spotly-modal-recovery-feedback" class="auth-feedback" hidden></p>
+        <button type="submit" class="auth-submit-btn">حفظ كلمة المرور الجديدة</button>
+      </form>
+    `;
+
+    document.body.appendChild(modalEl);
+
+    let mode = "login";
+    const titleEl = modalEl.querySelector("#spotly-auth-modal-title");
+    const msgEl = modalEl.querySelector("#spotly-auth-modal-msg");
+    const mainWrap = modalEl.querySelector("#spotly-auth-modal-main");
+    const recForm = modalEl.querySelector("#spotly-modal-recovery-form");
+    const nameWrap = modalEl.querySelector("#spotly-modal-name-wrap");
+    const nameInput = modalEl.querySelector("#spotly-modal-name");
+    const emailInput = modalEl.querySelector("#spotly-modal-email");
+    const passInput = modalEl.querySelector("#spotly-modal-password");
+    const submitBtn = modalEl.querySelector("#spotly-modal-submit");
+    const forgotBtn = modalEl.querySelector("#spotly-modal-forgot");
+    const feedback = modalEl.querySelector("#spotly-modal-feedback");
+    const tabBtns = [...modalEl.querySelectorAll("[data-modal-tab]")];
+
+    function setFeedback(text = "", type = "error") {
+      if (!text) {
+        feedback.hidden = true;
+        feedback.textContent = "";
+        return;
+      }
+      feedback.hidden = false;
+      feedback.className = `auth-feedback auth-feedback--${type}`;
+      feedback.textContent = text;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      setFeedback("");
+      if (nextMode === "update-password") {
+        mainWrap.hidden = true;
+        recForm.hidden = false;
+        return;
+      }
+      mainWrap.hidden = false;
+      recForm.hidden = true;
+      tabBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.modalTab === nextMode));
+      const isSignup = nextMode === "signup";
+      nameWrap.hidden = !isSignup;
+      forgotBtn.hidden = isSignup;
+      passInput.autocomplete = isSignup ? "new-password" : "current-password";
+      submitBtn.textContent = isSignup ? "إنشاء حساب جديد" : "تسجيل الدخول";
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener("click", () => setMode(btn.dataset.modalTab));
+    });
+
+    modalEl.querySelector("[data-auth-close]").addEventListener("click", () => modalEl.close());
+    modalEl.addEventListener("click", (e) => {
+      if (e.target === modalEl) modalEl.close();
+    });
+
+    forgotBtn.addEventListener("click", async () => {
+      setFeedback("");
+      try {
+        await resetPassword(emailInput.value);
+        setFeedback("تم إرسال رابط استعادة كلمة المرور إلى بريدك الإلكتروني.", "success");
+      } catch (err) {
+        setFeedback(err.message);
+      }
+    });
+
+    modalEl.querySelector("#spotly-modal-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      setFeedback("");
+      submitBtn.disabled = true;
+      try {
+        if (mode === "signup") {
+          const res = await signUpWithEmail({
+            email: emailInput.value,
+            password: passInput.value,
+            displayName: nameInput.value,
+          });
+          if (res?.session) {
+            modalEl.close();
+          } else {
+            setFeedback("تم إنشاء الحساب! راجع بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.", "success");
+          }
+        } else {
+          await signInWithEmail(emailInput.value, passInput.value);
+          modalEl.close();
+        }
+      } catch (err) {
+        setFeedback(err.message);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    recForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const recFeedback = modalEl.querySelector("#spotly-modal-recovery-feedback");
+      recFeedback.hidden = true;
+      try {
+        await updatePassword(modalEl.querySelector("#spotly-modal-new-password").value);
+        recFeedback.hidden = false;
+        recFeedback.className = "auth-feedback auth-feedback--success";
+        recFeedback.textContent = "تم تحديث كلمة المرور بنجاح!";
+        setTimeout(() => modalEl.close(), 1200);
+      } catch (err) {
+        recFeedback.hidden = false;
+        recFeedback.className = "auth-feedback auth-feedback--error";
+        recFeedback.textContent = err.message;
+      }
+    });
+
+    modalEl._setOptions = ({ title, message, mode: nextMode = "login" }) => {
+      titleEl.textContent = title || "أنشئ حساب Spotly";
+      msgEl.textContent = message || "سجّل دخولك للاستفادة من جميع ميزات Spotly.";
+      setMode(nextMode);
+    };
+
+    return modalEl;
+  }
+
+  function openAuthModal(options = {}) {
+    const modal = ensureAuthModal();
+    modal._setOptions(options);
+    if (!modal.open) {
+      modal.showModal();
+    }
+  }
+
+  async function requireAuth(actionFn, promptOptions = {}) {
+    await init();
+    if (state.status === "authenticated" && state.session) {
+      if (typeof actionFn === "function") {
+        return actionFn(state.session, state.user, state.profile);
+      }
+      return true;
+    }
+    openAuthModal(promptOptions);
+    return false;
+  }
+
+  window.SpotlyAuth = {
+    init,
+    getState,
+    isAuthenticated: () => state.status === "authenticated",
+    isGuest: () => state.status !== "authenticated",
+    hasGuestFlag,
+    onAuthStateChange,
+    signInWithEmail,
+    signUpWithEmail,
+    resetPassword,
+    updatePassword,
+    refreshProfile,
+    updateProfile,
+    signOut,
+    continueAsGuest,
+    openAuthModal,
+    requireAuth,
+    getDisplayName,
+    getAvatarUrl,
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      init();
+    });
+  } else {
+    init();
+  }
+})();
