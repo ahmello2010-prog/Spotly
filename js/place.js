@@ -68,6 +68,58 @@
     }
   }
 
+  function normalizePhoneDigits(raw) {
+    return String(raw ?? "")
+      .replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "")
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
+  }
+
+  function validateSingleEgyptianPhone(rawCandidate) {
+    const cleaned = normalizePhoneDigits(rawCandidate).trim();
+    if (!cleaned || /[a-zA-Z\u0600-\u06FF]/.test(cleaned)) return null;
+    if (/[^+\d\s().\/-]/.test(cleaned)) return null;
+
+    const compact = cleaned.replace(/[\s().\/-]+/g, "");
+    if (!compact) return null;
+    if (compact.indexOf("+", 1) !== -1) return null;
+
+    let match;
+    // Egyptian mobile: 010, 011, 012, 015 + 8 digits, optional +20 or 0020 prefix
+    if ((match = /^(?:\+20|0020)0?(1[0125]\d{8})$/.exec(compact))) {
+      return { display: cleaned, tel: `+20${match[1]}` };
+    }
+    if ((match = /^0(1[0125]\d{8})$/.exec(compact))) {
+      return { display: cleaned, tel: `+20${match[1]}` };
+    }
+
+    // Egyptian landlines: starting 0 (or optional +20 / 0020 prefix)
+    // Cairo/Giza 02 + 8 digits, Alexandria 03 + 7 digits, regional 013 / 0[45689]X + 7 digits
+    if ((match = /^0(2\d{8}|3\d{7}|(?:13|[45689]\d)\d{7})$/.exec(compact))) {
+      return { display: cleaned, tel: `+20${match[1]}` };
+    }
+    if ((match = /^(?:\+20|0020)0?(2\d{8}|3\d{7}|(?:13|[45689]\d)\d{7})$/.exec(compact))) {
+      return { display: cleaned, tel: `+20${match[1]}` };
+    }
+
+    return null;
+  }
+
+  function parseValidatedPhones(rawPhone) {
+    if (!rawPhone || typeof rawPhone !== "string") return [];
+    const parts = rawPhone.split(/[;,|]+|\s+-\s+/);
+    const out = [];
+    const seenTels = new Set();
+    for (const part of parts) {
+      const validated = validateSingleEgyptianPhone(part);
+      if (validated && !seenTels.has(validated.tel)) {
+        seenTels.add(validated.tel);
+        out.push(validated);
+      }
+    }
+    return out;
+  }
+
   function initDetailMap(place, userLocation, catColor) {
     const mapEl = document.getElementById("detail-map");
     if (!mapEl) return;
@@ -248,13 +300,120 @@
     return pages.map((p) => mapCommonsPage(p, place, "صور المكان على Wikimedia Commons")).filter(Boolean);
   }
 
+  const STRICT_BRAND_CHAIN_P31 = new Set([
+    "Q431289", // brand
+    "Q167270", // trademark
+    "Q507619", // chain store
+    "Q17156398", // fast food restaurant chain
+    "Q18534542", // restaurant chain
+    "Q1762621", // coffeehouse chain
+    "Q21980538", // supermarket chain
+    "Q270791", // retail chain
+    "Q10689397", // cafe chain
+    "Q30129771", // hotel chain
+    "Q166280", // franchise
+    "Q15079430", // cinema chain
+    "Q20742854", // bookstore chain
+    "Q1616075", // department store chain
+    "Q12334901", // bakery chain
+    "Q112026586", // pizza chain
+    "Q108699639", // ice cream parlor chain
+  ]);
+
+  const COMPANY_ORG_P31 = new Set([
+    "Q4830453", // business
+    "Q6881511", // enterprise
+    "Q783794", // company
+    "Q891723", // public company
+    "Q161726", // multinational corporation
+    "Q219577", // holding company
+    "Q1589009", // subsidiary
+    "Q134161", // joint-stock company
+    "Q133215", // commercial organization
+    "Q43229", // organization
+    "Q163740", // nonprofit organization
+    "Q721747", // privately held company
+    "Q6500733", // corporation
+    "Q210167", // limited liability company
+    "Q1345691", // LLC
+    "Q155076", // juridical person
+  ]);
+
+  const BRAND_DESC_EN_RE = /\b(chain|brand|trademark|franchise|multinational|corporation|company|enterprise)\b/i;
+  const BRAND_DESC_AR_RE = /(سلسلة|علامة تجارية|شركة|مؤسسة تجارية)/;
+  const BRAND_P31_LABEL_RE = /\b(chain|brand|trademark|franchise|company|corporation|enterprise|business|organization)\b/i;
+
+  async function isBrandOrChainWikidataEntity(entity, place) {
+    if (!entity || entity.missing !== undefined) return true;
+    const claims = entity.claims || {};
+
+    const p31Ids = (claims.P31 || [])
+      .map((c) => c?.mainsnak?.datavalue?.value?.id)
+      .filter((qid) => typeof qid === "string" && /^Q\d+$/i.test(qid));
+
+    if (p31Ids.some((qid) => STRICT_BRAND_CHAIN_P31.has(qid.toUpperCase()))) {
+      return true;
+    }
+
+    const coordVal = claims.P625?.[0]?.mainsnak?.datavalue?.value;
+    let hasMatchingCoords = false;
+    if (
+      coordVal &&
+      typeof coordVal.latitude === "number" &&
+      typeof coordVal.longitude === "number" &&
+      typeof place?.lat === "number" &&
+      typeof place?.lng === "number"
+    ) {
+      const distKm = api.haversineKm(place, { lat: coordVal.latitude, lng: coordVal.longitude });
+      if (typeof distKm === "number" && distKm > 2) {
+        return true;
+      }
+      if (typeof distKm === "number" && distKm <= 2) {
+        hasMatchingCoords = true;
+      }
+    }
+
+    if (p31Ids.some((qid) => COMPANY_ORG_P31.has(qid.toUpperCase())) && !hasMatchingCoords) {
+      return true;
+    }
+
+    if (Array.isArray(claims.P159) && claims.P159.length > 0 && !hasMatchingCoords) {
+      return true;
+    }
+
+    const enDesc = String(entity.descriptions?.en?.value || "");
+    const arDesc = String(entity.descriptions?.ar?.value || "");
+    if (!hasMatchingCoords && (BRAND_DESC_EN_RE.test(enDesc) || BRAND_DESC_AR_RE.test(arDesc))) {
+      return true;
+    }
+
+    if (!hasMatchingCoords && p31Ids.length > 0) {
+      const p31Data = await fetchJsonWithTimeout(
+        `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(p31Ids.slice(0, 10).join("|"))}&props=labels&languages=en&format=json&origin=*`,
+      );
+      const p31Entities = p31Data?.entities ? Object.values(p31Data.entities) : [];
+      if (p31Entities.some((e) => BRAND_P31_LABEL_RE.test(String(e?.labels?.en?.value || "")))) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   async function fetchWikidataImage(wikidataId, place) {
     if (!/^Q\d+$/i.test(String(wikidataId || "").trim())) return [];
     const id = String(wikidataId).trim().toUpperCase();
+    if (place?.brand_wikidata && id === String(place.brand_wikidata).trim().toUpperCase()) {
+      return [];
+    }
     const data = await fetchJsonWithTimeout(
-      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(id)}&props=claims&format=json&origin=*`,
+      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(id)}&props=claims|descriptions&languages=en|ar&format=json&origin=*`,
     );
-    const claims = data?.entities?.[id]?.claims?.P18 || [];
+    const entity = data?.entities?.[id];
+    if (await isBrandOrChainWikidataEntity(entity, place)) {
+      return [];
+    }
+    const claims = entity?.claims?.P18 || [];
     const titles = claims
       .map((c) => c?.mainsnak?.datavalue?.value)
       .filter((v) => typeof v === "string" && v.trim())
@@ -280,7 +439,7 @@
     const data = await fetchJsonWithTimeout(`${COMMONS_API}?${params.toString()}`);
     const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
     return pages
-      .map((p) => mapCommonsPage(p, place, "صورة موثّقة بالـGPS"))
+      .map((p) => mapCommonsPage(p, place, "صورة من محيط المكان (Wikimedia Commons)"))
       .filter(Boolean)
       .sort((a, b) => (a.distKm ?? 99) - (b.distKm ?? 99));
   }
@@ -296,24 +455,30 @@
       }
     };
 
-    // 1) صورة مباشرة من OpenStreetMap إن وجدت
-    const directUrl = safeUrl(place.osm_image);
-    if (directUrl) {
-      pushUnique([
-        {
-          thumb: directUrl,
-          full: directUrl,
-          pageUrl: safeUrl(place.osm_url),
-          title: place.name,
-          distKm: 0,
-          sourceLabel: "صورة مسجّلة على OpenStreetMap",
-          license: null,
-        },
-      ]);
+    const tasks = [];
+
+    // 1) صورة مباشرة مربوطة بعنصر OpenStreetMap نفسه
+    if (place.osm_image) {
+      const rawOsmImage = String(place.osm_image).trim();
+      const directUrl = safeUrl(rawOsmImage);
+      if (directUrl) {
+        pushUnique([
+          {
+            thumb: directUrl,
+            full: directUrl,
+            pageUrl: safeUrl(place.osm_url),
+            title: place.name,
+            distKm: 0,
+            sourceLabel: "صورة مسجّلة على OpenStreetMap",
+            license: null,
+          },
+        ]);
+      } else if (/^File:/i.test(rawOsmImage)) {
+        tasks.push(fetchCommonsByTitles([rawOsmImage], place, "صورة مسجّلة على OpenStreetMap"));
+      }
     }
 
-    // 2) وسم Wikimedia Commons أو Wikidata المربوط بالمكان نفسه
-    const tasks = [];
+    // 2) وسوم Wikimedia Commons أو Wikidata المربوطة بالمكان نفسه (بدون كيانات العلامات التجارية)
     if (place.wikimedia_commons) {
       if (/^Category:/i.test(place.wikimedia_commons)) {
         tasks.push(fetchCommonsByCategory(place.wikimedia_commons, place));
@@ -330,14 +495,26 @@
       settled.forEach(pushUnique);
     }
 
-    // 3) صور قريبة مباشرة من إحداثيات GPS على Wikimedia Commons (نبدأ بـ 350 م ثم نوسع إلى 1000 م)
-    if (typeof place.lat === "number" && typeof place.lng === "number" && results.length < 6) {
-      const near = await fetchCommonsGeosearch(place, 350);
-      pushUnique(near);
-      if (results.length === 0) {
-        const wider = await fetchCommonsGeosearch(place, 1000);
-        pushUnique(wider);
+    return results.slice(0, 6);
+  }
+
+  async function loadNearbyPhotos(place, excludeUrls = new Set()) {
+    if (typeof place.lat !== "number" || typeof place.lng !== "number") return [];
+    const results = [];
+    const seen = new Set(excludeUrls);
+    const pushUnique = (items) => {
+      for (const item of items) {
+        if (!item || seen.has(item.full)) continue;
+        seen.add(item.full);
+        results.push(item);
       }
+    };
+
+    const near = await fetchCommonsGeosearch(place, 350);
+    pushUnique(near);
+    if (results.length === 0) {
+      const wider = await fetchCommonsGeosearch(place, 1000);
+      pushUnique(wider);
     }
 
     return results.slice(0, 6);
@@ -376,30 +553,7 @@
     document.body.appendChild(overlay);
   }
 
-  async function renderGpsPhotos(place) {
-    const gridEl = document.getElementById("gps-photos-grid");
-    const statusEl = document.getElementById("gps-photos-status");
-    if (!gridEl || !statusEl) return;
-    if (typeof place.lat !== "number" || typeof place.lng !== "number") {
-      statusEl.textContent =
-        "الإحداثيات العشرية الدقيقة غير مؤكدة بعد، لذلك لا نعرض صور GPS تلقائية لتجنب عرض صور لمكان آخر — استخدم زر «بحث جوجل» بالأعلى.";
-      gridEl.hidden = true;
-      return;
-    }
-
-    const photos = await loadPlacePhotos(place);
-    if (!photos.length) {
-      statusEl.textContent =
-        "لا توجد صور حرة موثّقة بالـGPS على Wikimedia Commons قريبة من هذه النقطة حاليًا — يمكنك التبديل إلى وضع «قمر صناعي» على الخريطة بالأسفل أو فتح Google Street View للتأكد من شكل المكان.";
-      gridEl.hidden = true;
-      return;
-    }
-
-    const hasNearbyOnly = photos.every((p) => typeof p.distKm === "number" && p.distKm > 0.05);
-    statusEl.textContent = hasNearbyOnly
-      ? `تم العثور على ${photos.length} صور موثّقة قريبة من إحداثيات المكان (اضغط على أي صورة للتكبير):`
-      : `تم العثور على ${photos.length} صور حقيقية للمكان أو محيطه المباشر (اضغط للتكبير):`;
-
+  function renderPhotoGrid(gridEl, photos, captionBuilder) {
     gridEl.innerHTML = photos
       .map(
         (photo, idx) => `
@@ -407,7 +561,7 @@
             <img src="${escapeHtml(photo.thumb)}" alt="${escapeHtml(photo.title)}" loading="lazy">
             <span class="gps-photo-card__caption">
               <strong>${escapeHtml(photo.title || "صورة موثّقة")}</strong>
-              <span>${typeof photo.distKm === "number" ? (photo.distKm < 0.03 ? "نفس موقع المكان" : `على بُعد ${escapeHtml(api.formatDistance(photo.distKm))}`) : escapeHtml(photo.sourceLabel)}</span>
+              <span>${escapeHtml(captionBuilder(photo))}</span>
             </span>
           </button>
         `,
@@ -421,6 +575,62 @@
       const photo = photos[Number(btn.getAttribute("data-photo-idx"))];
       if (photo) openPhotoLightbox(photo);
     });
+  }
+
+  async function renderNearbyPhotos(place, excludeUrls) {
+    const sectionEl = document.getElementById("nearby-photos-section");
+    const gridEl = document.getElementById("nearby-photos-grid");
+    const statusEl = document.getElementById("nearby-photos-status");
+    if (!sectionEl || !gridEl || !statusEl) return;
+    if (typeof place.lat !== "number" || typeof place.lng !== "number") {
+      sectionEl.hidden = true;
+      return;
+    }
+
+    const nearby = await loadNearbyPhotos(place, excludeUrls);
+    if (!nearby.length) {
+      sectionEl.hidden = true;
+      return;
+    }
+
+    statusEl.textContent =
+      "صور من محيط الإحداثيات على Wikimedia Commons (ليست صورًا للمكان نفسه — اضغط للتكبير):";
+    renderPhotoGrid(gridEl, nearby, (photo) =>
+      typeof photo.distKm === "number"
+        ? `على بُعد ${api.formatDistance(photo.distKm)}`
+        : photo.sourceLabel,
+    );
+    sectionEl.hidden = false;
+  }
+
+  async function renderGpsPhotos(place) {
+    const gridEl = document.getElementById("gps-photos-grid");
+    const statusEl = document.getElementById("gps-photos-status");
+    const emptyIconEl = document.getElementById("gps-photos-empty-icon");
+
+    const excludeUrls = new Set(
+      Array.isArray(place.images)
+        ? place.images.filter((u) => /^https?:\/\//i.test(String(u || "")))
+        : [],
+    );
+
+    if (gridEl && statusEl) {
+      const photos = await loadPlacePhotos(place);
+      if (!photos.length) {
+        statusEl.textContent =
+          "لا توجد صور حرة موثّقة لهذا المكان حاليًا — يمكنك التبديل إلى وضع «قمر صناعي» على الخريطة بالأسفل أو فتح Google Street View للتأكد من شكل المكان.";
+        if (emptyIconEl) emptyIconEl.hidden = false;
+        gridEl.innerHTML = "";
+        gridEl.hidden = true;
+      } else {
+        if (emptyIconEl) emptyIconEl.hidden = true;
+        photos.forEach((p) => excludeUrls.add(p.full));
+        statusEl.textContent = `تم العثور على ${photos.length} ${photos.length === 1 ? "صورة موثّقة مرتبطة" : photos.length <= 10 ? "صور موثّقة مرتبطة" : "صورة موثّقة مرتبطة"} بالمكان (اضغط للتكبير):`;
+        renderPhotoGrid(gridEl, photos, (photo) => photo.sourceLabel || "صورة مرتبطة بالمكان");
+      }
+    }
+
+    renderNearbyPhotos(place, excludeUrls);
   }
 
   function renderPlace(place) {
@@ -468,10 +678,15 @@
     rows.push(
       `<div class="detail-row"><dt>الأسعار والتقييم</dt><dd>${escapeHtml(place.source === "Curated Directory" ? "غير متوفرين من الدليل (لا نعرض أي معلومات غير مؤكدة)." : "غير متوفرين من OpenStreetMap (لا نعرض أي معلومات غير مؤكدة).")}</dd></div>`,
     );
-    if (place.phone) {
-      rows.push(
-        `<div class="detail-row"><dt>التليفون</dt><dd><a href="tel:${escapeHtml(String(place.phone).replace(/[^\d+]/g, ""))}" dir="ltr">${escapeHtml(place.phone)}</a></dd></div>`,
-      );
+    const validatedPhones = parseValidatedPhones(place.phone);
+    if (validatedPhones.length > 0) {
+      const phoneLinksHtml = validatedPhones
+        .map(
+          (item) =>
+            `<a href="tel:${escapeHtml(item.tel)}" dir="ltr">${escapeHtml(item.display)}</a>`,
+        )
+        .join(" · ");
+      rows.push(`<div class="detail-row"><dt>التليفون</dt><dd>${phoneLinksHtml}</dd></div>`);
     }
     if (place.cuisine) {
       rows.push(`<div class="detail-row"><dt>نوع الأكل</dt><dd>${escapeHtml(place.cuisine)}</dd></div>`);
@@ -560,17 +775,28 @@
               </div>`
             : `<div class="gps-photos-section" id="gps-photos-section">
                 <div class="gps-photos-head">
-                  <h2 class="detail-map-title">صور قريبة من المكان (حسب GPS)</h2>
+                  <h2 class="detail-map-title">صور المكان</h2>
                   ${
                     typeof place.lat === "number" && typeof place.lng === "number"
                       ? `<a class="streetview-link" href="https://www.google.com/maps/@?api=1&amp;map_action=pano&amp;viewpoint=${encodeURIComponent(`${place.lat},${place.lng}`)}" target="_blank" rel="noopener noreferrer">فتح Google Street View</a>`
                       : ""
                   }
                 </div>
-                <p class="gps-photos-status" id="gps-photos-status">جاري البحث عن صور حقيقية قريبة من إحداثيات المكان…</p>
+                <div class="gps-photos-empty-wrap">
+                  <img class="gps-photos-empty__icon" id="gps-photos-empty-icon" src="${escapeHtml(cover)}" alt="${escapeHtml(place.subcategory || meta.label)}" hidden>
+                  <p class="gps-photos-status" id="gps-photos-status">جاري التحقق من صور المكان الموثّقة…</p>
+                </div>
                 <div class="gps-photos-grid" id="gps-photos-grid" hidden></div>
               </div>`
         }
+
+        <div class="gps-photos-section nearby-photos-section" id="nearby-photos-section" hidden>
+          <div class="gps-photos-head">
+            <h2 class="detail-map-title">محيط المكان</h2>
+          </div>
+          <p class="gps-photos-status" id="nearby-photos-status"></p>
+          <div class="gps-photos-grid" id="nearby-photos-grid"></div>
+        </div>
 
         <div class="detail-map-section">
           <div class="detail-map-head">
