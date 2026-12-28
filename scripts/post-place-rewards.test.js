@@ -15,10 +15,12 @@ function createMockSupabaseTransport({
   failPostInsert = false,
   failPostImagesInsert = false,
   failRewardRpc = false,
+  missingProfileInitially = false,
   hiddenPlaceIds = [],
   communityPlaces = [],
 } = {}) {
   const posts = new Map();
+  const profiles = new Set(missingProfileInitially ? [] : [userId]);
   const postImages = [];
   const deletedPosts = [];
   const rewardRpcCalls = [];
@@ -54,9 +56,24 @@ function createMockSupabaseTransport({
       return new Response(JSON.stringify(communityPlaces.filter((pl) => !pl.is_trashed)), { status: 200 });
     }
 
+    if (pathname === "/rest/v1/profiles" && method === "POST") {
+      if (body?.user_id) profiles.add(body.user_id);
+      return new Response(JSON.stringify([body]), { status: 201 });
+    }
+
     if (pathname === "/rest/v1/posts" && method === "POST") {
       if (failPostInsert) {
         return new Response(JSON.stringify({ message: "Database insert error" }), { status: 500 });
+      }
+      if (!profiles.has(body?.user_id)) {
+        return new Response(
+          JSON.stringify({
+            code: "23503",
+            message: 'insert or update on table "posts" violates foreign key constraint "posts_user_id_fkey"',
+            details: 'Key is not present in table "profiles".',
+          }),
+          { status: 409 },
+        );
       }
       const id = `00000000-0000-4000-8000-${String(nextPostNum++).padStart(12, "0")}`;
       const row = {
@@ -134,6 +151,7 @@ function createMockSupabaseTransport({
   return {
     fetchImpl,
     posts,
+    profiles,
     postImages,
     deletedPosts,
     rewardRpcCalls,
@@ -513,4 +531,35 @@ test("9. SQL migration 10 & UI files satisfy all place-selection, optionality, a
   assert.match(communityJs, /google\.com\/maps\/search/);
   assert.match(postJs, /comm-post-place-card__address/);
   assert.match(postJs, /google\.com\/maps\/search/);
+});
+
+test("10. Placeless post succeeds with 0 XP even with emoji/whitespace edge-case titles and missing profile FK recovery", async () => {
+  const srv = await startTestServer({ missingProfileInitially: true });
+  try {
+    const emojiContent = `${"ا".repeat(79)}🎉 ودي خروجة بدون تحديد مكان`;
+    const res = await fetch(`${srv.baseUrl}/api/posts/publish`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer valid-jwt-token",
+      },
+      body: JSON.stringify({
+        clientRequestId: "req-no-place-recovery-1",
+        content: emojiContent,
+        selectedPlace: null,
+      }),
+    });
+    assert.equal(res.status, 201);
+    const data = await res.json();
+    assert.equal(data.ok, true);
+    assert.equal(data.xpAwarded, 0);
+    assert.equal(data.place, null);
+    assert.deepEqual(data.post.places, []);
+    assert.ok(srv.transport.profiles.has("user-123"));
+    assert.equal(srv.transport.rewardRpcCalls.length, 0);
+    assert.ok(Array.from(data.post.title).length <= 80);
+    assert.equal(/\uFFFD/.test(data.post.title), false);
+  } finally {
+    await srv.close();
+  }
 });

@@ -750,14 +750,17 @@ import { searchPlaces } from "./search-matching.js";
 
   function derivePostTitle(content) {
     if (selectedPlace?.name) {
-      return String(selectedPlace.name).slice(0, 110);
+      const placeTitle = Array.from(String(selectedPlace.name).trim()).slice(0, 110).join("").trim();
+      if (placeTitle.length >= 2) return placeTitle;
     }
-    const firstLine = String(content || "")
+    const lines = String(content || "")
       .split(/\r?\n/)
-      .map((line) => line.replace(/^[-•\s]+/, "").replace(/^المكان:\s*/, "").trim())
-      .find((line) => line.length >= 2);
-    if (firstLine) {
-      return firstLine.slice(0, 80);
+      .map((line) => line.replace(/^[-•\s]+/, "").replace(/^المكان:\s*/, "").trim());
+    for (const line of lines) {
+      const candidate = Array.from(line).slice(0, 80).join("").trim();
+      if (candidate.length >= 2) {
+        return candidate;
+      }
     }
     return "خروجة جديدة في Spotly";
   }
@@ -1695,17 +1698,21 @@ import { searchPlaces } from "./search-matching.js";
           uploadedMediaRecords = await uploadPostMediaFiles(user.id, draftFolderId, selectedFiles);
         }
 
-        const session = await supa.getSession();
-        const accessToken = session?.access_token || "";
+        let session = await supa.getSession();
+        if (session?.expires_at && session.expires_at * 1000 - Date.now() < 30000) {
+          const { data: refreshed } = await client.auth.refreshSession().catch(() => ({ data: null }));
+          if (refreshed?.session) session = refreshed.session;
+        }
+        let accessToken = session?.access_token || "";
         let publishPayload = null;
         let usedClientFallback = false;
 
-        if (accessToken) {
-          const apiRes = await fetch("/api/posts/publish", {
+        const callPublishEndpoint = async (token) => {
+          return fetch("/api/posts/publish", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${accessToken}`,
+              Authorization: `Bearer ${token}`,
             },
             body: JSON.stringify({
               clientRequestId: activePublishRequestId,
@@ -1715,15 +1722,39 @@ import { searchPlaces } from "./search-matching.js";
               challenge: activeChallenge,
             }),
           });
+        };
 
-          if (apiRes.status === 404) {
-            usedClientFallback = true;
-          } else {
-            const data = await apiRes.json().catch(() => null);
-            if (!apiRes.ok || !data?.ok) {
-              throw new Error(data?.message || "تعذر نشر المنشور. لم يتم احتساب أي نقاط.");
+        if (accessToken) {
+          try {
+            let apiRes = await callPublishEndpoint(accessToken);
+            if (apiRes.status === 401) {
+              const { data: refreshed } = await client.auth.refreshSession().catch(() => ({ data: null }));
+              if (refreshed?.session?.access_token) {
+                accessToken = refreshed.session.access_token;
+                apiRes = await callPublishEndpoint(accessToken);
+              }
             }
-            publishPayload = data;
+
+            if (apiRes.status === 404 || apiRes.status === 405 || apiRes.status === 501 || apiRes.status >= 500) {
+              usedClientFallback = true;
+            } else {
+              const data = await apiRes.json().catch(() => null);
+              if (!data) {
+                usedClientFallback = true;
+              } else if (apiRes.status === 401) {
+                usedClientFallback = true;
+              } else if (!apiRes.ok || !data.ok) {
+                throw new Error(data?.message || "تعذر نشر المنشور.");
+              } else {
+                publishPayload = data;
+              }
+            }
+          } catch (apiErr) {
+            if (apiErr?.name === "TypeError") {
+              usedClientFallback = true;
+            } else {
+              throw apiErr;
+            }
           }
         } else {
           usedClientFallback = true;
@@ -1732,7 +1763,7 @@ import { searchPlaces } from "./search-matching.js";
         if (usedClientFallback) {
           const verifiedPlace = normalizeVerifiedPlace(selectedPlace);
           const placesToSave = verifiedPlace ? [verifiedPlace] : [];
-          const { data: created, error } = await client
+          let { data: created, error } = await client
             .from("posts")
             .insert({
               user_id: user.id,
@@ -1743,6 +1774,35 @@ import { searchPlaces } from "./search-matching.js";
             })
             .select("id")
             .single();
+
+          if (error && (error.code === "23503" || /profiles/i.test(error.message || ""))) {
+            const fallbackName = st?.displayName || "مستكشف Spotly";
+            let baseHandle = String(user.email ? user.email.split("@")[0] : "spotly")
+              .toLowerCase()
+              .replace(/[^a-z0-9_]/g, "_")
+              .replace(/_+/g, "_")
+              .replace(/^_|_$/g, "")
+              .slice(0, 14) || "user";
+            if (supa?.isReservedAdminUsername?.(baseHandle)) baseHandle = "spotly";
+            const suffix = String(user.id || "").replace(/-/g, "").slice(0, 6);
+            await client.from("profiles").upsert(
+              { user_id: user.id, display_name: fallbackName, username: `${baseHandle}_${suffix}` },
+              { onConflict: "user_id", ignoreDuplicates: true },
+            );
+            const retry = await client
+              .from("posts")
+              .insert({
+                user_id: user.id,
+                title,
+                content,
+                places: placesToSave,
+                is_public: true,
+              })
+              .select("id")
+              .single();
+            created = retry.data;
+            error = retry.error;
+          }
           if (error) throw error;
 
           if (uploadedMediaRecords.length && created?.id) {
@@ -1780,6 +1840,13 @@ import { searchPlaces } from "./search-matching.js";
             if (!rewardErr && rewardRes?.ok) {
               totalXp = Math.max(0, Math.min(activeChallenge ? 100 : 50, Number(rewardRes.xp_awarded || 0)));
               if (Array.isArray(rewardRes.new_badges)) allBadges.push(...rewardRes.new_badges);
+            }
+          } else {
+            try {
+              const { data: syncedBadges } = await client.rpc("sync_my_badges");
+              if (Array.isArray(syncedBadges)) allBadges.push(...syncedBadges);
+            } catch {
+              // Optional RPC
             }
           }
           const badgesNote = allBadges.length ? ` · إنجاز جديد: ${[...new Set(allBadges)].join("، ")}` : "";
