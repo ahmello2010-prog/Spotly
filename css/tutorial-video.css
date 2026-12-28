@@ -146,54 +146,47 @@
 
 .sp-tut-modal__card {
   position: relative;
-  width: min(440px, 100%);
-  max-height: 94vh;
+  width: min(332px, 100%);
+  max-height: 92vh;
   overflow-y: auto;
   background: #ffffff;
   color: #14224a;
-  border-radius: 26px;
-  padding: 20px 20px 18px;
+  border-radius: 22px;
+  padding: 14px 16px 16px;
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
   display: grid;
-  gap: 14px;
+  gap: 12px;
   font-family: "Zain", "Changa", system-ui, sans-serif;
+}
+
+.sp-tut-modal__card .sp-tut-frame {
+  width: min(232px, 100%);
+  max-height: min(50vh, 412px);
+  border-radius: 18px;
 }
 
 .sp-tut-modal__head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
-}
-
-.sp-tut-modal__eyebrow {
-  display: inline-block;
-  font: 800 0.78rem/1.2 "Zain", sans-serif;
-  color: #087a90;
-  margin-bottom: 4px;
+  gap: 10px;
 }
 
 .sp-tut-modal__title {
   margin: 0;
-  font: 800 1.25rem/1.35 "Changa", "Zain", system-ui, sans-serif;
+  font: 800 1.04rem/1.35 "Changa", "Zain", system-ui, sans-serif;
   color: #14224a;
-}
-
-.sp-tut-modal__desc {
-  margin: 4px 0 0;
-  font: 600 0.92rem/1.55 "Zain", system-ui, sans-serif;
-  color: #4b5a83;
 }
 
 .sp-tut-modal__close {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 1px solid rgba(20, 34, 74, 0.14);
   background: #f4f7fb;
   color: #14224a;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -202,47 +195,21 @@
   background: #e6eef7;
 }
 
-.sp-tut-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.sp-tut-summary__item {
-  padding: 9px 11px;
-  border-radius: 14px;
-  background: #f4f8fc;
-  border: 1px solid rgba(20, 34, 74, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.sp-tut-summary__item strong {
-  font: 800 0.92rem/1.2 "Changa", "Zain", sans-serif;
-  color: #087a90;
-}
-
-.sp-tut-summary__item span {
-  font: 600 0.82rem/1.4 "Zain", sans-serif;
-  color: #14224a;
-}
-
 .sp-tut-modal__actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .sp-tut-modal__primary {
   flex: 1;
   border: 0;
-  border-radius: 14px;
-  padding: 11px 16px;
+  border-radius: 12px;
+  padding: 10px 12px;
   background: #14224a;
   color: #ffffff;
-  font: 800 0.96rem/1.3 "Zain", "Changa", sans-serif;
+  font: 800 0.9rem/1.3 "Zain", "Changa", sans-serif;
   cursor: pointer;
 }
 
@@ -252,11 +219,11 @@
 
 .sp-tut-modal__skip {
   border: 1px solid rgba(20, 34, 74, 0.18);
-  border-radius: 14px;
-  padding: 11px 14px;
+  border-radius: 12px;
+  padding: 10px 12px;
   background: transparent;
   color: #4b5a83;
-  font: 700 0.9rem/1.3 "Zain", sans-serif;
+  font: 700 0.88rem/1.3 "Zain", sans-serif;
   cursor: pointer;
 }
 
@@ -336,7 +303,8 @@
     width: min(260px, 78vw);
     max-height: 54vh;
   }
-  .sp-tut-summary {
-    grid-template-columns: 1fr;
+  .sp-tut-modal__card .sp-tut-frame {
+    width: min(216px, 70vw);
+    max-height: 48vh;
   }
 }

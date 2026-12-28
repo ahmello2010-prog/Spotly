@@ -96,28 +96,11 @@
     wrap.innerHTML = `
       <div class="sp-tut-modal__card">
         <div class="sp-tut-modal__head">
-          <div>
-            <span class="sp-tut-modal__eyebrow">دليل سريع في دقيقة</span>
-            <h2 class="sp-tut-modal__title" id="sp-tut-modal-title">إزاي تكسب نقاط XP في Spotly؟</h2>
-            <p class="sp-tut-modal__desc">
-              كل خروجة حقيقية بتسجلها بترفع مستواك في جواز الاستكشاف وتفتحلك أوسمة جديدة.
-            </p>
-          </div>
+          <h2 class="sp-tut-modal__title" id="sp-tut-modal-title">دليلك الحي لتتعرف على المنصة وتستخدمها</h2>
           <button type="button" class="sp-tut-modal__close" id="sp-tut-close-btn" aria-label="إغلاق">×</button>
         </div>
 
         ${buildFrameMarkup("sp-tut-modal")}
-
-        <div class="sp-tut-summary">
-          <div class="sp-tut-summary__item">
-            <strong>+50 XP</strong>
-            <span>بوست مرتبط بمكان حقيقي من البحث</span>
-          </div>
-          <div class="sp-tut-summary__item">
-            <strong>+100 XP</strong>
-            <span>تحدي مكان غامض + صورة أو فيديو</span>
-          </div>
-        </div>
 
         <div class="sp-tut-modal__actions">
           <button type="button" class="sp-tut-modal__primary" id="sp-tut-done-btn">فهمت، ابدأ الاستكشاف</button>
