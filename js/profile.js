@@ -89,8 +89,9 @@ import { searchPlaces } from "./search-matching.js";
     postChallengeBanner: byId("prof-post-challenge-banner"),
     postChallengeTitle: byId("prof-post-challenge-title"),
     postForm: byId("prof-post-form"),
+    postPlaceSection: byId("prof-post-place-section"),
+    postExpectedReward: byId("prof-post-expected-reward"),
     postPlaceSearch: byId("prof-post-place-search"),
-    postAddCustom: byId("prof-post-add-custom"),
     postPlaceResults: byId("prof-post-place-results"),
     postSelectedPlaces: byId("prof-post-selected-places"),
     postContent: byId("prof-post-content"),
@@ -121,9 +122,12 @@ import { searchPlaces } from "./search-matching.js";
   const expandedPostIds = new Set();
   let editingPostId = null;
   let editingOriginalTitle = "";
-  let selectedPlaces = [];
+  let selectedPlace = null;
   let selectedFiles = [];
   let activeChallenge = null; // { challengeId, batchId, placeName }
+  let currentPlaceResults = [];
+  let isPublishingPost = false;
+  let activePublishRequestId = null;
   let searchIndexPromise = null;
   let deleteConfirmModal = null;
   let handledInitialAction = false;
@@ -473,46 +477,244 @@ import { searchPlaces } from "./search-matching.js";
   }
 
   /* ---------- Post Composer Helpers ---------- */
+  function isValidCoordPair(lat, lng) {
+    if (lat === null || lat === undefined || lng === null || lng === undefined) return false;
+    if (typeof lat === "string" && lat.trim() === "") return false;
+    if (typeof lng === "string" && lng.trim() === "") return false;
+    const nLat = Number(lat);
+    const nLng = Number(lng);
+    return Number.isFinite(nLat) && Number.isFinite(nLng) && nLat >= -90 && nLat <= 90 && nLng >= -180 && nLng <= 180;
+  }
+
+  function buildPlaceAddress(place) {
+    if (!place || typeof place !== "object") return "";
+    const explicit = String(place.address || place.fullAddress || "").trim();
+    if (explicit) return explicit;
+    const parts = [];
+    for (const part of [place.district, place.city, place.area, place.governorateName]) {
+      const clean = String(part || "").trim();
+      if (clean && !parts.includes(clean)) parts.push(clean);
+    }
+    if (parts.length) return parts.join("، ");
+    if (isValidCoordPair(place.lat, place.lng)) {
+      const sub = String(place.subcategory || "").trim();
+      const coords = `${Number(place.lat).toFixed(4)}, ${Number(place.lng).toFixed(4)}`;
+      return sub ? `${sub} — مصر (${coords})` : `مصر (${coords})`;
+    }
+    return "";
+  }
+
+  function normalizeVerifiedPlace(place) {
+    if (!place || typeof place !== "object") return null;
+    const id = String(place.id || "").trim();
+    const name = String(place.name || place.name_ar || place.name_en || "").trim().slice(0, 120);
+    if (!id || id.toLowerCase().startsWith("custom:") || !name) return null;
+    if (!isValidCoordPair(place.lat, place.lng)) return null;
+    return {
+      id,
+      name,
+      address: buildPlaceAddress(place).slice(0, 240),
+      lat: Number(Number(place.lat).toFixed(6)),
+      lng: Number(Number(place.lng).toFixed(6)),
+      category: String(place.category || "").trim(),
+      subcategory: String(place.subcategory || "").trim(),
+      area: String(place.district || place.city || place.area || "").trim(),
+      governorateName: String(place.governorateName || "").trim(),
+      source: String(place.source || "catalog").trim(),
+      verified: true,
+    };
+  }
+
   async function loadSearchIndex() {
     if (!searchIndexPromise) {
-      searchIndexPromise = fetch("data/search-index.json")
-        .then((res) => (res.ok ? res.json() : []))
-        .catch(() => []);
+      searchIndexPromise = Promise.all([
+        fetch("data/search-index.json")
+          .then((res) => (res.ok ? res.json() : []))
+          .then((data) => (Array.isArray(data) ? data : Array.isArray(data?.places) ? data.places : []))
+          .catch(() => []),
+        fetch("data/curated-places.json")
+          .then((res) => (res.ok ? res.json() : []))
+          .then((data) => (Array.isArray(data) ? data : Array.isArray(data?.places) ? data.places : []))
+          .catch(() => []),
+        supa?.fetchActiveCommunityPlaces ? supa.fetchActiveCommunityPlaces().catch(() => []) : Promise.resolve([]),
+        supa?.fetchHiddenPlaceIds ? supa.fetchHiddenPlaceIds().catch(() => new Set()) : Promise.resolve(new Set()),
+      ]).then(([indexPlaces, curatedPlaces, communityPlaces, hiddenIds]) => {
+        const merged = [];
+        const seen = new Set();
+        for (const pl of [...(communityPlaces || []), ...(curatedPlaces || []), ...(indexPlaces || [])]) {
+          const id = String(pl?.id || "").trim();
+          if (!id || hiddenIds?.has?.(id) || seen.has(id)) continue;
+          seen.add(id);
+          merged.push(pl);
+        }
+        return merged;
+      });
     }
     return searchIndexPromise;
   }
 
-  function renderSelectedPlaces() {
-    if (!els.postSelectedPlaces) return;
-    els.postSelectedPlaces.innerHTML = selectedPlaces
-      .map(
-        (p, idx) => `
-          <span class="comm-place-tag">
-            <span style="display:inline-flex;align-items:center;gap:5px;">${PIN_SVG}<span>${escapeHtml(p.name)}</span></span>
-            <button type="button" data-remove-place="${idx}" aria-label="إزالة المكان">×</button>
-          </span>
-        `,
-      )
-      .join("");
+  async function searchRealPlacesForComposer(query = "", limit = 10) {
+    const cleanQ = String(query || "").trim();
+    try {
+      const res = await fetch(`/api/places/search?q=${encodeURIComponent(cleanQ)}&limit=${encodeURIComponent(String(limit))}`);
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload?.ok && Array.isArray(payload.places)) {
+          return payload.places.map(normalizeVerifiedPlace).filter(Boolean);
+        }
+      }
+    } catch {
+      // Fallback to client-side catalog search below
+    }
+
+    const index = await loadSearchIndex();
+    const rawMatches = cleanQ
+      ? searchPlaces(index, cleanQ, limit)
+      : index.filter((pl) => pl?.address || pl?.isCommunity || pl?.source === "curated").slice(0, limit);
+    return rawMatches.map(normalizeVerifiedPlace).filter(Boolean);
   }
 
-  function addPlaceItem(place) {
-    const cleanName = String(place?.name || "").trim().slice(0, 120);
-    if (!cleanName) return;
-    if (selectedPlaces.length >= 6) {
-      setPostFeedback("الحد الأقصى 6 أماكن مرتبطة بالمنشور الواحد.");
+  async function hydrateVerifiedPlace(rawPlace) {
+    const direct = normalizeVerifiedPlace(rawPlace);
+    if (direct) return direct;
+    const rawId = String(rawPlace?.id || "").trim();
+    if (!rawId || rawId.toLowerCase().startsWith("custom:")) return null;
+
+    const index = await loadSearchIndex();
+    const matched = index.find((item) => String(item?.id || "").trim() === rawId);
+    if (matched) return normalizeVerifiedPlace(matched);
+
+    if (supa?.fetchCommunityPlaceById) {
+      const comm = await supa.fetchCommunityPlaceById(rawId).catch(() => null);
+      if (comm) return normalizeVerifiedPlace(comm);
+    }
+    return null;
+  }
+
+  function getExpectedRewardXp() {
+    if (editingPostId) return 0;
+    if (activeChallenge?.challengeId) return 100;
+    return selectedPlace?.verified ? 50 : 0;
+  }
+
+  function updateExpectedRewardUi() {
+    const xp = getExpectedRewardXp();
+    if (els.postExpectedReward) {
+      els.postExpectedReward.hidden = Boolean(editingPostId);
+      els.postExpectedReward.classList.toggle("is-rewarded", xp > 0);
+      if (activeChallenge?.challengeId) {
+        els.postExpectedReward.textContent = "المكافأة المتوقعة: +100 نقطة XP (تحدي المكان الغامض)";
+      } else if (xp === 50) {
+        els.postExpectedReward.textContent = "المكافأة المتوقعة: +50 نقطة XP";
+      } else {
+        els.postExpectedReward.textContent = "المكافأة المتوقعة: 0 نقطة XP";
+      }
+    }
+
+    if (els.postSubmit && !isPublishingPost) {
+      if (editingPostId) {
+        els.postSubmit.textContent = "حفظ التعديلات";
+      } else if (activeChallenge?.challengeId) {
+        els.postSubmit.textContent = "نشر وإتمام التحدي (+100 XP)";
+      } else if (xp === 50) {
+        els.postSubmit.textContent = "نشر الخروجة (+50 XP)";
+      } else {
+        els.postSubmit.textContent = "نشر الخروجة (0 XP)";
+      }
+    }
+  }
+
+  function renderPlaceSearchResults(results, query = "") {
+    if (!els.postPlaceResults) return;
+    currentPlaceResults = Array.isArray(results) ? results : [];
+    if (!currentPlaceResults.length) {
+      els.postPlaceResults.innerHTML = query
+        ? `<li class="prof-place-result-empty">لم يتم العثور على مكان مطابق في قاعدة الأماكن. يمكنك نشر المنشور بدون مكان (0 XP).</li>`
+        : `<li class="prof-place-result-empty">اكتب اسم المكان للبحث في قائمة الأماكن الحقيقية.</li>`;
+      els.postPlaceResults.hidden = false;
       return;
     }
-    const id = place.id ? String(place.id) : `custom:${cleanName}`;
-    if (selectedPlaces.some((p) => (p.id || `custom:${p.name}`) === id || p.name === cleanName)) return;
-    selectedPlaces.push({
-      id: place.id || null,
-      name: cleanName,
-      category: place.category || "",
-      area: place.district || place.city || place.area || "",
-      governorateName: place.governorateName || "",
-    });
+
+    els.postPlaceResults.innerHTML = currentPlaceResults
+      .map((pl, idx) => {
+        const subMeta = [pl.address || pl.governorateName, CATEGORY_LABELS[pl.category] || ""].filter(Boolean).join(" · ");
+        return `
+          <li>
+            <button type="button" data-pick-place-idx="${idx}">
+              <strong>${escapeHtml(pl.name)}</strong>
+              <span style="font-size:0.78rem;color:#5b678c;">${escapeHtml(subMeta)}</span>
+            </button>
+          </li>
+        `;
+      })
+      .join("");
+    els.postPlaceResults.hidden = false;
+  }
+
+  async function openPlaceSearchResults(query = "") {
+    if (!els.postPlaceResults) return;
+    const results = await searchRealPlacesForComposer(query, 10);
+    renderPlaceSearchResults(results, query);
+  }
+
+  function renderSelectedPlaces() {
+    if (!els.postSelectedPlaces) return;
+    if (!selectedPlace) {
+      els.postSelectedPlaces.innerHTML = "";
+      updateExpectedRewardUi();
+      return;
+    }
+
+    const addressText = selectedPlace.address || [selectedPlace.area, selectedPlace.governorateName].filter(Boolean).join("، ");
+    const hasCoords = isValidCoordPair(selectedPlace.lat, selectedPlace.lng);
+    const coordsText = hasCoords ? `${selectedPlace.lat}, ${selectedPlace.lng}` : "";
+    const isVerified = Boolean(selectedPlace.verified && hasCoords && selectedPlace.id && !String(selectedPlace.id).startsWith("custom:"));
+
+    els.postSelectedPlaces.innerHTML = `
+      <div class="prof-selected-place-card" data-selected-place-id="${escapeHtml(selectedPlace.id || "")}">
+        <div class="prof-selected-place-card__top">
+          <span class="prof-selected-place-card__title">${PIN_SVG}<span>${escapeHtml(selectedPlace.name)}</span></span>
+          ${
+            isVerified
+              ? `<span class="prof-selected-place-card__badge">${activeChallenge ? "مكان التحدي (+100 XP)" : "مكان حقيقي (+50 XP)"}</span>`
+              : `<span class="prof-selected-place-card__badge" style="background:#eef2fa;color:#4a567a;">غير موثق (0 XP)</span>`
+          }
+        </div>
+        ${addressText ? `<p class="prof-selected-place-card__address">${escapeHtml(addressText)}</p>` : ""}
+        <div class="prof-selected-place-card__meta">
+          ${coordsText ? `<span dir="ltr">الإحداثيات: ${escapeHtml(coordsText)}</span>` : ""}
+          ${selectedPlace.id ? `<span dir="ltr">المعرّف: ${escapeHtml(selectedPlace.id)}</span>` : ""}
+        </div>
+        ${
+          editingPostId || activeChallenge
+            ? ""
+            : `<div class="prof-selected-place-card__actions">
+                <button type="button" class="comm-btn comm-btn--ghost" id="prof-change-place-btn">تغيير المكان</button>
+                <button type="button" class="comm-btn comm-btn--danger" id="prof-remove-place-btn">إزالة</button>
+              </div>`
+        }
+      </div>
+    `;
+    updateExpectedRewardUi();
+  }
+
+  function setSelectedPlace(place) {
+    const normalized = normalizeVerifiedPlace(place);
+    if (!normalized) {
+      selectedPlace = null;
+      renderSelectedPlaces();
+      return false;
+    }
+    selectedPlace = normalized;
     renderSelectedPlaces();
+    return true;
+  }
+
+  function clearSelectedPlace() {
+    selectedPlace = null;
+    if (els.postPlaceSearch) els.postPlaceSearch.value = "";
+    renderSelectedPlaces();
+    openPlaceSearchResults("");
   }
 
   function renderMediaPreviews() {
@@ -534,13 +736,13 @@ import { searchPlaces } from "./search-matching.js";
   }
 
   function derivePostTitle(content) {
+    if (selectedPlace?.name) {
+      return String(selectedPlace.name).slice(0, 110);
+    }
     const firstLine = String(content || "")
       .split(/\r?\n/)
       .map((line) => line.replace(/^[-•\s]+/, "").replace(/^المكان:\s*/, "").trim())
       .find((line) => line.length >= 2);
-    if (selectedPlaces[0]?.name) {
-      return String(selectedPlaces[0].name).slice(0, 110);
-    }
     if (firstLine) {
       return firstLine.slice(0, 80);
     }
@@ -551,11 +753,18 @@ import { searchPlaces } from "./search-matching.js";
     editingPostId = null;
     editingOriginalTitle = "";
     activeChallenge = null;
-    selectedPlaces = [];
+    selectedPlace = null;
     selectedFiles = [];
+    currentPlaceResults = [];
+    isPublishingPost = false;
+    activePublishRequestId = null;
     els.postForm?.reset();
     if (els.postComposerTitle) els.postComposerTitle.textContent = "شارك خروجتك";
-    if (els.postSubmit) els.postSubmit.textContent = "نشر الخروجة (+50 XP)";
+    if (els.postPlaceSection) els.postPlaceSection.hidden = false;
+    if (els.postPlaceSearch) {
+      els.postPlaceSearch.disabled = false;
+      els.postPlaceSearch.value = "";
+    }
     if (els.postPhotosField) els.postPhotosField.hidden = false;
     if (els.postSaveMemoryBtn) els.postSaveMemoryBtn.hidden = false;
     if (els.postChallengeBanner) els.postChallengeBanner.hidden = true;
@@ -565,7 +774,7 @@ import { searchPlaces } from "./search-matching.js";
     setPostFeedback("");
   }
 
-  function openComposerForCreate(prefillPlace = null, options = {}) {
+  async function openComposerForCreate(prefillPlace = null, options = {}) {
     switchView("posts");
     resetPostComposer();
 
@@ -576,31 +785,42 @@ import { searchPlaces } from "./search-matching.js";
         els.postChallengeTitle.textContent = `تحدي المكان الغامض: ${activeChallenge.placeName || ""} (+100 نقطة XP)`;
       }
       if (els.postComposerTitle) els.postComposerTitle.textContent = "نشر صور تحدي المكان الغامض";
-      if (els.postSubmit) els.postSubmit.textContent = "نشر وإتمام التحدي (+100 XP)";
     }
 
-    if (Array.isArray(options.placesList)) {
-      options.placesList.forEach((pl) => addPlaceItem(pl));
-    } else if (prefillPlace?.name) {
-      addPlaceItem(prefillPlace);
+    els.postComposer.hidden = false;
+    if (els.postPlaceSection) els.postPlaceSection.hidden = false;
+
+    const candidatePlace = Array.isArray(options.placesList) ? options.placesList[0] : prefillPlace;
+    if (candidatePlace && (candidatePlace.id || candidatePlace.name)) {
+      const verified = await hydrateVerifiedPlace(candidatePlace);
+      if (verified) {
+        setSelectedPlace(verified);
+      }
     }
 
     if (options.prefillText) {
       els.postContent.value = options.prefillText;
-    } else if (prefillPlace?.name) {
-      const lines = [`المكان: ${prefillPlace.name}`];
-      if (prefillPlace.fullAddress || prefillPlace.area) {
-        lines.push(`العنوان: ${prefillPlace.fullAddress || prefillPlace.area}`);
+    } else if (selectedPlace?.name) {
+      const lines = [`المكان: ${selectedPlace.name}`];
+      if (selectedPlace.address) {
+        lines.push(`العنوان: ${selectedPlace.address}`);
       }
-      const catLabel = CATEGORY_LABELS[prefillPlace.category] || prefillPlace.category;
+      const catLabel = CATEGORY_LABELS[selectedPlace.category] || selectedPlace.category;
       if (catLabel) lines.push(`النوع: ${catLabel}`);
-      if (prefillPlace.hours) lines.push(`المواعيد: ${prefillPlace.hours}`);
+      if (prefillPlace?.hours) lines.push(`المواعيد: ${prefillPlace.hours}`);
       els.postContent.value = `${lines.join("\n")}\n\n`;
     }
 
-    els.postComposer.hidden = false;
+    updateExpectedRewardUi();
     els.postComposer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    els.postContent?.focus();
+
+    // Auto-open place search section & show real places immediately unless already pre-selected
+    if (!selectedPlace && !activeChallenge) {
+      await openPlaceSearchResults("");
+      els.postPlaceSearch?.focus();
+    } else {
+      els.postContent?.focus();
+    }
   }
 
   function openComposerForEdit(post) {
@@ -609,12 +829,14 @@ import { searchPlaces } from "./search-matching.js";
     editingPostId = post.id;
     editingOriginalTitle = post.title || "";
     els.postComposerTitle.textContent = "تعديل المنشور";
-    els.postSubmit.textContent = "حفظ التعديلات";
     els.postContent.value = post.content || "";
-    selectedPlaces = Array.isArray(post.places) ? post.places.map((p) => ({ ...p })) : [];
+    const existing = Array.isArray(post.places) && post.places[0] ? post.places[0] : null;
+    selectedPlace = existing ? { ...existing } : null;
+    if (els.postPlaceSection) els.postPlaceSection.hidden = !selectedPlace;
     els.postPhotosField.hidden = true;
     if (els.postSaveMemoryBtn) els.postSaveMemoryBtn.hidden = true;
     renderSelectedPlaces();
+    updateExpectedRewardUi();
     els.postComposer.hidden = false;
     els.postComposer.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -629,7 +851,7 @@ import { searchPlaces } from "./search-matching.js";
     }
   }
 
-  async function uploadPostMedia(userId, postId, files) {
+  async function uploadPostMediaFiles(userId, draftFolderId, files) {
     validateSelectedFiles(files);
     const client = supa.getClient();
     const publicRecords = [];
@@ -638,20 +860,21 @@ import { searchPlaces } from "./search-matching.js";
       const file = files[i];
       const ext = ALLOWED_MEDIA[file.type];
       const uniqueSuffix = `${Date.now()}-${i + 1}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const pubPath = `${userId}/${postId}/${uniqueSuffix}`;
+      const pubPath = `${userId}/${draftFolderId}/${uniqueSuffix}`;
       const { error: uploadErr } = await client.storage.from("community-images").upload(pubPath, file, {
         contentType: file.type,
         cacheControl: "3600",
         upsert: false,
       });
       if (uploadErr) {
+        if (publicRecords.length) {
+          await cleanupUploadedPostMedia(publicRecords.map((r) => r.storage_path));
+        }
         throw new Error(`تعذر رفع الملف ${i + 1}: ${uploadErr.message}`);
       }
       const { data: pub } = client.storage.from("community-images").getPublicUrl(pubPath);
       if (pub?.publicUrl) {
         publicRecords.push({
-          post_id: postId,
-          user_id: userId,
           image_url: pub.publicUrl,
           storage_path: pubPath,
           sort_order: i,
@@ -659,12 +882,20 @@ import { searchPlaces } from "./search-matching.js";
       }
     }
 
-    if (publicRecords.length) {
-      const { error: insertErr } = await client.from("post_images").insert(publicRecords);
-      if (insertErr) throw insertErr;
-    }
-
     return publicRecords;
+  }
+
+  async function cleanupUploadedPostMedia(storagePaths) {
+    const cleanPaths = (storagePaths || []).filter(Boolean);
+    if (!cleanPaths.length) return;
+    try {
+      const client = supa?.getClient ? supa.getClient() : null;
+      if (client) {
+        await client.storage.from("community-images").remove(cleanPaths);
+      }
+    } catch {
+      // Ignore cleanup failure
+    }
   }
 
   async function uploadPrivateMemoryMedia(userId, files) {
@@ -821,13 +1052,42 @@ import { searchPlaces } from "./search-matching.js";
         }
 
         const placesHtml = places.length
-          ? `<div class="comm-place-tags">
+          ? `<div class="comm-post-places">
               ${places
                 .map((pl) => {
-                  if (pl.id && !String(pl.id).startsWith("custom:")) {
-                    return `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></a>`;
-                  }
-                  return `<span class="comm-place-tag">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></span>`;
+                  const hasValidId = Boolean(pl?.id && !String(pl.id).startsWith("custom:"));
+                  const address = String(pl?.address || [pl?.area, pl?.governorateName].filter(Boolean).join("، ") || "").trim();
+                  const lat = Number(pl?.lat);
+                  const lng = Number(pl?.lng);
+                  const hasCoords = isValidCoordPair(pl?.lat, pl?.lng);
+                  const mapsHref = hasCoords
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
+                    : "";
+                  const placeHref = hasValidId ? `pages/place.html?id=${encodeURIComponent(pl.id)}` : "";
+                  return `
+                    <div class="comm-post-place-card">
+                      <div class="comm-post-place-card__head">
+                        <span class="comm-post-place-card__name">${PIN_SVG}<span>${escapeHtml(pl?.name || "")}</span></span>
+                      </div>
+                      ${address ? `<p class="comm-post-place-card__address">${escapeHtml(address)}</p>` : ""}
+                      ${
+                        mapsHref || placeHref
+                          ? `<div class="comm-post-place-card__links">
+                              ${
+                                mapsHref
+                                  ? `<a class="comm-post-place-card__link" href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer">${PIN_SVG}<span>عرض الموقع على الخريطة</span></a>`
+                                  : ""
+                              }
+                              ${
+                                placeHref
+                                  ? `<a class="comm-post-place-card__link" href="${escapeHtml(placeHref)}"><span>صفحة المكان في Spotly</span></a>`
+                                  : ""
+                              }
+                            </div>`
+                          : ""
+                      }
+                    </div>
+                  `;
                 })
                 .join("")}
             </div>`
@@ -1036,6 +1296,8 @@ import { searchPlaces } from "./search-matching.js";
       if (action === "new-post") {
         const challengeId = params.get("challengeId");
         const batchId = params.get("batchId");
+        const rawLat = params.get("placeLat");
+        const rawLng = params.get("placeLng");
         openComposerForCreate(
           {
             id: params.get("placeId") || null,
@@ -1045,6 +1307,8 @@ import { searchPlaces } from "./search-matching.js";
             fullAddress: params.get("placeAddress") || "",
             hours: params.get("placeHours") || "",
             governorateName: params.get("govName") || "",
+            lat: rawLat !== null && rawLat !== "" ? Number(rawLat) : null,
+            lng: rawLng !== null && rawLng !== "" ? Number(rawLng) : null,
           },
           challengeId
             ? {
@@ -1225,62 +1489,44 @@ import { searchPlaces } from "./search-matching.js";
   });
 
   let placeTimer = null;
+  els.postPlaceSearch?.addEventListener("focus", () => {
+    if (!selectedPlace && els.postPlaceResults?.hidden) {
+      openPlaceSearchResults(els.postPlaceSearch.value.trim());
+    }
+  });
+
   els.postPlaceSearch?.addEventListener("input", () => {
     clearTimeout(placeTimer);
     const query = els.postPlaceSearch.value.trim();
-    if (query.length < 2) {
-      els.postPlaceResults.hidden = true;
-      return;
-    }
     placeTimer = setTimeout(async () => {
-      const index = await loadSearchIndex();
-      const matches = searchPlaces(index, query, 8);
-      if (!matches.length) {
-        els.postPlaceResults.innerHTML = `<li style="padding:8px 10px;color:#5b678c;font-size:0.86rem;">لم يُعثر على اسم مطابق — اضغط «إضافة».</li>`;
-        els.postPlaceResults.hidden = false;
-        return;
-      }
-      els.postPlaceResults.innerHTML = matches
-        .map(
-          (pl) => `
-            <li>
-              <button type="button" data-pick-place='${escapeHtml(JSON.stringify({ id: pl.id, name: pl.name, category: pl.category, district: pl.district || pl.city || "", governorateName: pl.governorateName || "" }))}'>
-                <strong>${escapeHtml(pl.name)}</strong>
-                <span style="font-size:0.78rem;color:#5b678c;">${escapeHtml(pl.address || pl.governorateName || "")}</span>
-              </button>
-            </li>
-          `,
-        )
-        .join("");
-      els.postPlaceResults.hidden = false;
+      await openPlaceSearchResults(query);
     }, 180);
   });
 
   els.postPlaceResults?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-pick-place]");
+    const btn = e.target.closest("[data-pick-place-idx]");
     if (!btn) return;
-    try {
-      addPlaceItem(JSON.parse(btn.getAttribute("data-pick-place")));
-      els.postPlaceSearch.value = "";
-      els.postPlaceResults.hidden = true;
-    } catch {
-      // Ignore parse error
+    const idx = Number(btn.getAttribute("data-pick-place-idx"));
+    const picked = currentPlaceResults[idx];
+    if (!picked) return;
+    if (setSelectedPlace(picked)) {
+      if (els.postPlaceSearch) els.postPlaceSearch.value = "";
+      if (els.postPlaceResults) els.postPlaceResults.hidden = true;
     }
   });
 
-  els.postAddCustom?.addEventListener("click", () => {
-    const val = els.postPlaceSearch.value.trim();
-    if (!val) return;
-    addPlaceItem({ id: null, name: val });
-    els.postPlaceSearch.value = "";
-    els.postPlaceResults.hidden = true;
-  });
-
-  els.postSelectedPlaces?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-remove-place]");
-    if (!btn) return;
-    selectedPlaces.splice(Number(btn.getAttribute("data-remove-place")), 1);
-    renderSelectedPlaces();
+  els.postSelectedPlaces?.addEventListener("click", async (e) => {
+    if (e.target.closest("#prof-remove-place-btn")) {
+      clearSelectedPlace();
+      return;
+    }
+    if (e.target.closest("#prof-change-place-btn")) {
+      if (els.postPlaceSearch) {
+        els.postPlaceSearch.value = "";
+        els.postPlaceSearch.focus();
+      }
+      await openPlaceSearchResults("");
+    }
   });
 
   els.postPhotos?.addEventListener("change", () => {
@@ -1304,19 +1550,22 @@ import { searchPlaces } from "./search-matching.js";
     const client = supa?.getClient ? supa.getClient() : null;
     if (!user || !client) return;
 
-    if (!selectedPlaces.length && els.postPlaceSearch?.value.trim()) {
-      addPlaceItem({ id: null, name: els.postPlaceSearch.value.trim() });
-      els.postPlaceSearch.value = "";
-    }
-
+    const typedFallback = !selectedPlace ? els.postPlaceSearch?.value.trim() || "" : "";
     const content = els.postContent.value.trim();
-    if (content.length < 2 && !selectedFiles.length && !selectedPlaces.length) {
+    if (content.length < 2 && !selectedFiles.length && !selectedPlace && !typedFallback) {
       setPostFeedback("اكتب كلمتين أو أضف صورة لحفظها كذكرى خاصة.");
       return;
     }
 
     const title = derivePostTitle(content);
-    const primaryPlace = selectedPlaces[0] || { id: `custom:${title}`, name: title, category: "", area: "" };
+    const primaryPlace = selectedPlace || {
+      id: typedFallback ? `custom:${typedFallback}` : `custom:${title}`,
+      name: typedFallback || title,
+      category: "",
+      address: "",
+      lat: null,
+      lng: null,
+    };
 
     els.postSaveMemoryBtn.disabled = true;
     els.postSaveMemoryBtn.textContent = "جاري الحفظ كذكرى خاصة…";
@@ -1327,7 +1576,9 @@ import { searchPlaces } from "./search-matching.js";
         place_id: primaryPlace.id ? String(primaryPlace.id) : `custom:${primaryPlace.name}`,
         place_name: primaryPlace.name,
         place_category: primaryPlace.category || null,
-        place_address: primaryPlace.area || null,
+        place_address: primaryPlace.address || primaryPlace.area || null,
+        lat: isValidCoordPair(primaryPlace.lat, primaryPlace.lng) ? primaryPlace.lat : null,
+        lng: isValidCoordPair(primaryPlace.lat, primaryPlace.lng) ? primaryPlace.lng : null,
         title,
         description: content || null,
         images: privatePaths,
@@ -1350,9 +1601,15 @@ import { searchPlaces } from "./search-matching.js";
     }
   });
 
-  /* Publish Outing Post (+50 XP normal, +100 XP challenge with photo) */
+  function createClientRequestId() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    return `req-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+
+  /* Publish Outing Post (0 XP without verified place, +50 XP with real search place, +100 XP challenge with media) */
   els.postForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isPublishingPost) return;
     setPostFeedback("");
     if (els.postsRewardBanner) els.postsRewardBanner.hidden = true;
 
@@ -1360,11 +1617,6 @@ import { searchPlaces } from "./search-matching.js";
     const user = st?.user;
     const client = supa?.getClient ? supa.getClient() : null;
     if (!user || !client) return;
-
-    if (!selectedPlaces.length && els.postPlaceSearch?.value.trim()) {
-      addPlaceItem({ id: null, name: els.postPlaceSearch.value.trim() });
-      els.postPlaceSearch.value = "";
-    }
 
     const content = els.postContent.value.trim();
     if (content.length < 2) {
@@ -1379,105 +1631,138 @@ import { searchPlaces } from "./search-matching.js";
 
     const title = editingPostId ? editingOriginalTitle || derivePostTitle(content) : derivePostTitle(content);
 
+    isPublishingPost = true;
     els.postSubmit.disabled = true;
     els.postSubmit.textContent = editingPostId ? "جاري حفظ التعديل…" : "جاري النشر…";
 
+    let uploadedMediaRecords = [];
     try {
       if (editingPostId) {
+        const placesToSave = selectedPlace ? [selectedPlace] : [];
         const { error } = await client
           .from("posts")
           .update({
             title,
             content,
-            places: selectedPlaces,
+            places: placesToSave,
             updated_at: new Date().toISOString(),
           })
           .eq("id", editingPostId)
           .eq("user_id", user.id);
         if (error) throw error;
       } else {
-        const { data: created, error } = await client
-          .from("posts")
-          .insert({
-            user_id: user.id,
-            title,
-            content,
-            places: selectedPlaces,
-            is_public: true,
-          })
-          .select("id")
-          .single();
-        if (error) throw error;
-
-        if (selectedFiles.length && created?.id) {
-          await uploadPostMedia(user.id, created.id, selectedFiles);
+        if (!activePublishRequestId) {
+          activePublishRequestId = createClientRequestId();
         }
 
-        let rewardMsg = "تم نشر خروجتك بنجاح!";
-        let totalXp = 0;
-        const allBadges = [];
+        // Upload media first so any upload error aborts before post creation and XP
+        if (selectedFiles.length) {
+          const draftFolderId = `draft-${activePublishRequestId}`;
+          uploadedMediaRecords = await uploadPostMediaFiles(user.id, draftFolderId, selectedFiles);
+        }
 
-        if (created?.id) {
-          const primary = selectedPlaces[0] || {};
-          const payload9 = {
-            p_post_id: created.id,
-            p_place_id: primary.id ? String(primary.id) : primary.name ? `custom:${primary.name}` : null,
-            p_place_name: primary.name || null,
-            p_place_category: primary.category || null,
-            p_area_name: primary.area || null,
-            p_governorate_name: primary.governorateName || null,
-            p_is_hidden_spot: Boolean(activeChallenge),
-            p_challenge_id: activeChallenge?.challengeId || null,
-            p_batch_id: activeChallenge?.batchId || null,
+        const session = await supa.getSession();
+        const accessToken = session?.access_token || "";
+        let publishPayload = null;
+        let usedClientFallback = false;
+
+        if (accessToken) {
+          const apiRes = await fetch("/api/posts/publish", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${accessToken}`,
+            },
+            body: JSON.stringify({
+              clientRequestId: activePublishRequestId,
+              content,
+              selectedPlace: selectedPlace?.verified ? selectedPlace : null,
+              mediaRecords: uploadedMediaRecords,
+              challenge: activeChallenge,
+            }),
+          });
+
+          if (apiRes.status === 404) {
+            usedClientFallback = true;
+          } else {
+            const data = await apiRes.json().catch(() => null);
+            if (!apiRes.ok || !data?.ok) {
+              throw new Error(data?.message || "تعذر نشر المنشور. لم يتم احتساب أي نقاط.");
+            }
+            publishPayload = data;
+          }
+        } else {
+          usedClientFallback = true;
+        }
+
+        if (usedClientFallback) {
+          const verifiedPlace = normalizeVerifiedPlace(selectedPlace);
+          const placesToSave = verifiedPlace ? [verifiedPlace] : [];
+          const { data: created, error } = await client
+            .from("posts")
+            .insert({
+              user_id: user.id,
+              title,
+              content,
+              places: placesToSave,
+              is_public: true,
+            })
+            .select("id")
+            .single();
+          if (error) throw error;
+
+          if (uploadedMediaRecords.length && created?.id) {
+            const rows = uploadedMediaRecords.map((rec, idx) => ({
+              post_id: created.id,
+              user_id: user.id,
+              image_url: rec.image_url,
+              storage_path: rec.storage_path,
+              sort_order: idx,
+            }));
+            const { error: mediaErr } = await client.from("post_images").insert(rows);
+            if (mediaErr) {
+              await client.from("posts").delete().eq("id", created.id).eq("user_id", user.id);
+              throw mediaErr;
+            }
+          }
+
+          let totalXp = 0;
+          const allBadges = [];
+          if (created?.id && (verifiedPlace || activeChallenge)) {
+            const payload11 = {
+              p_post_id: created.id,
+              p_place_id: verifiedPlace?.id || null,
+              p_place_name: verifiedPlace?.name || activeChallenge?.placeName || null,
+              p_place_category: verifiedPlace?.category || null,
+              p_area_name: verifiedPlace?.area || verifiedPlace?.address || null,
+              p_governorate_name: verifiedPlace?.governorateName || null,
+              p_is_hidden_spot: Boolean(activeChallenge),
+              p_challenge_id: activeChallenge?.challengeId || null,
+              p_batch_id: activeChallenge?.batchId || null,
+              p_lat: verifiedPlace?.lat ?? null,
+              p_lng: verifiedPlace?.lng ?? null,
+            };
+            const { data: rewardRes, error: rewardErr } = await client.rpc("claim_post_visit_reward", payload11);
+            if (!rewardErr && rewardRes?.ok) {
+              totalXp = Math.max(0, Math.min(activeChallenge ? 100 : 50, Number(rewardRes.xp_awarded || 0)));
+              if (Array.isArray(rewardRes.new_badges)) allBadges.push(...rewardRes.new_badges);
+            }
+          }
+          const badgesNote = allBadges.length ? ` · إنجاز جديد: ${[...new Set(allBadges)].join("، ")}` : "";
+          publishPayload = {
+            ok: true,
+            xpAwarded: totalXp,
+            message: totalXp > 0 ? `تم نشر خروجتك (+${totalXp} XP)!${badgesNote}` : `تم نشر خروجتك بنجاح (0 XP)!${badgesNote}`,
           };
-
-          let { data: rewardRes, error: rewardErr } = await client.rpc("claim_post_visit_reward", payload9);
-          if (rewardErr && /Could not find the function/i.test(rewardErr.message || "") && primary.name) {
-            // Backwards-compatible fallback before SQL 06 is executed
-            const fallback = await client.rpc("claim_post_visit_reward", {
-              p_post_id: created.id,
-              p_place_id: primary.id ? String(primary.id) : `custom:${primary.name}`,
-              p_place_name: primary.name,
-              p_place_category: primary.category || null,
-              p_area_name: primary.area || null,
-              p_governorate_name: primary.governorateName || null,
-              p_is_hidden_spot: false,
-            });
-            rewardRes = fallback.data;
-            rewardErr = fallback.error;
-          }
-
-          if (!rewardErr && rewardRes?.ok) {
-            totalXp += Number(rewardRes.xp_awarded || 0);
-            if (Array.isArray(rewardRes.new_badges)) allBadges.push(...rewardRes.new_badges);
-          }
-
-          // Also stamp additional selected places if user tagged >1 place
-          for (let i = 1; i < selectedPlaces.length; i++) {
-            const extraPl = selectedPlaces[i];
-            await client.rpc("claim_post_visit_reward", {
-              p_post_id: created.id,
-              p_place_id: extraPl.id ? String(extraPl.id) : `custom:${extraPl.name}`,
-              p_place_name: extraPl.name,
-              p_place_category: extraPl.category || null,
-              p_area_name: extraPl.area || null,
-              p_governorate_name: extraPl.governorateName || null,
-              p_is_hidden_spot: false,
-            });
-          }
-
-          if (totalXp > 0 || allBadges.length) {
-            const badgesNote = allBadges.length ? ` · إنجاز جديد: ${[...new Set(allBadges)].join("، ")}` : "";
-            rewardMsg = `تم نشر خروجتك (+${totalXp} XP)!${badgesNote}`;
-          }
         }
 
-        if (els.postsRewardBanner) {
-          els.postsRewardBanner.textContent = rewardMsg;
+        if (els.postsRewardBanner && publishPayload) {
+          els.postsRewardBanner.textContent = publishPayload.message || "تم نشر خروجتك بنجاح!";
           els.postsRewardBanner.hidden = false;
         }
       }
 
+      activePublishRequestId = null;
       resetPostComposer();
       els.postComposer.hidden = true;
       await Promise.all([
@@ -1485,14 +1770,15 @@ import { searchPlaces } from "./search-matching.js";
         window.SpotlyPassport?.load?.(user.id),
       ]);
     } catch (err) {
+      activePublishRequestId = null;
+      if (uploadedMediaRecords.length) {
+        await cleanupUploadedPostMedia(uploadedMediaRecords.map((r) => r.storage_path));
+      }
       setPostFeedback(err?.message || "تعذر حفظ المنشور. حاول مرة أخرى.");
     } finally {
+      isPublishingPost = false;
       els.postSubmit.disabled = false;
-      els.postSubmit.textContent = editingPostId
-        ? "حفظ التعديلات"
-        : activeChallenge
-          ? "نشر وإتمام التحدي (+100 XP)"
-          : "نشر الخروجة (+50 XP)";
+      updateExpectedRewardUi();
     }
   });
 

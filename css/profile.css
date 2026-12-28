@@ -1881,5 +1881,132 @@
   color: #ffffff;
 }
 
+/* ===== Composer Place Picker, Selected Place Card & Expected XP ===== */
+.prof-place-section {
+  padding: 14px;
+  border-radius: 18px;
+  background: #f8fbff;
+  border: 1px solid rgba(20, 34, 74, 0.1);
+}
+
+.prof-place-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prof-place-hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #4a567a;
+  line-height: 1.5;
+}
+
+.prof-reward-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: #eef2fa;
+  border: 1px solid rgba(20, 34, 74, 0.12);
+  color: #3a4670;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.prof-reward-strip.is-rewarded {
+  background: #fff4cc;
+  border-color: rgba(213, 165, 44, 0.65);
+  color: #74500a;
+}
+
+.prof-selected-place-wrap {
+  display: grid;
+  gap: 8px;
+}
+
+.prof-selected-place-card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1.5px solid rgba(15, 182, 218, 0.48);
+  box-shadow: 0 6px 18px rgba(15, 182, 218, 0.08);
+}
+
+.prof-selected-place-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prof-selected-place-card__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #085f72;
+}
+
+.prof-selected-place-card__title svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.prof-selected-place-card__badge {
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #e8fbee;
+  color: #0a6845;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.prof-selected-place-card__address {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #3a4670;
+  line-height: 1.5;
+}
+
+.prof-selected-place-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.76rem;
+  color: #5b678c;
+  font-weight: 700;
+}
+
+.prof-selected-place-card__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.prof-selected-place-card__actions .comm-btn {
+  padding: 7px 12px;
+  font-size: 0.82rem;
+  border-radius: 10px;
+}
+
+.prof-place-result-empty {
+  padding: 10px 12px;
+  font-size: 0.84rem;
+  color: #5b678c;
+  line-height: 1.5;
+}
+
+
 
 

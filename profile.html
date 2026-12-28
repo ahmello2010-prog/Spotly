@@ -267,21 +267,25 @@
             </div>
 
             <form id="prof-post-form" style="display: grid; gap: 14px" novalidate>
-              <!-- Optional Place Picker -->
-              <div class="comm-field">
-                <label for="prof-post-place-search">المكان <span class="prof-opt-label">(اختياري)</span></label>
+              <!-- Optional Verified Place Picker -->
+              <div class="comm-field prof-place-section" id="prof-post-place-section">
+                <div class="prof-place-section__head">
+                  <label for="prof-post-place-search">المكان <span class="prof-opt-label">(اختياري)</span></label>
+                  <span class="prof-reward-strip" id="prof-post-expected-reward" aria-live="polite">
+                    المكافأة المتوقعة: 0 نقطة XP
+                  </span>
+                </div>
+                <p class="prof-place-hint" id="prof-post-place-hint">
+                  اختيار المكان اختياري بالكامل. اختر مكانًا حقيقيًا من نتائج البحث لكسب +50 نقطة XP (كتابة اسم يدويًا لا تمنح نقاطًا).
+                </p>
                 <div class="comm-place-picker">
-                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
-                    <input
-                      id="prof-post-place-search"
-                      type="search"
-                      placeholder="اسم المكان (اختياري) — ابحث أو اكتبه…"
-                      autocomplete="off"
-                      style="flex: 1 1 220px" />
-                    <button type="button" class="comm-btn comm-btn--ghost" id="prof-post-add-custom">إضافة</button>
-                  </div>
+                  <input
+                    id="prof-post-place-search"
+                    type="search"
+                    placeholder="ابحث باسم المكان من قائمة Spotly (اختياري)…"
+                    autocomplete="off" />
                   <ul id="prof-post-place-results" class="comm-place-results" hidden></ul>
-                  <div id="prof-post-selected-places" class="comm-place-tags"></div>
+                  <div id="prof-post-selected-places" class="prof-selected-place-wrap"></div>
                 </div>
               </div>
 
@@ -359,7 +363,7 @@
 
               <div class="prof-composer-actions">
                 <button type="submit" class="comm-btn comm-btn--primary" id="prof-post-submit">
-                  نشر الخروجة (+50 XP)
+                  نشر الخروجة (0 XP)
                 </button>
                 <button type="button" class="comm-btn prof-btn-memory" id="prof-post-save-memory-btn">
                   <svg
@@ -566,7 +570,7 @@
                 <path d="m22 2-7 20-4-9-9-4Z" />
                 <path d="M22 2 11 13" />
               </svg>
-              <span>تحويل تلقائي إلى بوست جاهز للنشر (+50 XP)</span>
+              <span>تحويل تلقائي إلى بوست جاهز للنشر</span>
             </button>
           </section>
 

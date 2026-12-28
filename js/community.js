@@ -64,13 +64,42 @@
 
         const places = Array.isArray(post.places) ? post.places : [];
         const placesHtml = places.length
-          ? `<div class="comm-place-tags">
+          ? `<div class="comm-post-places">
               ${places
                 .map((pl) => {
-                  if (pl.id && !String(pl.id).startsWith("custom:")) {
-                    return `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></a>`;
-                  }
-                  return `<span class="comm-place-tag">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></span>`;
+                  const hasValidId = Boolean(pl?.id && !String(pl.id).startsWith("custom:"));
+                  const address = String(pl?.address || [pl?.area, pl?.governorateName].filter(Boolean).join("، ") || "").trim();
+                  const lat = Number(pl?.lat);
+                  const lng = Number(pl?.lng);
+                  const hasCoords = pl?.lat !== null && pl?.lat !== undefined && pl?.lng !== null && pl?.lng !== undefined && Number.isFinite(lat) && Number.isFinite(lng);
+                  const mapsHref = hasCoords
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lng}`)}`
+                    : "";
+                  const placeHref = hasValidId ? `pages/place.html?id=${encodeURIComponent(pl.id)}` : "";
+                  return `
+                    <div class="comm-post-place-card">
+                      <div class="comm-post-place-card__head">
+                        <span class="comm-post-place-card__name">${PIN_SVG}<span>${escapeHtml(pl?.name || "")}</span></span>
+                      </div>
+                      ${address ? `<p class="comm-post-place-card__address">${escapeHtml(address)}</p>` : ""}
+                      ${
+                        mapsHref || placeHref
+                          ? `<div class="comm-post-place-card__links">
+                              ${
+                                mapsHref
+                                  ? `<a class="comm-post-place-card__link" href="${escapeHtml(mapsHref)}" target="_blank" rel="noopener noreferrer">${PIN_SVG}<span>عرض الموقع على الخريطة</span></a>`
+                                  : ""
+                              }
+                              ${
+                                placeHref
+                                  ? `<a class="comm-post-place-card__link" href="${escapeHtml(placeHref)}"><span>صفحة المكان في Spotly</span></a>`
+                                  : ""
+                              }
+                            </div>`
+                          : ""
+                      }
+                    </div>
+                  `;
                 })
                 .join("")}
             </div>`

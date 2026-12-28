@@ -109,6 +109,7 @@ import { searchPlaces } from "./search-matching.js";
     if (!searchIndexPromise) {
       searchIndexPromise = fetch("data/search-index.json")
         .then((r) => (r.ok ? r.json() : []))
+        .then((data) => (Array.isArray(data) ? data : Array.isArray(data?.places) ? data.places : []))
         .catch(() => []);
     }
     return searchIndexPromise;

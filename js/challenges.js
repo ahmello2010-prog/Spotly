@@ -126,6 +126,10 @@
             placeCategory: String(ch.category || ""),
             govName: String(ch.governorate_name || ""),
           });
+          if (typeof revealed.lat === "number" && typeof revealed.lng === "number") {
+            postParams.set("placeLat", String(revealed.lat));
+            postParams.set("placeLng", String(revealed.lng));
+          }
           actionHtml = `
             <div style="display:grid;gap:8px;">
               <a class="comm-btn comm-btn--primary" href="profile.html?${postParams.toString()}">

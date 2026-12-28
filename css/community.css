@@ -897,3 +897,84 @@
     line-height: 1.5;
   }
 }
+
+/* Saved Place Details Card inside Published Posts */
+.comm-post-places {
+  display: grid;
+  gap: 10px;
+}
+
+.comm-post-place-card {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f3fbfe 0%, #f8fbff 100%);
+  border: 1px solid rgba(15, 182, 218, 0.3);
+}
+
+.comm-post-place-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comm-post-place-card__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #085f72;
+}
+
+.comm-post-place-card__name svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.comm-post-place-card__address {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #3a4670;
+  line-height: 1.55;
+}
+
+.comm-post-place-card__links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.comm-post-place-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 34, 74, 0.14);
+  color: var(--navy, #14224a);
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.comm-post-place-card__link:hover {
+  background: #eaf8fd;
+  border-color: rgba(15, 182, 218, 0.55);
+  color: #08687b;
+}
+
+.comm-post-place-card__link svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+

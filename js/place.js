@@ -663,6 +663,10 @@
             govName: String(place.governorateName || ""),
             placeHours: String(place.openingHours || ""),
           });
+          if (Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng))) {
+            q.set("placeLat", String(place.lat));
+            q.set("placeLng", String(place.lng));
+          }
           window.location.href = `../profile.html?${q.toString()}`;
         },
         {

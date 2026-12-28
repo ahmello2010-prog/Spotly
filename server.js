@@ -1,102 +1,151 @@
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
+import { createPostPlaceService } from "./lib/post-place-service.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = "0.0.0.0";
 
-// Serve only the static web asset directories and HTML pages
-app.use("/css", express.static(path.join(__dirname, "css")));
-app.use("/js", express.static(path.join(__dirname, "js")));
-app.use("/img", express.static(path.join(__dirname, "img")));
-app.use("/assets", express.static(path.join(__dirname, "public", "assets")));
-app.use("/pages", express.static(path.join(__dirname, "pages")));
-app.use(
-  "/data",
-  express.static(path.join(__dirname, "data"), {
-    setHeaders: (res, filePath) => {
-      if (filePath.includes(`${path.sep}local${path.sep}tiles${path.sep}`)) {
-        res.setHeader("Cache-Control", "public, max-age=3600");
-      } else {
-        res.setHeader("Cache-Control", "no-store");
-      }
-    },
-  }),
-);
+export function createApp(serviceOptions = {}) {
+  const app = express();
+  const postPlaceService = serviceOptions.postPlaceService || createPostPlaceService({
+    rootDir: __dirname,
+    ...serviceOptions,
+  });
 
-app.get(["/", "/index.html"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
-});
+  app.use(express.json({ limit: "1mb" }));
 
-app.get(["/main.html", "/main"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "main.html"));
-});
+  // Authoritative Place Search API (Local Index + Curated Places + Active Community Places)
+  app.get("/api/places/search", async (req, res) => {
+    try {
+      const q = String(req.query.q || "").trim();
+      const limit = Math.max(1, Math.min(30, Number(req.query.limit) || 10));
+      const places = await postPlaceService.searchRealPlaces(q, limit);
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ ok: true, places });
+    } catch (err) {
+      res.status(500).json({ ok: false, places: [], message: err?.message || "تعذر البحث عن الأماكن حاليًا." });
+    }
+  });
 
-app.get(["/outing.html", "/outing"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "outing.html"));
-});
+  // Authoritative Post Publish & Verified-Place XP Endpoint
+  app.post("/api/posts/publish", async (req, res) => {
+    try {
+      const authHeader = String(req.headers.authorization || "");
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const result = await postPlaceService.publishPost({
+        accessToken: token,
+        body: req.body || {},
+      });
+      res.setHeader("Cache-Control", "no-store");
+      res.status(result.status).json(result.body);
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        xpAwarded: 0,
+        message: err?.message || "حدث خطأ غير متوقع أثناء نشر المنشور.",
+      });
+    }
+  });
 
-app.get(["/add.html", "/add"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "add.html"));
-});
+  // Serve only the static web asset directories and HTML pages
+  app.use("/css", express.static(path.join(__dirname, "css")));
+  app.use("/js", express.static(path.join(__dirname, "js")));
+  app.use("/img", express.static(path.join(__dirname, "img")));
+  app.use("/assets", express.static(path.join(__dirname, "public", "assets")));
+  app.use("/pages", express.static(path.join(__dirname, "pages")));
+  app.use(
+    "/data",
+    express.static(path.join(__dirname, "data"), {
+      setHeaders: (res, filePath) => {
+        if (filePath.includes(`${path.sep}local${path.sep}tiles${path.sep}`)) {
+          res.setHeader("Cache-Control", "public, max-age=3600");
+        } else {
+          res.setHeader("Cache-Control", "no-store");
+        }
+      },
+    }),
+  );
 
-app.get(["/reports.html", "/reports"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "reports.html"));
-});
+  app.get(["/", "/index.html"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+  });
 
-app.get(["/dashboard.html", "/dashboard"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "dashboard.html"));
-});
+  app.get(["/main.html", "/main"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "main.html"));
+  });
 
-app.get(["/track.html", "/track"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "track.html"));
-});
+  app.get(["/outing.html", "/outing"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "outing.html"));
+  });
 
-app.get(["/about.html", "/about"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "about.html"));
-});
+  app.get(["/add.html", "/add"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "add.html"));
+  });
 
-app.get(["/community.html", "/community"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "community.html"));
-});
+  app.get(["/reports.html", "/reports"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "reports.html"));
+  });
 
-app.get(["/post.html", "/post"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "post.html"));
-});
+  app.get(["/dashboard.html", "/dashboard"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "dashboard.html"));
+  });
 
-app.get(["/profile.html", "/profile"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "profile.html"));
-});
+  app.get(["/track.html", "/track"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "track.html"));
+  });
 
-app.get(["/challenges.html", "/challenges"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "challenges.html"));
-});
+  app.get(["/about.html", "/about"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "about.html"));
+  });
 
-app.get(["/search.html", "/search"], (_req, res) => {
-  res.sendFile(path.join(__dirname, "search.html"));
-});
+  app.get(["/community.html", "/community"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "community.html"));
+  });
 
-app.get("/sw.js", (_req, res) => {
-  res.setHeader("Content-Type", "application/javascript; charset=utf-8");
-  res.setHeader("Service-Worker-Allowed", "/");
-  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
-  res.sendFile(path.join(__dirname, "sw.js"));
-});
+  app.get(["/post.html", "/post"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "post.html"));
+  });
 
-app.get("/manifest.webmanifest", (_req, res) => {
-  res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=3600");
-  res.sendFile(path.join(__dirname, "manifest.webmanifest"));
-});
+  app.get(["/profile.html", "/profile"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "profile.html"));
+  });
 
-app.get(/.*/, (_req, res) => {
-  res.sendFile(path.join(__dirname, "index.html"));
-});
+  app.get(["/challenges.html", "/challenges"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "challenges.html"));
+  });
 
-app.listen(PORT, HOST, () => {
-  console.log(`Server running at http://${HOST}:${PORT}`);
-});
+  app.get(["/search.html", "/search"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "search.html"));
+  });
+
+  app.get("/sw.js", (_req, res) => {
+    res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+    res.setHeader("Service-Worker-Allowed", "/");
+    res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    res.sendFile(path.join(__dirname, "sw.js"));
+  });
+
+  app.get("/manifest.webmanifest", (_req, res) => {
+    res.setHeader("Content-Type", "application/manifest+json; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600");
+    res.sendFile(path.join(__dirname, "manifest.webmanifest"));
+  });
+
+  app.get(/.*/, (_req, res) => {
+    res.sendFile(path.join(__dirname, "index.html"));
+  });
+
+  return app;
+}
+
+const isMainModule = process.argv[1] && path.resolve(process.argv[1]) === __filename;
+if (isMainModule) {
+  const app = createApp();
+  app.listen(PORT, HOST, () => {
+    console.log(`Server running at http://${HOST}:${PORT}`);
+  });
+}
