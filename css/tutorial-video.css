@@ -1,0 +1,342 @@
+/* ===== Spotly — Vertical 9:16 Tutorial Video Modal & Inline Section ===== */
+.sp-tut-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(15, 182, 218, 0.35);
+  background: rgba(15, 182, 218, 0.1);
+  color: #08687b;
+  font: 800 0.92rem/1.3 "Zain", "Changa", system-ui, sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+}
+
+.sp-tut-trigger-btn:hover {
+  background: rgba(15, 182, 218, 0.18);
+  border-color: #0fb6da;
+  transform: translateY(-1px);
+}
+
+.sp-tut-trigger-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* Vertical 9:16 Video Frame */
+.sp-tut-frame {
+  position: relative;
+  width: min(300px, 100%);
+  aspect-ratio: 9 / 16;
+  max-height: min(62vh, 534px);
+  margin-inline: auto;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #0d1734;
+  border: 2px solid rgba(15, 182, 218, 0.3);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sp-tut-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  background: #0d1734;
+}
+
+.sp-tut-video[hidden] {
+  display: none;
+}
+
+.sp-tut-placeholder {
+  position: absolute;
+  inset: 0;
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  color: #ffffff;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(15, 182, 218, 0.28), transparent 52%),
+    radial-gradient(circle at 80% 85%, rgba(255, 194, 26, 0.22), transparent 52%),
+    #14224a;
+}
+
+.sp-tut-placeholder[hidden] {
+  display: none;
+}
+
+.sp-tut-placeholder__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 194, 26, 0.16);
+  border: 1px solid rgba(255, 194, 26, 0.45);
+  color: #ffd859;
+  font: 800 0.82rem/1.2 "Zain", "Changa", system-ui, sans-serif;
+}
+
+.sp-tut-placeholder__icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: rgba(15, 182, 218, 0.2);
+  border: 2px solid #0fb6da;
+  color: #5ee9ff;
+  display: grid;
+  place-items: center;
+}
+
+.sp-tut-placeholder__icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.sp-tut-placeholder h4 {
+  margin: 0;
+  font: 800 1.08rem/1.4 "Changa", "Zain", system-ui, sans-serif;
+  color: #ffffff;
+}
+
+.sp-tut-placeholder p {
+  margin: 0;
+  font: 600 0.86rem/1.6 "Zain", system-ui, sans-serif;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+.sp-tut-placeholder code {
+  direction: ltr;
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #8ceeff;
+  font-size: 0.78rem;
+}
+
+/* Onboarding / Tutorial Modal */
+.sp-tut-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgba(15, 23, 42, 0.76);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.sp-tut-modal[hidden] {
+  display: none;
+}
+
+.sp-tut-modal__card {
+  position: relative;
+  width: min(440px, 100%);
+  max-height: 94vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: #14224a;
+  border-radius: 26px;
+  padding: 20px 20px 18px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+  display: grid;
+  gap: 14px;
+  font-family: "Zain", "Changa", system-ui, sans-serif;
+}
+
+.sp-tut-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sp-tut-modal__eyebrow {
+  display: inline-block;
+  font: 800 0.78rem/1.2 "Zain", sans-serif;
+  color: #087a90;
+  margin-bottom: 4px;
+}
+
+.sp-tut-modal__title {
+  margin: 0;
+  font: 800 1.25rem/1.35 "Changa", "Zain", system-ui, sans-serif;
+  color: #14224a;
+}
+
+.sp-tut-modal__desc {
+  margin: 4px 0 0;
+  font: 600 0.92rem/1.55 "Zain", system-ui, sans-serif;
+  color: #4b5a83;
+}
+
+.sp-tut-modal__close {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(20, 34, 74, 0.14);
+  background: #f4f7fb;
+  color: #14224a;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sp-tut-modal__close:hover {
+  background: #e6eef7;
+}
+
+.sp-tut-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sp-tut-summary__item {
+  padding: 9px 11px;
+  border-radius: 14px;
+  background: #f4f8fc;
+  border: 1px solid rgba(20, 34, 74, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sp-tut-summary__item strong {
+  font: 800 0.92rem/1.2 "Changa", "Zain", sans-serif;
+  color: #087a90;
+}
+
+.sp-tut-summary__item span {
+  font: 600 0.82rem/1.4 "Zain", sans-serif;
+  color: #14224a;
+}
+
+.sp-tut-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sp-tut-modal__primary {
+  flex: 1;
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 16px;
+  background: #14224a;
+  color: #ffffff;
+  font: 800 0.96rem/1.3 "Zain", "Changa", sans-serif;
+  cursor: pointer;
+}
+
+.sp-tut-modal__primary:hover {
+  background: #1d3166;
+}
+
+.sp-tut-modal__skip {
+  border: 1px solid rgba(20, 34, 74, 0.18);
+  border-radius: 14px;
+  padding: 11px 14px;
+  background: transparent;
+  color: #4b5a83;
+  font: 700 0.9rem/1.3 "Zain", sans-serif;
+  cursor: pointer;
+}
+
+/* Inline section on about.html */
+.sp-tutorial {
+  margin-top: 56px !important;
+  padding: 32px !important;
+  border-radius: 28px;
+  background: #f4f8fc;
+  border: 2px solid rgba(20, 34, 74, 0.1);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(240px, 300px);
+  align-items: center;
+  gap: 32px;
+}
+
+.sp-tutorial__copy {
+  display: grid;
+  gap: 14px;
+}
+
+.sp-tutorial__eyebrow {
+  display: inline-block;
+  width: fit-content;
+  padding: 5px 12px !important;
+  border-radius: 999px;
+  background: rgba(25, 200, 230, 0.16);
+  color: #087a90;
+  font-weight: 800;
+  font-size: 0.86rem;
+}
+
+.sp-tutorial__copy h2 {
+  font-family: "Changa", "Zain", system-ui, sans-serif;
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #14224a;
+}
+
+.sp-tutorial__points {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.sp-tutorial__points li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 700;
+  color: #14224a;
+}
+
+.sp-tutorial__xp {
+  flex: none;
+  min-width: 72px;
+  text-align: center;
+  padding: 3px 10px !important;
+  border-radius: 999px;
+  background: #14224a;
+  color: #ffc21a;
+  font: 800 0.82rem/1.4 "Changa", sans-serif;
+  direction: ltr;
+}
+
+@media (max-width: 780px) {
+  .sp-tutorial {
+    grid-template-columns: 1fr;
+    padding: 22px !important;
+    gap: 22px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sp-tut-frame {
+    width: min(260px, 78vw);
+    max-height: 54vh;
+  }
+  .sp-tut-summary {
+    grid-template-columns: 1fr;
+  }
+}

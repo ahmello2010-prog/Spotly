@@ -21,14 +21,10 @@
     <link rel="stylesheet" href="css/auth.css" />
     <link rel="stylesheet" href="css/bottom-nav.css" />
     <link rel="stylesheet" href="css/push-ui.css" />
+    <link rel="stylesheet" href="css/tutorial-video.css" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14224A" />
     <style>
-      .sp-kinds li {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
       .sp-about {
         border-top: 12px solid #00daff;
       }
@@ -91,57 +87,421 @@
           </li>
         </ol>
 
-        <section class="sp-kinds" aria-labelledby="kinds-title">
-          <h3 id="kinds-title">مزاجك إيه النهارده؟</h3>
-          <ul>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1.5M8 3v3M12 3v3" /></svg
-              >كافيهات ولاونجات
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-3 2-4 5-4 10h4" /></svg
-              >مطاعم
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 10h18v10H3zM3 10l-1-4 17-4 1 4zM8 5l3 3M13 4l3 3" /></svg
-              >سينمات
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 4h16v7a8 9 0 0 1-16 0zM8 9h2M14 9h2M8 14q4 3 8 0" /></svg
-              >مسارح
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3a6 6 0 0 1 4 10.5Q12 17 8 13.5A6 6 0 0 1 12 3zM12 10v11M8 21h8" /></svg
-              >حدائق ومتنزهات
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4" /></svg
-              >مولات وتسوق
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M3 9l9-6 9 6zM5 12v6M10 12v6M14 12v6M19 12v6M3 21h18" /></svg
-              >أماكن سياحية
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 2a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 2v16M4 10h16M6.5 4.5l11 11M17.5 4.5l-11 11M12 10L7 22M12 10l5 12" /></svg
-              >أماكن ترفيهية
-            </li>
-            <li>
-              <svg class="sp-ic" viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 8l4 3-1.5 4.5h-5L8 11zM12 8V3M16 11l5-2M14.5 15.5l3 4M9.5 15.5l-3 4M8 11L3 9" /></svg
-              >أنشطة رياضية
-            </li>
-          </ul>
+        <section class="sp-kinds" aria-labelledby="kinds-title" data-mood-carousel>
+          <div class="sp-kinds__head">
+            <div>
+              <h3 id="kinds-title">مزاجك إيه النهارده؟</h3>
+              <p class="sp-kinds__lead">اختار مود خروجتك من الكاراسول واستكشف الأماكن القريبة في لحظة</p>
+            </div>
+            <div class="sp-kinds__status" aria-live="polite">
+              <span data-mood-counter>١ / ٩</span>
+              <span class="sp-kinds__status-sep" aria-hidden="true">·</span>
+              <span class="sp-kinds__status-name" data-mood-active-label>كافيهات ولاونجات</span>
+            </div>
+          </div>
+
+          <div class="sp-mood-carousel">
+            <div class="sp-mood-stage" data-mood-stage tabindex="0" role="region" aria-roledescription="carousel" aria-label="أنواع الخروجات حسب المزاج">
+              <!-- 1: كافيهات ولاونجات -->
+              <a class="sp-mood-card" href="outing.html?category=cafe" data-mood-card data-mood-title="كافيهات ولاونجات" data-pos="center">
+                <div class="sp-mood-card__media">
+                  <img
+                    src="img/moods/cafe.jpg"
+                    alt="رسم تعبيري لكافيه ولاونج على الروف بإضاءة دافئة وقت الغروب"
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.parentElement.classList.add('is-fallback')" />
+                  <div class="sp-mood-card__fallback" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1a3 3 0 0 1 0 6h-1.5M8 3v3M12 3v3" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">كافيهات ولاونجات</h4>
+                  <p class="sp-mood-card__sub">قعدة هادية، قهوة مختصة، ولاونج سهرة على النيل أو الروف</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 2: مطاعم -->
+              <a class="sp-mood-card" href="outing.html?category=restaurant" data-mood-card data-mood-title="مطاعم" data-pos="next">
+                <div class="sp-mood-card__media">
+                  <img
+                    src="img/moods/restaurant.jpg"
+                    alt="رسم تعبيري لمائدة مطعم مسائية بإضاءة الفوانيس الدافئة"
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.parentElement.classList.add('is-fallback')" />
+                  <div class="sp-mood-card__fallback" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 3v6a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-3 2-4 5-4 10h4" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">مطاعم</h4>
+                  <p class="sp-mood-card__sub">أكل شرقي وعالمي وجلسات عائلية أو صحاب من الفطار للعشاء</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 3: حدائق ومتنزهات -->
+              <a class="sp-mood-card" href="outing.html?category=park" data-mood-card data-mood-title="حدائق ومتنزهات" data-pos="far-next">
+                <div class="sp-mood-card__media">
+                  <img
+                    src="img/moods/park.jpg"
+                    alt="رسم تعبيري لحديقة خضراء وممشى وقت الغروب بجانب المياه"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.parentElement.classList.add('is-fallback')" />
+                  <div class="sp-mood-card__fallback" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3a6 6 0 0 1 4 10.5Q12 17 8 13.5A6 6 0 0 1 12 3zM12 10v11M8 21h8" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">حدائق ومتنزهات</h4>
+                  <p class="sp-mood-card__sub">هواء نقي، تمشية وسط الخضرة، وفسحة مريحة لكل الأعمار</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 4: مسارح -->
+              <a class="sp-mood-card" href="outing.html?category=theater" data-mood-card data-mood-title="مسارح" data-pos="hidden">
+                <div class="sp-mood-card__media">
+                  <svg class="sp-mood-card__art" viewBox="0 0 360 480" role="img" aria-label="رسم تعبيري لخشبة مسرح وإضاءة درامية">
+                    <defs>
+                      <linearGradient id="th-bg" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#14224a" />
+                        <stop offset="55%" stop-color="#35113a" />
+                        <stop offset="100%" stop-color="#1b0f26" />
+                      </linearGradient>
+                      <radialGradient id="th-spot" cx="50%" cy="32%" r="60%">
+                        <stop offset="0%" stop-color="#ffc21a" stop-opacity="0.55" />
+                        <stop offset="45%" stop-color="#ff2e93" stop-opacity="0.22" />
+                        <stop offset="100%" stop-color="#14224a" stop-opacity="0" />
+                      </radialGradient>
+                      <linearGradient id="th-curtain-l" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stop-color="#7c0c37" />
+                        <stop offset="65%" stop-color="#be123c" />
+                        <stop offset="100%" stop-color="#6b0a2f" />
+                      </linearGradient>
+                      <linearGradient id="th-curtain-r" x1="1" y1="0" x2="0" y2="0">
+                        <stop offset="0%" stop-color="#7c0c37" />
+                        <stop offset="65%" stop-color="#be123c" />
+                        <stop offset="100%" stop-color="#6b0a2f" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="360" height="480" fill="url(#th-bg)" />
+                    <ellipse cx="180" cy="185" rx="150" ry="185" fill="url(#th-spot)" />
+                    <polygon points="180,35 72,330 288,330" fill="#ffc21a" opacity="0.16" />
+                    <path d="M55 290h250l20 45H35Z" fill="#462230" />
+                    <ellipse cx="180" cy="306" rx="108" ry="14" fill="#ffc21a" opacity="0.28" />
+                    <path d="M0 0h118c-16 105-42 215-64 335H0Z" fill="url(#th-curtain-l)" />
+                    <path d="M360 0H242c16 105 42 215 64 335h54Z" fill="url(#th-curtain-r)" />
+                    <path d="M0 0h360v42c-55 28-120 26-180 6-60 20-125 22-180-6Z" fill="#9f1239" />
+                    <path d="M54 150q28 24 0 58" fill="none" stroke="#ffc21a" stroke-width="4" stroke-linecap="round" />
+                    <path d="M306 150q-28 24 0 58" fill="none" stroke="#ffc21a" stroke-width="4" stroke-linecap="round" />
+                    <g transform="translate(180 182)">
+                      <path d="M-46-24h42v26a21 21 0 0 1-42 0Z" fill="#14224a" stroke="#ffc21a" stroke-width="3" />
+                      <circle cx="-33" cy="-10" r="2.8" fill="#ffc21a" />
+                      <circle cx="-17" cy="-10" r="2.8" fill="#ffc21a" />
+                      <path d="M-33 2q8 8 16 0" fill="none" stroke="#19c8e6" stroke-width="2.5" stroke-linecap="round" />
+                      <path d="M4-14h42v26a21 21 0 0 1-42 0Z" fill="#ffc21a" stroke="#14224a" stroke-width="2.5" />
+                      <circle cx="17" cy="0" r="2.8" fill="#14224a" />
+                      <circle cx="33" cy="0" r="2.8" fill="#14224a" />
+                      <path d="M17 15q8-6 16 0" fill="none" stroke="#be123c" stroke-width="2.5" stroke-linecap="round" />
+                    </g>
+                    <g fill="#ffc21a">
+                      <circle cx="90" cy="48" r="3" />
+                      <circle cx="135" cy="54" r="3.5" />
+                      <circle cx="180" cy="56" r="4" />
+                      <circle cx="225" cy="54" r="3.5" />
+                      <circle cx="270" cy="48" r="3" />
+                    </g>
+                  </svg>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">مسارح</h4>
+                  <p class="sp-mood-card__sub">عروض حية، مسرحيات كوميدية ودرامية، وليالي فن مختلفة</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 5: سينمات -->
+              <a class="sp-mood-card" href="outing.html?category=cinema" data-mood-card data-mood-title="سينمات" data-pos="hidden">
+                <div class="sp-mood-card__media">
+                  <img
+                    src="img/moods/cinema.jpg"
+                    alt="رسم تعبيري لقاعة سينما بضوء البروجيكتور ومقاعد مخملية"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.parentElement.classList.add('is-fallback')" />
+                  <div class="sp-mood-card__fallback" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 10h18v10H3zM3 10l-1-4 17-4 1 4zM8 5l3 3M13 4l3 3" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">سينمات</h4>
+                  <p class="sp-mood-card__sub">أحدث الأفلام وشاشات IMAX وقاعات مريحة قريبة منك</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 6: أماكن سياحية -->
+              <a class="sp-mood-card" href="outing.html?category=attraction" data-mood-card data-mood-title="أماكن سياحية" data-pos="hidden">
+                <div class="sp-mood-card__media">
+                  <svg class="sp-mood-card__art" viewBox="0 0 360 480" role="img" aria-label="رسم تعبيري لمعالم القاهرة على النيل وقت الغروب">
+                    <defs>
+                      <linearGradient id="at-sky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#14224a" />
+                        <stop offset="48%" stop-color="#1e4976" />
+                        <stop offset="78%" stop-color="#f59e0b" stop-opacity="0.88" />
+                        <stop offset="100%" stop-color="#0f3460" />
+                      </linearGradient>
+                      <linearGradient id="at-water" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0d5b7a" />
+                        <stop offset="100%" stop-color="#14224a" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="360" height="480" fill="url(#at-sky)" />
+                    <circle cx="268" cy="96" r="24" fill="#ffc21a" opacity="0.92" />
+                    <circle cx="277" cy="90" r="21" fill="#18345e" />
+                    <g fill="#fff" opacity="0.8">
+                      <circle cx="66" cy="54" r="2" />
+                      <circle cx="118" cy="38" r="1.5" />
+                      <circle cx="192" cy="64" r="2" />
+                      <circle cx="310" cy="48" r="1.5" />
+                    </g>
+                    <circle cx="180" cy="240" r="56" fill="#ffc21a" opacity="0.32" />
+                    <path d="M0 245h56v-26l14-14 14 14v26h32v-36h28v36h44v-20h26v20h48v-28l18-16 18 16v28h62v36H0Z" fill="#14224a" />
+                    <path d="M98 245l8-156h18l8 156Z" fill="#1e3a6d" stroke="#ffc21a" stroke-width="2" />
+                    <rect x="92" y="82" width="48" height="14" rx="5" fill="#ffc21a" />
+                    <line x1="116" y1="82" x2="116" y2="44" stroke="#19c8e6" stroke-width="3" />
+                    <circle cx="116" cy="42" r="4" fill="#ff2e93" />
+                    <rect x="0" y="268" width="360" height="212" fill="url(#at-water)" />
+                    <g stroke="#ffc21a" stroke-width="2.5" stroke-linecap="round" opacity="0.65">
+                      <line x1="94" y1="286" x2="138" y2="286" />
+                      <line x1="102" y1="302" x2="132" y2="302" />
+                      <line x1="88" y1="318" x2="144" y2="318" />
+                    </g>
+                    <g stroke="#19c8e6" stroke-width="2" stroke-linecap="round" opacity="0.45">
+                      <line x1="34" y1="340" x2="110" y2="340" />
+                      <line x1="210" y1="358" x2="312" y2="358" />
+                      <line x1="130" y1="378" x2="230" y2="378" />
+                    </g>
+                    <g transform="translate(222 256)">
+                      <path d="M-24 28h74l-14 14h-46Z" fill="#14224a" stroke="#ffc21a" stroke-width="2" />
+                      <line x1="12" y1="28" x2="12" y2="-48" stroke="#e2e8f0" stroke-width="2.5" />
+                      <path d="M12 -46L44 22H12Z" fill="#fff7ed" opacity="0.95" />
+                      <path d="M10 -34L-16 22H10Z" fill="#19c8e6" opacity="0.88" />
+                    </g>
+                  </svg>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">أماكن سياحية</h4>
+                  <p class="sp-mood-card__sub">معالم تاريخية، متاحف، وإطلالات على النيل والبحر</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 7: مولات وتسوق -->
+              <a class="sp-mood-card" href="outing.html?category=mall" data-mood-card data-mood-title="مولات وتسوق" data-pos="hidden">
+                <div class="sp-mood-card__media">
+                  <img
+                    src="img/moods/mall.jpg"
+                    alt="رسم تعبيري لمول حديث بسقف زجاجي يطل على السماء"
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.parentElement.classList.add('is-fallback')" />
+                  <div class="sp-mood-card__fallback" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 8h14l1 13H4zM9 10V6a3 3 0 0 1 6 0v4" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">مولات وتسوق</h4>
+                  <p class="sp-mood-card__sub">شوبينج، مطاعم، وقضاء يوم كامل في مكان واحد مكيف ومجهز</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 8: أنشطة رياضية -->
+              <a class="sp-mood-card" href="outing.html?category=sports" data-mood-card data-mood-title="أنشطة رياضية" data-pos="far-prev">
+                <div class="sp-mood-card__media">
+                  <svg class="sp-mood-card__art" viewBox="0 0 360 480" role="img" aria-label="رسم تعبيري لملعب رياضي مفتوح بإضاءة مسائية">
+                    <defs>
+                      <linearGradient id="sp-sky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0f2547" />
+                        <stop offset="56%" stop-color="#0b4f6c" />
+                        <stop offset="100%" stop-color="#14224a" />
+                      </linearGradient>
+                      <linearGradient id="sp-court" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#0284c7" />
+                        <stop offset="100%" stop-color="#0f766e" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="360" height="480" fill="url(#sp-sky)" />
+                    <polygon points="62,72 152,240 20,240" fill="#19c8e6" opacity="0.16" />
+                    <polygon points="298,72 340,240 208,240" fill="#ffc21a" opacity="0.18" />
+                    <line x1="62" y1="72" x2="62" y2="235" stroke="#94a3b8" stroke-width="5" />
+                    <rect x="46" y="64" width="32" height="12" rx="4" fill="#ffc21a" />
+                    <line x1="298" y1="72" x2="298" y2="235" stroke="#94a3b8" stroke-width="5" />
+                    <rect x="282" y="64" width="32" height="12" rx="4" fill="#19c8e6" />
+                    <path d="M0 235h360v245H0Z" fill="#0f172a" />
+                    <polygon points="75,235 285,235 348,430 12,430" fill="url(#sp-court)" stroke="#ffffff" stroke-width="3" />
+                    <line x1="180" y1="235" x2="180" y2="430" stroke="#ffffff" stroke-width="2.5" opacity="0.85" />
+                    <line x1="48" y1="322" x2="312" y2="322" stroke="#ffc21a" stroke-width="4" />
+                    <line x1="54" y1="306" x2="306" y2="306" stroke="#ffffff" stroke-width="2" stroke-dasharray="6 6" opacity="0.8" />
+                    <path d="M88 268 Q 182 146 258 214" fill="none" stroke="#ffc21a" stroke-width="4" stroke-dasharray="8 8" stroke-linecap="round" />
+                    <circle cx="258" cy="214" r="14" fill="#ffc21a" stroke="#14224a" stroke-width="2.5" />
+                    <circle cx="258" cy="214" r="24" fill="#ffc21a" opacity="0.22" />
+                  </svg>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">أنشطة رياضية</h4>
+                  <p class="sp-mood-card__sub">ملاعب بادل وكرة، تراك جري، وأندية طاقة وحركة مع صحابك</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+
+              <!-- 9: أماكن ترفيهية -->
+              <a class="sp-mood-card" href="outing.html?category=entertainment" data-mood-card data-mood-title="أماكن ترفيهية" data-pos="prev">
+                <div class="sp-mood-card__media">
+                  <img
+                    src="img/moods/entertainment.jpg"
+                    alt="رسم تعبيري لمدينة ملاهي وممشى ترفيهي مضاء ليلاً"
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.parentElement.classList.add('is-fallback')" />
+                  <div class="sp-mood-card__fallback" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2a8 8 0 1 0 0 16a8 8 0 1 0 0-16zM12 2v16M4 10h16M6.5 4.5l11 11M17.5 4.5l-11 11M12 10L7 22M12 10l5 12" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="sp-mood-card__scrim" aria-hidden="true"></div>
+                <div class="sp-mood-card__body">
+                  <h4 class="sp-mood-card__title">أماكن ترفيهية</h4>
+                  <p class="sp-mood-card__sub">ملاهي، بولينج، إسكيب رومز، وألعاب ترفع الأدرينالين</p>
+                  <span class="sp-mood-card__cta">
+                    <span>استكشف الأماكن</span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M19 12H5M11 6l-6 6 6 6" />
+                    </svg>
+                  </span>
+                </div>
+              </a>
+            </div>
+
+            <div class="sp-mood-controls">
+              <button type="button" class="sp-mood-nav-btn sp-mood-nav-btn--prev" data-mood-prev aria-label="الكارت السابق">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+
+              <div class="sp-mood-dots" data-mood-dots aria-label="اختيار سريع للتصنيف"></div>
+
+              <button type="button" class="sp-mood-nav-btn sp-mood-nav-btn--next" data-mood-next aria-label="الكارت التالي">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M19 12H5M11 6l-6 6 6 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="sp-tutorial" id="xp-guide" aria-labelledby="tutorial-title">
+          <div class="sp-tutorial__copy">
+            <span class="sp-tutorial__eyebrow">دليل النقاط وجواز الاستكشاف</span>
+            <h2 id="tutorial-title">إزاي تجمع نقاط XP وتفتح الأوسمة؟</h2>
+            <p>
+              كل خروجة حقيقية بتسجّلها في Spotly بترفع مستواك وتضيف أماكن ومناطق جديدة في جواز استكشافك:
+            </p>
+            <ul class="sp-tutorial__points">
+              <li>
+                <span class="sp-tutorial__xp">+50 XP</span>
+                <span>انشر خروجة في المجتمع واربطها بمكان حقيقي من نتائج البحث.</span>
+              </li>
+              <li>
+                <span class="sp-tutorial__xp">+100 XP</span>
+                <span>فعّل تحدي المكان الغامض، وازر المكان وارفع له صورة أو فيديو في منشورك.</span>
+              </li>
+              <li>
+                <span class="sp-tutorial__xp">مستويات</span>
+                <span>تدرّج من «مستكشف جديد» إلى «أسطورة الاستكشاف» وافتح الأوسمة الـ 6 تلقائيًا.</span>
+              </li>
+            </ul>
+            <div class="sp-actions">
+              <button type="button" class="sp-tut-trigger-btn" data-spotly-tutorial-open>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+                <span>تكبير الفيديو الإرشادي</span>
+              </button>
+            </div>
+          </div>
+          <div data-spotly-tutorial-inline></div>
         </section>
 
         <section class="sp-share" aria-labelledby="share-title">
@@ -244,5 +604,7 @@
     <script src="js/auth.js" defer></script>
     <script src="js/nav.js" defer></script>
     <script src="js/push-client.js" defer></script>
+    <script src="js/tutorial-video.js" defer></script>
+    <script src="js/mood-carousel.js" defer></script>
   </body>
 </html>

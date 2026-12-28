@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="css/community.css" />
     <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/bottom-nav.css" />
+    <link rel="stylesheet" href="css/tutorial-video.css" />
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14224A" />
   </head>
@@ -642,7 +643,15 @@
         <section id="panel-prof-passport" class="prof-view" hidden>
           <div class="prof-posts-head">
             <h2>جواز الاستكشاف والأوسمة</h2>
-            <a class="comm-btn comm-btn--cyan" href="challenges.html">تحديات الأماكن الغامضة</a>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="sp-tut-trigger-btn" data-spotly-tutorial-open>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7Z" />
+                </svg>
+                <span>إزاي أكسب نقاط XP؟</span>
+              </button>
+              <a class="comm-btn comm-btn--cyan" href="challenges.html">تحديات الأماكن الغامضة</a>
+            </div>
           </div>
 
           <section class="prof-stats" aria-label="إحصائيات الاستكشاف">
@@ -873,5 +882,6 @@
     <script src="js/passport.js" defer></script>
     <script type="module" src="js/profile.js"></script>
     <script type="module" src="js/memories.js"></script>
+    <script src="js/tutorial-video.js" defer></script>
   </body>
 </html>
