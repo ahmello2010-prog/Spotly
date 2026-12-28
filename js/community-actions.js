@@ -135,7 +135,7 @@
         const { error } = wasLiked
           ? await client.from("post_likes").delete().eq("post_id", id).eq("user_id", uid)
           : await client.from("post_likes").insert({ post_id: id, user_id: uid });
-        if (error) throw error;
+        if (error && (wasLiked || error.code !== "23505")) throw error;
         if (wasLiked) users.delete(uid);
         else users.add(uid);
         posts.get(id).post_likes = [...users].map((user_id) => ({ user_id }));
