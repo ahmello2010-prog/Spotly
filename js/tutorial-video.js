@@ -1,6 +1,6 @@
 /* ===== Spotly — Vertical 9:16 Tutorial Video (Onboarding + Permanent Access) ===== */
 (() => {
-  const VIDEO_SRC = "img/xp-guide.mp4";
+  const VIDEO_SRC = "/assets/aistudio/guide_d6209b78.mp4";
   const SEEN_KEY = "spotly_xp_guide_seen_v1";
 
   let modalEl = null;
