@@ -356,6 +356,137 @@
   flex-wrap: wrap;
 }
 
+.comm-social {
+  position: relative;
+}
+
+.comm-social__like {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0 10px;
+  gap: 6px;
+  height: 44px;
+  border: 1px solid rgba(20, 34, 74, 0.14);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--navy, #14224a);
+  cursor: pointer;
+}
+
+.comm-social__like svg {
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  fill: none;
+}
+
+.comm-social__like.is-liked {
+  color: #d52b67;
+}
+
+.comm-social__like.is-liked svg {
+  fill: currentColor;
+}
+
+.comm-social-panel {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 8px);
+  inset-inline-start: 0;
+  width: min(100%, 540px);
+  max-height: min(70vh, 620px);
+  overflow-y: auto;
+  display: grid;
+  gap: 14px;
+  padding: clamp(14px, 3vw, 22px);
+  border: 1px solid rgba(20, 34, 74, 0.16);
+  border-radius: 20px;
+  background: #fff;
+  color: var(--navy, #14224a);
+  box-shadow: 0 12px 40px rgba(20, 34, 74, 0.22);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.comm-social-panel__head,
+.comm-social-panel__head > div,
+.comm-social-panel__pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comm-social-panel__head {
+  justify-content: space-between;
+}
+
+.comm-social-panel__head h3,
+.comm-social-panel__form p {
+  margin: 0;
+}
+
+.comm-social-panel__head button,
+.comm-social-panel__pager button {
+  min-width: 38px;
+  min-height: 38px;
+  border: 0;
+  border-radius: 10px;
+  background: #eef3fa;
+  color: inherit;
+  font: inherit;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.comm-social-panel__pager {
+  justify-content: center;
+}
+
+.comm-social-panel__list,
+.comm-social-panel__form,
+.comm-social-panel__form label {
+  display: grid;
+  gap: 10px;
+}
+
+.comm-social-panel__form textarea {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid #b9c5d8;
+  border-radius: 12px;
+  font: inherit;
+  resize: vertical;
+}
+
+.comm-social-dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.comm-social-dialog::backdrop {
+  background: rgba(14, 24, 54, 0.55);
+}
+
+.comm-social-dialog .comm-social-panel {
+  position: static;
+  width: min(860px, 100%);
+  height: 100%;
+  max-height: none;
+  margin-inline: auto;
+  align-content: start;
+  border: 0;
+  box-shadow: none;
+}
+
 /* ---------- Comments Section (post.html) ---------- */
 .comments-box {
   background: #ffffff;

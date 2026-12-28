@@ -21,7 +21,6 @@
   };
 
   let cachedPosts = [];
-  let deleteConfirmModal = null;
 
   function formatDateAr(iso) {
     const ms = Date.parse(iso);
@@ -33,56 +32,8 @@
     }
   }
 
-  function ensureDeleteConfirmModal() {
-    if (deleteConfirmModal) return deleteConfirmModal;
-    deleteConfirmModal = document.createElement("dialog");
-    deleteConfirmModal.className = "spotly-auth-dialog";
-    deleteConfirmModal.innerHTML = `
-      <div class="spotly-auth-dialog__head">
-        <div>
-          <h2 class="spotly-auth-dialog__title">حذف المنشور</h2>
-          <p class="spotly-auth-dialog__msg">هل أنت متأكد من حذف هذا المنشور؟ سيتم حذف صوره وتعليقاته أيضًا ولا يمكن التراجع.</p>
-        </div>
-        <button type="button" class="spotly-auth-dialog__close" data-del-cancel aria-label="إغلاق">×</button>
-      </div>
-      <div class="spotly-confirm-actions">
-        <button type="button" class="spotly-confirm-danger" id="comm-del-confirm">نعم، احذف المنشور</button>
-        <button type="button" class="spotly-confirm-cancel" data-del-cancel>إلغاء</button>
-      </div>
-    `;
-    document.body.appendChild(deleteConfirmModal);
-    deleteConfirmModal.querySelectorAll("[data-del-cancel]").forEach((btn) => {
-      btn.addEventListener("click", () => deleteConfirmModal.close());
-    });
-    deleteConfirmModal.addEventListener("click", (e) => {
-      if (e.target === deleteConfirmModal) deleteConfirmModal.close();
-    });
-    return deleteConfirmModal;
-  }
-
-  function confirmDeletePost(postId) {
-    const dialog = ensureDeleteConfirmModal();
-    const confirmBtn = dialog.querySelector("#comm-del-confirm");
-    const cloned = confirmBtn.cloneNode(true);
-    confirmBtn.replaceWith(cloned);
-    cloned.addEventListener("click", async () => {
-      cloned.disabled = true;
-      try {
-        const client = supa.getClient();
-        const { error } = await client.from("posts").delete().eq("id", postId);
-        if (error) throw error;
-        dialog.close();
-        await loadFeed();
-      } catch {
-        dialog.close();
-      } finally {
-        cloned.disabled = false;
-      }
-    });
-    dialog.showModal();
-  }
-
   function renderFeed(posts) {
+    window.SpotlyCommunityActions.close();
     const currentUid = auth?.getState()?.user?.id || null;
     if (!posts.length) {
       els.empty.hidden = false;
@@ -134,10 +85,6 @@
             </div>`
           : "";
 
-        const publishedCommentsCount = Array.isArray(post.post_comments)
-          ? post.post_comments.filter((c) => c.status === "published").length
-          : 0;
-        const isOwner = Boolean(currentUid && post.user_id === currentUid);
 
         return `
           <article class="comm-card" data-post-id="${escapeHtml(post.id)}">
@@ -159,7 +106,7 @@
             </div>
 
             <h2 class="comm-card__title">
-              <a href="post.html?id=${encodeURIComponent(post.id)}">${escapeHtml(post.title)}</a>
+              ${escapeHtml(post.title)}
             </h2>
 
             <p class="comm-card__body">${escapeHtml(post.content)}</p>
@@ -167,21 +114,7 @@
             ${placesHtml}
             ${galleryHtml}
 
-            <div class="comm-card__foot">
-              <div class="comm-card__actions">
-                <a class="comm-btn comm-btn--cyan" href="post.html?id=${encodeURIComponent(post.id)}">
-                  ${MSG_SVG}<span>التعليقات (${publishedCommentsCount})</span>
-                </a>
-              </div>
-              ${
-                isOwner
-                  ? `<div class="comm-card__actions">
-                      <a class="comm-btn comm-btn--ghost" href="profile.html?editPost=${encodeURIComponent(post.id)}">تعديل</a>
-                      <button type="button" class="comm-btn comm-btn--danger" data-delete-post="${escapeHtml(post.id)}">حذف</button>
-                    </div>`
-                  : ""
-              }
-            </div>
+            ${window.SpotlyCommunityActions.render(post)}
           </article>
         `;
       })
@@ -200,7 +133,7 @@
       const { data, error } = await client
         .from("posts")
         .select(
-          "id, user_id, title, content, places, is_hidden_spot, created_at, updated_at, profiles!posts_user_id_fkey(display_name, username, avatar_url), post_images(id, image_url, sort_order), post_comments(id, status)",
+          "id, user_id, title, content, places, is_hidden_spot, created_at, updated_at, profiles!posts_user_id_fkey(display_name, username, avatar_url), post_images(id, image_url, sort_order), post_comments(id, status), post_likes(user_id)",
         )
         .eq("is_public", true)
         .eq("is_deleted", false)
@@ -228,11 +161,6 @@
       return;
     }
 
-    const delBtn = e.target.closest("[data-delete-post]");
-    if (delBtn) {
-      const id = delBtn.getAttribute("data-delete-post");
-      confirmDeletePost(id);
-    }
   });
 
   els.lightboxClose?.addEventListener("click", () => els.lightbox?.close());

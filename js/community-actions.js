@@ -1,0 +1,191 @@
+(() => {
+  const escape = (value) => window.SpotlySupabase.escapeHtml(String(value ?? ""));
+  const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 4.2-5.1 8-8.8 11-3.7-3-8.8-6.8-8.8-11a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/></svg>';
+  const message = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8Z"/></svg>';
+  const postLikes = new Map();
+  const posts = new Map();
+  let active = null;
+  let expandedDialog = null;
+
+  const userId = () => window.SpotlyAuth?.getState()?.user?.id;
+  const liked = (id) => Boolean(userId() && postLikes.get(id)?.has(userId()));
+
+  function render(post) {
+    const id = escape(post.id);
+    const users = new Set((post.post_likes || []).map((like) => like.user_id));
+    postLikes.set(post.id, users);
+    posts.set(post.id, post);
+    const count = (post.post_comments || []).filter((c) => c.status === "published").length;
+    return `<div class="comm-card__foot comm-social" data-social-id="${id}">
+      <div class="comm-card__actions">
+        <button type="button" class="comm-social__like ${liked(post.id) ? "is-liked" : ""}" data-social-like aria-label="إعجاب" aria-pressed="${liked(post.id)}">${heart}<span data-like-count>${users.size}</span></button>
+        <button type="button" class="comm-btn comm-btn--ghost" data-social-open aria-expanded="false">${message}<span>كتابة تعليق</span><span data-comment-count>(${count})</span></button>
+      </div><span data-like-feedback role="status"></span>
+    </div>`;
+  }
+
+  function close() {
+    if (!active) return;
+    const { panel, trigger } = active;
+    if (expandedDialog) {
+      expandedDialog.close();
+      expandedDialog.remove();
+      expandedDialog = null;
+    } else panel.remove();
+    trigger.setAttribute("aria-expanded", "false");
+    active = null;
+  }
+
+  function showPage() {
+    if (!active) return;
+    const { panel, comments, page } = active;
+    const list = panel.querySelector("[data-social-list]");
+    const pager = panel.querySelector("[data-social-pager]");
+    const expanded = Boolean(expandedDialog);
+    const visible = expanded ? comments : comments.slice(page * 4, page * 4 + 4);
+    list.innerHTML = visible.length ? visible.map((c) => `
+      <article class="comment-item">
+        <strong>${escape(c.profiles?.display_name || "مستكشف Spotly")}</strong>
+        <p class="comment-item__body">${escape(c.body)}</p>
+        ${c.status === "pending_review" ? '<small>قيد المراجعة</small>' : ""}
+      </article>`).join("") : "<p>لا توجد تعليقات بعد.</p>";
+    const pages = Math.ceil(comments.length / 4);
+    pager.hidden = expanded || pages <= 1;
+    pager.innerHTML = `<button type="button" data-social-prev ${page === 0 ? "disabled" : ""} aria-label="الصفحة السابقة">‹</button>
+      <span>${page + 1} / ${Math.max(1, pages)}</span>
+      <button type="button" data-social-next ${page >= pages - 1 ? "disabled" : ""} aria-label="الصفحة التالية">›</button>`;
+  }
+
+  async function loadComments(state) {
+    const client = window.SpotlySupabase?.getClient();
+    if (!client) throw new Error("تعذر تحميل التعليقات.");
+    const { data, error } = await client.from("post_comments")
+      .select("id, user_id, body, status, created_at, profiles!post_comments_user_id_fkey(display_name)")
+      .eq("post_id", state.id).order("created_at", { ascending: true });
+    if (error) throw error;
+    state.comments = (data || []).filter((c) => c.status === "published" ||
+      (c.status === "pending_review" && c.user_id === window.SpotlyAuth?.getState()?.user?.id));
+    if (active !== state) return;
+    state.page = Math.min(state.page, Math.max(0, Math.ceil(state.comments.length / 4) - 1));
+    showPage();
+    const count = state.host.querySelector("[data-comment-count]");
+    if (count) count.textContent = `(${state.comments.filter((c) => c.status === "published").length})`;
+  }
+
+  async function open(host, trigger) {
+    if (active?.trigger === trigger) { close(); return; }
+    close();
+    const panel = document.createElement("section");
+    panel.className = "comm-social-panel";
+    panel.setAttribute("aria-label", "التعليقات");
+    panel.innerHTML = `<div class="comm-social-panel__head">
+      <h3>التعليقات</h3>
+      <div><button type="button" data-social-expand aria-label="توسيع التعليقات">⛶</button>
+      <button type="button" data-social-close aria-label="إغلاق">×</button></div>
+      </div>
+      <div class="comm-social-panel__list" data-social-list>جاري تحميل التعليقات…</div>
+      <div class="comm-social-panel__pager" data-social-pager hidden></div>
+      <form class="comm-social-panel__form">
+        <label>اكتب تعليقك<textarea name="body" rows="3" required placeholder="اكتب تعليقًا…"></textarea></label>
+        <button class="comm-btn comm-btn--primary" type="submit">نشر التعليق</button>
+        <p data-social-feedback role="status"></p>
+      </form>`;
+    const state = { host, trigger, panel, id: host.dataset.socialId, comments: [], page: 0 };
+    active = state;
+    host.append(panel);
+    trigger.setAttribute("aria-expanded", "true");
+    try { await loadComments(state); }
+    catch { panel.querySelector("[data-social-list]").textContent = "تعذر تحميل التعليقات. أغلق الصندوق وحاول مجددًا."; }
+  }
+
+  function toggleExpanded() {
+    if (!active) return;
+    if (expandedDialog) {
+      const dialog = expandedDialog;
+      active.host.append(active.panel);
+      dialog.close();
+      dialog.remove();
+      expandedDialog = null;
+      active.panel.querySelector("[data-social-expand]").setAttribute("aria-label", "توسيع التعليقات");
+    } else {
+      expandedDialog = document.createElement("dialog");
+      expandedDialog.className = "comm-social-dialog";
+      document.body.append(expandedDialog);
+      expandedDialog.append(active.panel);
+      expandedDialog.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+      expandedDialog.addEventListener("click", (e) => { if (e.target === expandedDialog) close(); });
+      expandedDialog.showModal();
+      active.panel.querySelector("[data-social-expand]").setAttribute("aria-label", "تصغير التعليقات");
+    }
+    showPage();
+  }
+
+  async function toggleLike(button, host) {
+    await window.SpotlyAuth.requireAuth(async () => {
+      const id = host.dataset.socialId;
+      const uid = userId();
+      const users = postLikes.get(id);
+      if (!uid || !users || button.disabled) return;
+      const feedback = host.querySelector("[data-like-feedback]");
+      feedback.textContent = "";
+      button.disabled = true;
+      try {
+        const client = window.SpotlySupabase.getClient();
+        const wasLiked = users.has(uid);
+        const { error } = wasLiked
+          ? await client.from("post_likes").delete().eq("post_id", id).eq("user_id", uid)
+          : await client.from("post_likes").insert({ post_id: id, user_id: uid });
+        if (error) throw error;
+        if (wasLiked) users.delete(uid);
+        else users.add(uid);
+        posts.get(id).post_likes = [...users].map((user_id) => ({ user_id }));
+        button.classList.toggle("is-liked", users.has(uid));
+        button.setAttribute("aria-pressed", String(users.has(uid)));
+        button.querySelector("[data-like-count]").textContent = String(users.size);
+      } catch {
+        feedback.textContent = "تعذر حفظ الإعجاب. حاول مرة أخرى.";
+      } finally {
+        button.disabled = false;
+      }
+    }, { title: "الإعجاب بالمنشور", message: "سجّل الدخول لتتمكن من الإعجاب بالمنشورات." });
+  }
+
+  document.addEventListener("click", (e) => {
+    const button = e.target.closest("button");
+    if (!button) return;
+    const host = button.closest("[data-social-id]");
+    if (button.hasAttribute("data-social-like") && host) {
+      toggleLike(button, host);
+    } else if (button.hasAttribute("data-social-open") && host) open(host, button);
+    else if (button.hasAttribute("data-social-close")) close();
+    else if (button.hasAttribute("data-social-expand")) toggleExpanded();
+    else if (active && button.hasAttribute("data-social-prev")) { active.page = Math.max(0, active.page - 1); showPage(); }
+    else if (active && button.hasAttribute("data-social-next")) { active.page = Math.min(Math.ceil(active.comments.length / 4) - 1, active.page + 1); showPage(); }
+  });
+
+  document.addEventListener("submit", async (e) => {
+    if (!active || !e.target.matches(".comm-social-panel__form")) return;
+    e.preventDefault();
+    const state = active;
+    const form = e.target;
+    const body = form.elements.body.value.trim();
+    const feedback = form.querySelector("[data-social-feedback]");
+    if (!body) return;
+    await window.SpotlyAuth.requireAuth(async () => {
+      const submit = form.querySelector("[type=submit]");
+      submit.disabled = true;
+      try {
+        const { data, error } = await window.SpotlySupabase.getClient().rpc("submit_post_comment", {
+          p_post_id: state.id, p_body: body
+        });
+        if (error || !data?.ok) throw new Error(data?.message || error?.message || "تعذر نشر التعليق.");
+        form.elements.body.value = "";
+        feedback.textContent = data.message || "تم إرسال التعليق.";
+        await loadComments(state);
+      } catch (error) { feedback.textContent = error.message || "تعذر نشر التعليق."; }
+      finally { submit.disabled = false; }
+    }, { title: "التعليق على المنشور", message: "سجّل الدخول لتشارك رأيك مع المجتمع." });
+  });
+
+  window.SpotlyCommunityActions = { render, close };
+})();
