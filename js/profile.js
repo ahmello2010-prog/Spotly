@@ -150,8 +150,6 @@ import { searchPlaces } from "./search-matching.js";
     byId("panel-prof-passport").hidden = valid !== "passport";
     const premiumEl = byId("panel-prof-premium");
     if (premiumEl) premiumEl.hidden = valid !== "premium";
-    const returnButton = byId("prof-return-btn");
-    if (returnButton) returnButton.hidden = valid === "posts";
     if (updateUrl) {
       const url = new URL(window.location.href);
       if (valid === "posts") url.searchParams.delete("tab");
@@ -660,7 +658,6 @@ import { searchPlaces } from "./search-matching.js";
       openSidebar();
     }
   });
-  byId("prof-return-btn")?.addEventListener("click", () => switchView("posts"));
   window.addEventListener("popstate", () => switchView(viewFromUrl(), false));
   els.sidebarClose?.addEventListener("click", closeSidebar);
   els.sidebarBackdrop?.addEventListener("click", closeSidebar);
