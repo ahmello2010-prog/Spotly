@@ -1,5 +1,6 @@
 (() => {
   const escape = (value) => window.SpotlySupabase.escapeHtml(String(value ?? ""));
+  const sanitizeUrl = (url) => (window.SpotlySupabase?.sanitizeUrl ? window.SpotlySupabase.sanitizeUrl(url) : String(url || ""));
   const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 4.2-5.1 8-8.8 11-3.7-3-8.8-6.8-8.8-11a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/></svg>';
   const message = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8Z"/></svg>';
   const postLikes = new Map();
@@ -9,6 +10,16 @@
 
   const userId = () => window.SpotlyAuth?.getState()?.user?.id;
   const liked = (id) => Boolean(userId() && postLikes.get(id)?.has(userId()));
+
+  function formatDateAr(iso) {
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return "";
+    try {
+      return new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(new Date(ms));
+    } catch {
+      return new Date(ms).toLocaleDateString("ar-EG");
+    }
+  }
 
   function render(post) {
     const id = escape(post.id);
@@ -38,17 +49,72 @@
 
   function showPage() {
     if (!active) return;
-    const { panel, comments, page } = active;
+    const { panel, comments, page, editingId, confirmDeleteId } = active;
     const list = panel.querySelector("[data-social-list]");
     const pager = panel.querySelector("[data-social-pager]");
     const expanded = Boolean(expandedDialog);
     const visible = expanded ? comments : comments.slice(page * 4, page * 4 + 4);
-    list.innerHTML = visible.length ? visible.map((c) => `
-      <article class="comment-item">
-        <strong>${escape(c.profiles?.display_name || "مستكشف Spotly")}</strong>
-        <p class="comment-item__body">${escape(c.body)}</p>
-        ${c.status === "pending_review" ? '<small>قيد المراجعة</small>' : ""}
-      </article>`).join("") : "<p>لا توجد تعليقات بعد.</p>";
+    const currentUid = userId();
+
+    list.innerHTML = visible.length
+      ? visible
+          .map((c) => {
+            const author = c.profiles || {};
+            const name = author.display_name || "مستكشف Spotly";
+            const avatar = sanitizeUrl(author.avatar_url || "");
+            const initial = escape((name || "S").trim().charAt(0).toUpperCase());
+            const avatarHtml = avatar
+              ? `<img class="comm-author__avatar comm-author__avatar--sm" src="${escape(avatar)}" alt="" />`
+              : `<span class="comm-author__avatar comm-author__avatar--sm" aria-hidden="true">${initial}</span>`;
+
+            const isOwner = Boolean(currentUid && c.user_id === currentUid);
+            const canEdit = isOwner && (c.status === "published" || c.status === "pending_review");
+            const isEditing = editingId === c.id;
+            const isConfirmingDel = confirmDeleteId === c.id;
+            const statusBadge =
+              c.status === "pending_review"
+                ? '<span class="comment-status-badge">قيد المراجعة</span>'
+                : "";
+
+            const actionsHtml = isOwner
+              ? isConfirmingDel
+                ? `<button type="button" class="comment-mini-btn comment-mini-btn--warn" data-social-del-confirm="${escape(c.id)}">تأكيد الحذف</button>
+                   <button type="button" class="comment-mini-btn" data-social-del-cancel>إلغاء</button>`
+                : `${canEdit ? `<button type="button" class="comment-mini-btn" data-social-edit="${escape(c.id)}">تعديل</button>` : ""}
+                   <button type="button" class="comment-mini-btn comment-mini-btn--warn" data-social-del="${escape(c.id)}">حذف</button>`
+              : "";
+
+            return `
+              <article class="comment-item ${c.status === "pending_review" ? "comment-item--pending" : ""}" data-comment-id="${escape(c.id)}">
+                <div class="comment-item__head">
+                  <div class="comm-author">
+                    ${avatarHtml}
+                    <div>
+                      <div class="comm-author__name">${escape(name)}</div>
+                      <div class="comm-author__meta">${escape(formatDateAr(c.created_at))}${c.is_edited ? " · (معدّل)" : ""}</div>
+                    </div>
+                  </div>
+                  <div class="comment-actions">
+                    ${statusBadge}
+                    ${actionsHtml}
+                  </div>
+                </div>
+                ${
+                  isEditing
+                    ? `<form class="comment-edit-form" data-social-edit-form="${escape(c.id)}">
+                        <textarea name="body" rows="2" maxlength="1000" required>${escape(c.body)}</textarea>
+                        <div style="display:flex;gap:6px;">
+                          <button type="submit" class="comment-mini-btn comment-mini-btn--primary">حفظ</button>
+                          <button type="button" class="comment-mini-btn" data-social-edit-cancel>إلغاء</button>
+                        </div>
+                      </form>`
+                    : `<p class="comment-item__body">${escape(c.body)}</p>`
+                }
+              </article>`;
+          })
+          .join("")
+      : '<p style="margin:2px 0;color:#5b678c;font-size:0.84rem;font-weight:700;">لا توجد تعليقات بعد — كن أول من يشارك برأيه!</p>';
+
     const pages = Math.ceil(comments.length / 4);
     pager.hidden = expanded || pages <= 1;
     pager.innerHTML = `<button type="button" data-social-prev ${page === 0 ? "disabled" : ""} aria-label="الصفحة السابقة">‹</button>
@@ -59,12 +125,20 @@
   async function loadComments(state) {
     const client = window.SpotlySupabase?.getClient();
     if (!client) throw new Error("تعذر تحميل التعليقات.");
-    const { data, error } = await client.from("post_comments")
-      .select("id, user_id, body, status, created_at, profiles!post_comments_user_id_fkey(display_name)")
-      .eq("post_id", state.id).order("created_at", { ascending: true });
+    const { data, error } = await client
+      .from("post_comments")
+      .select("id, user_id, body, status, is_edited, edited_at, created_at, profiles!post_comments_user_id_fkey(display_name, avatar_url)")
+      .eq("post_id", state.id)
+      .order("created_at", { ascending: true });
     if (error) throw error;
-    state.comments = (data || []).filter((c) => c.status === "published" ||
-      (c.status === "pending_review" && c.user_id === window.SpotlyAuth?.getState()?.user?.id));
+    state.comments = (data || []).filter(
+      (c) =>
+        c.status === "published" ||
+        (c.status === "pending_review" && c.user_id === userId()),
+    );
+    if (posts.has(state.id)) {
+      posts.get(state.id).post_comments = state.comments.map((c) => ({ id: c.id, status: c.status }));
+    }
     if (active !== state) return;
     state.page = Math.min(state.page, Math.max(0, Math.ceil(state.comments.length / 4) - 1));
     showPage();
@@ -86,11 +160,20 @@
       <div class="comm-social-panel__list" data-social-list>جاري تحميل التعليقات…</div>
       <div class="comm-social-panel__pager" data-social-pager hidden></div>
       <form class="comm-social-panel__form">
-        <label>اكتب تعليقك<textarea name="body" rows="3" required placeholder="اكتب تعليقًا…"></textarea></label>
+        <label>اكتب تعليقك<textarea name="body" rows="2" maxlength="1000" required placeholder="اكتب تعليقًا…"></textarea></label>
         <button class="comm-btn comm-btn--primary" type="submit">نشر التعليق</button>
         <p data-social-feedback role="status"></p>
       </form>`;
-    const state = { host, trigger, panel, id: host.dataset.socialId, comments: [], page: 0 };
+    const state = {
+      host,
+      trigger,
+      panel,
+      id: host.dataset.socialId,
+      comments: [],
+      page: 0,
+      editingId: null,
+      confirmDeleteId: null,
+    };
     active = state;
     host.append(panel);
     trigger.setAttribute("aria-expanded", "true");
@@ -150,21 +233,89 @@
     }, { title: "الإعجاب بالمنشور", message: "سجّل الدخول لتتمكن من الإعجاب بالمنشورات." });
   }
 
-  document.addEventListener("click", (e) => {
+  document.addEventListener("click", async (e) => {
     const button = e.target.closest("button");
     if (!button) return;
     const host = button.closest("[data-social-id]");
     if (button.hasAttribute("data-social-like") && host) {
       toggleLike(button, host);
-    } else if (button.hasAttribute("data-social-open") && host) open(host, button);
-    else if (button.hasAttribute("data-social-close")) close();
-    else if (button.hasAttribute("data-social-expand")) toggleExpanded();
-    else if (active && button.hasAttribute("data-social-prev")) { active.page = Math.max(0, active.page - 1); showPage(); }
-    else if (active && button.hasAttribute("data-social-next")) { active.page = Math.min(Math.ceil(active.comments.length / 4) - 1, active.page + 1); showPage(); }
+    } else if (button.hasAttribute("data-social-open") && host) {
+      open(host, button);
+    } else if (button.hasAttribute("data-social-close")) {
+      close();
+    } else if (button.hasAttribute("data-social-expand")) {
+      toggleExpanded();
+    } else if (active && button.hasAttribute("data-social-prev")) {
+      active.page = Math.max(0, active.page - 1);
+      showPage();
+    } else if (active && button.hasAttribute("data-social-next")) {
+      active.page = Math.min(Math.ceil(active.comments.length / 4) - 1, active.page + 1);
+      showPage();
+    } else if (active && button.hasAttribute("data-social-edit")) {
+      active.editingId = button.getAttribute("data-social-edit");
+      active.confirmDeleteId = null;
+      showPage();
+      active.panel.querySelector("[data-social-edit-form] textarea")?.focus();
+    } else if (active && button.hasAttribute("data-social-edit-cancel")) {
+      active.editingId = null;
+      showPage();
+    } else if (active && button.hasAttribute("data-social-del")) {
+      active.confirmDeleteId = button.getAttribute("data-social-del");
+      active.editingId = null;
+      showPage();
+    } else if (active && button.hasAttribute("data-social-del-cancel")) {
+      active.confirmDeleteId = null;
+      showPage();
+    } else if (active && button.hasAttribute("data-social-del-confirm")) {
+      const commentId = button.getAttribute("data-social-del-confirm");
+      const feedback = active.panel.querySelector("[data-social-feedback]");
+      button.disabled = true;
+      try {
+        const { data, error } = await window.SpotlySupabase.getClient().rpc("delete_post_comment", {
+          p_comment_id: commentId,
+        });
+        if (error || !data?.ok) throw new Error(data?.message || error?.message || "تعذر حذف التعليق.");
+        active.confirmDeleteId = null;
+        if (feedback) feedback.textContent = data.message || "تم حذف التعليق.";
+        await loadComments(active);
+      } catch (err) {
+        if (feedback) feedback.textContent = err.message || "تعذر حذف التعليق.";
+        button.disabled = false;
+      }
+    }
   });
 
   document.addEventListener("submit", async (e) => {
-    if (!active || !e.target.matches(".comm-social-panel__form")) return;
+    if (!active) return;
+
+    if (e.target.matches("[data-social-edit-form]")) {
+      e.preventDefault();
+      const state = active;
+      const form = e.target;
+      const commentId = form.getAttribute("data-social-edit-form");
+      const body = form.elements.body?.value?.trim() || "";
+      const feedback = state.panel.querySelector("[data-social-feedback]");
+      if (!body) return;
+      const submitBtn = form.querySelector("[type=submit]");
+      if (submitBtn) submitBtn.disabled = true;
+      try {
+        const { data, error } = await window.SpotlySupabase.getClient().rpc("edit_post_comment", {
+          p_comment_id: commentId,
+          p_body: body,
+        });
+        if (error || !data?.ok) throw new Error(data?.message || error?.message || "تعذر تعديل التعليق.");
+        state.editingId = null;
+        if (feedback) feedback.textContent = data.message || "تم تعديل التعليق بنجاح.";
+        await loadComments(state);
+      } catch (err) {
+        if (feedback) feedback.textContent = err.message || "تعذر تعديل التعليق.";
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+      return;
+    }
+
+    if (!e.target.matches(".comm-social-panel__form")) return;
     e.preventDefault();
     const state = active;
     const form = e.target;

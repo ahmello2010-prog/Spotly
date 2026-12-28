@@ -130,7 +130,7 @@
     }
     els.loading.hidden = false;
     try {
-      const { data, error } = await client
+      let { data, error } = await client
         .from("posts")
         .select(
           "id, user_id, title, content, places, is_hidden_spot, created_at, updated_at, profiles!posts_user_id_fkey(display_name, username, avatar_url), post_images(id, image_url, sort_order), post_comments(id, status), post_likes(user_id)",
@@ -139,6 +139,20 @@
         .eq("is_deleted", false)
         .order("created_at", { ascending: false })
         .limit(40);
+
+      if (error && (error.code === "PGRST200" || /post_likes/i.test(error.message || ""))) {
+        const fallback = await client
+          .from("posts")
+          .select(
+            "id, user_id, title, content, places, is_hidden_spot, created_at, updated_at, profiles!posts_user_id_fkey(display_name, username, avatar_url), post_images(id, image_url, sort_order), post_comments(id, status)",
+          )
+          .eq("is_public", true)
+          .eq("is_deleted", false)
+          .order("created_at", { ascending: false })
+          .limit(40);
+        data = fallback.data;
+        error = fallback.error;
+      }
 
       if (error) throw error;
       cachedPosts = Array.isArray(data) ? data : [];

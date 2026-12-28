@@ -11,6 +11,7 @@ import { searchPlaces } from "./search-matching.js";
   const PIN_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
   const KEY_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
   const MSG_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`;
+  const HEART_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 8.6c0 4.2-5.1 8-8.8 11-3.7-3-8.8-6.8-8.8-11a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/></svg>`;
   const LOCK_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
 
   const CATEGORY_LABELS = {
@@ -501,12 +502,23 @@ import { searchPlaces } from "./search-matching.js";
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client || !els.postsList) return;
 
-    const { data, error } = await client
+    let { data, error } = await client
       .from("posts")
-      .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status)")
+      .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status), post_likes(user_id)")
       .eq("user_id", userId)
       .eq("is_deleted", false)
       .order("created_at", { ascending: false });
+
+    if (error && (error.code === "PGRST200" || /post_likes/i.test(error.message || ""))) {
+      const fallback = await client
+        .from("posts")
+        .select("id, title, content, places, is_hidden_spot, created_at, post_images(image_url, sort_order), post_comments(id, status)")
+        .eq("user_id", userId)
+        .eq("is_deleted", false)
+        .order("created_at", { ascending: false });
+      data = fallback.data;
+      error = fallback.error;
+    }
 
     if (error) {
       els.postsHead.hidden = true;
@@ -566,6 +578,9 @@ import { searchPlaces } from "./search-matching.js";
         const publishedComments = Array.isArray(p.post_comments)
           ? p.post_comments.filter((c) => c.status === "published").length
           : 0;
+        const likesList = Array.isArray(p.post_likes) ? p.post_likes : [];
+        const likesCount = likesList.length;
+        const likedByMe = likesList.some((l) => l.user_id === userId);
 
         return `
           <article class="prof-flow-post" data-post-id="${escapeHtml(p.id)}">
@@ -584,6 +599,7 @@ import { searchPlaces } from "./search-matching.js";
             ${placesHtml}
             ${galleryHtml}
             <div class="comm-card__actions" style="padding-top:6px;">
+              <span class="prof-like-stat ${likedByMe ? "is-liked" : ""}" title="عدد الإعجابات" aria-label="عدد الإعجابات: ${likesCount}">${HEART_SVG}<span>${likesCount}</span></span>
               <a class="comm-btn comm-btn--cyan" href="post.html?id=${encodeURIComponent(p.id)}">${MSG_SVG}<span>التعليقات (${publishedComments})</span></a>
               <button type="button" class="comm-btn comm-btn--ghost" data-edit-post="${escapeHtml(p.id)}">تعديل</button>
               <button type="button" class="comm-btn comm-btn--danger" data-delete-post="${escapeHtml(p.id)}">حذف</button>

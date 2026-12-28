@@ -363,6 +363,41 @@
   white-space: pre-line;
 }
 
+.prof-like-stat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  height: 41px;
+  padding: 0 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(20, 34, 74, 0.14);
+  background: #ffffff;
+  color: var(--navy, #14224a);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.prof-like-stat svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  fill: none;
+}
+
+.prof-like-stat.is-liked {
+  color: #d52b67;
+  border-color: rgba(213, 43, 103, 0.25);
+  background: #fff5f8;
+}
+
+.prof-like-stat.is-liked svg {
+  fill: currentColor;
+}
+
 /* Checkboxes in Post Composer */
 .prof-check-card {
   display: flex;
