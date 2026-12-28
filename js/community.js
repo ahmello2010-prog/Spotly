@@ -182,6 +182,20 @@
     if (e.target === els.lightbox) els.lightbox.close();
   });
 
+  byId("comm-add-post-btn")?.addEventListener("click", (e) => {
+    if (!auth?.requireAuth) return;
+    e.preventDefault();
+    auth.requireAuth(
+      () => {
+        window.location.href = "profile.html?action=new-post";
+      },
+      {
+        title: "إضافة منشور جديد",
+        message: "سجّل الدخول أو أنشئ حسابًا في Spotly لتشارك خروجتك مع المجتمع.",
+      },
+    );
+  });
+
   async function init() {
     await auth?.init?.();
     await loadFeed();
