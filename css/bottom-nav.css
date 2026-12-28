@@ -520,8 +520,16 @@
 }
 
 /* Ended Conversation Rectangles & Active List in Chat Tab */
-.sp-sup-ticket-rect {
+.sp-sup-ticket-row {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
   width: 100%;
+}
+
+.sp-sup-ticket-rect {
+  flex: 1 1 auto;
+  min-width: 0;
   display: grid;
   gap: 5px;
   padding: 11px 13px;
@@ -533,6 +541,35 @@
   font-family: inherit;
   cursor: pointer;
   transition: border-color 0.15s ease, transform 0.14s ease;
+}
+
+.sp-sup-del-btn {
+  flex: none;
+  width: 40px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(200, 30, 58, 0.22);
+  background: #fff6f8;
+  color: #c81e3a;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sp-sup-del-btn:hover {
+  background: #c81e3a;
+  border-color: #c81e3a;
+  color: #ffffff;
+}
+
+.sp-sup-del-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.sp-sup-del-btn svg {
+  width: 17px;
+  height: 17px;
 }
 
 .sp-sup-ticket-rect:hover {
@@ -680,9 +717,14 @@
 
   .sp-sup-panel {
     left: 12px;
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    bottom: 12px;
     width: min(370px, calc(100vw - 24px));
-    height: min(510px, calc(100vh - 108px));
+    height: min(490px, calc(100dvh - 24px));
+    max-height: calc(100dvh - 24px);
+  }
+
+  .sp-sup-input {
+    font-size: 1rem;
   }
 }
 
@@ -692,7 +734,8 @@
   }
   .sp-sup-fab,
   .sp-sup-issue-btn,
-  .sp-sup-ticket-rect {
+  .sp-sup-ticket-rect,
+  .sp-sup-del-btn {
     transition: none;
   }
 }

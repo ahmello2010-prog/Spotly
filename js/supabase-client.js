@@ -666,6 +666,27 @@
     return data;
   }
 
+  async function supportDeleteMyTicket(ticketId) {
+    const client = getClient();
+    if (!client) throw new Error("خدمة الدعم الفني غير متصلة بقاعدة البيانات حاليًا.");
+    const { data, error } = await client.rpc("support_delete_my_ticket", {
+      p_ticket_id: ticketId,
+      p_client_token: getClientToken(),
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function adminDeleteSupportTicket(ticketId) {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const { data, error } = await client.rpc("admin_delete_support_ticket", {
+      p_ticket_id: ticketId,
+    });
+    if (error) throw error;
+    return data;
+  }
+
   window.SpotlySupabase = {
     OFFICIAL_ADMIN_AVATAR,
     OFFICIAL_ADMIN_BIO,
@@ -711,8 +732,10 @@
     adminRemoveSupportMember,
     supportCreateTicketMessage,
     supportListMyTickets,
+    supportDeleteMyTicket,
     adminListSupportTickets,
     adminReplySupportTicket,
     adminCloseSupportTicket,
+    adminDeleteSupportTicket,
   };
 })();

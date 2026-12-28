@@ -470,4 +470,69 @@ $$;
 revoke all on function public.admin_close_support_ticket(uuid) from public;
 grant execute on function public.admin_close_support_ticket(uuid) to authenticated;
 
+create or replace function public.support_delete_my_ticket(
+  p_ticket_id uuid,
+  p_client_token text default null
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_token text := nullif(btrim(coalesce(p_client_token, '')), '');
+  v_deleted_id uuid;
+begin
+  if v_uid is null and (v_token is null or length(v_token) < 16) then
+    return jsonb_build_object('ok', false, 'message', 'تعذر التحقق من صلاحية حذف المحادثة.');
+  end if;
+
+  delete from public.support_tickets t
+  where t.id = p_ticket_id
+    and (
+      (v_uid is not null and t.user_id = v_uid)
+      or (v_token is not null and length(v_token) >= 16 and t.client_token = v_token)
+    )
+  returning t.id into v_deleted_id;
+
+  if v_deleted_id is null then
+    return jsonb_build_object('ok', false, 'message', 'المحادثة غير موجودة أو تم حذفها بالفعل.');
+  end if;
+
+  return jsonb_build_object('ok', true, 'ticket_id', v_deleted_id, 'message', 'تم حذف المحادثة.');
+end;
+$$;
+
+revoke all on function public.support_delete_my_ticket(uuid, text) from public;
+grant execute on function public.support_delete_my_ticket(uuid, text) to anon, authenticated;
+
+create or replace function public.admin_delete_support_ticket(p_ticket_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_deleted_id uuid;
+begin
+  if not public.is_admin() then
+    return jsonb_build_object('ok', false, 'message', 'غير مصرح لك بحذف محادثات الدعم.');
+  end if;
+
+  delete from public.support_tickets
+  where id = p_ticket_id
+  returning id into v_deleted_id;
+
+  if v_deleted_id is null then
+    return jsonb_build_object('ok', false, 'message', 'المحادثة غير موجودة.');
+  end if;
+
+  return jsonb_build_object('ok', true, 'ticket_id', v_deleted_id, 'message', 'تم حذف المحادثة من السجل.');
+end;
+$$;
+
+revoke all on function public.admin_delete_support_ticket(uuid) from public;
+grant execute on function public.admin_delete_support_ticket(uuid) to authenticated;
+
 notify pgrst, 'reload schema';

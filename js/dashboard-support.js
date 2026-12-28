@@ -160,6 +160,19 @@
                   ? `<button type="button" class="dash-btn dash-btn--danger" data-close-ticket="${escapeHtml(t.id)}">إنهاء المحادثة</button>`
                   : ""
               }
+              <button
+                type="button"
+                class="dash-btn dash-btn--ghost-dark"
+                data-admin-delete-ticket="${escapeHtml(t.id)}"
+                aria-label="حذف المحادثة"
+                title="حذف المحادثة">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                  <path d="M3 6h18"/>
+                  <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                </svg>
+                <span>حذف</span>
+              </button>
             </div>
           </article>
         `;
@@ -245,22 +258,62 @@
 
   byId("support-tickets-list")?.addEventListener("click", async (e) => {
     const closeBtn = e.target.closest("[data-close-ticket]");
-    if (!closeBtn) return;
-    const ticketId = closeBtn.getAttribute("data-close-ticket");
-    closeBtn.disabled = true;
-    closeBtn.textContent = "جاري الإنهاء…";
+    if (closeBtn) {
+      const ticketId = closeBtn.getAttribute("data-close-ticket");
+      closeBtn.disabled = true;
+      closeBtn.textContent = "جاري الإنهاء…";
 
-    try {
-      const res = await supa.adminCloseSupportTicket(ticketId);
-      if (res && res.ok === false) {
-        throw new Error(res.message || "تعذر إنهاء المحادثة.");
+      try {
+        const res = await supa.adminCloseSupportTicket(ticketId);
+        if (res && res.ok === false) {
+          throw new Error(res.message || "تعذر إنهاء المحادثة.");
+        }
+        showToast(res?.message || "تم إنهاء المحادثة وتحديث الدعم الفني.");
+        await loadSupportTickets();
+      } catch (err) {
+        showToast(err?.message || "تعذر إنهاء المحادثة.");
+        closeBtn.disabled = false;
+        closeBtn.textContent = "إنهاء المحادثة";
       }
-      showToast(res?.message || "تم إنهاء المحادثة وتحديث الدعم الفني.");
+      return;
+    }
+
+    const delBtn = e.target.closest("[data-admin-delete-ticket]");
+    if (!delBtn) return;
+    const ticketId = delBtn.getAttribute("data-admin-delete-ticket");
+    if (!ticketId) return;
+
+    if (delBtn.getAttribute("data-confirm") !== "1") {
+      delBtn.setAttribute("data-confirm", "1");
+      delBtn.classList.remove("dash-btn--ghost-dark");
+      delBtn.classList.add("dash-btn--danger");
+      const label = delBtn.querySelector("span");
+      if (label) label.textContent = "تأكيد الحذف؟";
+      setTimeout(() => {
+        if (delBtn.isConnected && delBtn.getAttribute("data-confirm") === "1") {
+          delBtn.removeAttribute("data-confirm");
+          delBtn.classList.remove("dash-btn--danger");
+          delBtn.classList.add("dash-btn--ghost-dark");
+          if (label) label.textContent = "حذف";
+        }
+      }, 3500);
+      return;
+    }
+
+    delBtn.disabled = true;
+    const label = delBtn.querySelector("span");
+    if (label) label.textContent = "جاري الحذف…";
+    try {
+      const res = await supa.adminDeleteSupportTicket(ticketId);
+      if (res && res.ok === false) {
+        throw new Error(res.message || "تعذر حذف المحادثة.");
+      }
+      showToast(res?.message || "تم حذف المحادثة.");
       await loadSupportTickets();
     } catch (err) {
-      showToast(err?.message || "تعذر إنهاء المحادثة.");
-      closeBtn.disabled = false;
-      closeBtn.textContent = "إنهاء المحادثة";
+      showToast(err?.message || "تعذر حذف المحادثة.");
+      delBtn.disabled = false;
+      if (label) label.textContent = "حذف";
     }
   });
 

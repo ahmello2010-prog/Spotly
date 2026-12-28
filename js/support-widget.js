@@ -1,6 +1,7 @@
-/* ===== SPOTLY — Live Support Chat Widget (Bottom-Left Floating Launcher & Chat Window) ===== */
+/* ===== SPOTLY — Live Support Chat Widget (main.html Only, Bottom-Left) ===== */
 (() => {
   if (document.body?.hasAttribute("data-disable-support-widget")) return;
+  if (!/(?:^|\/)main\.html$/i.test(window.location.pathname)) return;
   if (window.__spotlySupportWidgetLoaded) return;
   window.__spotlySupportWidgetLoaded = true;
 
@@ -23,11 +24,12 @@
     open: false,
     tab: "issues", // 'issues' | 'chat'
     tickets: [],
+    ticketsDigest: "",
     activeTicketId: null, // currently viewed ticket ID (open or closed)
     draftIssue: "", // chosen issue ready to start a new ticket
     loading: false,
     sending: false,
-    statusNotice: "", // transient live notice (e.g., conversation closed)
+    statusNotice: "",
     statusNoticeType: "info", // 'info' | 'ended'
     unreadDot: false,
     lastTicketStatuses: new Map(),
@@ -62,6 +64,17 @@
     return sanitizeUrl(OFFICIAL_AVATAR) || OFFICIAL_AVATAR;
   }
 
+  function getTicketsDigest(list) {
+    if (!Array.isArray(list) || !list.length) return "";
+    return list
+      .map((t) => {
+        const msgs = Array.isArray(t.messages) ? t.messages : [];
+        const lastMsg = msgs[msgs.length - 1];
+        return `${t.id}:${t.status}:${msgs.length}:${lastMsg?.id || ""}:${t.closed_at || ""}`;
+      })
+      .join("|");
+  }
+
   function createSupportAgentSvg() {
     return `
       <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
@@ -78,6 +91,32 @@
         <path d="M17.5 52c1.8-6.8 7.5-10.2 14.5-10.2S44.7 45.2 46.5 52" fill="#FFFFFF"/>
       </svg>
     `;
+  }
+
+  function trashIconSvg() {
+    return `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 6h18"/>
+        <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/>
+        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+        <path d="M10 11v6"/>
+        <path d="M14 11v6"/>
+      </svg>
+    `;
+  }
+
+  function syncMobileViewport() {
+    if (!panelEl || !state.open) return;
+    if (window.innerWidth > 900) {
+      panelEl.style.maxHeight = "";
+      panelEl.style.bottom = "";
+      return;
+    }
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const kbOffset = Math.max(0, Math.floor(window.innerHeight - vv.height - vv.offsetTop));
+    panelEl.style.maxHeight = `${Math.max(250, Math.floor(vv.height - 20))}px`;
+    panelEl.style.bottom = `${12 + kbOffset}px`;
   }
 
   function ensureDom() {
@@ -151,9 +190,6 @@
 
     document.getElementById("sp-sup-tab-chat")?.addEventListener("click", () => {
       state.tab = "chat";
-      // Clicking the "الدردشة" button directly:
-      // If user is in a freshly picked draft or actively viewing an open ticket, keep it;
-      // otherwise show the conversations view (with active chats and every "المحادثة انتهت" rectangle).
       if (!state.draftIssue) {
         const current = getTicketById(state.activeTicketId);
         if (!current || current.status === "closed") {
@@ -168,6 +204,12 @@
         closePanel();
       }
     });
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncMobileViewport);
+      window.visualViewport.addEventListener("scroll", syncMobileViewport);
+    }
+    window.addEventListener("resize", syncMobileViewport);
   }
 
   function getTicketById(id) {
@@ -192,11 +234,7 @@
     const subEl = document.getElementById("sp-sup-head-sub");
     if (subEl) {
       const openCount = state.tickets.filter((t) => t.status !== "closed").length;
-      if (openCount > 0) {
-        subEl.textContent = "لديك محادثة دعم فني نشطة الآن";
-      } else {
-        subEl.textContent = "متاح للرد على استفساراتك ومشكلاتك";
-      }
+      subEl.textContent = openCount > 0 ? "لديك محادثة دعم فني نشطة الآن" : "متاح للرد على استفساراتك ومشكلاتك";
     }
   }
 
@@ -207,17 +245,15 @@
     }
   }
 
-  function focusComposer() {
-    setTimeout(() => {
-      const input = document.getElementById("sp-sup-msg-input");
-      if (input && !input.disabled) {
-        try {
-          input.focus({ preventScroll: true });
-        } catch {
-          input.focus();
-        }
+  function focusComposerSync() {
+    const input = document.getElementById("sp-sup-msg-input");
+    if (input && !input.disabled) {
+      try {
+        input.focus({ preventScroll: true });
+      } catch {
+        input.focus();
       }
-    }, 30);
+    }
   }
 
   function renderMessagesHtml(messages) {
@@ -281,7 +317,8 @@
         state.statusNotice = "";
         state.tab = "chat";
         render();
-        focusComposer();
+        // Focus synchronously inside the user tap so mobile keyboards open cleanly and stay open
+        focusComposerSync();
       });
     });
   }
@@ -294,6 +331,8 @@
           class="sp-sup-input"
           rows="1"
           maxlength="2000"
+          enterkeyhint="send"
+          autocomplete="off"
           placeholder="${escapeHtml(placeholderText)}"
           required></textarea>
         <button type="submit" class="sp-sup-send" id="sp-sup-send-btn">إرسال</button>
@@ -307,10 +346,16 @@
     const sendBtn = bodyEl.querySelector("#sp-sup-send-btn");
     if (!form || !input || !sendBtn) return;
 
+    form.dataset.ticketKey = ticketId || `draft:${issueCategory}`;
+
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        form.requestSubmit();
+        if (typeof form.requestSubmit === "function") {
+          form.requestSubmit();
+        } else {
+          sendBtn.click();
+        }
       }
     });
 
@@ -333,11 +378,11 @@
         if (!res || res.ok === false) {
           state.statusNotice = res?.message || "تعذر إرسال الرسالة.";
           state.statusNoticeType = res?.code === "ticket_closed" ? "ended" : "info";
-          await loadTickets({ silent: true });
+          await loadTickets({ silent: true, forceRender: true });
           if (res?.code === "ticket_closed") {
             state.activeTicketId = null;
+            render();
           }
-          render();
           return;
         }
 
@@ -345,16 +390,20 @@
         state.draftIssue = "";
         state.activeTicketId = res.ticket_id;
         state.statusNotice = "";
-        await loadTickets({ silent: true });
-        render();
+        await loadTickets({ silent: true, forceRender: true });
         scrollMessagesToBottom();
-        focusComposer();
+        focusComposerSync();
       } catch (err) {
         state.statusNotice = err?.message || "حدث خطأ أثناء إرسال الرسالة. تأكد من اتصالك وحاول مجددًا.";
         state.statusNoticeType = "info";
         render();
       } finally {
         state.sending = false;
+        const activeBtn = document.getElementById("sp-sup-send-btn");
+        if (activeBtn) {
+          activeBtn.disabled = false;
+          activeBtn.textContent = "إرسال";
+        }
       }
     });
   }
@@ -364,6 +413,14 @@
 
     // Case 1: Freshly picked issue or "شيء آخر" -> open live chat ready to write immediately
     if (state.draftIssue) {
+      const existingInput = bodyEl.querySelector("#sp-sup-msg-input");
+      const existingForm = bodyEl.querySelector("#sp-sup-composer-form");
+      const draftKey = `draft:${state.draftIssue}`;
+      if (existingInput && existingForm && existingForm.dataset.ticketKey === draftKey) {
+        // Keep the existing textarea intact so mobile keyboard never closes
+        return;
+      }
+
       bodyEl.innerHTML = `
         <div class="sp-sup-chat-bar">
           <p class="sp-sup-chat-bar__topic">المشكلة: ${escapeHtml(state.draftIssue)}</p>
@@ -402,9 +459,22 @@
       return;
     }
 
-    // Case 2: Viewing a specific ticket thread (either open/answered or clicked closed transcript)
+    // Case 2: Viewing a specific ticket thread (open/answered OR closed transcript)
     if (activeTicket) {
       const isClosed = activeTicket.status === "closed";
+      const existingForm = bodyEl.querySelector("#sp-sup-composer-form");
+      const existingScroll = bodyEl.querySelector("#sp-sup-scroll");
+
+      // If user is currently typing in this active non-closed ticket, only update messages area in place!
+      if (!isClosed && existingForm && existingForm.dataset.ticketKey === activeTicket.id && existingScroll) {
+        existingScroll.innerHTML = `
+          ${state.statusNotice ? `<p class="sp-sup-live-notice">${escapeHtml(state.statusNotice)}</p>` : ""}
+          ${renderMessagesHtml(activeTicket.messages || [])}
+        `;
+        scrollMessagesToBottom();
+        return;
+      }
+
       bodyEl.innerHTML = `
         <div class="sp-sup-chat-bar">
           <p class="sp-sup-chat-bar__topic">${escapeHtml(activeTicket.issue_category)}</p>
@@ -452,7 +522,7 @@
       return;
     }
 
-    // Case 3: Conversations Overview inside "الدردشة" tab (open chats + stacked "المحادثة انتهت" rectangles)
+    // Case 3: Conversations Overview inside "الدردشة" tab (open chats + stacked "المحادثة انتهت" rectangles with trash delete)
     const openTickets = state.tickets.filter((t) => t.status !== "closed");
     const closedTickets = state.tickets.filter((t) => t.status === "closed");
 
@@ -472,6 +542,37 @@
       return;
     }
 
+    const renderTicketRow = (t, isEnded) => {
+      const msgs = t.messages || [];
+      const lastMsg = msgs[msgs.length - 1];
+      const titleText = isEnded ? "المحادثة انتهت" : t.status === "answered" ? "رد جديد من الدعم الفني" : "محادثة جارية";
+      const dateStr = formatTimeAr(isEnded ? t.closed_at || t.last_message_at : t.last_message_at || t.created_at);
+
+      return `
+        <div class="sp-sup-ticket-row">
+          <button
+            type="button"
+            class="sp-sup-ticket-rect ${isEnded ? "sp-sup-ticket-rect--ended" : "sp-sup-ticket-rect--active"}"
+            data-open-ticket="${escapeHtml(t.id)}">
+            <div class="sp-sup-ticket-rect__top">
+              <h3 class="sp-sup-ticket-rect__title">${escapeHtml(titleText)}</h3>
+              <span class="sp-sup-ticket-rect__date">${escapeHtml(dateStr)}</span>
+            </div>
+            <p class="sp-sup-ticket-rect__cat">${escapeHtml(t.issue_category)}</p>
+            ${lastMsg ? `<p class="sp-sup-ticket-rect__preview">${escapeHtml(lastMsg.body)}</p>` : ""}
+          </button>
+          <button
+            type="button"
+            class="sp-sup-del-btn"
+            data-delete-ticket="${escapeHtml(t.id)}"
+            aria-label="حذف المحادثة"
+            title="حذف المحادثة">
+            ${trashIconSvg()}
+          </button>
+        </div>
+      `;
+    };
+
     bodyEl.innerHTML = `
       <div class="sp-sup-scroll" id="sp-sup-scroll">
         ${
@@ -479,41 +580,8 @@
             ? `<p class="sp-sup-live-notice ${state.statusNoticeType === "ended" ? "sp-sup-live-notice--ended" : ""}">${escapeHtml(state.statusNotice)}</p>`
             : ""
         }
-
-        ${openTickets
-          .map((t) => {
-            const msgs = t.messages || [];
-            const lastMsg = msgs[msgs.length - 1];
-            const statusText = t.status === "answered" ? "رد جديد من الدعم الفني" : "محادثة جارية";
-            return `
-              <button type="button" class="sp-sup-ticket-rect sp-sup-ticket-rect--active" data-open-ticket="${escapeHtml(t.id)}">
-                <div class="sp-sup-ticket-rect__top">
-                  <h3 class="sp-sup-ticket-rect__title">${escapeHtml(statusText)}</h3>
-                  <span class="sp-sup-ticket-rect__date">${escapeHtml(formatTimeAr(t.last_message_at || t.created_at))}</span>
-                </div>
-                <p class="sp-sup-ticket-rect__cat">${escapeHtml(t.issue_category)}</p>
-                ${lastMsg ? `<p class="sp-sup-ticket-rect__preview">${escapeHtml(lastMsg.body)}</p>` : ""}
-              </button>
-            `;
-          })
-          .join("")}
-
-        ${closedTickets
-          .map((t) => {
-            const msgs = t.messages || [];
-            const lastMsg = msgs[msgs.length - 1];
-            return `
-              <button type="button" class="sp-sup-ticket-rect sp-sup-ticket-rect--ended" data-open-ticket="${escapeHtml(t.id)}">
-                <div class="sp-sup-ticket-rect__top">
-                  <h3 class="sp-sup-ticket-rect__title">المحادثة انتهت</h3>
-                  <span class="sp-sup-ticket-rect__date">${escapeHtml(formatTimeAr(t.closed_at || t.last_message_at))}</span>
-                </div>
-                <p class="sp-sup-ticket-rect__cat">${escapeHtml(t.issue_category)}</p>
-                ${lastMsg ? `<p class="sp-sup-ticket-rect__preview">${escapeHtml(lastMsg.body)}</p>` : ""}
-              </button>
-            `;
-          })
-          .join("")}
+        ${openTickets.map((t) => renderTicketRow(t, false)).join("")}
+        ${closedTickets.map((t) => renderTicketRow(t, true)).join("")}
       </div>
     `;
 
@@ -523,7 +591,30 @@
         state.statusNotice = "";
         render();
         const t = getTicketById(state.activeTicketId);
-        if (t && t.status !== "closed") focusComposer();
+        if (t && t.status !== "closed") focusComposerSync();
+      });
+    });
+
+    bodyEl.querySelectorAll("[data-delete-ticket]").forEach((btn) => {
+      btn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute("data-delete-ticket");
+        if (!id) return;
+        btn.disabled = true;
+        try {
+          if (supa?.supportDeleteMyTicket) {
+            await supa.supportDeleteMyTicket(id);
+          }
+          state.tickets = state.tickets.filter((t) => t.id !== id);
+          state.ticketsDigest = getTicketsDigest(state.tickets);
+          if (state.activeTicketId === id) state.activeTicketId = null;
+          render();
+        } catch (err) {
+          btn.disabled = false;
+          state.statusNotice = err?.message || "تعذر حذف المحادثة الآن.";
+          state.statusNoticeType = "info";
+          render();
+        }
       });
     });
   }
@@ -547,11 +638,14 @@
     }
   }
 
-  async function loadTickets({ silent = false } = {}) {
+  async function loadTickets({ silent = false, forceRender = false } = {}) {
     if (!supa?.isConfigured?.() || !supa.supportListMyTickets) return;
     if (!silent) state.loading = true;
     try {
       const nextTickets = await supa.supportListMyTickets();
+      const nextDigest = getTicketsDigest(nextTickets);
+      const changed = nextDigest !== state.ticketsDigest;
+
       const prevStatuses = state.lastTicketStatuses;
       const nextStatuses = new Map();
       let closedActiveId = null;
@@ -567,10 +661,10 @@
       }
 
       state.tickets = nextTickets;
+      state.ticketsDigest = nextDigest;
       state.lastTicketStatuses = nextStatuses;
 
       if (closedActiveId) {
-        // Immediately reflect ended conversation inside the "الدردشة" tab as a new "المحادثة انتهت" rectangle
         state.activeTicketId = null;
         state.draftIssue = "";
         state.tab = "chat";
@@ -578,7 +672,7 @@
         state.statusNoticeType = "ended";
       }
 
-      if (state.open) {
+      if (state.open && (changed || forceRender || closedActiveId)) {
         render();
       } else {
         updateUnreadAndBadges();
@@ -644,9 +738,9 @@
     state.open = true;
     panelEl.hidden = false;
     document.getElementById("sp-sup-launcher-btn")?.setAttribute("aria-expanded", "true");
+    syncMobileViewport();
 
     await loadTickets({ silent: true });
-    // If there is an active non-closed ticket and user didn't explicitly pick an issue, show that chat
     if (!state.draftIssue) {
       const ongoing = state.tickets.find((t) => t.status !== "closed");
       if (ongoing) {
@@ -665,6 +759,8 @@
     if (!panelEl) return;
     state.open = false;
     panelEl.hidden = true;
+    panelEl.style.maxHeight = "";
+    panelEl.style.bottom = "";
     document.getElementById("sp-sup-launcher-btn")?.setAttribute("aria-expanded", "false");
     syncPolling();
   }

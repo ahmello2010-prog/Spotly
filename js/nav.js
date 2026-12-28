@@ -103,6 +103,8 @@
 
   function ensureSupportWidget() {
     if (document.body.hasAttribute("data-disable-support-widget")) return;
+    const isMainPage = /(?:^|\/)main\.html$/i.test(window.location.pathname);
+    if (!isMainPage) return;
     if (document.getElementById("spotly-support-widget-script")) return;
     const s = document.createElement("script");
     s.id = "spotly-support-widget-script";
