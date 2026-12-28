@@ -509,7 +509,24 @@
 }
 
 .badge-card__icon {
-  font-size: 1.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(20, 34, 74, 0.06);
+  color: var(--navy, #14224a);
+}
+
+.badge-card__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.badge-card--earned .badge-card__icon {
+  background: rgba(255, 194, 26, 0.25);
+  color: #9a6500;
 }
 
 .badge-card__title {
@@ -523,6 +540,24 @@
   font-size: 0.85rem;
   line-height: 1.55;
   color: #4a567a;
+}
+
+.badge-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  color: #5b678c;
+}
+
+.badge-card__status.is-earned {
+  color: #066172;
+  font-weight: 800;
+}
+
+.badge-card__status svg {
+  width: 15px;
+  height: 15px;
 }
 
 .passport-list {
@@ -551,23 +586,126 @@
   font-weight: 800;
 }
 
+.prof-heading-ic {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prof-heading-ic svg {
+  color: #b7791f;
+}
+
 .prof-premium-card {
   background: #fffdf6;
   border-color: #e6c365;
+  display: grid;
+  gap: 14px;
+}
+
+.prof-premium-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.prof-premium-head h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--navy, #14224a);
+}
+
+.prof-premium-head p {
+  margin: 2px 0 0;
+  font-size: 0.84rem;
+  color: #5b678c;
+  font-weight: 600;
 }
 
 .prof-premium-price {
   margin: 0;
   display: inline-block;
-  padding: 8px 16px;
+  padding: 7px 14px;
   border-radius: 12px;
   background: #ffe8a2;
   color: #74500a;
   font-weight: 800;
+  font-size: 0.9rem;
 }
 
 .prof-premium-price strong {
-  font-size: 1.25em;
+  font-size: 1.2em;
+}
+
+/* Collapsible Spotly Premium Accordion */
+.premium-accordion {
+  display: grid;
+  gap: 8px;
+}
+
+.premium-acc-item {
+  background: #ffffff;
+  border: 1px solid #eadcb3;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.premium-acc-item.is-open {
+  border-color: #d5a52c;
+  box-shadow: 0 6px 16px rgba(183, 121, 31, 0.1);
+}
+
+.premium-acc-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  color: #74500a;
+  font-family: inherit;
+  font-size: 0.96rem;
+  font-weight: 800;
+  text-align: right;
+  cursor: pointer;
+}
+
+.premium-acc-btn:hover {
+  background: #fffaf0;
+}
+
+.premium-acc-title {
+  min-width: 0;
+}
+
+.premium-acc-arrow {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #74500a;
+  transition: transform 0.2s ease;
+}
+
+.premium-acc-item.is-open .premium-acc-arrow {
+  transform: rotate(180deg);
+}
+
+.premium-acc-panel {
+  padding: 0 14px 12px;
+  border-top: 1px dashed rgba(213, 165, 44, 0.38);
+}
+
+.premium-acc-panel p {
+  margin: 8px 0 0;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: #3a4670;
 }
 
 /* ===== Fast Post Composer: Layered Translucent Photo/Video Picker ===== */
@@ -588,9 +726,18 @@
   color: var(--navy, #14224a);
 }
 
-.prof-challenge-banner span:first-child {
-  font-size: 1.45rem;
-  line-height: 1.2;
+.prof-banner-svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: #b7791f;
+  margin-top: 2px;
+}
+
+.prof-banner-svg svg {
+  width: 21px;
+  height: 21px;
 }
 
 .prof-challenge-banner strong {
@@ -880,6 +1027,304 @@
 .mem-carousel__dot.is-active {
   width: 24px;
   background: #0fb6da;
+}
+
+.mem-recap-banner strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ===== Mobile Fit-to-Viewport Responsiveness (Profile, Edit, Passport & Premium) ===== */
+@media (max-width: 900px) {
+  .prof-hamburger-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+  .prof-hamburger-btn svg {
+    width: 19px;
+    height: 19px;
+  }
+  .prof-page {
+    width: min(860px, calc(100% - 20px));
+    padding: 10px 0 68px;
+    gap: 10px;
+  }
+  .prof-shell {
+    gap: 10px;
+  }
+  .prof-view {
+    gap: 10px;
+  }
+  .prof-flow-identity {
+    padding: 4px 0 2px;
+    gap: 4px;
+  }
+  .prof-avatar-wrap,
+  .prof-avatar {
+    width: 68px;
+    height: 68px;
+    font-size: 1.55rem;
+  }
+  .prof-avatar-upload {
+    width: 26px;
+    height: 26px;
+  }
+  .prof-name {
+    font-size: 1.25rem;
+  }
+  .prof-handle {
+    font-size: 0.85rem;
+  }
+  .prof-posts-head {
+    gap: 8px;
+  }
+  .prof-posts-head h2 {
+    font-size: 1.04rem;
+  }
+  .prof-posts-head .comm-btn {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+    border-radius: 11px;
+  }
+  .prof-first-empty {
+    padding: 14px 10px;
+    gap: 9px;
+  }
+  .prof-first-empty h3 {
+    margin: 0;
+    font-size: 1.02rem;
+  }
+  .prof-first-empty p {
+    margin: 0;
+    font-size: 0.82rem;
+    line-height: 1.48;
+  }
+  .prof-first-btn {
+    padding: 11px 18px;
+    font-size: 0.9rem;
+    border-radius: 14px;
+  }
+  .prof-guest-gate {
+    padding: 20px 10px;
+    gap: 10px;
+  }
+  .prof-guest-gate h1 {
+    font-size: 1.2rem;
+  }
+  .prof-guest-gate p {
+    font-size: 0.84rem;
+  }
+  .prof-card {
+    padding: 12px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+
+  /* Compact Edit Profile to fit inside 1 phone screen */
+  #panel-prof-edit .prof-card {
+    gap: 10px !important;
+  }
+  #panel-prof-edit .prof-avatar-wrap,
+  #panel-prof-edit .prof-avatar {
+    width: 60px;
+    height: 60px;
+    font-size: 1.4rem;
+  }
+  #panel-prof-edit .comm-field {
+    gap: 3px;
+  }
+  #panel-prof-edit .comm-field label {
+    font-size: 0.78rem;
+  }
+  #panel-prof-edit .comm-field input,
+  #panel-prof-edit .comm-field textarea {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    border-radius: 10px;
+  }
+  #panel-prof-edit .comm-field textarea {
+    min-height: 60px;
+  }
+  #panel-prof-edit .comm-btn {
+    padding: 9px 14px;
+    font-size: 0.84rem;
+  }
+
+  /* Compact Passport 4 stats + 2-column compact badges */
+  .prof-stats {
+    gap: 5px;
+  }
+  .prof-stat {
+    padding: 7px 4px;
+    border-radius: 12px;
+    gap: 2px;
+  }
+  .prof-stat span {
+    font-size: 0.62rem;
+  }
+  .prof-stat strong {
+    font-size: 0.8rem;
+  }
+  #panel-prof-passport .prof-card {
+    gap: 8px !important;
+    padding: 10px;
+  }
+  #panel-prof-passport .prof-card h3 {
+    font-size: 0.92rem;
+  }
+  .badges-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .badge-card {
+    padding: 8px;
+    border-radius: 12px;
+    gap: 3px;
+  }
+  .badge-card__icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .badge-card__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .badge-card__title {
+    font-size: 0.78rem;
+    line-height: 1.2;
+  }
+  .badge-card__desc {
+    font-size: 0.68rem;
+    line-height: 1.32;
+  }
+  .badge-card__status {
+    font-size: 0.66rem;
+  }
+  .passport-row {
+    padding: 8px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+  }
+
+  /* Compact Private Memories header & carousel */
+  .privacy-banner {
+    padding: 8px 11px;
+    border-radius: 12px;
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+  .mem-recap-banner {
+    padding: 10px 12px;
+    border-radius: 14px;
+    gap: 8px;
+  }
+  .mem-recap-banner strong {
+    font-size: 0.88rem;
+  }
+  .mem-recap-banner p {
+    font-size: 0.74rem;
+    line-height: 1.4;
+  }
+  .mem-carousel__media {
+    height: 160px;
+  }
+
+  /* Spotly Premium Accordion: ALL 6 titles fit cleanly in 1 phone screen with ZERO vertical scroll */
+  #panel-prof-premium {
+    gap: 8px;
+  }
+  .prof-premium-card {
+    padding: 11px;
+    gap: 8px;
+    border-radius: 16px;
+  }
+  .prof-premium-head {
+    gap: 8px;
+  }
+  .prof-premium-head h3 {
+    font-size: 0.94rem;
+  }
+  .prof-premium-head p {
+    font-size: 0.72rem;
+  }
+  .prof-premium-price {
+    padding: 5px 10px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+  }
+  .premium-accordion {
+    gap: 5px;
+  }
+  .premium-acc-item {
+    border-radius: 11px;
+  }
+  .premium-acc-btn {
+    padding: 8px 11px;
+    font-size: 0.82rem;
+  }
+  .premium-acc-arrow {
+    width: 15px;
+    height: 15px;
+  }
+  .premium-acc-panel {
+    padding: 0 11px 9px;
+  }
+  .premium-acc-panel p {
+    margin-top: 6px;
+    font-size: 0.74rem;
+    line-height: 1.48;
+  }
+
+  /* Compact Fast Post Composer */
+  .prof-fast-composer {
+    padding: 12px;
+    gap: 9px;
+    border-radius: 16px;
+  }
+  .prof-media-picker {
+    padding: 14px 10px 12px;
+    border-radius: 14px;
+  }
+  .prof-media-stack {
+    height: 74px;
+  }
+  .prof-media-card {
+    width: 52px;
+    height: 68px;
+    border-radius: 12px;
+  }
+  .prof-media-card--cyan {
+    width: 58px;
+    height: 74px;
+  }
+  .prof-media-plus {
+    width: 30px;
+    height: 30px;
+    font-size: 1.15rem;
+  }
+  .prof-media-picker__label {
+    margin-top: 6px;
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 900px) and (max-height: 620px) {
+  .prof-avatar-wrap,
+  .prof-avatar {
+    width: 56px;
+    height: 56px;
+    font-size: 1.35rem;
+  }
+  .premium-acc-btn {
+    padding: 7px 10px;
+    font-size: 0.78rem;
+  }
+  .badge-card__desc {
+    display: none;
+  }
 }
 
 

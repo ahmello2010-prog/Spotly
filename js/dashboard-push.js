@@ -130,7 +130,7 @@
       const n = Number(o.active_subscriptions ?? 0);
       byId("pn-broadcast-status").textContent =
         n > 0
-          ? `سيصل الإشعار مباشرة إلى كل الأجهزة التي اشتركت من الموقع (${n} جهاز نشط حاليًا) ✅`
+          ? `سيصل الإشعار مباشرة إلى كل الأجهزة التي اشتركت من الموقع (${n} جهاز نشط حاليًا)`
           : "لا توجد أجهزة مشتركة بعد. عند موافقة أي زائر من جرس الإشعارات في الموقع سيظهر هنا.";
     }
   }
@@ -580,7 +580,7 @@
           p_template_id: byId("pn-template-picker").value || null,
         });
         if (error) throw error;
-        toast("تمت جدولة الإشعار بنجاح ✅");
+        toast("تمت جدولة الإشعار بنجاح");
         byId("pn-schedule-at").value = "";
         await loadAllPushData();
       } catch (err) {
@@ -633,7 +633,7 @@
         const client = supa.getClient();
         const { error } = await client.rpc("admin_save_push_settings", { p_settings: payload });
         if (error) throw error;
-        toast("تم حفظ إعدادات الجدولة التلقائية ✅");
+        toast("تم حفظ إعدادات الجدولة التلقائية");
         await loadAllPushData();
       } catch (err) {
         toast(err?.message || "تعذر حفظ الإعدادات.");

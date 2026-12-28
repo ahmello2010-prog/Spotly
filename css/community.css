@@ -54,6 +54,12 @@
   transition: transform 0.14s ease, background 0.16s ease;
 }
 
+.comm-btn svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
 .comm-btn--primary {
   background: var(--navy, #14224a);
   color: #ffffff;
@@ -477,4 +483,93 @@
   max-height: 82vh;
   display: block;
   border-radius: 12px;
+}
+
+.comm-place-tag svg,
+.comment-status-badge svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.comment-status-badge {
+  align-items: center;
+  gap: 5px;
+}
+
+.challenges-hero-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.challenges-cooldown-note {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #087a90;
+}
+
+/* Mobile 1-screen fit for Mystery Challenges page (community.html keeps normal scroll) */
+@media (max-width: 900px) {
+  body.challenges-page .comm-page {
+    width: calc(100% - 20px);
+    padding: 10px 0 68px;
+    gap: 10px;
+  }
+  body.challenges-page .comm-hero {
+    padding: 12px 14px;
+    border-radius: 16px;
+    gap: 10px;
+  }
+  body.challenges-page .comm-hero__title {
+    font-size: 1.28rem;
+    margin-bottom: 4px;
+  }
+  body.challenges-page .comm-hero__desc {
+    font-size: 0.78rem;
+    line-height: 1.48;
+  }
+  body.challenges-page .challenges-hero-cta {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  body.challenges-page #challenges-activate-btn {
+    padding: 9px 14px;
+    font-size: 0.84rem;
+    border-radius: 12px;
+  }
+  body.challenges-page .challenges-cooldown-note {
+    font-size: 0.76rem;
+  }
+  body.challenges-page .state-box {
+    margin: 6px auto;
+    padding: 18px 14px;
+    border-radius: 16px;
+  }
+  body.challenges-page .state-box h2 {
+    font-size: 1.05rem;
+  }
+  body.challenges-page .state-box p {
+    margin-bottom: 0;
+    font-size: 0.82rem;
+    line-height: 1.48;
+  }
+  body.challenges-page #challenges-grid {
+    gap: 10px !important;
+  }
+  body.challenges-page .comm-card {
+    padding: 12px 14px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+  body.challenges-page .comm-card__title {
+    font-size: 1.05rem;
+  }
+  body.challenges-page .comm-card__body {
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
 }

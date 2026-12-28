@@ -54,7 +54,7 @@
     </style>
   </head>
 
-  <body>
+  <body class="home-main-body">
     <header class="home-brand">
       <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
         <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
@@ -148,29 +148,31 @@
             </svg>
           </div>
 
-          <a class="hero__add-link" href="add.html">+ ضيف مكان</a>
-          <a class="hero__add-link" href="track.html" style="margin-inline-start: 14px; opacity: 0.9">متابعة طلب</a>
-          <a class="hero__add-link" href="community.html" style="margin-inline-start: 14px">مجتمع Spotly</a>
-          <a class="hero__add-link" href="challenges.html" style="margin-inline-start: 14px">تحديات غامضة</a>
-          <a class="hero__add-link" href="about.html" style="margin-inline-start: 14px">عن Spotly</a>
-          <button
-            class="hero__add-link home-search-trigger"
-            id="home-search-trigger"
-            type="button"
-            aria-haspopup="dialog"
-            aria-controls="home-search-dialog">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            بحث مباشر
-          </button>
+          <div class="hero__quick-links">
+            <a class="hero__add-link" href="add.html">+ ضيف مكان</a>
+            <a class="hero__add-link" href="track.html">متابعة طلب</a>
+            <a class="hero__add-link" href="community.html">مجتمع Spotly</a>
+            <a class="hero__add-link" href="challenges.html">تحديات غامضة</a>
+            <a class="hero__add-link" href="about.html">عن Spotly</a>
+            <button
+              class="hero__add-link home-search-trigger"
+              id="home-search-trigger"
+              type="button"
+              aria-haspopup="dialog"
+              aria-controls="home-search-dialog">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              بحث مباشر
+            </button>
+          </div>
 
           <p class="hero__tagline">
             خروجات أكتر.. حيرة أقل.
@@ -189,18 +191,6 @@
         <div class="hero__visual">
           <!-- الرسمة الجديدة. القديمة تحتها مخفية علشان سكريبت الموقع يفضل لاقي عناصرها -->
           <svg class="splash" viewBox="0 0 1000 1000" role="img" aria-label="برج القاهرة والنيل وقت الغروب">
-            <style>
-              @media (max-width: 900px) {
-                .splash .nfx {
-                  filter: none;
-                }
-                .hero .hero__visual {
-                  width: min(620px, 100%);
-                  transform: none;
-                  margin: 0;
-                }
-              }
-            </style>
             <defs>
               <filter id="nrough" x="-10%" y="-10%" width="120%" height="120%">
                 <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="3" seed="5" result="n" />

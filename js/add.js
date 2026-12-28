@@ -188,7 +188,7 @@
       copyBtn?.addEventListener("click", async () => {
         try {
           await navigator.clipboard.writeText(trackingCode);
-          copyBtn.textContent = "تم النسخ ✓";
+          copyBtn.textContent = "تم النسخ";
           setTimeout(() => { copyBtn.textContent = "نسخ رقم التتبع"; }, 2000);
         } catch {
           copyBtn.textContent = "انسخ الرقم يدويًا";

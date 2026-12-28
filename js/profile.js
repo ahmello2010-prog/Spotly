@@ -8,6 +8,11 @@ import { searchPlaces } from "./search-matching.js";
   const sanitizeUrl = supa?.sanitizeUrl || ((u) => String(u || ""));
   const byId = (id) => document.getElementById(id);
 
+  const PIN_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  const KEY_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
+  const MSG_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`;
+  const LOCK_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+
   const CATEGORY_LABELS = {
     cafe: "كافيه ومشروبات",
     restaurant: "مطعم وأكل",
@@ -218,7 +223,7 @@ import { searchPlaces } from "./search-matching.js";
       .map(
         (p, idx) => `
           <span class="comm-place-tag">
-            <span>📍 ${escapeHtml(p.name)}</span>
+            <span style="display:inline-flex;align-items:center;gap:5px;">${PIN_SVG}<span>${escapeHtml(p.name)}</span></span>
             <button type="button" data-remove-place="${idx}" aria-label="إزالة المكان">×</button>
           </span>
         `,
@@ -266,7 +271,7 @@ import { searchPlaces } from "./search-matching.js";
   function derivePostTitle(content) {
     const firstLine = String(content || "")
       .split(/\r?\n/)
-      .map((line) => line.replace(/^[📍🗝️🔒✨🚀\s-]+/, "").trim())
+      .map((line) => line.replace(/^[-•\s]+/, "").replace(/^المكان:\s*/, "").trim())
       .find((line) => line.length >= 2);
     if (selectedPlaces[0]?.name) {
       return String(selectedPlaces[0].name).slice(0, 110);
@@ -318,7 +323,7 @@ import { searchPlaces } from "./search-matching.js";
     if (options.prefillText) {
       els.postContent.value = options.prefillText;
     } else if (prefillPlace?.name) {
-      const lines = [`📍 ${prefillPlace.name}`];
+      const lines = [`المكان: ${prefillPlace.name}`];
       if (prefillPlace.fullAddress || prefillPlace.area) {
         lines.push(`العنوان: ${prefillPlace.fullAddress || prefillPlace.area}`);
       }
@@ -517,9 +522,9 @@ import { searchPlaces } from "./search-matching.js";
               ${places
                 .map((pl) => {
                   if (pl.id && !String(pl.id).startsWith("custom:")) {
-                    return `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">📍 ${escapeHtml(pl.name)}</a>`;
+                    return `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></a>`;
                   }
-                  return `<span class="comm-place-tag">📍 ${escapeHtml(pl.name)}</span>`;
+                  return `<span class="comm-place-tag">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></span>`;
                 })
                 .join("")}
             </div>`
@@ -547,7 +552,7 @@ import { searchPlaces } from "./search-matching.js";
               <span>${escapeHtml(formatDateAr(p.created_at))}</span>
               ${
                 p.is_hidden_spot
-                  ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">🗝️ تحدي المكان الغامض (+100 XP)</span>`
+                  ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">${KEY_SVG}<span>تحدي المكان الغامض (+100 XP)</span></span>`
                   : ""
               }
             </div>
@@ -558,7 +563,7 @@ import { searchPlaces } from "./search-matching.js";
             ${placesHtml}
             ${galleryHtml}
             <div class="comm-card__actions" style="padding-top:6px;">
-              <a class="comm-btn comm-btn--cyan" href="post.html?id=${encodeURIComponent(p.id)}">💬 التعليقات (${publishedComments})</a>
+              <a class="comm-btn comm-btn--cyan" href="post.html?id=${encodeURIComponent(p.id)}">${MSG_SVG}<span>التعليقات (${publishedComments})</span></a>
               <button type="button" class="comm-btn comm-btn--ghost" data-edit-post="${escapeHtml(p.id)}">تعديل</button>
               <button type="button" class="comm-btn comm-btn--danger" data-delete-post="${escapeHtml(p.id)}">حذف</button>
             </div>
@@ -832,14 +837,14 @@ import { searchPlaces } from "./search-matching.js";
       els.postComposer.hidden = true;
       await window.SpotlyMemories?.load?.();
       if (els.postsRewardBanner) {
-        els.postsRewardBanner.textContent = "تم حفظ الخروجة في «ذكرياتي الخاصة» بنجاح 🔒 (تظهر لك وحدك).";
+        els.postsRewardBanner.textContent = "تم حفظ الخروجة في «ذكرياتي الخاصة» بنجاح (تظهر لك وحدك).";
         els.postsRewardBanner.hidden = false;
       }
     } catch (err) {
       setPostFeedback(err?.message || "تعذر حفظ الذكرى الخاصة.");
     } finally {
       els.postSaveMemoryBtn.disabled = false;
-      els.postSaveMemoryBtn.textContent = "🔒 حفظ كذكرى خاصة";
+      els.postSaveMemoryBtn.innerHTML = `${LOCK_SVG}<span>حفظ كذكرى خاصة</span>`;
     }
   });
 
@@ -1023,6 +1028,32 @@ import { searchPlaces } from "./search-matching.js";
   els.lightboxClose?.addEventListener("click", () => els.lightbox?.close());
   els.lightbox?.addEventListener("click", (e) => {
     if (e.target === els.lightbox) els.lightbox.close();
+  });
+
+  /* Spotly Premium Accordion Toggle */
+  byId("premium-accordion")?.addEventListener("click", (e) => {
+    const btn = e.target.closest(".premium-acc-btn");
+    if (!btn) return;
+    const item = btn.closest(".premium-acc-item");
+    const panel = item?.querySelector(".premium-acc-panel");
+    if (!item || !panel) return;
+
+    const willOpen = btn.getAttribute("aria-expanded") !== "true";
+    // Collapse others so details fit cleanly without crowding small viewports
+    byId("premium-accordion")
+      ?.querySelectorAll(".premium-acc-item")
+      .forEach((other) => {
+        if (other !== item) {
+          other.classList.remove("is-open");
+          other.querySelector(".premium-acc-btn")?.setAttribute("aria-expanded", "false");
+          const otherPanel = other.querySelector(".premium-acc-panel");
+          if (otherPanel) otherPanel.hidden = true;
+        }
+      });
+
+    item.classList.toggle("is-open", willOpen);
+    btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    panel.hidden = !willOpen;
   });
 
   async function init() {

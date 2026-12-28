@@ -264,3 +264,47 @@
     text-align: start;
   }
 }
+
+@media (max-width: 900px) {
+  body.track-page {
+    min-height: 100dvh;
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  body.track-page .track-container {
+    padding: 14px 12px 18px;
+    flex: 1 1 auto;
+  }
+  body.track-page .track-hero {
+    margin-bottom: 12px;
+  }
+  body.track-page .track-eyebrow {
+    font-size: 0.76rem;
+  }
+  body.track-page .track-title {
+    margin: 3px 0 5px;
+    font-size: 1.45rem;
+  }
+  body.track-page .track-subtitle {
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  body.track-page .track-card {
+    padding: 14px;
+    border-radius: 16px;
+  }
+  body.track-page .track-input,
+  body.track-page .track-btn {
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+  }
+  body.track-page .track-hint {
+    margin-top: 8px;
+    font-size: 0.74rem;
+    line-height: 1.42;
+  }
+  body.track-page .site-footer {
+    padding-block: 10px;
+    font-size: 0.78rem;
+  }
+}

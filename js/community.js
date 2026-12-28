@@ -7,6 +7,10 @@
 
   const byId = (id) => document.getElementById(id);
 
+  const PIN_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  const KEY_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
+  const MSG_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>`;
+
   const els = {
     loading: byId("comm-loading"),
     empty: byId("comm-empty"),
@@ -110,9 +114,9 @@
               ${places
                 .map((pl) => {
                   if (pl.id && !String(pl.id).startsWith("custom:")) {
-                    return `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">📍 ${escapeHtml(pl.name)}</a>`;
+                    return `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></a>`;
                   }
-                  return `<span class="comm-place-tag">📍 ${escapeHtml(pl.name)}</span>`;
+                  return `<span class="comm-place-tag">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></span>`;
                 })
                 .join("")}
             </div>`
@@ -149,7 +153,7 @@
               </div>
               ${
                 post.is_hidden_spot
-                  ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">🗝️ اكتشاف مكان خفي</span>`
+                  ? `<span class="comment-status-badge" style="background:#fff6d6;color:#74500a;">${KEY_SVG}<span>اكتشاف مكان خفي</span></span>`
                   : ""
               }
             </div>
@@ -166,7 +170,7 @@
             <div class="comm-card__foot">
               <div class="comm-card__actions">
                 <a class="comm-btn comm-btn--cyan" href="post.html?id=${encodeURIComponent(post.id)}">
-                  💬 التعليقات (${publishedCommentsCount})
+                  ${MSG_SVG}<span>التعليقات (${publishedCommentsCount})</span>
                 </a>
               </div>
               ${

@@ -5,6 +5,7 @@
   const escapeHtml = supa?.escapeHtml || ((v) => String(v ?? ""));
   const sanitizeUrl = supa?.sanitizeUrl || ((u) => String(u || ""));
   const byId = (id) => document.getElementById(id);
+  const PIN_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
 
   const postId = new URLSearchParams(window.location.search).get("id") || "";
 
@@ -109,8 +110,8 @@
               ${places
                 .map((pl) =>
                   pl.id && !String(pl.id).startsWith("custom:")
-                    ? `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">📍 ${escapeHtml(pl.name)}</a>`
-                    : `<span class="comm-place-tag">📍 ${escapeHtml(pl.name)}</span>`,
+                    ? `<a class="comm-place-tag" href="pages/place.html?id=${encodeURIComponent(pl.id)}">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></a>`
+                    : `<span class="comm-place-tag">${PIN_SVG}<span>${escapeHtml(pl.name)}</span></span>`,
                 )
                 .join("")}
             </div>`

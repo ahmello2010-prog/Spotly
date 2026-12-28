@@ -23,7 +23,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <meta name="theme-color" content="#14224A" />
   </head>
-  <body class="outing-body">
+  <body class="outing-body challenges-page">
     <header class="site-header">
       <div class="site-header__inner">
         <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
@@ -46,11 +46,12 @@
             اسمه وموقعه وتُغلق بقية الأماكن لمدة 24 ساعة — وانشر صور المكان في بوست جديد لتكسب <strong>+100 نقطة XP</strong>!
           </p>
         </div>
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+        <div class="challenges-hero-cta">
           <button type="button" class="comm-btn comm-btn--primary" id="challenges-activate-btn">
-            🗝️ تفعيل التحدي (4 أماكن جديدة)
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <span>تفعيل التحدي (4 أماكن جديدة)</span>
           </button>
-          <span id="challenges-cooldown-note" style="font-size:0.86rem;font-weight:800;color:#74500a;" hidden></span>
+          <span id="challenges-cooldown-note" class="challenges-cooldown-note" hidden></span>
         </div>
       </section>
 

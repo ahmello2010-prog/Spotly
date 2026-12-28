@@ -46,7 +46,7 @@
   }
 
   body.has-spotly-bottom-nav {
-    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
   }
 
   .spotly-bottom-nav {
@@ -58,7 +58,7 @@
     grid-template-columns: repeat(4, 1fr);
     align-items: stretch;
     gap: 2px;
-    padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -71,25 +71,25 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
-    padding: 6px 4px;
+    gap: 2px;
+    padding: 5px 4px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 12px;
     background: transparent;
     color: #4a567a;
     font-family: inherit;
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 800;
     text-decoration: none;
     cursor: pointer;
-    line-height: 1.2;
+    line-height: 1.15;
     min-width: 0;
     transition: background 0.15s ease, color 0.15s ease;
   }
 
   .spotly-bnav-item svg {
-    width: 21px;
-    height: 21px;
+    width: 19px;
+    height: 19px;
     flex: none;
   }
 
@@ -107,6 +107,6 @@
 
   /* Keep Web Push FAB above bottom nav on mobile */
   .push-fab-wrap {
-    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
   }
 }

@@ -196,8 +196,14 @@
   display: grid;
   place-items: center;
   background: rgba(25, 200, 230, 0.14);
+  color: #087a90;
   font-size: 1.05rem;
   flex: none;
+}
+
+.sp-push-perm-item__badge svg {
+  width: 18px;
+  height: 18px;
 }
 
 .sp-push-perm-item__title {

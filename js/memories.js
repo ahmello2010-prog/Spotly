@@ -8,6 +8,13 @@ import { searchPlaces } from "./search-matching.js";
   const sanitizeUrl = supa?.sanitizeUrl || ((u) => String(u || ""));
   const byId = (id) => document.getElementById(id);
 
+  const PIN_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  const LOCK_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+  const SPARKLES_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`;
+  const CAL_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+  const PAUSE_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`;
+  const PLAY_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>`;
+
   const ALLOWED_MEDIA = {
     "image/jpeg": "jpg",
     "image/png": "png",
@@ -115,7 +122,7 @@ import { searchPlaces } from "./search-matching.js";
     }
     els.selectedPlace.innerHTML = `
       <span class="comm-place-tag">
-        <span>📍 ${escapeHtml(chosenPlace.name)}</span>
+        <span style="display:inline-flex;align-items:center;gap:5px;">${PIN_SVG}<span>${escapeHtml(chosenPlace.name)}</span></span>
         <button type="button" id="mem-clear-place" aria-label="تغيير المكان">×</button>
       </span>
     `;
@@ -345,7 +352,8 @@ import { searchPlaces } from "./search-matching.js";
         });
       }
       combined.push({
-        sourceLabel: "ذكرى خاصة 🔒",
+        sourceLabel: "ذكرى خاصة",
+        isPrivateMemory: true,
         dateIso: m.visited_on || m.created_at,
         title: m.title || m.place_name || "ذكرى خروجة",
         placeName: m.place_name || "",
@@ -360,18 +368,20 @@ import { searchPlaces } from "./search-matching.js";
     recapIndex = 0;
 
     const monthName = formatMonthLabelAr(new Date());
-    if (els.recapHeading) els.recapHeading.textContent = `✨ ملخص خروجات ${monthName}`;
+    if (els.recapHeading) {
+      els.recapHeading.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${SPARKLES_SVG}<span>ملخص خروجات ${escapeHtml(monthName)}</span></span>`;
+    }
 
     if (!recapSlides.length) {
       els.recapTrack.innerHTML = `
         <div class="mem-carousel__slide">
-          <div class="mem-carousel__media">ابدأ بتوثيق خروجاتك هذا الشهر ليظهر هنا عرض حي لذكرياتك ✨</div>
+          <div class="mem-carousel__media">ابدأ بتوثيق خروجاتك هذا الشهر ليظهر هنا عرض حي لذكرياتك</div>
           <h4>لا توجد خروجات مسجّلة خلال آخر 30 يومًا</h4>
           <p>أضف ذكرى خاصة أو انشر بوست بخروجة جديدة ليتم تجميعها تلقائيًا في ملخص نهاية الشهر.</p>
         </div>
       `;
       els.recapDots.innerHTML = "";
-      els.recapSummary.value = `ملخص خروجاتي خلال ${monthName} على Spotly ✨\nمستعد لبداية شهر جديد مليان أماكن وخروجات حلوة!`;
+      els.recapSummary.value = `ملخص خروجاتي خلال ${monthName} على Spotly\nمستعد لبداية شهر جديد مليان أماكن وخروجات حلوة!`;
       return;
     }
 
@@ -381,14 +391,14 @@ import { searchPlaces } from "./search-matching.js";
           ? isVideoUrl(slide.mediaUrl)
             ? `<video src="${escapeHtml(slide.mediaUrl)}" controls muted playsinline preload="metadata"></video>`
             : `<img src="${escapeHtml(slide.mediaUrl)}" alt="${escapeHtml(slide.title)}" />`
-          : `<span>✨ ${escapeHtml(slide.title)}</span>`;
+          : `<span style="display:inline-flex;align-items:center;gap:8px;">${SPARKLES_SVG}<span>${escapeHtml(slide.title)}</span></span>`;
 
         return `
           <div class="mem-carousel__slide">
             <div class="mem-carousel__media">${mediaHtml}</div>
             <div class="mem-carousel__slide-meta">
-              <span>${escapeHtml(formatShortDateAr(slide.dateIso))}${slide.placeName ? ` · 📍 ${escapeHtml(slide.placeName)}` : ""}</span>
-              <span class="comment-status-badge" style="background:#eef4ff;color:#14224a;">${escapeHtml(slide.sourceLabel)}</span>
+              <span style="display:inline-flex;align-items:center;gap:5px;">${escapeHtml(formatShortDateAr(slide.dateIso))}${slide.placeName ? ` · ${PIN_SVG}<span>${escapeHtml(slide.placeName)}</span>` : ""}</span>
+              <span class="comment-status-badge" style="background:#eef4ff;color:#14224a;display:inline-flex;align-items:center;gap:4px;">${slide.isPrivateMemory ? LOCK_SVG : ""}<span>${escapeHtml(slide.sourceLabel)}</span></span>
             </div>
             <h4>${escapeHtml(slide.title)}</h4>
             ${slide.excerpt ? `<p>${escapeHtml(slide.excerpt)}${slide.excerpt.length >= 140 ? "…" : ""}</p>` : ""}
@@ -407,7 +417,7 @@ import { searchPlaces } from "./search-matching.js";
     // Auto-generate monthly recap summary caption
     const placeNamesList = recapPlaces.map((p) => p.name).slice(0, 8);
     const lines = [
-      `✨ ملخص خروجاتي في ${monthName} على Spotly!`,
+      `ملخص خروجاتي في ${monthName} على Spotly!`,
       `طلعت ${recapSlides.length} خروجة هذا الشهر${placeNamesList.length ? ` وزرنا أماكن جميلة مثل: ${placeNamesList.join("، ")}` : ""}.`,
     ];
     const highlights = recapSlides
@@ -423,7 +433,7 @@ import { searchPlaces } from "./search-matching.js";
 
     els.recapSummary.value = lines.join("\n");
     recapPlaying = true;
-    if (els.recapPlayBtn) els.recapPlayBtn.textContent = "إيقاف مؤقت ⏸";
+    if (els.recapPlayBtn) els.recapPlayBtn.innerHTML = `${PAUSE_SVG}<span>إيقاف مؤقت</span>`;
     updateCarouselPosition();
     startCarouselTimer();
     els.recapPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -466,15 +476,15 @@ import { searchPlaces } from "./search-matching.js";
             <div class="comm-card__top">
               <div>
                 <h3 class="comm-card__title">${escapeHtml(m.title)}</h3>
-                <div class="comm-author__meta">
-                  📅 ${escapeHtml(m.visited_on || "")} · 📍 ${
+                <div class="comm-author__meta" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  ${CAL_SVG}<span>${escapeHtml(m.visited_on || "")}</span> · ${PIN_SVG}${
                     m.place_id && !String(m.place_id).startsWith("custom:")
                       ? `<a href="pages/place.html?id=${encodeURIComponent(m.place_id)}" style="color:#087a90;font-weight:800;">${escapeHtml(m.place_name)}</a>`
                       : `<strong>${escapeHtml(m.place_name)}</strong>`
                   }
                 </div>
               </div>
-              <span class="comment-status-badge" style="background:#f3efff;color:#462a9d;">ذكرى خاصة 🔒</span>
+              <span class="comment-status-badge" style="background:#f3efff;color:#462a9d;display:inline-flex;align-items:center;gap:4px;">${LOCK_SVG}<span>ذكرى خاصة</span></span>
             </div>
 
             ${m.description ? `<p class="comm-card__body">${escapeHtml(m.description)}</p>` : ""}
@@ -563,7 +573,7 @@ import { searchPlaces } from "./search-matching.js";
   });
   els.recapPlayBtn?.addEventListener("click", () => {
     recapPlaying = !recapPlaying;
-    els.recapPlayBtn.textContent = recapPlaying ? "إيقاف مؤقت ⏸" : "تشغيل العرض ▶";
+    els.recapPlayBtn.innerHTML = recapPlaying ? `${PAUSE_SVG}<span>إيقاف مؤقت</span>` : `${PLAY_SVG}<span>تشغيل العرض</span>`;
     if (recapPlaying) startCarouselTimer();
     else stopCarouselTimer();
   });

@@ -36,6 +36,20 @@
   gap: 16px;
 }
 
+@media (max-width: 640px) {
+  .site-header__inner {
+    padding: 8px 14px;
+    gap: 10px;
+  }
+  .site-header .brand__mark {
+    width: 30px;
+    height: 30px;
+  }
+  .site-header .brand__text {
+    font-size: 1.85rem;
+  }
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -947,8 +961,13 @@
   transition: all 0.2s ease;
 }
 
+.fav-filter-btn > svg,
 .fav-filter-btn > span:first-child {
+  width: 16px;
+  height: 16px;
   color: var(--pink);
+  fill: currentColor;
+  flex: none;
 }
 
 .fav-filter-btn.is-active {
@@ -957,6 +976,7 @@
   color: var(--white);
 }
 
+.fav-filter-btn.is-active > svg,
 .fav-filter-btn.is-active > span:first-child {
   color: var(--white);
 }
@@ -1195,6 +1215,13 @@
   transition: transform 0.18s ease, color 0.18s ease, background 0.18s ease;
 }
 
+.fav-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+}
+
 .fav-btn:hover {
   transform: scale(1.08);
 }
@@ -1202,6 +1229,10 @@
 .fav-btn.is-saved {
   background: var(--pink);
   color: #ffffff;
+}
+
+.fav-btn.is-saved svg {
+  fill: currentColor;
 }
 
 .place-card__desc {

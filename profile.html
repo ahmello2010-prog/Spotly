@@ -64,22 +64,28 @@
 
         <nav class="prof-sidebar__nav" aria-label="أقسام البروفايل">
           <button type="button" class="prof-sidebar__link is-active" data-profile-view="posts">
-            <span>📝</span><span>منشوراتي</span>
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>منشوراتي</span>
           </button>
           <button type="button" class="prof-sidebar__link" data-profile-view="edit">
-            <span>✏️</span><span>تعديل البروفايل</span>
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+            <span>تعديل البروفايل</span>
           </button>
           <button type="button" class="prof-sidebar__link" data-profile-view="memories">
-            <span>🔒</span><span>ذكرياتي الخاصة</span>
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span>ذكرياتي الخاصة</span>
           </button>
           <button type="button" class="prof-sidebar__link" data-profile-view="passport">
-            <span>🧭</span><span>جواز الاستكشاف والأوسمة</span>
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+            <span>جواز الاستكشاف والأوسمة</span>
           </button>
           <a class="prof-sidebar__link" href="challenges.html">
-            <span>🗝️</span><span>تحديات الأماكن الغامضة</span>
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+            <span>تحديات الأماكن الغامضة</span>
           </a>
           <button type="button" class="prof-sidebar__link" data-profile-view="premium">
-            <span>👑</span><span>باقة بريميوم (Spotly Premium)</span>
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+            <span>باقة بريميوم (Spotly Premium)</span>
           </button>
         </nav>
       </div>
@@ -129,7 +135,9 @@
             </div>
 
             <div id="prof-post-challenge-banner" class="prof-challenge-banner" hidden>
-              <span aria-hidden="true">🗝️</span>
+              <span class="prof-banner-svg" aria-hidden="true">
+                <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+              </span>
               <div>
                 <strong id="prof-post-challenge-title">تحدي المكان الغامض (+100 نقطة XP)</strong>
                 <span>ارفع صورة أو فيديو للمكان واكتب تجربتك لاحتساب النقاط والإنجاز.</span>
@@ -211,7 +219,10 @@
 
               <div class="prof-composer-actions">
                 <button type="submit" class="comm-btn comm-btn--primary" id="prof-post-submit">نشر الخروجة (+50 XP)</button>
-                <button type="button" class="comm-btn prof-btn-memory" id="prof-post-save-memory-btn">🔒 حفظ كذكرى خاصة</button>
+                <button type="button" class="comm-btn prof-btn-memory" id="prof-post-save-memory-btn">
+                  <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                  <span>حفظ كذكرى خاصة</span>
+                </button>
               </div>
             </form>
           </section>
@@ -231,7 +242,9 @@
             <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
               <div class="prof-avatar-wrap">
                 <div id="prof-edit-avatar-box" class="prof-avatar">S</div>
-                <label class="prof-avatar-upload" for="prof-avatar-input" title="تغيير الصورة الشخصية">📷</label>
+                <label class="prof-avatar-upload" for="prof-avatar-input" title="تغيير الصورة الشخصية" aria-label="تغيير الصورة الشخصية">
+                  <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </label>
                 <input id="prof-avatar-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
               </div>
               <div>
@@ -272,14 +285,17 @@
           </div>
 
           <div class="privacy-banner">
-            <span>🔒</span>
+            <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             <span>ذكرياتك هنا خاصة تمامًا بك وحدك — محمية بسياسات RLS على الخادم ولا تظهر لأي مستخدم آخر.</span>
           </div>
 
           <!-- Monthly Live Carousel Recap Card -->
           <article class="mem-recap-banner" id="mem-recap-banner">
             <div>
-              <strong>✨ قالب ملخص خروجات الشهر</strong>
+              <strong>
+                <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>قالب ملخص خروجات الشهر</span>
+              </strong>
               <p>استعرض خروجاتك وصورك هذا الشهر في عرض حي متحرك من اليمين لليسار مع ملخص جاهز للنشر بنقرة واحدة.</p>
             </div>
             <button type="button" class="comm-btn comm-btn--cyan" id="mem-recap-open-btn">شاهد ملخص الشهر</button>
@@ -289,8 +305,11 @@
             <div class="comm-composer__head">
               <h3 id="mem-recap-heading" style="margin:0;">ملخص خروجاتك هذا الشهر</h3>
               <div style="display:flex;gap:8px;align-items:center;">
-                <button type="button" class="comm-btn comm-btn--ghost" id="mem-recap-play-btn">إيقاف مؤقت ⏸</button>
-                <button type="button" class="comm-btn comm-btn--ghost" id="mem-recap-close-btn">إغلاق ×</button>
+                <button type="button" class="comm-btn comm-btn--ghost" id="mem-recap-play-btn">
+                  <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                  <span>إيقاف مؤقت</span>
+                </button>
+                <button type="button" class="comm-btn comm-btn--ghost" id="mem-recap-close-btn">إغلاق</button>
               </div>
             </div>
 
@@ -299,9 +318,13 @@
                 <div class="mem-carousel__track" id="mem-recap-track"></div>
               </div>
               <div class="mem-carousel__controls">
-                <button type="button" class="mem-carousel__nav" id="mem-recap-prev" aria-label="السابق">→</button>
+                <button type="button" class="mem-carousel__nav" id="mem-recap-prev" aria-label="السابق">
+                  <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
                 <div class="mem-carousel__dots" id="mem-recap-dots"></div>
-                <button type="button" class="mem-carousel__nav" id="mem-recap-next" aria-label="التالي">←</button>
+                <button type="button" class="mem-carousel__nav" id="mem-recap-next" aria-label="التالي">
+                  <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
               </div>
             </div>
 
@@ -313,7 +336,8 @@
             <p id="mem-recap-feedback" class="auth-feedback" hidden></p>
 
             <button type="button" class="comm-btn comm-btn--primary" id="mem-recap-to-post-btn">
-              🚀 تحويل تلقائي إلى بوست جاهز للنشر (+50 XP)
+              <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              <span>تحويل تلقائي إلى بوست جاهز للنشر (+50 XP)</span>
             </button>
           </section>
 
@@ -407,48 +431,86 @@
           </article>
         </section>
 
-        <!-- VIEW 5: Spotly Premium (only shown when selected from Sidebar) -->
+        <!-- VIEW 5: Spotly Premium Accordion (only titles visible initially, click arrow to drop details) -->
         <section id="panel-prof-premium" class="prof-view" hidden>
           <div class="prof-posts-head">
-            <h2>👑 Spotly Premium</h2>
+            <h2 class="prof-heading-ic">
+              <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>
+              <span>Spotly Premium</span>
+            </h2>
             <button type="button" class="comm-btn comm-btn--ghost" data-profile-view="posts">العودة لمنشوراتي</button>
           </div>
 
-          <article class="prof-card prof-premium-card" style="display:grid;gap:14px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <article class="prof-card prof-premium-card">
+            <div class="prof-premium-head">
               <div>
-                <h3 style="margin:0;font-size:1.35rem;">باقة بريميوم قريبًا</h3>
-                <p style="margin:4px 0 0;color:#4a567a;">بنجهّز مميزات إضافية تساعدك تلاقي خروجة تناسبك.</p>
+                <h3>باقة بريميوم قريبًا</h3>
+                <p>اضغط على أي ميزة لعرض تفاصيلها.</p>
               </div>
               <p class="prof-premium-price"><strong>50 جنيه</strong> شهريًا</p>
             </div>
 
-            <ul class="premium-features">
-              <li>
-                <strong>بحث أقوى وأماكن أكتر</strong>
-                <span>نتطلع لاستخدام Google Maps وبيانات Google Places بدل الاعتماد على OpenStreetMap وحده لتوسيع تغطية الأماكن وتحسين البحث.</span>
-              </li>
-              <li>
-                <strong>البحث بالصور</strong>
-                <span>صوّر المكان بالكاميرا أو ارفع صورة من جهازك لمحاولة العثور عليه أو اقتراح أماكن مشابهة.</span>
-              </li>
-              <li>
-                <strong>مقارنة الأماكن</strong>
-                <span>قارن الأماكن جنب بعض حسب المسافة والتقييم والتكلفة المتاحة.</span>
-              </li>
-              <li>
-                <strong>النبض المباشر للمدينة</strong>
-                <span>متابعة تقارير الازدحام والأجواء المباشرة داخل الأماكن لحظة بلحظة.</span>
-              </li>
-              <li>
-                <strong>مخطط الخروجة</strong>
-                <span>Spotly هيساعدك تلقائيًا يقترح عليك أماكن خروجات حسب رغباتك اللي تحددها.</span>
-              </li>
-              <li>
-                <strong>فلترة دقيقة للبحث</strong>
-                <span>حدد شروطك مثل الأماكن المفتوحة الآن والجلسات الخارجية والواي فاي حسب توفر البيانات.</span>
-              </li>
-            </ul>
+            <div class="premium-accordion" id="premium-accordion">
+              <div class="premium-acc-item">
+                <button type="button" class="premium-acc-btn" aria-expanded="false">
+                  <span class="premium-acc-title">بحث أقوى وأماكن أكتر</span>
+                  <svg class="premium-acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="premium-acc-panel" hidden>
+                  <p>نتطلع لاستخدام Google Maps وبيانات Google Places بدل الاعتماد على OpenStreetMap وحده لتوسيع تغطية الأماكن وتحسين البحث.</p>
+                </div>
+              </div>
+
+              <div class="premium-acc-item">
+                <button type="button" class="premium-acc-btn" aria-expanded="false">
+                  <span class="premium-acc-title">البحث بالصور</span>
+                  <svg class="premium-acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="premium-acc-panel" hidden>
+                  <p>صوّر المكان بالكاميرا أو ارفع صورة من جهازك لمحاولة العثور عليه أو اقتراح أماكن مشابهة.</p>
+                </div>
+              </div>
+
+              <div class="premium-acc-item">
+                <button type="button" class="premium-acc-btn" aria-expanded="false">
+                  <span class="premium-acc-title">مقارنة الأماكن</span>
+                  <svg class="premium-acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="premium-acc-panel" hidden>
+                  <p>قارن الأماكن جنب بعض حسب المسافة والتقييم والتكلفة المتاحة.</p>
+                </div>
+              </div>
+
+              <div class="premium-acc-item">
+                <button type="button" class="premium-acc-btn" aria-expanded="false">
+                  <span class="premium-acc-title">النبض المباشر للمدينة</span>
+                  <svg class="premium-acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="premium-acc-panel" hidden>
+                  <p>متابعة تقارير الازدحام والأجواء المباشرة داخل الأماكن لحظة بلحظة.</p>
+                </div>
+              </div>
+
+              <div class="premium-acc-item">
+                <button type="button" class="premium-acc-btn" aria-expanded="false">
+                  <span class="premium-acc-title">مخطط الخروجة</span>
+                  <svg class="premium-acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="premium-acc-panel" hidden>
+                  <p>Spotly هيساعدك تلقائيًا يقترح عليك أماكن خروجات حسب رغباتك اللي تحددها.</p>
+                </div>
+              </div>
+
+              <div class="premium-acc-item">
+                <button type="button" class="premium-acc-btn" aria-expanded="false">
+                  <span class="premium-acc-title">فلترة دقيقة للبحث</span>
+                  <svg class="premium-acc-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="premium-acc-panel" hidden>
+                  <p>حدد شروطك مثل الأماكن المفتوحة الآن والجلسات الخارجية والواي فاي حسب توفر البيانات.</p>
+                </div>
+              </div>
+            </div>
           </article>
         </section>
       </div>

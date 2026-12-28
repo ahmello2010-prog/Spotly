@@ -414,7 +414,7 @@
               </svg>
             </span>
             <div>
-              <h2 class="sp-push-dialog__title" id="sp-push-title">أهلاً بيك في Spotly 👋</h2>
+              <h2 class="sp-push-dialog__title" id="sp-push-title">أهلاً بيك في Spotly</h2>
               <p class="sp-push-dialog__sub">خطوة سريعة لأول زيارة فقط</p>
             </div>
           </div>
@@ -427,14 +427,18 @@
 
         <div class="sp-push-perm-list">
           <div class="sp-push-perm-item">
-            <span class="sp-push-perm-item__badge" aria-hidden="true">📍</span>
+            <span class="sp-push-perm-item__badge" aria-hidden="true">
+              <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </span>
             <div>
               <p class="sp-push-perm-item__title">إذن الخريطة والموقع</p>
               <p class="sp-push-perm-item__desc">لتحديد موقعك وعرض الكافيهات والمطاعم والخروجات القريبة منك.</p>
             </div>
           </div>
           <div class="sp-push-perm-item">
-            <span class="sp-push-perm-item__badge" aria-hidden="true">🔔</span>
+            <span class="sp-push-perm-item__badge" aria-hidden="true">
+              <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </span>
             <div>
               <p class="sp-push-perm-item__title">إذن الإشعارات</p>
               <p class="sp-push-perm-item__desc">لتنبيهات الخروجات والويك إند والأماكن الجديدة (بدون إزعاج).</p>
@@ -490,7 +494,7 @@
 
       statusEl.hidden = false;
       statusEl.className = "sp-push-state sp-push-state--ok";
-      statusEl.textContent = "تمام! تم حفظ اختياراتك بنجاح ✅";
+      statusEl.textContent = "تمام! تم حفظ اختياراتك بنجاح";
       setTimeout(() => {
         backdrop.hidden = true;
       }, 750);

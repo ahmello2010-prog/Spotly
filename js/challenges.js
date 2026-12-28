@@ -20,6 +20,13 @@
     hard: "متقدم",
   };
 
+  const KEY_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>`;
+  const CHECK_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const LOCK_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+  const PIN_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  const CAMERA_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`;
+  const EXT_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>`;
+
   let currentState = null;
 
   function setFeedback(msg = "", type = "success") {
@@ -58,7 +65,7 @@
       els.cooldownNote.textContent = `التشكيلة الحالية مفعّلة — يمكنك تفعيل تشكيلة جديدة بعد ${remHours} ساعة.`;
     } else {
       els.activateBtn.disabled = false;
-      els.activateBtn.textContent = "🗝️ تفعيل التحدي (4 أماكن جديدة)";
+      els.activateBtn.innerHTML = `${KEY_SVG}<span>تفعيل التحدي (4 أماكن جديدة)</span>`;
       els.cooldownNote.hidden = true;
       els.cooldownNote.textContent = "";
     }
@@ -86,20 +93,20 @@
 
         let badgeHtml = `<span class="comment-status-badge" style="background:#eef4ff;color:#14224a;">مكان غامض #${idx + 1}</span>`;
         if (isCompleted) {
-          badgeHtml = `<span class="comment-status-badge" style="background:#eafcf7;color:#0a6850;">✓ تم النشر واحتساب +100 XP</span>`;
+          badgeHtml = `<span class="comment-status-badge" style="background:#eafcf7;color:#0a6850;">${CHECK_SVG}<span>تم النشر واحتساب +100 XP</span></span>`;
         } else if (isChosen) {
-          badgeHtml = `<span class="comment-status-badge" style="background:#fff3c4;color:#74500a;">🗝️ تم اختيار هذا المكان</span>`;
+          badgeHtml = `<span class="comment-status-badge" style="background:#fff3c4;color:#74500a;">${KEY_SVG}<span>تم اختيار هذا المكان</span></span>`;
         } else if (isLocked) {
-          badgeHtml = `<span class="comment-status-badge" style="background:#f2f5fb;color:#5b678c;">🔒 مقفول حتى التشكيلة القادمة</span>`;
+          badgeHtml = `<span class="comment-status-badge" style="background:#f2f5fb;color:#5b678c;">${LOCK_SVG}<span>مقفول حتى التشكيلة القادمة</span></span>`;
         }
 
         const revealedBox = revealed
-          ? `<div style="padding:14px;border-radius:16px;background:#eefbfe;border:1px solid rgba(15,182,218,0.4);display:grid;gap:6px;">
-              <strong style="color:#08687b;">📍 المكان المكشوف: ${escapeHtml(revealed.place_name)}</strong>
+          ? `<div style="padding:12px;border-radius:14px;background:#eefbfe;border:1px solid rgba(15,182,218,0.4);display:grid;gap:6px;">
+              <strong style="color:#08687b;display:flex;align-items:center;gap:6px;">${PIN_SVG}<span>المكان المكشوف: ${escapeHtml(revealed.place_name)}</span></strong>
               ${revealed.address ? `<span style="font-size:0.86rem;color:#3a4670;">${escapeHtml(revealed.address)}</span>` : ""}
               ${
                 typeof revealed.lat === "number" && typeof revealed.lng === "number"
-                  ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${revealed.lat},${revealed.lng}`)}" target="_blank" rel="noopener noreferrer" style="color:#087a90;font-weight:800;font-size:0.86rem;">فتح الموقع على Google Maps ↗</a>`
+                  ? `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${revealed.lat},${revealed.lng}`)}" target="_blank" rel="noopener noreferrer" style="color:#087a90;font-weight:800;font-size:0.86rem;display:inline-flex;align-items:center;gap:5px;"><span>فتح الموقع على Google Maps</span>${EXT_SVG}</a>`
                   : ""
               }
             </div>`
@@ -122,7 +129,7 @@
           actionHtml = `
             <div style="display:grid;gap:8px;">
               <a class="comm-btn comm-btn--primary" href="profile.html?${postParams.toString()}">
-                📸 قبول التحدي والخروجة — انشر صور المكان (+100 XP)
+                ${CAMERA_SVG}<span>قبول التحدي والخروجة — انشر صور المكان (+100 XP)</span>
               </a>
               <span style="font-size:0.8rem;color:#5b678c;font-weight:700;">
                 شرط كسب الـ 100 نقطة: ارفع صور المكان كخروجة في بوست جديد.
@@ -132,13 +139,13 @@
         } else if (isLocked) {
           actionHtml = `
             <button type="button" class="comm-btn comm-btn--ghost" disabled style="width:100%;">
-              🔒 تم إغلاق بقية الأماكن لاختيارك مكانًا آخر
+              ${LOCK_SVG}<span>تم إغلاق بقية الأماكن لاختيارك مكانًا آخر</span>
             </button>
           `;
         } else {
           actionHtml = `
             <button type="button" class="comm-btn comm-btn--cyan" data-choose-challenge="${escapeHtml(ch.id)}" style="width:100%;">
-              تم — اخترت هذا المكان للخروجة ✓
+              ${CHECK_SVG}<span>تم — اخترت هذا المكان للخروجة</span>
             </button>
           `;
         }
