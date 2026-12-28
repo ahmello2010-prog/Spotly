@@ -156,6 +156,7 @@
     byId("panel-trash").hidden = tab !== "trash";
     if (byId("panel-push")) byId("panel-push").hidden = tab !== "push";
     if (byId("panel-moderation")) byId("panel-moderation").hidden = tab !== "moderation";
+    if (byId("panel-support")) byId("panel-support").hidden = tab !== "support";
     if (byId("panel-team")) byId("panel-team").hidden = tab !== "team";
 
     if (tab === "submissions") {

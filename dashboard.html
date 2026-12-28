@@ -143,6 +143,9 @@
           <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="moderation">
             إشراف التعليقات <span class="tab-badge" id="badge-moderation">0</span>
           </button>
+          <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="support">
+            الدعم الفني <span class="tab-badge" id="badge-support">0</span>
+          </button>
           <button type="button" class="dash-tab" role="tab" aria-selected="false" data-tab="team">
             فريق الإدارة والدعم <span class="tab-badge" id="badge-team">0</span>
           </button>
@@ -492,7 +495,35 @@
           </article>
         </section>
 
-        <!-- TAB 6: ADMIN & SUPPORT TEAM -->
+        <!-- TAB 6: LIVE SUPPORT CHAT INBOX -->
+        <section class="dash-panel" id="panel-support" role="tabpanel" hidden>
+          <div class="dash-auth-card" id="support-schema-missing" hidden style="max-width:100%;margin-bottom:16px;">
+            <h2>يلزم تشغيل ملف إعداد الدعم الفني المباشر في Supabase</h2>
+            <p>
+              لاستقبال رسائل ومحادثات الدعم الفني والرد عليها أو إنهائها من لوحة التحكم، نفّذ محتوى ملف
+              <code dir="ltr">supabase/09_support_chat.sql</code> داخل <strong>Supabase SQL Editor</strong> ثم اضغط «تحديث البيانات».
+            </p>
+          </div>
+
+          <div id="support-content">
+            <div class="dash-toolbar">
+              <input
+                type="search"
+                id="support-search"
+                class="dash-input"
+                placeholder="ابحث باسم المستخدم أو المشكلة أو نص الرسالة…" />
+              <select id="support-status-filter" class="dash-select" aria-label="تصفية محادثات الدعم">
+                <option value="active" selected>المحادثات النشطة (مفتوحة / تم الرد)</option>
+                <option value="open">رسائل جديدة بانتظار الرد</option>
+                <option value="closed">محادثات منتهية</option>
+                <option value="all">كل المحادثات</option>
+              </select>
+            </div>
+            <div id="support-tickets-list" class="dash-cards"></div>
+          </div>
+        </section>
+
+        <!-- TAB 7: ADMIN & SUPPORT TEAM -->
         <section class="dash-panel" id="panel-team" role="tabpanel" hidden>
           <div class="dash-auth-card" id="team-schema-missing" hidden style="max-width:100%;margin-bottom:16px;">
             <h2>يلزم تشغيل ملف إعداد نظام المتابعة وفريق الدعم في Supabase</h2>
@@ -613,5 +644,6 @@
     <script src="js/dashboard.js" defer></script>
     <script src="js/dashboard-push.js" defer></script>
     <script src="js/dashboard-moderation.js" defer></script>
+    <script src="js/dashboard-support.js" defer></script>
   </body>
 </html>

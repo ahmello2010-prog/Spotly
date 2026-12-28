@@ -811,4 +811,91 @@
   flex: none;
 }
 
+/* ===== Live Support Chat Inbox ===== */
+.dash-sup-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px;
+  border-radius: 14px;
+  background: #f5f9fd;
+  border: 1px solid #e2eaf3;
+  max-height: 320px;
+  overflow-y: auto;
+}
 
+.dash-sup-msg {
+  max-width: 82%;
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.dash-sup-msg--user {
+  align-self: flex-start;
+  background: #ffffff;
+  color: var(--d-navy);
+  border: 1px solid #dce5f0;
+  border-bottom-right-radius: 4px;
+}
+
+.dash-sup-msg--support {
+  align-self: flex-end;
+  background: var(--d-navy);
+  color: #ffffff;
+  border-bottom-left-radius: 4px;
+}
+
+.dash-sup-msg__meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  opacity: 0.88;
+}
+
+.dash-sup-msg__avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  background: #ffffff;
+}
+
+.dash-sup-msg__time {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  opacity: 0.72;
+}
+
+.dash-sup-reply-form {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.dash-sup-reply-form textarea {
+  flex: 1 1 280px;
+  min-height: 46px;
+  max-height: 140px;
+  border: 1.5px solid var(--d-line);
+  border-radius: 12px;
+  padding: 10px 13px;
+  background: #f9fbfd;
+  color: var(--d-navy);
+  font: 600 0.92rem/1.5 var(--font, "Zain", "Changa", sans-serif);
+  resize: vertical;
+}
+
+.dash-sup-reply-form textarea:focus {
+  outline: 3px solid rgba(25, 200, 230, 0.28);
+  border-color: var(--d-cyan);
+}

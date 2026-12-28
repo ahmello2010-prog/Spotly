@@ -608,6 +608,64 @@
     return data;
   }
 
+  /* ---------- Live Support Chat ---------- */
+  async function supportCreateTicketMessage({ issueCategory, body, ticketId = null, senderName = "" }) {
+    const client = getClient();
+    if (!client) {
+      return { ok: false, code: "not_configured", message: "خدمة الدعم الفني غير متصلة بقاعدة البيانات حاليًا." };
+    }
+    const { data, error } = await client.rpc("support_create_ticket_message", {
+      p_issue_category: String(issueCategory || "استفسار عام").trim(),
+      p_body: String(body || "").trim(),
+      p_client_token: getClientToken(),
+      p_ticket_id: ticketId || null,
+      p_sender_name: String(senderName || "").trim() || null,
+    });
+    if (error) throw error;
+    return data || { ok: false, message: "تعذر إرسال الرسالة." };
+  }
+
+  async function supportListMyTickets() {
+    const client = getClient();
+    if (!client) return [];
+    const { data, error } = await client.rpc("support_list_my_tickets", {
+      p_client_token: getClientToken(),
+    });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function adminListSupportTickets(status = "all") {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const { data, error } = await client.rpc("admin_list_support_tickets", {
+      p_status: String(status || "all"),
+    });
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  }
+
+  async function adminReplySupportTicket(ticketId, body) {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const { data, error } = await client.rpc("admin_reply_support_ticket", {
+      p_ticket_id: ticketId,
+      p_body: String(body || "").trim(),
+    });
+    if (error) throw error;
+    return data;
+  }
+
+  async function adminCloseSupportTicket(ticketId) {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const { data, error } = await client.rpc("admin_close_support_ticket", {
+      p_ticket_id: ticketId,
+    });
+    if (error) throw error;
+    return data;
+  }
+
   window.SpotlySupabase = {
     OFFICIAL_ADMIN_AVATAR,
     OFFICIAL_ADMIN_BIO,
@@ -651,5 +709,10 @@
     adminListSupportTeam,
     adminAddSupportMember,
     adminRemoveSupportMember,
+    supportCreateTicketMessage,
+    supportListMyTickets,
+    adminListSupportTickets,
+    adminReplySupportTicket,
+    adminCloseSupportTicket,
   };
 })();
