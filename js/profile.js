@@ -94,7 +94,7 @@ import { searchPlaces } from "./search-matching.js";
   }
 
   function switchView(viewName) {
-    const valid = ["posts", "edit", "memories", "passport"].includes(viewName) ? viewName : "posts";
+    const valid = ["posts", "edit", "memories", "passport", "premium"].includes(viewName) ? viewName : "posts";
     document.querySelectorAll("[data-profile-view]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.getAttribute("data-profile-view") === valid);
     });
@@ -102,6 +102,8 @@ import { searchPlaces } from "./search-matching.js";
     byId("panel-prof-edit").hidden = valid !== "edit";
     byId("panel-prof-memories").hidden = valid !== "memories";
     byId("panel-prof-passport").hidden = valid !== "passport";
+    const premiumEl = byId("panel-prof-premium");
+    if (premiumEl) premiumEl.hidden = valid !== "premium";
     closeSidebar();
   }
 
@@ -841,8 +843,13 @@ import { searchPlaces } from "./search-matching.js";
 
   async function init() {
     const params = new URLSearchParams(window.location.search);
-    const initialTab = params.get("action") === "add-memory" ? "memories" : params.get("tab") || "posts";
-    switchView(["posts", "edit", "memories", "passport"].includes(initialTab) ? initialTab : "posts");
+    const initialTab =
+      params.get("action") === "add-memory"
+        ? "memories"
+        : window.location.hash === "#premium"
+          ? "premium"
+          : params.get("tab") || "posts";
+    switchView(["posts", "edit", "memories", "passport", "premium"].includes(initialTab) ? initialTab : "posts");
 
     const st = await auth.init();
     await syncProfileState(st);

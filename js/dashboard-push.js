@@ -31,7 +31,7 @@
     { value: "outing.html?category=park", label: "الحدائق (outing.html?category=park)" },
     { value: "outing.html?category=entertainment", label: "الأماكن الترفيهية" },
     { value: "outing.html?category=mall", label: "المولات والتسوق" },
-    { value: "index.html#premium", label: "باقة بريميوم قريبًا" },
+    { value: "profile.html?tab=premium", label: "باقة بريميوم قريبًا" },
     { value: "add.html", label: "صفحة إضافة مكان (add.html)" },
     { value: "track.html", label: "صفحة متابعة طلب (track.html)" },
     { value: "index.html", label: "الصفحة الرئيسية (index.html)" },

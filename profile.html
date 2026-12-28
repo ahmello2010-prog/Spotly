@@ -78,6 +78,9 @@
           <a class="prof-sidebar__link" href="challenges.html">
             <span>🗝️</span><span>تحديات الأماكن الغامضة</span>
           </a>
+          <button type="button" class="prof-sidebar__link" data-profile-view="premium">
+            <span>👑</span><span>باقة بريميوم (Spotly Premium)</span>
+          </button>
         </nav>
       </div>
 
@@ -342,6 +345,51 @@
           <article class="prof-card" style="display:grid;gap:12px;">
             <h3 style="margin:0;">سجل نقاط الخبرة (XP)</h3>
             <div id="passport-xp-list" class="passport-list"></div>
+          </article>
+        </section>
+
+        <!-- VIEW 5: Spotly Premium (only shown when selected from Sidebar) -->
+        <section id="panel-prof-premium" class="prof-view" hidden>
+          <div class="prof-posts-head">
+            <h2>👑 Spotly Premium</h2>
+            <button type="button" class="comm-btn comm-btn--ghost" data-profile-view="posts">العودة لمنشوراتي</button>
+          </div>
+
+          <article class="prof-card prof-premium-card" style="display:grid;gap:14px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h3 style="margin:0;font-size:1.35rem;">باقة بريميوم قريبًا</h3>
+                <p style="margin:4px 0 0;color:#4a567a;">بنجهّز مميزات إضافية تساعدك تلاقي خروجة تناسبك.</p>
+              </div>
+              <p class="prof-premium-price"><strong>50 جنيه</strong> شهريًا</p>
+            </div>
+
+            <ul class="premium-features">
+              <li>
+                <strong>بحث أقوى وأماكن أكتر</strong>
+                <span>نتطلع لاستخدام Google Maps وبيانات Google Places بدل الاعتماد على OpenStreetMap وحده لتوسيع تغطية الأماكن وتحسين البحث.</span>
+              </li>
+              <li>
+                <strong>البحث بالصور</strong>
+                <span>صوّر المكان بالكاميرا أو ارفع صورة من جهازك لمحاولة العثور عليه أو اقتراح أماكن مشابهة.</span>
+              </li>
+              <li>
+                <strong>مقارنة الأماكن</strong>
+                <span>قارن الأماكن جنب بعض حسب المسافة والتقييم والتكلفة المتاحة.</span>
+              </li>
+              <li>
+                <strong>النبض المباشر للمدينة</strong>
+                <span>متابعة تقارير الازدحام والأجواء المباشرة داخل الأماكن لحظة بلحظة.</span>
+              </li>
+              <li>
+                <strong>مخطط الخروجة</strong>
+                <span>Spotly هيساعدك تلقائيًا يقترح عليك أماكن خروجات حسب رغباتك اللي تحددها.</span>
+              </li>
+              <li>
+                <strong>فلترة دقيقة للبحث</strong>
+                <span>حدد شروطك مثل الأماكن المفتوحة الآن والجلسات الخارجية والواي فاي حسب توفر البيانات.</span>
+              </li>
+            </ul>
           </article>
         </section>
       </div>
