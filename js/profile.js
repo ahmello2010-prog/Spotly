@@ -626,11 +626,17 @@ import { searchPlaces } from "./search-matching.js";
 
   function renderPlaceSearchResults(results, query = "") {
     if (!els.postPlaceResults) return;
+    const cleanQuery = String(query || "").trim();
+    if (!cleanQuery) {
+      currentPlaceResults = [];
+      els.postPlaceResults.innerHTML = "";
+      els.postPlaceResults.hidden = true;
+      return;
+    }
+
     currentPlaceResults = Array.isArray(results) ? results : [];
     if (!currentPlaceResults.length) {
-      els.postPlaceResults.innerHTML = query
-        ? `<li class="prof-place-result-empty">لم يتم العثور على مكان مطابق في قاعدة الأماكن. يمكنك نشر المنشور بدون مكان (0 XP).</li>`
-        : `<li class="prof-place-result-empty">اكتب اسم المكان للبحث في قائمة الأماكن الحقيقية.</li>`;
+      els.postPlaceResults.innerHTML = `<li class="prof-place-result-empty">لم يتم العثور على مكان مطابق في قاعدة الأماكن. يمكنك نشر المنشور بدون مكان (0 XP).</li>`;
       els.postPlaceResults.hidden = false;
       return;
     }
@@ -653,8 +659,13 @@ import { searchPlaces } from "./search-matching.js";
 
   async function openPlaceSearchResults(query = "") {
     if (!els.postPlaceResults) return;
-    const results = await searchRealPlacesForComposer(query, 10);
-    renderPlaceSearchResults(results, query);
+    const cleanQuery = String(query || "").trim();
+    if (!cleanQuery) {
+      renderPlaceSearchResults([], "");
+      return;
+    }
+    const results = await searchRealPlacesForComposer(cleanQuery, 10);
+    renderPlaceSearchResults(results, cleanQuery);
   }
 
   function renderSelectedPlaces() {
@@ -714,7 +725,7 @@ import { searchPlaces } from "./search-matching.js";
     selectedPlace = null;
     if (els.postPlaceSearch) els.postPlaceSearch.value = "";
     renderSelectedPlaces();
-    openPlaceSearchResults("");
+    renderPlaceSearchResults([], "");
   }
 
   function renderMediaPreviews() {
@@ -800,27 +811,10 @@ import { searchPlaces } from "./search-matching.js";
 
     if (options.prefillText) {
       els.postContent.value = options.prefillText;
-    } else if (selectedPlace?.name) {
-      const lines = [`المكان: ${selectedPlace.name}`];
-      if (selectedPlace.address) {
-        lines.push(`العنوان: ${selectedPlace.address}`);
-      }
-      const catLabel = CATEGORY_LABELS[selectedPlace.category] || selectedPlace.category;
-      if (catLabel) lines.push(`النوع: ${catLabel}`);
-      if (prefillPlace?.hours) lines.push(`المواعيد: ${prefillPlace.hours}`);
-      els.postContent.value = `${lines.join("\n")}\n\n`;
     }
 
     updateExpectedRewardUi();
     els.postComposer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-    // Auto-open place search section & show real places immediately unless already pre-selected
-    if (!selectedPlace && !activeChallenge) {
-      await openPlaceSearchResults("");
-      els.postPlaceSearch?.focus();
-    } else {
-      els.postContent?.focus();
-    }
   }
 
   function openComposerForEdit(post) {
@@ -1490,14 +1484,19 @@ import { searchPlaces } from "./search-matching.js";
 
   let placeTimer = null;
   els.postPlaceSearch?.addEventListener("focus", () => {
-    if (!selectedPlace && els.postPlaceResults?.hidden) {
-      openPlaceSearchResults(els.postPlaceSearch.value.trim());
+    const query = els.postPlaceSearch.value.trim();
+    if (!selectedPlace && query && els.postPlaceResults?.hidden) {
+      openPlaceSearchResults(query);
     }
   });
 
   els.postPlaceSearch?.addEventListener("input", () => {
     clearTimeout(placeTimer);
     const query = els.postPlaceSearch.value.trim();
+    if (!query) {
+      renderPlaceSearchResults([], "");
+      return;
+    }
     placeTimer = setTimeout(async () => {
       await openPlaceSearchResults(query);
     }, 180);
@@ -1515,17 +1514,13 @@ import { searchPlaces } from "./search-matching.js";
     }
   });
 
-  els.postSelectedPlaces?.addEventListener("click", async (e) => {
+  els.postSelectedPlaces?.addEventListener("click", (e) => {
     if (e.target.closest("#prof-remove-place-btn")) {
       clearSelectedPlace();
       return;
     }
     if (e.target.closest("#prof-change-place-btn")) {
-      if (els.postPlaceSearch) {
-        els.postPlaceSearch.value = "";
-        els.postPlaceSearch.focus();
-      }
-      await openPlaceSearchResults("");
+      clearSelectedPlace();
     }
   });
 
