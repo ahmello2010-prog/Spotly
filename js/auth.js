@@ -116,8 +116,13 @@
     }
   }
 
+  function isRecoveryUrl() {
+    const combined = `${window.location.search || ""}${window.location.hash || ""}`;
+    return /type=recovery/i.test(combined);
+  }
+
   async function applySession(session, eventName = "") {
-    if (eventName === "PASSWORD_RECOVERY") {
+    if (eventName === "PASSWORD_RECOVERY" || isRecoveryUrl()) {
       state.isRecovery = true;
     }
     if (session?.user) {
@@ -152,7 +157,7 @@
 
       client.auth.onAuthStateChange(async (event, session) => {
         await applySession(session, event);
-        if (event === "PASSWORD_RECOVERY") {
+        if (event === "PASSWORD_RECOVERY" && !document.getElementById("welcome-auth-form")) {
           openAuthModal({
             mode: "update-password",
             title: "تعيين كلمة مرور جديدة",
@@ -188,6 +193,7 @@
       isGuest: state.status === "guest",
       isAuthenticated: state.status === "authenticated",
       isLoading: state.status === "loading",
+      isRecovery: Boolean(state.isRecovery),
       displayName: getDisplayName(state.user, state.profile),
       username: state.profile?.username || null,
       avatarUrl: getAvatarUrl(state.user, state.profile),
@@ -270,11 +276,11 @@
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
     const cleanEmail = String(email || "").trim();
-    if (!cleanEmail) {
-      throw new Error("أدخل بريدك الإلكتروني أولًا لإرسال رابط استعادة كلمة المرور.");
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      throw new Error("أدخل بريدًا إلكترونيًا صحيحًا أولًا لإرسال رابط إعادة التعيين.");
     }
     const { error } = await client.auth.resetPasswordForEmail(cleanEmail, {
-      redirectTo: getRedirectUrl("main.html"),
+      redirectTo: getRedirectUrl("index.html"),
     });
     if (error) throw new Error(mapAuthError(error));
     return true;
@@ -313,6 +319,15 @@
       if (!/^[a-z0-9_]{3,24}$/.test(cleanUser)) {
         throw new Error("اسم المستخدم يجب أن يكون من 3 إلى 24 حرفًا إنجليزيًا أو أرقامًا أو _.");
       }
+      const { data: existingUser } = await client
+        .from("profiles")
+        .select("user_id")
+        .ilike("username", cleanUser)
+        .neq("user_id", state.user.id)
+        .maybeSingle();
+      if (existingUser?.user_id) {
+        throw new Error("اسم المستخدم مستخدم بالفعل في حساب آخر. اختر اسمًا آخر.");
+      }
       patch.username = cleanUser;
     }
     if (bio !== undefined) {
@@ -330,8 +345,8 @@
       .select("user_id, display_name, username, avatar_url, bio, created_at")
       .single();
     if (error) {
-      if (String(error.message).toLowerCase().includes("duplicate")) {
-        throw new Error("اسم المستخدم مستخدم بالفعل. اختر اسمًا آخر.");
+      if (String(error.message).toLowerCase().includes("duplicate") || error.code === "23505") {
+        throw new Error("اسم المستخدم مستخدم بالفعل في حساب آخر. اختر اسمًا آخر.");
       }
       throw new Error(error.message || "تعذر تحديث الملف الشخصي.");
     }
@@ -369,26 +384,8 @@
       }
 
       if (state.status === "authenticated" && state.user) {
-        const name = getDisplayName(state.user, state.profile);
-        const avatar = getAvatarUrl(state.user, state.profile);
-        const initial = escapeHtml((name || "S").trim().charAt(0).toUpperCase());
-        const avatarHtml = avatar
-          ? `<img class="auth-user-chip__avatar" src="${escapeHtml(avatar)}" alt="" referrerpolicy="no-referrer" />`
-          : `<span class="auth-user-chip__avatar" aria-hidden="true">${initial}</span>`;
-
-        slot.innerHTML = `
-          <div class="auth-user-chip">
-            ${avatarHtml}
-            <span class="auth-user-chip__name">${escapeHtml(name)}</span>
-            <button type="button" class="auth-logout-btn" data-spotly-logout>خروج</button>
-          </div>
-        `;
-        const logoutBtn = slot.querySelector("[data-spotly-logout]");
-        if (logoutBtn) {
-          logoutBtn.addEventListener("click", () => {
-            requestSignOut();
-          });
-        }
+        // Keep top navbar clean across all pages (profile & sign-out live inside Profile page)
+        slot.innerHTML = "";
       } else {
         slot.innerHTML = `
           <button type="button" class="auth-pill-btn auth-pill-btn--primary" data-spotly-login>

@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Jomhuria&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Changa:wght@200..800&family=Zain:ital,wght@0,200;0,300;0,400;0,700;0,800;0,900;1,300;1,400&display=swap"
       rel="stylesheet" />
 
     <link rel="stylesheet" href="css/style.css" />
@@ -56,8 +56,8 @@
 
       <section class="welcome-card" aria-label="تسجيل الدخول أو الدخول كضيف">
         <div class="welcome-card__head">
-          <h2>ابدأ رحلتك في Spotly</h2>
-          <p>أنشئ حسابًا بالبريد الإلكتروني لتحفظ ذكرياتك وإنجازاتك، أو تصفح التطبيق مباشرة كضيف.</p>
+          <h2 id="welcome-card-title">ابدأ رحلتك في Spotly</h2>
+          <p id="welcome-card-desc">أنشئ حسابًا بالبريد الإلكتروني لتحفظ ذكرياتك وإنجازاتك، أو تصفح التطبيق مباشرة كضيف.</p>
         </div>
 
         <div id="welcome-loading" class="auth-gate-loading">
@@ -65,7 +65,7 @@
         </div>
 
         <div id="welcome-auth-content" hidden style="display:grid;gap:14px;">
-          <div class="auth-tabs" role="tablist" aria-label="طريقة الدخول">
+          <div class="auth-tabs" id="welcome-tabs-wrap" role="tablist" aria-label="طريقة الدخول">
             <button type="button" class="auth-tab is-active" role="tab" aria-selected="true" data-welcome-tab="login">
               تسجيل الدخول
             </button>
@@ -74,13 +74,20 @@
             </button>
           </div>
 
+          <div
+            id="welcome-recovery-hint"
+            hidden
+            style="padding:11px 13px;border-radius:14px;background:#eefbfe;border:1px solid rgba(15,182,218,0.3);color:#08687b;font-size:0.88rem;font-weight:700;line-height:1.6;">
+            أدخل بريدك الإلكتروني المسجّل في Spotly وسنرسل لك رابطًا آمنًا لإعادة تعيين كلمة المرور.
+          </div>
+
           <form id="welcome-auth-form" class="auth-form" novalidate>
             <div class="auth-field" id="welcome-name-wrap" hidden>
               <label for="welcome-name">الاسم</label>
               <input id="welcome-name" type="text" placeholder="اسم العرض الخاص بك" autocomplete="name" />
             </div>
 
-            <div class="auth-field">
+            <div class="auth-field" id="welcome-email-wrap">
               <label for="welcome-email">البريد الإلكتروني</label>
               <input
                 id="welcome-email"
@@ -91,8 +98,8 @@
                 required />
             </div>
 
-            <div class="auth-field">
-              <label for="welcome-password">كلمة المرور</label>
+            <div class="auth-field" id="welcome-password-wrap">
+              <label for="welcome-password" id="welcome-password-label">كلمة المرور</label>
               <input
                 id="welcome-password"
                 type="password"
@@ -102,13 +109,24 @@
                 required />
             </div>
 
+            <div class="auth-field" id="welcome-confirm-password-wrap" hidden>
+              <label for="welcome-confirm-password">تأكيد كلمة المرور الجديدة</label>
+              <input
+                id="welcome-confirm-password"
+                type="password"
+                dir="ltr"
+                placeholder="أعد كتابة كلمة المرور الجديدة"
+                autocomplete="new-password" />
+            </div>
+
             <button type="button" class="auth-link-btn" id="welcome-forgot-btn">نسيت كلمة المرور؟</button>
+            <button type="button" class="auth-link-btn" id="welcome-back-login-btn" hidden>العودة إلى تسجيل الدخول</button>
             <p id="welcome-feedback" class="auth-feedback" role="alert" hidden></p>
 
             <button type="submit" class="auth-submit-btn" id="welcome-submit-btn">تسجيل الدخول</button>
           </form>
 
-          <div class="auth-divider">أو تصفح بحرية</div>
+          <div class="auth-divider" id="welcome-guest-divider">أو تصفح بحرية</div>
 
           <button type="button" class="guest-continue-btn" id="welcome-guest-btn">استمر كضيف</button>
         </div>

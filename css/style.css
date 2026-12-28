@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Changa:wght@200..800&family=Zain:ital,wght@0,200;0,300;0,400;0,700;0,800;0,900;1,300;1,400&display=swap');
 
 /* ===== Spotly — Hero styles ===== */
 :root {
@@ -10,11 +11,12 @@
   --white: #ffffff;
   --splash-shift-x: -35px;
   --splash-shift-y: -50px;
-  --font: "Almarai", system-ui, sans-serif;
-  --font-display: "Jomhuria", "Almarai", system-ui, sans-serif;
+  --font: "Zain", "Changa", system-ui, sans-serif;
+  --font-display: "Changa", "Zain", system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html, body { margin: 0; }
 body { font-family: var(--font); color: var(--navy); background: var(--white); }
 

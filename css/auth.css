@@ -101,7 +101,7 @@
 .welcome-body {
   min-height: 100vh;
   margin: 0;
-  font-family: var(--font, "Almarai", system-ui, sans-serif);
+  font-family: var(--font, "Zain", "Changa", system-ui, sans-serif);
   color: var(--navy, #14224a);
   background:
     radial-gradient(circle at 12% 14%, rgba(25, 200, 230, 0.15), transparent 36%),
@@ -414,7 +414,7 @@
   background: #ffffff;
   color: var(--navy, #14224a);
   box-shadow: 0 24px 70px rgba(20, 34, 74, 0.28);
-  font-family: var(--font, "Almarai", system-ui, sans-serif);
+  font-family: var(--font, "Zain", "Changa", system-ui, sans-serif);
 }
 
 .spotly-auth-dialog::backdrop {

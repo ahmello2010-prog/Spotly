@@ -7,12 +7,12 @@
     <title>مجتمع Spotly — تجارب وخروجات حقيقية</title>
     <meta
       name="description"
-      content="تصفح منشورات وتجارب مجتمع Spotly في مصر، وشارك خروجاتك والصور والأماكن التي زرتها." />
+      content="تصفح منشورات وتجارب مجتمع Spotly في مصر، وشاهد خروجات الآخرين والأماكن التي زاروها." />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Jomhuria&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Changa:wght@200..800&family=Zain:ital,wght@0,200;0,300;0,400;0,700;0,800;0,900;1,300;1,400&display=swap"
       rel="stylesheet" />
 
     <link rel="stylesheet" href="css/style.css" />
@@ -42,60 +42,10 @@
         <div>
           <h1 class="comm-hero__title">مجتمع <span>Spotly</span></h1>
           <p class="comm-hero__desc">
-            شارك خروجاتك وصورك مع الأماكن التي زرتها، واقرأ تجارب الآخرين في أنحاء مصر. القراءة متاحة للجميع، والمشاركة
-            بحسابك.
+            تصفح خروجات وتجارب مجتمع Spotly في أنحاء مصر واكتشف أماكن جديدة من صور وتجارب الآخرين. لإضافة منشور جديد،
+            افتح صفحة البروفايل الخاصة بك.
           </p>
         </div>
-        <button type="button" class="comm-btn comm-btn--primary" id="comm-new-post-btn">+ منشور جديد</button>
-      </section>
-
-      <section class="comm-composer" id="comm-composer" hidden aria-label="إنشاء أو تعديل منشور">
-        <div class="comm-composer__head">
-          <h2 id="comm-composer-title">شارك خروجتك</h2>
-          <button type="button" class="comm-btn comm-btn--ghost" id="comm-composer-cancel">إلغاء</button>
-        </div>
-
-        <form id="comm-post-form" style="display:grid;gap:14px;" novalidate>
-          <div class="comm-field">
-            <label for="comm-post-title">عنوان الخروجة</label>
-            <input id="comm-post-title" type="text" maxlength="120" placeholder="مثال: خروجة النهارده ❤️" required />
-          </div>
-
-          <div class="comm-field">
-            <label for="comm-post-content">احكي تجربتك</label>
-            <textarea
-              id="comm-post-content"
-              maxlength="3000"
-              placeholder="احكي عن الأجواء، الأكل أو القعدة، واللي عجبك في المكان…"
-              required></textarea>
-          </div>
-
-          <div class="comm-field">
-            <label for="comm-place-search">ربط أماكن زرتها ضمن الخروجة (اختياري)</label>
-            <div class="comm-place-picker">
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <input
-                  id="comm-place-search"
-                  type="search"
-                  placeholder="ابحث باسم المكان في الدليل أو اكتب اسم مكان…"
-                  autocomplete="off"
-                  style="flex:1 1 220px;" />
-                <button type="button" class="comm-btn comm-btn--ghost" id="comm-add-custom-place">إضافة بالاسم</button>
-              </div>
-              <ul id="comm-place-results" class="comm-place-results" hidden></ul>
-              <div id="comm-selected-places" class="comm-place-tags"></div>
-            </div>
-          </div>
-
-          <div class="comm-field" id="comm-photos-field">
-            <label for="comm-post-photos">صور الخروجة (حتى 6 صور — JPG / PNG / WebP)</label>
-            <input id="comm-post-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
-            <div id="comm-photo-previews" class="comm-photo-previews"></div>
-          </div>
-
-          <p id="comm-form-feedback" class="auth-feedback" role="alert" hidden></p>
-          <button type="submit" class="comm-btn comm-btn--primary" id="comm-submit-btn">نشر في المجتمع</button>
-        </form>
       </section>
 
       <section aria-live="polite">
@@ -105,7 +55,7 @@
         </div>
         <div class="state-box" id="comm-empty" hidden>
           <h2>لا توجد منشورات بعد</h2>
-          <p>كن أول من يشارك تجربة وخروجة حقيقية مع مجتمع Spotly!</p>
+          <p>كن أول من يشارك تجربة وخروجة حقيقية من صفحتك الشخصية في Spotly!</p>
         </div>
         <div class="comm-feed" id="comm-feed"></div>
       </section>
@@ -123,6 +73,6 @@
     <script src="js/supabase-client.js" defer></script>
     <script src="js/auth.js" defer></script>
     <script src="js/nav.js" defer></script>
-    <script type="module" src="js/community.js"></script>
+    <script src="js/community.js" defer></script>
   </body>
 </html>

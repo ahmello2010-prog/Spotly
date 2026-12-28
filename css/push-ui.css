@@ -12,7 +12,7 @@
   border-radius: 999px;
   background: #14224a;
   color: #ffffff;
-  font: 800 0.88rem/1 var(--font, "Almarai", sans-serif);
+  font: 800 0.88rem/1 var(--font, "Zain", "Changa", sans-serif);
   box-shadow: 0 12px 26px -10px rgba(20, 34, 74, 0.52);
   cursor: pointer;
   transition: transform 0.18s ease, background-color 0.18s ease;
@@ -74,7 +74,7 @@
   background: #ffffff;
   color: #14224a;
   box-shadow: 0 24px 60px rgba(10, 18, 40, 0.34);
-  font-family: var(--font, "Almarai", sans-serif);
+  font-family: var(--font, "Zain", "Changa", sans-serif);
 }
 
 .sp-push-dialog__head {
@@ -265,7 +265,7 @@
   padding: 10px 16px;
   border: 0;
   border-radius: 12px;
-  font: 800 0.9rem/1 var(--font, "Almarai", sans-serif);
+  font: 800 0.9rem/1 var(--font, "Zain", "Changa", sans-serif);
   cursor: pointer;
 }
 

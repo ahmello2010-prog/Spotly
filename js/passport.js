@@ -62,7 +62,7 @@
     const visitsList = byId("passport-visits-list");
     if (visitsList) {
       if (!visits.length) {
-        visitsList.innerHTML = `<p style="margin:0;color:#5b678c;font-weight:700;">لم تسجّل أي زيارات في جوازك بعد. افتح أي مكان في الدليل واضغط «سجّل زيارتي»!</p>`;
+        visitsList.innerHTML = `<p style="margin:0;color:#5b678c;font-weight:700;">لم تسجّل أي زيارات في جوازك بعد. أضف منشورًا بخروجة ومكان جديد من صفحتك لتسجيل الزيارة وكسب نقاط XP!</p>`;
       } else {
         visitsList.innerHTML = visits
           .map(

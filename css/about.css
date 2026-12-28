@@ -4,7 +4,7 @@
     --cyan: #19c8e6;
     --yellow: #ffc21a;
     --pink: #ff2e93;
-    font-family: Almarai, sans-serif;
+    font-family: "Zain", "Changa", system-ui, sans-serif;
     line-height: 1.8;
     text-align: start;
 }
@@ -27,7 +27,7 @@
     max-width: 640px;
 }
 .sp-head h2 {
-    font-family: Jomhuria, Almarai, sans-serif;
+    font-family: "Changa", "Zain", system-ui, sans-serif;
     font-weight: 400;
     font-size: clamp(3rem, 7vw, 5.5rem);
     line-height: 0.95;

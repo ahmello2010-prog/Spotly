@@ -112,7 +112,7 @@
   padding: 9px 12px;
   background: #f9fbfd;
   color: #14224a;
-  font: 600 0.9rem/1.5 var(--font, "Almarai", sans-serif);
+  font: 600 0.9rem/1.5 var(--font, "Zain", "Changa", sans-serif);
 }
 
 .push-field textarea {

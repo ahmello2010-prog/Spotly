@@ -4,12 +4,12 @@
     <meta charset="utf-8" />
     <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>الملف الشخصي وجواز الاستكشاف — Spotly</title>
+    <title>الملف الشخصي — Spotly</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Jomhuria&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Changa:wght@200..800&family=Zain:ital,wght@0,200;0,300;0,400;0,700;0,800;0,900;1,300;1,400&display=swap"
       rel="stylesheet" />
 
     <link rel="stylesheet" href="css/style.css" />
@@ -31,9 +31,60 @@
         <div class="header-actions">
           <div class="desktop-nav-slot" data-spotly-desktop-nav></div>
           <div class="auth-header-slot" data-spotly-auth-slot></div>
+          <button
+            type="button"
+            class="prof-hamburger-btn"
+            id="prof-sidebar-toggle"
+            hidden
+            aria-label="قائمة البروفايل"
+            aria-expanded="false"
+            aria-controls="prof-sidebar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
         </div>
       </div>
     </header>
+
+    <!-- Slide-over Sidebar Drawer -->
+    <div id="prof-sidebar-backdrop" class="prof-sidebar-backdrop" hidden></div>
+    <aside id="prof-sidebar" class="prof-sidebar" hidden aria-label="قائمة الملف الشخصي">
+      <div class="prof-sidebar__top">
+        <div class="prof-sidebar__head">
+          <div class="prof-sidebar__user">
+            <span id="prof-sidebar-avatar" class="prof-sidebar__mini-avatar">S</span>
+            <div class="prof-sidebar__user-meta">
+              <strong id="prof-sidebar-name">مستكشف Spotly</strong>
+              <span id="prof-sidebar-username" dir="ltr">@spotly</span>
+            </div>
+          </div>
+          <button type="button" class="prof-sidebar__close" id="prof-sidebar-close" aria-label="إغلاق القائمة">×</button>
+        </div>
+
+        <nav class="prof-sidebar__nav" aria-label="أقسام البروفايل">
+          <button type="button" class="prof-sidebar__link is-active" data-profile-view="posts">
+            <span>📝</span><span>منشوراتي</span>
+          </button>
+          <button type="button" class="prof-sidebar__link" data-profile-view="edit">
+            <span>✏️</span><span>تعديل البروفايل</span>
+          </button>
+          <button type="button" class="prof-sidebar__link" data-profile-view="memories">
+            <span>🔒</span><span>ذكرياتي الخاصة</span>
+          </button>
+          <button type="button" class="prof-sidebar__link" data-profile-view="passport">
+            <span>🧭</span><span>جواز الاستكشاف والأوسمة</span>
+          </button>
+          <a class="prof-sidebar__link" href="challenges.html">
+            <span>🗝️</span><span>تحديات الأماكن الغامضة</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="prof-sidebar__foot">
+        <button type="button" class="prof-sidebar__logout" id="prof-logout-btn">تسجيل الخروج</button>
+      </div>
+    </aside>
 
     <main class="prof-page">
       <div class="state-box" id="profile-loading">
@@ -41,106 +92,167 @@
         <p>جاري تحميل ملفك الشخصي…</p>
       </div>
 
-      <section class="prof-card" id="profile-guest-gate" hidden style="text-align:center;display:grid;gap:12px;justify-items:center;">
+      <section class="prof-guest-gate" id="profile-guest-gate" hidden>
         <h1 style="margin:0;">سجّل دخولك للوصول إلى ملفك الشخصي</h1>
-        <p style="margin:0;color:#4a567a;max-width:52ch;line-height:1.7;">
-          أنشئ حسابًا في Spotly لحفظ ذكرياتك الخاصة، تسجيل زياراتك في جواز الاستكشاف، جمع نقاط XP، والحصول على أوسمة المستكشفين.
+        <p style="margin:0;color:#4a567a;max-width:50ch;line-height:1.7;">
+          أنشئ حسابًا في Spotly لحفظ ذكرياتك الخاصة، مشاركة خروجاتك، جمع نقاط XP، والحصول على أوسمة المستكشفين.
         </p>
         <button type="button" class="comm-btn comm-btn--primary" id="profile-open-login-btn">تسجيل الدخول أو إنشاء حساب</button>
       </section>
 
-      <div id="profile-shell" hidden style="display:grid;gap:20px;">
-        <section class="prof-card">
-          <div class="prof-hero">
-            <div class="prof-identity">
+      <div id="profile-shell" class="prof-shell" hidden>
+        <!-- VIEW 1 (Default): Clean flowing identity + Posts only -->
+        <section id="panel-prof-posts" class="prof-view">
+          <div class="prof-flow-identity">
+            <div class="prof-avatar-wrap">
+              <div id="prof-avatar-box" class="prof-avatar">S</div>
+            </div>
+            <h1 class="prof-name" id="prof-display-name">مستكشف Spotly</h1>
+            <p class="prof-handle" id="prof-username" dir="ltr">@spotly</p>
+          </div>
+
+          <hr class="prof-divider" />
+
+          <div class="prof-posts-head" id="prof-posts-head" hidden>
+            <h2>منشوراتي</h2>
+            <button type="button" class="comm-btn comm-btn--primary" id="prof-new-post-btn">+ أضف منشور بخروجة</button>
+          </div>
+
+          <!-- Post Composer (for creating/editing posts, earning XP & optionally saving private memory) -->
+          <section class="comm-composer" id="prof-post-composer" hidden aria-label="إضافة أو تعديل منشور خروجة">
+            <div class="comm-composer__head">
+              <h2 id="prof-post-composer-title">شارك خروجتك واكسب نقاط</h2>
+              <button type="button" class="comm-btn comm-btn--ghost" id="prof-post-cancel">إلغاء</button>
+            </div>
+
+            <form id="prof-post-form" style="display:grid;gap:14px;" novalidate>
+              <div class="comm-field">
+                <label for="prof-post-place-search">المكان الذي زرته (يُسجّل زيارتك في الجواز تلقائيًا)</label>
+                <div class="comm-place-picker">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input
+                      id="prof-post-place-search"
+                      type="search"
+                      placeholder="ابحث باسم المكان في الدليل أو اكتب اسم مكان…"
+                      autocomplete="off"
+                      style="flex:1 1 220px;" />
+                    <button type="button" class="comm-btn comm-btn--ghost" id="prof-post-add-custom">اعتماد الاسم</button>
+                  </div>
+                  <ul id="prof-post-place-results" class="comm-place-results" hidden></ul>
+                  <div id="prof-post-selected-places" class="comm-place-tags"></div>
+                </div>
+              </div>
+
+              <div class="comm-field">
+                <label for="prof-post-title">عنوان الخروجة</label>
+                <input id="prof-post-title" type="text" maxlength="120" placeholder="مثال: خروجة النهارده ❤️" required />
+              </div>
+
+              <div class="comm-field">
+                <label for="prof-post-content">احكي تجربتك</label>
+                <textarea
+                  id="prof-post-content"
+                  maxlength="3000"
+                  placeholder="احكي عن الأجواء، الأكل أو القعدة، واللي عجبك في المكان…"
+                  required></textarea>
+              </div>
+
+              <div class="comm-field" id="prof-post-photos-field">
+                <label for="prof-post-photos">صور المكان والخروجة (حتى 6 صور — JPG / PNG / WebP)</label>
+                <input id="prof-post-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+                <div id="prof-post-photo-previews" class="comm-photo-previews"></div>
+              </div>
+
+              <div id="prof-post-rewards-options" style="display:grid;gap:10px;">
+                <label class="prof-check-card prof-check-card--gold">
+                  <input type="checkbox" id="prof-post-hidden-spot" />
+                  <div>
+                    <strong>🗝️ أعلن أن المكان / الصورة كانت خفية بالنسبة لي (+100 نقطة XP)</strong>
+                    <span>اختر هذا الخيار لو المكان أو زاوية التصوير اكتشاف جديد ومميز، وسيُضاف إعلانك مع تجربتك.</span>
+                  </div>
+                </label>
+
+                <div class="comm-field" id="prof-post-hidden-note-wrap" hidden>
+                  <label for="prof-post-hidden-note">احكي ليه الصورة / المكان كان خفي بالنسبة لك (اختياري)</label>
+                  <input
+                    id="prof-post-hidden-note"
+                    type="text"
+                    maxlength="220"
+                    placeholder="مثال: قعدة هادية على السطح محدش يعرفها إلا قليل…" />
+                </div>
+
+                <label class="prof-check-card">
+                  <input type="checkbox" id="prof-post-save-memory" />
+                  <div>
+                    <strong>🔒 أضف هذه الخروجة أيضًا إلى ذكرياتي الخاصة</strong>
+                    <span>ستُحفظ نسخة خاصة لك وحدك مع الصور في قسم «ذكرياتي الخاصة».</span>
+                  </div>
+                </label>
+              </div>
+
+              <p id="prof-post-feedback" class="auth-feedback" role="alert" hidden></p>
+              <button type="submit" class="comm-btn comm-btn--primary" id="prof-post-submit">نشر الخروجة وحساب النقاط</button>
+            </form>
+          </section>
+
+          <p id="prof-posts-reward-banner" class="auth-feedback auth-feedback--success" hidden></p>
+          <div id="prof-posts-list" class="prof-flow-feed"></div>
+        </section>
+
+        <!-- VIEW 2: Edit Profile (only shown when selected from Sidebar) -->
+        <section id="panel-prof-edit" class="prof-view" hidden>
+          <div class="prof-posts-head">
+            <h2>تعديل البروفايل</h2>
+            <button type="button" class="comm-btn comm-btn--ghost" data-profile-view="posts">العودة لمنشوراتي</button>
+          </div>
+
+          <article class="prof-card" style="display:grid;gap:18px;">
+            <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
               <div class="prof-avatar-wrap">
-                <div id="prof-avatar-box" class="prof-avatar">S</div>
+                <div id="prof-edit-avatar-box" class="prof-avatar">S</div>
                 <label class="prof-avatar-upload" for="prof-avatar-input" title="تغيير الصورة الشخصية">📷</label>
                 <input id="prof-avatar-input" type="file" accept="image/jpeg,image/png,image/webp" hidden />
               </div>
               <div>
-                <h1 class="prof-name" id="prof-display-name">مستكشف Spotly</h1>
-                <p class="prof-handle" id="prof-username" dir="ltr">@spotly</p>
-                <p class="prof-bio" id="prof-bio">لا توجد نبذة شخصية بعد.</p>
+                <strong>الصورة الشخصية</strong>
+                <p style="margin:4px 0 0;color:#5b678c;font-size:0.86rem;">اضغط أيقونة الكاميرا لرفع صورة جديدة (JPG / PNG / WebP).</p>
               </div>
             </div>
 
-            <div class="prof-actions">
-              <button type="button" class="comm-btn comm-btn--cyan" id="prof-edit-toggle">تعديل الملف الشخصي</button>
-              <a class="comm-btn comm-btn--ghost" href="challenges.html">تحديات غامضة</a>
-              <button type="button" class="comm-btn comm-btn--danger" id="prof-logout-btn">تسجيل الخروج</button>
-            </div>
-          </div>
-
-          <form id="prof-edit-form" hidden style="margin-top:18px;padding-top:18px;border-top:1px solid rgba(20,34,74,0.1);display:grid;gap:12px;" novalidate>
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
-              <div class="comm-field">
-                <label for="prof-input-name">الاسم الظاهر</label>
-                <input id="prof-input-name" type="text" maxlength="50" required />
+            <form id="prof-edit-form" style="display:grid;gap:14px;" novalidate>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
+                <div class="comm-field">
+                  <label for="prof-input-name">الاسم الظاهر</label>
+                  <input id="prof-input-name" type="text" maxlength="50" required />
+                </div>
+                <div class="comm-field">
+                  <label for="prof-input-username">اسم المستخدم (username — فريد لكل حساب)</label>
+                  <input id="prof-input-username" type="text" dir="ltr" maxlength="24" required />
+                </div>
               </div>
               <div class="comm-field">
-                <label for="prof-input-username">اسم المستخدم (username)</label>
-                <input id="prof-input-username" type="text" dir="ltr" maxlength="24" required />
+                <label for="prof-input-bio">نبذة مختصرة عنك</label>
+                <textarea id="prof-input-bio" rows="3" maxlength="240" placeholder="تحب الخروجات فين؟"></textarea>
               </div>
-            </div>
-            <div class="comm-field">
-              <label for="prof-input-bio">نبذة مختصرة عنك</label>
-              <textarea id="prof-input-bio" rows="2" maxlength="240" placeholder="تحب الخروجات فين؟"></textarea>
-            </div>
-            <p id="prof-edit-feedback" class="auth-feedback" hidden></p>
-            <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <button type="submit" class="comm-btn comm-btn--primary" id="prof-edit-save">حفظ التعديلات</button>
-              <button type="button" class="comm-btn comm-btn--ghost" id="prof-edit-cancel">إلغاء</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- Passport KPI Summary -->
-        <section class="prof-stats" aria-label="إحصائيات الاستكشاف">
-          <article class="prof-stat prof-stat--accent">
-            <span>المستوى الحالي</span>
-            <strong id="prof-level-name">مستكشف جديد</strong>
-          </article>
-          <article class="prof-stat">
-            <span>نقاط الخبرة (XP)</span>
-            <strong id="prof-total-xp">0</strong>
-          </article>
-          <article class="prof-stat">
-            <span>الأماكن المسجّلة في الجواز</span>
-            <strong id="prof-visits-count">0</strong>
-          </article>
-          <article class="prof-stat">
-            <span>الأوسمة المكتسبة</span>
-            <strong id="prof-badges-count">0</strong>
+              <p id="prof-edit-feedback" class="auth-feedback" hidden></p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="submit" class="comm-btn comm-btn--primary" id="prof-edit-save">حفظ التعديلات</button>
+                <button type="button" class="comm-btn comm-btn--ghost" id="prof-edit-cancel">إلغاء</button>
+              </div>
+            </form>
           </article>
         </section>
 
-        <!-- Profile Section Tabs -->
-        <nav class="prof-tabs" role="tablist" aria-label="أقسام الملف الشخصي">
-          <button type="button" class="prof-tab is-active" role="tab" aria-selected="true" data-profile-tab="posts">منشوراتي</button>
-          <button type="button" class="prof-tab" role="tab" aria-selected="false" data-profile-tab="memories">ذكرياتي الخاصة 🔒</button>
-          <button type="button" class="prof-tab" role="tab" aria-selected="false" data-profile-tab="passport">جواز الاستكشاف والأوسمة 🧭</button>
-        </nav>
-
-        <!-- TAB 1: My Posts -->
-        <section id="panel-prof-posts" role="tabpanel" style="display:grid;gap:14px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <h2 style="margin:0;">منشوراتي في مجتمع Spotly</h2>
-            <a class="comm-btn comm-btn--primary" href="community.html">+ مشاركة خروجة جديدة</a>
+        <!-- VIEW 3: Private Memories (only shown when selected from Sidebar) -->
+        <section id="panel-prof-memories" class="prof-view" hidden>
+          <div class="prof-posts-head">
+            <h2>سجل ذكرياتي الخاصة</h2>
+            <button type="button" class="comm-btn comm-btn--primary" id="mem-new-btn">+ إضافة ذكرى خاصة</button>
           </div>
-          <div id="prof-posts-list" class="comm-feed"></div>
-        </section>
 
-        <!-- TAB 2: Private Memories -->
-        <section id="panel-prof-memories" role="tabpanel" hidden style="display:grid;gap:16px;">
           <div class="privacy-banner">
             <span>🔒</span>
             <span>ذكرياتك هنا خاصة تمامًا بك وحدك — محمية بسياسات RLS على الخادم ولا تظهر لأي مستخدم آخر.</span>
-          </div>
-
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <h2 style="margin:0;">سجل ذكرياتي الخاصة</h2>
-            <button type="button" class="comm-btn comm-btn--primary" id="mem-new-btn">+ إضافة ذكرى خاصة</button>
           </div>
 
           <section class="comm-composer" id="mem-composer" hidden>
@@ -191,31 +303,56 @@
           <div id="mem-list" class="comm-feed"></div>
         </section>
 
-        <!-- TAB 3: Exploration Passport & Badges -->
-        <section id="panel-prof-passport" role="tabpanel" hidden style="display:grid;gap:18px;">
+        <!-- VIEW 4: Exploration Passport & Badges (only shown when selected from Sidebar) -->
+        <section id="panel-prof-passport" class="prof-view" hidden>
+          <div class="prof-posts-head">
+            <h2>جواز الاستكشاف والأوسمة</h2>
+            <a class="comm-btn comm-btn--cyan" href="challenges.html">تحديات الأماكن الغامضة</a>
+          </div>
+
+          <section class="prof-stats" aria-label="إحصائيات الاستكشاف">
+            <article class="prof-stat prof-stat--accent">
+              <span>المستوى الحالي</span>
+              <strong id="prof-level-name">مستكشف جديد</strong>
+            </article>
+            <article class="prof-stat">
+              <span>نقاط الخبرة (XP)</span>
+              <strong id="prof-total-xp">0</strong>
+            </article>
+            <article class="prof-stat">
+              <span>الأماكن المسجّلة في الجواز</span>
+              <strong id="prof-visits-count">0</strong>
+            </article>
+            <article class="prof-stat">
+              <span>الأوسمة المكتسبة</span>
+              <strong id="prof-badges-count">0</strong>
+            </article>
+          </section>
+
           <article class="prof-card" style="display:grid;gap:14px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-              <div>
-                <h2 style="margin:0;">أوسمة المستكشفين</h2>
-                <p style="margin:4px 0 0;color:#4a567a;font-size:0.9rem;">سجّل زياراتك للأماكن وأكمل التحديات الغامضة لفتح المزيد من الأوسمة.</p>
-              </div>
-              <a class="comm-btn comm-btn--cyan" href="challenges.html">استكشف التحديات الغامضة</a>
-            </div>
+            <h3 style="margin:0;">أوسمة المستكشفين</h3>
             <div id="passport-badges-grid" class="badges-grid"></div>
           </article>
 
           <article class="prof-card" style="display:grid;gap:12px;">
-            <h2 style="margin:0;">الأماكن التي زرتها (<span id="passport-areas-count">0</span> منطقة · <span id="passport-hidden-count">0</span> أماكن مخفية)</h2>
+            <h3 style="margin:0;">الأماكن التي زرتها (<span id="passport-areas-count">0</span> منطقة · <span id="passport-hidden-count">0</span> أماكن مخفية)</h3>
             <div id="passport-visits-list" class="passport-list"></div>
           </article>
 
           <article class="prof-card" style="display:grid;gap:12px;">
-            <h2 style="margin:0;">سجل نقاط الخبرة (XP)</h2>
+            <h3 style="margin:0;">سجل نقاط الخبرة (XP)</h3>
             <div id="passport-xp-list" class="passport-list"></div>
           </article>
         </section>
       </div>
     </main>
+
+    <dialog id="prof-lightbox" class="comm-lightbox">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <button type="button" class="comm-btn comm-btn--ghost" id="prof-lightbox-close">إغلاق ×</button>
+      </div>
+      <img id="prof-lightbox-img" alt="معاينة الصورة" />
+    </dialog>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>
@@ -223,7 +360,7 @@
     <script src="js/auth.js" defer></script>
     <script src="js/nav.js" defer></script>
     <script src="js/passport.js" defer></script>
-    <script src="js/profile.js" defer></script>
+    <script type="module" src="js/profile.js"></script>
     <script type="module" src="js/memories.js"></script>
   </body>
 </html>
