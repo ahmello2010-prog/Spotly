@@ -173,7 +173,7 @@
 
         <!-- TAB 2: SUBMISSIONS -->
         <section class="dash-panel" id="panel-submissions" role="tabpanel" hidden>
-          <div class="dash-toolbar">
+          <div class="dash-toolbar dash-toolbar--with-sort">
             <input
               type="search"
               id="submissions-search"
@@ -184,6 +184,10 @@
               <option value="pending" selected>قيد المراجعة</option>
               <option value="approved">مقبول</option>
               <option value="rejected">مرفوض</option>
+            </select>
+            <select id="submissions-sort-order" class="dash-select" aria-label="ترتيب الطلبات حسب التاريخ">
+              <option value="desc" selected>الأحدث إلى الأقدم</option>
+              <option value="asc">الأقدم إلى الأحدث</option>
             </select>
           </div>
           <div id="submissions-list" class="dash-cards"></div>
@@ -506,7 +510,7 @@
           </div>
 
           <div id="support-content">
-            <div class="dash-toolbar">
+            <div class="dash-toolbar dash-toolbar--with-sort">
               <input
                 type="search"
                 id="support-search"
@@ -517,6 +521,10 @@
                 <option value="open">رسائل جديدة بانتظار الرد</option>
                 <option value="closed">محادثات منتهية</option>
                 <option value="all">كل المحادثات</option>
+              </select>
+              <select id="support-sort-order" class="dash-select" aria-label="ترتيب محادثات الدعم حسب التاريخ">
+                <option value="desc" selected>الأحدث إلى الأقدم</option>
+                <option value="asc">الأقدم إلى الأحدث</option>
               </select>
             </div>
             <div id="support-tickets-list" class="dash-cards"></div>

@@ -311,6 +311,18 @@
               </div>
             </form>
           </article>
+
+          <article class="prof-card prof-danger-zone" id="prof-delete-zone" aria-labelledby="prof-delete-zone-title">
+            <div class="prof-danger-zone__copy">
+              <h3 id="prof-delete-zone-title">منطقة الخطر — حذف الحساب نهائيًا</h3>
+              <p>
+                حذف حسابك إجراء نهائي لا يمكن التراجع عنه؛ سيؤدي إلى مسح بياناتك وكل نشاطك من Spotly.
+              </p>
+            </div>
+            <button type="button" class="prof-danger-btn" id="prof-delete-account-btn">
+              حذف الحساب نهائيًا
+            </button>
+          </article>
         </section>
 
         <!-- VIEW 3: Private Memories (only shown when selected from Sidebar) -->
@@ -705,6 +717,31 @@
         <button type="button" class="comm-btn comm-btn--ghost" id="prof-lightbox-close">إغلاق ×</button>
       </div>
       <img id="prof-lightbox-img" alt="معاينة الصورة" />
+    </dialog>
+
+    <dialog id="prof-delete-modal" class="spotly-auth-dialog prof-delete-dialog" aria-labelledby="prof-delete-modal-title">
+      <div class="spotly-auth-dialog__head">
+        <div>
+          <span class="prof-delete-dialog__badge">تحذير نهائي</span>
+          <h2 id="prof-delete-modal-title" class="spotly-auth-dialog__title">تأكيد حذف الحساب نهائيًا</h2>
+          <p class="spotly-auth-dialog__msg">
+            هل أنت متأكد من حذف حسابك نهائيًا؟ بمجرد التأكيد سيحدث الآتي فورًا ولا يمكن استرجاع الحساب:
+          </p>
+        </div>
+        <button type="button" class="spotly-auth-dialog__close" data-delete-cancel aria-label="إغلاق">×</button>
+      </div>
+      <ul class="prof-delete-dialog__list">
+        <li>سيُحذف حسابك بالكامل وملفك الشخصي وصورتك وذكرياتك الخاصة وجواز الاستكشاف ونقاطك نهائيًا.</li>
+        <li>سيختفي كل نشاطك تمامًا من التطبيق، بما في ذلك جميع منشوراتك وتعليقاتك وإعجاباتك وبلاغاتك.</li>
+        <li>سيختفي حسابك عند جميع المستخدمين، ولو كنت تتابع أي حساب أو كان هناك من يتابعك ستُزال المتابعة تلقائيًا.</li>
+      </ul>
+      <p id="prof-delete-error" class="auth-feedback auth-feedback--error" role="alert" hidden></p>
+      <div class="spotly-confirm-actions">
+        <button type="button" class="prof-danger-btn prof-danger-btn--solid" id="prof-delete-confirm-btn">
+          نعم، احذف حسابي نهائيًا
+        </button>
+        <button type="button" class="spotly-confirm-cancel" data-delete-cancel>إلغاء</button>
+      </div>
     </dialog>
 
     <!-- Bottom Sheet Modal for Followers / Following -->

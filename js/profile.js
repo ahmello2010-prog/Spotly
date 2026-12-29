@@ -78,6 +78,11 @@ import { searchPlaces } from "./search-matching.js";
     editFeedback: byId("prof-edit-feedback"),
     editSave: byId("prof-edit-save"),
     editCancel: byId("prof-edit-cancel"),
+    deleteZone: byId("prof-delete-zone"),
+    deleteAccountBtn: byId("prof-delete-account-btn"),
+    deleteModal: byId("prof-delete-modal"),
+    deleteConfirmBtn: byId("prof-delete-confirm-btn"),
+    deleteError: byId("prof-delete-error"),
     postsHead: byId("prof-posts-head"),
     postsHeading: byId("prof-posts-heading"),
     newPostBtn: byId("prof-new-post-btn"),
@@ -269,6 +274,7 @@ import { searchPlaces } from "./search-matching.js";
         ? "الصورة الرسمية لحسابات الإدارة والدعم الفني ثابتة ولا يمكن تغييرها."
         : "اضغط أيقونة الكاميرا لرفع صورة جديدة (JPG / PNG / WebP).";
     }
+    if (els.deleteZone) els.deleteZone.hidden = isStaff;
   }
 
   function renderProfileHeader(st, targetProfile = null) {
@@ -1455,6 +1461,55 @@ import { searchPlaces } from "./search-matching.js";
   els.editCancel?.addEventListener("click", () => {
     setEditFeedback("");
     switchView("posts");
+  });
+
+  function setDeleteError(msg = "") {
+    if (!els.deleteError) return;
+    if (!msg) {
+      els.deleteError.hidden = true;
+      els.deleteError.textContent = "";
+      return;
+    }
+    els.deleteError.hidden = false;
+    els.deleteError.textContent = msg;
+  }
+
+  els.deleteAccountBtn?.addEventListener("click", () => {
+    setDeleteError("");
+    if (els.deleteConfirmBtn) {
+      els.deleteConfirmBtn.disabled = false;
+      els.deleteConfirmBtn.textContent = "نعم، احذف حسابي نهائيًا";
+    }
+    if (els.deleteModal && typeof els.deleteModal.showModal === "function" && !els.deleteModal.open) {
+      els.deleteModal.showModal();
+    }
+  });
+
+  els.deleteModal?.querySelectorAll("[data-delete-cancel]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (els.deleteConfirmBtn?.disabled) return;
+      els.deleteModal.close();
+    });
+  });
+
+  els.deleteModal?.addEventListener("click", (e) => {
+    if (e.target === els.deleteModal && !els.deleteConfirmBtn?.disabled) {
+      els.deleteModal.close();
+    }
+  });
+
+  els.deleteConfirmBtn?.addEventListener("click", async () => {
+    setDeleteError("");
+    els.deleteConfirmBtn.disabled = true;
+    els.deleteConfirmBtn.textContent = "جاري حذف الحساب نهائيًا…";
+    try {
+      await auth.deleteAccount();
+      els.deleteModal?.close();
+    } catch (err) {
+      setDeleteError(err?.message || "تعذر حذف الحساب حاليًا. حاول مرة أخرى.");
+      els.deleteConfirmBtn.disabled = false;
+      els.deleteConfirmBtn.textContent = "نعم، احذف حسابي نهائيًا";
+    }
   });
 
   els.editForm?.addEventListener("submit", async (e) => {

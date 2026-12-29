@@ -518,6 +518,37 @@
     }
   }
 
+  async function deleteAccount() {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !state.user?.id) {
+      throw new Error("يجب تسجيل الدخول أولاً لحذف الحساب.");
+    }
+    if (supa?.isOfficialAdminUsername?.(state.profile?.username)) {
+      throw new Error("لا يمكن حذف حسابات الإدارة والدعم الفني من هنا.");
+    }
+
+    const { error } = await client.rpc("delete_my_account");
+    if (error) {
+      const msg = String(error.message || "");
+      if (error.code === "PGRST202" || /delete_my_account|does not exist|schema cache/i.test(msg)) {
+        throw new Error("يلزم تشغيل ملف supabase/12_delete_account.sql في Supabase SQL Editor لتفعيل حذف الحساب.");
+      }
+      throw new Error(msg || "تعذر حذف الحساب حاليًا. حاول مرة أخرى.");
+    }
+
+    explicitSignOutPending = true;
+    try {
+      await client.auth.signOut({ scope: "local" }).catch(() => {});
+    } finally {
+      setGuestFlag(false);
+      const redirected = redirectToIndex();
+      if (!redirected) {
+        await applySession(null, "SIGNED_OUT");
+      }
+      explicitSignOutPending = false;
+    }
+  }
+
   function continueAsGuest(targetPage = "main.html") {
     setGuestFlag(true);
     if (targetPage) {
@@ -949,6 +980,7 @@
     refreshProfile,
     updateProfile,
     signOut,
+    deleteAccount,
     requestSignOut,
     continueAsGuest,
     openAuthModal,

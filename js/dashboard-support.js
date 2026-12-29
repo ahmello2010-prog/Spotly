@@ -73,11 +73,38 @@
       .join("");
   }
 
+  function getSupportTicketTimeMs(ticket) {
+    const candidates = [ticket?.last_message_at, ticket?.updated_at, ticket?.created_at];
+    for (const raw of candidates) {
+      const ms = Date.parse(raw || "");
+      if (Number.isFinite(ms)) return ms;
+    }
+    const msgs = Array.isArray(ticket?.messages) ? ticket.messages : [];
+    const lastMsg = msgs[msgs.length - 1];
+    const msgMs = Date.parse(lastMsg?.created_at || "");
+    return Number.isFinite(msgMs) ? msgMs : 0;
+  }
+
+  function sortSupportTickets(list, sortOrder = "desc") {
+    const dir = sortOrder === "asc" ? 1 : -1;
+    return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+      const diff = getSupportTicketTimeMs(a) - getSupportTicketTimeMs(b);
+      if (diff !== 0) return diff * dir;
+      return String(a?.id ?? "").localeCompare(String(b?.id ?? "")) * dir;
+    });
+  }
+
+  window.SpotlySupportHelpers = {
+    getSupportTicketTimeMs,
+    sortSupportTickets,
+  };
+
   function getFilteredTickets() {
     const statusFilter = byId("support-status-filter")?.value || "active";
+    const sortOrder = byId("support-sort-order")?.value === "asc" ? "asc" : "desc";
     const query = byId("support-search")?.value?.trim().toLowerCase() || "";
 
-    return tickets.filter((t) => {
+    const filtered = tickets.filter((t) => {
       if (statusFilter === "active" && t.status === "closed") return false;
       if (statusFilter === "open" && t.status !== "open") return false;
       if (statusFilter === "closed" && t.status !== "closed") return false;
@@ -96,6 +123,8 @@
         .toLowerCase();
       return hay.includes(query);
     });
+
+    return sortSupportTickets(filtered, sortOrder);
   }
 
   function saveActiveDrafts() {
@@ -298,6 +327,7 @@
 
   /* ---------- Events ---------- */
   byId("support-status-filter")?.addEventListener("change", () => renderTickets({ preserveFocus: false }));
+  byId("support-sort-order")?.addEventListener("change", () => renderTickets({ preserveFocus: false }));
   byId("support-search")?.addEventListener("input", () => renderTickets({ preserveFocus: false }));
 
   byId("support-tickets-list")?.addEventListener("input", (e) => {

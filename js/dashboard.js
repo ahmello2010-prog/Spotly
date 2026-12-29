@@ -47,6 +47,25 @@
     }
   }
 
+  function getSubmissionTimeMs(sub) {
+    const ms = Date.parse(sub?.created_at || "");
+    return Number.isFinite(ms) ? ms : 0;
+  }
+
+  function sortSubmissions(list, sortOrder = "desc") {
+    const dir = sortOrder === "asc" ? 1 : -1;
+    return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+      const diff = getSubmissionTimeMs(a) - getSubmissionTimeMs(b);
+      if (diff !== 0) return diff * dir;
+      return String(a?.id ?? "").localeCompare(String(b?.id ?? "")) * dir;
+    });
+  }
+
+  window.SpotlyDashboardHelpers = {
+    getSubmissionTimeMs,
+    sortSubmissions,
+  };
+
   let toastTimer = null;
   function showToast(message) {
     const el = byId("dash-toast");
@@ -348,16 +367,20 @@
     clearSubmissionMaps();
     const container = byId("submissions-list");
     const statusFilter = byId("submissions-status-filter").value;
+    const sortOrder = byId("submissions-sort-order")?.value === "asc" ? "asc" : "desc";
     const query = byId("submissions-search").value.trim().toLowerCase();
 
-    let list = state.submissions.filter((s) => {
-      if (statusFilter !== "all" && s.status !== statusFilter) return false;
-      if (!query) return true;
-      const hay = [
-        s.name_ar, s.name_en, s.tracking_code, s.governorate_name, s.area_name, s.address, s.phone,
-      ].filter(Boolean).join(" ").toLowerCase();
-      return hay.includes(query);
-    });
+    const list = sortSubmissions(
+      state.submissions.filter((s) => {
+        if (statusFilter !== "all" && s.status !== statusFilter) return false;
+        if (!query) return true;
+        const hay = [
+          s.name_ar, s.name_en, s.tracking_code, s.governorate_name, s.area_name, s.address, s.phone,
+        ].filter(Boolean).join(" ").toLowerCase();
+        return hay.includes(query);
+      }),
+      sortOrder,
+    );
 
     if (!list.length) {
       container.innerHTML = `<div class="dash-empty">لا توجد طلبات إضافة مطابقة حاليًا.</div>`;
@@ -646,6 +669,7 @@
   byId("reports-status-filter")?.addEventListener("change", renderReports);
   byId("submissions-search")?.addEventListener("input", renderSubmissions);
   byId("submissions-status-filter")?.addEventListener("change", renderSubmissions);
+  byId("submissions-sort-order")?.addEventListener("change", renderSubmissions);
 
   byId("reports-list")?.addEventListener("click", (e) => {
     const trashBtn = e.target.closest("[data-trash-place]");

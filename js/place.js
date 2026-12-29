@@ -11,6 +11,252 @@
     card: document.getElementById("detail-card"),
   };
 
+  function buildCanonicalPlaceUrl(place, currentHref) {
+    const placeId = String(place?.id ?? "").trim();
+    const rawHref = String(currentHref || (typeof window !== "undefined" ? window.location?.href : "") || "");
+    try {
+      const parsed = new URL(rawHref);
+      const sourceParam = parsed.searchParams.get("source") || (place?.source === "directory" ? "directory" : "");
+      parsed.hash = "";
+      parsed.search = "";
+      if (placeId) parsed.searchParams.set("id", placeId);
+      if (sourceParam) parsed.searchParams.set("source", sourceParam);
+      return parsed.href;
+    } catch {
+      const q = new URLSearchParams();
+      if (placeId) q.set("id", placeId);
+      if (place?.source === "directory") q.set("source", "directory");
+      return `pages/place.html?${q.toString()}`;
+    }
+  }
+
+  function buildPlaceShareData(place, currentHref) {
+    const url = buildCanonicalPlaceUrl(place, currentHref);
+    const placeName = String(place?.name || "مكان على Spotly").trim() || "مكان على Spotly";
+    const locationLine = [place?.district || place?.city, place?.governorateName].filter(Boolean).join("، ");
+    const title = `${placeName} — Spotly`;
+    const text = `${placeName}${locationLine ? ` (${locationLine})` : ""} — شوف تفاصيل المكان والخريطة على Spotly`;
+    const shareMessage = `${text}\n${url}`;
+    const apps = [
+      {
+        id: "whatsapp",
+        label: "واتساب",
+        href: `https://wa.me/?text=${encodeURIComponent(shareMessage)}`,
+        external: true,
+      },
+      {
+        id: "telegram",
+        label: "تيليجرام",
+        href: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
+        external: true,
+      },
+      {
+        id: "facebook",
+        label: "فيسبوك",
+        href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+        external: true,
+      },
+      {
+        id: "x",
+        label: "X",
+        href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
+        external: true,
+      },
+      {
+        id: "sms",
+        label: "رسالة SMS",
+        href: `sms:?&body=${encodeURIComponent(shareMessage)}`,
+        external: false,
+      },
+    ];
+    return { url, placeName, locationLine, title, text, apps };
+  }
+
+  window.WTPPlaceShare = {
+    buildCanonicalPlaceUrl,
+    buildPlaceShareData,
+  };
+
+  async function copyShareLinkToClipboard(url) {
+    const text = String(url || "");
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fallback below
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      ta.style.pointerEvents = "none";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      const copied = typeof document.execCommand === "function" && document.execCommand("copy");
+      ta.remove();
+      return Boolean(copied);
+    } catch {
+      return false;
+    }
+  }
+
+  function getShareAppIconSvg(appId) {
+    switch (appId) {
+      case "whatsapp":
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.65-3.8a9 9 0 1 1 3.4 2.9L3 21"/><path d="M9 10a.5.5 0 0 0 1 0V9a.5.5 0 0 0-1 0v1a5 5 0 0 0 5 5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 0 0 1"/></svg>';
+      case "telegram":
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>';
+      case "facebook":
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>';
+      case "x":
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>';
+      default:
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+    }
+  }
+
+  function closePlaceShareDialog(dialog) {
+    if (!dialog) return;
+    if (typeof dialog.close === "function" && dialog.open) {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+  }
+
+  function openPlaceShareDialog(place) {
+    const share = buildPlaceShareData(place, window.location.href);
+    let dialog = document.getElementById("detail-share-dialog");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.id = "detail-share-dialog";
+      dialog.className = "detail-share-dialog";
+      dialog.setAttribute("dir", "rtl");
+      dialog.setAttribute("aria-labelledby", "detail-share-title");
+      document.body.appendChild(dialog);
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) {
+          closePlaceShareDialog(dialog);
+        }
+      });
+    }
+
+    const supportsNativeShare = typeof navigator.share === "function";
+    dialog.innerHTML = `
+      <div class="detail-share-dialog__box">
+        <div class="detail-share-dialog__head">
+          <h2 id="detail-share-title" class="detail-share-dialog__title">مشاركة المكان</h2>
+          <button type="button" id="detail-share-close" class="detail-share-dialog__close" aria-label="إغلاق نافذة المشاركة">×</button>
+        </div>
+
+        <div class="detail-share-dialog__place">
+          <strong>${escapeHtml(share.placeName)}</strong>
+          ${share.locationLine ? `<span>${escapeHtml(share.locationLine)}</span>` : ""}
+        </div>
+
+        <div class="detail-share-dialog__section">
+          <span class="detail-share-dialog__label">مشاركة عبر التطبيقات</span>
+          ${
+            supportsNativeShare
+              ? `<button type="button" id="detail-share-native-btn" class="detail-share-native-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg>
+                  <span>مشاركة عبر تطبيقات الجهاز</span>
+                </button>`
+              : ""
+          }
+          <div class="detail-share-apps">
+            ${share.apps
+              .map(
+                (app) => `
+                  <a
+                    class="detail-share-app detail-share-app--${escapeHtml(app.id)}"
+                    href="${escapeHtml(app.href)}"
+                    ${app.external ? 'target="_blank" rel="noopener noreferrer"' : ""}
+                    data-share-app="${escapeHtml(app.id)}">
+                    <span class="detail-share-app__icon">${getShareAppIconSvg(app.id)}</span>
+                    <span class="detail-share-app__label">${escapeHtml(app.label)}</span>
+                  </a>
+                `,
+              )
+              .join("")}
+          </div>
+        </div>
+
+        <div class="detail-share-dialog__section">
+          <label class="detail-share-dialog__label" for="detail-share-url-input">أو انسخ الرابط فقط</label>
+          <div class="detail-share-copy-row">
+            <input
+              id="detail-share-url-input"
+              class="detail-share-url-input"
+              type="text"
+              dir="ltr"
+              readonly
+              value="${escapeHtml(share.url)}">
+            <button type="button" id="detail-share-copy-btn" class="detail-share-copy-btn">نسخ الرابط</button>
+          </div>
+          <p id="detail-share-status" class="detail-share-status" role="status" aria-live="polite" hidden></p>
+        </div>
+      </div>
+    `;
+
+    const closeBtn = dialog.querySelector("#detail-share-close");
+    closeBtn?.addEventListener("click", () => closePlaceShareDialog(dialog));
+
+    const statusEl = dialog.querySelector("#detail-share-status");
+    const nativeBtn = dialog.querySelector("#detail-share-native-btn");
+    nativeBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.share({
+          title: share.title,
+          text: share.text,
+          url: share.url,
+        });
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (statusEl) {
+          statusEl.textContent = "اختر تطبيقًا من القائمة بالأسفل أو انسخ الرابط.";
+          statusEl.hidden = false;
+        }
+      }
+    });
+
+    const urlInput = dialog.querySelector("#detail-share-url-input");
+    urlInput?.addEventListener("focus", () => urlInput.select());
+
+    const copyBtn = dialog.querySelector("#detail-share-copy-btn");
+    copyBtn?.addEventListener("click", async () => {
+      const ok = await copyShareLinkToClipboard(share.url);
+      if (ok) {
+        copyBtn.textContent = "تم نسخ الرابط ✓";
+        copyBtn.classList.add("is-copied");
+        if (statusEl) {
+          statusEl.textContent = "تم نسخ رابط الصفحة بنجاح.";
+          statusEl.hidden = false;
+        }
+        window.setTimeout(() => {
+          copyBtn.textContent = "نسخ الرابط";
+          copyBtn.classList.remove("is-copied");
+        }, 2200);
+      } else if (statusEl) {
+        urlInput?.select?.();
+        statusEl.textContent = "حدّد الرابط وانسخه يدويًا.";
+        statusEl.hidden = false;
+      }
+    });
+
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  }
+
   const escapeHtml = (value) =>
     String(value ?? "")
       .replace(/&/g, "&amp;")
@@ -741,19 +987,37 @@
       <div class="place-detail__body">
         <div class="place-detail__title-row">
           <h1 class="place-detail__title">${escapeHtml(place.name)}</h1>
-          <a
-            class="detail-google-search-btn"
-            href="https://www.google.com/search?q=${encodeURIComponent([place.name, place.address || (searchLocation?.label && !/موقعك الحالي/.test(searchLocation.label) ? searchLocation.label : "مصر")].filter(Boolean).join(" "))}"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="بحث عن ${escapeHtml(place.name)} على جوجل"
-            aria-label="بحث عن ${escapeHtml(place.name)} على جوجل">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" />
-            </svg>
-            <span>بحث جوجل</span>
-          </a>
+          <div class="place-detail__title-actions">
+            <a
+              class="detail-google-search-btn"
+              href="https://www.google.com/search?q=${encodeURIComponent([place.name, place.address || (searchLocation?.label && !/موقعك الحالي/.test(searchLocation.label) ? searchLocation.label : "مصر")].filter(Boolean).join(" "))}"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="بحث عن ${escapeHtml(place.name)} على جوجل"
+              aria-label="بحث عن ${escapeHtml(place.name)} على جوجل">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+              <span>بحث جوجل</span>
+            </a>
+            <button
+              type="button"
+              id="detail-share-btn"
+              class="detail-share-btn"
+              aria-label="مشاركة المكان"
+              title="مشاركة المكان"
+              aria-haspopup="dialog"
+              aria-controls="detail-share-dialog">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <path d="m8.59 13.51 6.83 3.98" />
+                <path d="m15.41 6.51-6.82 3.98" />
+              </svg>
+            </button>
+          </div>
         </div>
         ${place.name_en ? `<p class="place-card__alt-name" dir="ltr" style="margin-top:-12px">${escapeHtml(place.name_en)}</p>` : ""}
         ${hiddenReportNoteHtml}
@@ -847,6 +1111,11 @@
     if (isFav) {
       api.saveFavoriteSnapshot?.(place);
     }
+
+    const shareBtn = document.getElementById("detail-share-btn");
+    shareBtn?.addEventListener("click", () => {
+      openPlaceShareDialog(place);
+    });
 
     const favBtn = document.getElementById("detail-fav-btn");
     favBtn?.addEventListener("click", () => {
