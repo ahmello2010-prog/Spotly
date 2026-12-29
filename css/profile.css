@@ -1859,11 +1859,14 @@
   text-overflow: ellipsis;
 }
 
-.prof-sheet__handle {
+.prof-sheet__username {
   font-size: 0.8rem;
   color: #087a90;
   font-weight: 700;
   text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .prof-sheet__open {

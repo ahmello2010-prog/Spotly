@@ -472,7 +472,7 @@ import { searchPlaces } from "./search-matching.js";
                   <span>${escapeHtml(name)}</span>
                   ${isStaff ? `<span class="comm-staff-badge comm-staff-badge--sm">${escapeHtml(staffLabel)}</span>` : ""}
                 </div>
-                ${u.username ? `<div class="prof-sheet__handle" dir="ltr">@${escapeHtml(u.username)}</div>` : ""}
+                ${u.username ? `<div class="prof-sheet__username" dir="ltr">@${escapeHtml(u.username)}</div>` : ""}
               </div>
               <span class="prof-sheet__open">فتح الحساب</span>
             </a>
