@@ -21,6 +21,7 @@ const STATIC_FILES = [
   "reports.html",
   "dashboard.html",
   "track.html",
+  "privacy.html",
   "sw.js",
   "manifest.webmanifest",
 ];

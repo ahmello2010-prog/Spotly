@@ -122,6 +122,10 @@ export function createApp(serviceOptions = {}) {
     res.sendFile(path.join(__dirname, "search.html"));
   });
 
+  app.get(["/privacy.html", "/privacy"], (_req, res) => {
+    res.sendFile(path.join(__dirname, "privacy.html"));
+  });
+
   app.get("/sw.js", (_req, res) => {
     res.setHeader("Content-Type", "application/javascript; charset=utf-8");
     res.setHeader("Service-Worker-Allowed", "/");

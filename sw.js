@@ -7,7 +7,7 @@
  */
 
 const ALLOWED_PATH_RE =
-  /^(index\.html|main\.html|about\.html|outing\.html|community\.html|post\.html|profile\.html|challenges\.html|add\.html|track\.html|pages\/place\.html)([?#][A-Za-z0-9_=&%+.\-/]*)?$/;
+  /^(index\.html|main\.html|about\.html|outing\.html|community\.html|post\.html|profile\.html|challenges\.html|add\.html|track\.html|privacy\.html|pages\/place\.html)([?#][A-Za-z0-9_=&%+.\-/]*)?$/;
 
 function sanitizeTargetPath(raw) {
   const value = String(raw || "").trim().replace(/^\/+/, "");

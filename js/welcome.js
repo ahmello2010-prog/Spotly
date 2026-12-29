@@ -38,6 +38,10 @@
   const goVerifyBtn = document.getElementById("welcome-go-verify-btn");
   const submitBtn = document.getElementById("welcome-submit-btn");
   const feedback = document.getElementById("welcome-feedback");
+  const privacyWrap = document.getElementById("welcome-privacy-wrap");
+  const privacyRow = document.getElementById("welcome-privacy-row");
+  const privacyCheckbox = document.getElementById("welcome-privacy-consent");
+  const privacyError = document.getElementById("welcome-privacy-error");
 
   // Modes: 'login' | 'signup' | 'verify-otp' | 'forgot' | 'update-password'
   let mode = "login";
@@ -89,6 +93,19 @@
     feedback.hidden = false;
     feedback.className = `auth-feedback auth-feedback--${type}`;
     feedback.textContent = message;
+  }
+
+  function showPrivacyError(message = "") {
+    if (privacyRow) privacyRow.classList.toggle("is-invalid", Boolean(message));
+    if (privacyCheckbox) privacyCheckbox.setAttribute("aria-invalid", message ? "true" : "false");
+    if (!privacyError) return;
+    if (!message) {
+      privacyError.hidden = true;
+      privacyError.textContent = "";
+      return;
+    }
+    privacyError.hidden = false;
+    privacyError.textContent = message;
   }
 
   function updateResetButtonState() {
@@ -179,6 +196,8 @@
     if (backLoginBtn) backLoginBtn.hidden = !isForgot;
     if (actionsWrap) actionsWrap.hidden = isUpdatePassword;
     if (guestBtn) guestBtn.hidden = isUpdatePassword;
+    if (privacyWrap) privacyWrap.hidden = !isSignup;
+    showPrivacyError("");
     syncTriggerExpanded();
 
     if (emailInput) emailInput.required = !isUpdatePassword && !isVerifyOtp;
@@ -250,6 +269,12 @@
 
   guestBtn?.addEventListener("click", () => {
     auth.continueAsGuest("main.html");
+  });
+
+  privacyCheckbox?.addEventListener("change", () => {
+    if (privacyCheckbox.checked) {
+      showPrivacyError("");
+    }
   });
 
   forgotBtn?.addEventListener("click", () => {
@@ -343,11 +368,18 @@
       }
 
       if (mode === "signup") {
+        if (!privacyCheckbox?.checked) {
+          showPrivacyError("لازم توافق على سياسة الخصوصية الأول");
+          privacyCheckbox?.focus();
+          return;
+        }
         const signupEmail = String(emailInput?.value || "").trim();
         const res = await auth.signUpWithEmail({
           email: signupEmail,
           password: passwordInput?.value || "",
           displayName: nameInput?.value || "",
+          privacyAccepted: true,
+          privacyAcceptedAt: new Date().toISOString(),
         });
         if (res?.session) {
           window.location.replace("main.html");

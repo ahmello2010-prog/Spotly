@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="img/spotly-app.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>سياسة الخصوصية — Spotly</title>
+    <meta
+      name="description"
+      content="سياسة الخصوصية لمنصة Spotly: إزاي بنجمع ونحمي بياناتك وملفاتك وإيه الخدمات اللي بنستخدمها." />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Changa:wght@200..800&family=Roboto+Slab:wght@100..900&family=Zain:ital,wght@0,200;0,300;0,400;0,700;0,800;0,900;1,300;1,400&display=swap"
+      rel="stylesheet" />
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/home-sections.css" />
+    <link rel="stylesheet" href="css/auth.css" />
+    <link rel="stylesheet" href="css/bottom-nav.css" />
+    <link rel="stylesheet" href="css/push-ui.css" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#14224A" />
+    <style>
+      .sp-privacy {
+        border-top: 12px solid #00daff;
+        background: linear-gradient(180deg, #f6fbfe 0%, #ffffff 220px);
+        padding: clamp(28px, 5vw, 60px) clamp(16px, 4vw, 32px) clamp(48px, 6vw, 80px);
+      }
+
+      .sp-privacy__wrap {
+        width: min(100%, 880px);
+        margin-inline: auto;
+        display: grid;
+        gap: 22px;
+      }
+
+      .sp-privacy__head {
+        background: #ffffff;
+        border: 1px solid rgba(20, 34, 74, 0.1);
+        border-radius: 22px;
+        padding: clamp(22px, 4vw, 36px);
+        box-shadow: 0 14px 36px -24px rgba(20, 34, 74, 0.28);
+        display: grid;
+        gap: 10px;
+      }
+
+      .sp-privacy__eyebrow {
+        width: fit-content;
+        padding: 4px 13px;
+        border-radius: 999px;
+        background: rgba(25, 200, 230, 0.14);
+        color: #087a90;
+        font-size: 0.85rem;
+        font-weight: 800;
+      }
+
+      .sp-privacy__head h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: clamp(1.85rem, 4.2vw, 2.75rem);
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--navy);
+      }
+
+      .sp-privacy__lead {
+        margin: 0;
+        font-size: clamp(0.98rem, 1.5vw, 1.12rem);
+        line-height: 1.85;
+        font-weight: 600;
+        color: var(--navy-soft);
+      }
+
+      .sp-privacy__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        margin-top: 4px;
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #087a90;
+      }
+
+      .sp-privacy__toc {
+        background: #ffffff;
+        border: 1px solid rgba(20, 34, 74, 0.09);
+        border-radius: 18px;
+        padding: 18px 22px;
+      }
+
+      .sp-privacy__toc-title {
+        margin: 0 0 10px;
+        font-size: 1rem;
+        font-weight: 900;
+        color: var(--navy);
+      }
+
+      .sp-privacy__toc-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 8px 14px;
+      }
+
+      .sp-privacy__toc-list a {
+        color: var(--navy);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 800;
+        border-bottom: 1.5px solid rgba(25, 200, 230, 0.35);
+        padding-bottom: 1px;
+      }
+
+      .sp-privacy__toc-list a:hover,
+      .sp-privacy__toc-list a:focus-visible {
+        color: #087a90;
+        border-bottom-color: #087a90;
+      }
+
+      .sp-privacy__sections {
+        display: grid;
+        gap: 16px;
+      }
+
+      .sp-privacy__card {
+        background: #ffffff;
+        border: 1px solid rgba(20, 34, 74, 0.1);
+        border-radius: 20px;
+        padding: clamp(18px, 3.2vw, 28px);
+        box-shadow: 0 10px 26px -22px rgba(20, 34, 74, 0.28);
+        scroll-margin-top: 20px;
+      }
+
+      .sp-privacy__card h2 {
+        margin: 0 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(1.18rem, 2.2vw, 1.45rem);
+        font-weight: 900;
+        color: var(--navy);
+      }
+
+      .sp-privacy__num {
+        display: inline-grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: #eaf9fd;
+        color: #087a90;
+        font-size: 0.95rem;
+        font-weight: 900;
+        flex: none;
+      }
+
+      .sp-privacy__card p {
+        margin: 0 0 10px;
+        font-size: 0.98rem;
+        line-height: 1.88;
+        font-weight: 600;
+        color: var(--navy-soft);
+      }
+
+      .sp-privacy__card p:last-child {
+        margin-bottom: 0;
+      }
+
+      .sp-privacy__list {
+        margin: 8px 0 0;
+        padding-inline-start: 20px;
+        display: grid;
+        gap: 8px;
+        color: var(--navy-soft);
+        font-size: 0.96rem;
+        line-height: 1.82;
+        font-weight: 600;
+      }
+
+      .sp-privacy__list strong {
+        color: var(--navy);
+        font-weight: 800;
+      }
+
+      .sp-privacy__mail {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        padding: 9px 16px;
+        border-radius: 12px;
+        background: #eaf9fd;
+        border: 1.5px solid rgba(15, 182, 218, 0.4);
+        color: #08687b;
+        font-weight: 900;
+        text-decoration: none;
+        direction: ltr;
+      }
+
+      .sp-privacy__mail:hover,
+      .sp-privacy__mail:focus-visible {
+        background: #d8f4fb;
+        color: var(--navy);
+      }
+
+      @media (max-width: 560px) {
+        .sp-privacy {
+          padding: 18px 12px 44px;
+        }
+        .sp-privacy__card,
+        .sp-privacy__head,
+        .sp-privacy__toc {
+          border-radius: 16px;
+          padding: 16px;
+        }
+        .sp-privacy__card p,
+        .sp-privacy__list {
+          font-size: 0.93rem;
+          line-height: 1.78;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="home-brand">
+      <a class="brand" href="main.html" aria-label="Spotly — الرئيسية">
+        <img class="brand__mark" src="img/spotly-mark.svg" alt="" width="42" height="42" />
+        <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+      </a>
+      <nav class="home-brand__nav" aria-label="القائمة الرئيسية">
+        <div class="desktop-nav-slot" data-spotly-desktop-nav></div>
+        <div class="auth-header-slot" data-spotly-auth-slot></div>
+      </nav>
+    </header>
+
+    <main class="sp-privacy" id="privacy-main" aria-labelledby="privacy-title">
+      <div class="sp-privacy__wrap">
+        <header class="sp-privacy__head">
+          <span class="sp-privacy__eyebrow">الشفافية وحماية بياناتك</span>
+          <h1 id="privacy-title">سياسة الخصوصية في Spotly</h1>
+          <p class="sp-privacy__lead">
+            إحنا بنحترم خصوصيتك وعايزينك تبقى عارف بكل بساطة ووضوح إيه البيانات اللي Spotly بيجمعها، وإيه الملفات اللي
+            بترفعها، وإزاي بنحافظ عليها، من غير كلام معقد.
+          </p>
+          <div class="sp-privacy__meta">
+            <span>آخر تحديث: ديسمبر ٢٠٢٦</span>
+            <span>ينطبق على موقع وتطبيق الويب Spotly</span>
+          </div>
+        </header>
+
+        <nav class="sp-privacy__toc" aria-label="بنود سياسة الخصوصية">
+          <h2 class="sp-privacy__toc-title">محتويات السياسة (٩ بنود)</h2>
+          <ol class="sp-privacy__toc-list">
+            <li><a href="#sec-1">١. البيانات اللي بنجمعها</a></li>
+            <li><a href="#sec-2">٢. بنستخدمها في إيه</a></li>
+            <li><a href="#sec-3">٣. مين بيشوفها</a></li>
+            <li><a href="#sec-4">٤. المحتوى اللي تنشره</a></li>
+            <li><a href="#sec-5">٥. مدة الاحتفاظ</a></li>
+            <li><a href="#sec-6">٦. حقوق المستخدم</a></li>
+            <li><a href="#sec-7">٧. الأطفال</a></li>
+            <li><a href="#sec-8">٨. التغييرات</a></li>
+            <li><a href="#sec-9">٩. التواصل</a></li>
+          </ol>
+        </nav>
+
+        <div class="sp-privacy__sections">
+          <!-- 1 -->
+          <section class="sp-privacy__card" id="sec-1" aria-labelledby="sec-1-title">
+            <h2 id="sec-1-title"><span class="sp-privacy__num">١</span>البيانات اللي بنجمعها</h2>
+            <p>
+              تقدر تتصفح الأماكن في Spotly كضيف من غير حساب، ولو عملت حساب أو شاركت في المجتمع بنجمع فقط البيانات
+              اللازمة لتشغيل المميزات اللي بتستخدمها:
+            </p>
+            <ul class="sp-privacy__list">
+              <li>
+                <strong>بيانات الحساب والملف الشخصي (عبر Supabase Auth وجدول profiles):</strong> البريد الإلكتروني، كلمة
+                المرور (بتتحفظ متشفرة ومحدش يقدر يقرأها)، أكواد تأكيد الإيميل أو استعادة الحساب، الاسم المعروض، اسم
+                المستخدم (<span dir="ltr">@username</span>)، النبذة الشخصية، صورتك الشخصية، ووقت موافقتك على سياسة
+                الخصوصية (<span dir="ltr">privacy_accepted_at</span>). وضع الضيف بيتحفظ مؤقتًا في
+                <span dir="ltr">sessionStorage</span> فقط من غير تسجيل إيميل.
+              </li>
+              <li>
+                <strong>الملفات والوسائط اللي بترفعها (عبر Supabase Storage):</strong> صورة البروفايل بتترفع على باكت
+                <span dir="ltr">avatars</span> (بحد أقصى ٣ ميجابايت)، صور وفيديوهات منشورات المجتمع بتترفع على باكت
+                <span dir="ltr">community-images</span> (بحد أقصى ٢٥ ميجابايت)، صور وفيديوهات ذكرياتك الخاصة بتترفع على
+                باكت <span dir="ltr">memories-images</span> الخاص، وصور الأماكن اللي بتقترحها بتترفع على باكت
+                <span dir="ltr">place-submissions</span> (بحد أقصى ٥ ميجابايت).
+              </li>
+              <li>
+                <strong>المنشورات والتفاعل وجواز الاستكشاف (في قاعدة بيانات PostgreSQL على Supabase):</strong> نصوص
+                المنشورات والأماكن المرتبطة بيها (<span dir="ltr">posts</span>, <span dir="ltr">post_images</span>)،
+                التعليقات والإعجابات وبلاغات التعليقات (<span dir="ltr">post_comments</span>,
+                <span dir="ltr">post_likes</span>, <span dir="ltr">comment_reports</span>)، قائمة المتابعين
+                (<span dir="ltr">user_follows</span>)، الذكريات الخاصة (<span dir="ltr">memories</span>)، سجل الزيارات
+                والنقاط والأوسمة وتحديات المكان الغامض (<span dir="ltr">passport_visits</span>,
+                <span dir="ltr">xp_transactions</span>, <span dir="ltr">user_badges</span>,
+                <span dir="ltr">challenge_completions</span>, <span dir="ltr">user_challenge_batches</span>)،
+                والتحديثات اللحظية للأماكن (<span dir="ltr">live_reports</span>).
+              </li>
+              <li>
+                <strong>اقتراحات الأماكن والبلاغات والدعم الفني:</strong> لو اقترحت مكان جديد أو بلغت عن بيانات غلط
+                (<span dir="ltr">place_submissions</span>, <span dir="ltr">place_reports</span>)، بنسجل بيانات المكان
+                وكود متابعة عشوائي وبصمة جهاز متشفرة لمنع السبام. ولو فتحت شات الدعم الفني (<span dir="ltr"
+                  >support_tickets</span
+                >, <span dir="ltr">support_messages</span>) بنحفظ اسم المرسل ونوع المشكلة ورسايل المحادثة ومعرف جهاز
+                محلي (<span dir="ltr">spotly_client_device_token_v1</span>).
+              </li>
+              <li>
+                <strong>الموقع الجغرافي (GPS):</strong> بنطلب إذن الموقع من المتصفح (<span dir="ltr"
+                  >Geolocation API</span
+                >) <strong>فقط</strong> لما تضغط بنفسك على زر اكتشاف الأماكن القريبة أو تحديد نقطة مكان على الخريطة.
+                تقدر في أي وقت ترفض الإذن وتختار المحافظة والمنطقة يدويًا.
+              </li>
+              <li>
+                <strong>الإشعارات وتخزين المتصفح المحلي:</strong> لو فعّلت الإشعارات الاختيارية، بنسجل بيانات اشتراك
+                المتصفح (<span dir="ltr">push_subscriptions</span>) زي رابط الإشعار ومفاتيح التشفير ونوع المتصفح والمنصة
+                وتفضيلات الإشعارات. كمان بنحفظ في <span dir="ltr">localStorage</span> المفضلات، خطط الخروج المحفوظة،
+                كاش نتائج الأماكن، وتفضيلاتك لتسريع الموقع.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 2 -->
+          <section class="sp-privacy__card" id="sec-2" aria-labelledby="sec-2-title">
+            <h2 id="sec-2-title"><span class="sp-privacy__num">٢</span>بنستخدمها في إيه</h2>
+            <p>كل معلومة بتتجمع بتُستخدم فقط عشان نقدم لك تجربة Spotly بشكل مظبوط:</p>
+            <ul class="sp-privacy__list">
+              <li>إنشاء حسابك وتأكيد بريدك الإلكتروني وحمايته، وتسجيل وقت موافقتك على السياسة.</li>
+              <li>عرض الأماكن القريبة منك وحساب المسافات وفتح الخرائط التفاعلية.</li>
+              <li>نشر خروجاتك وتعليقاتك في المجتمع وحفظ ذكرياتك الخاصة وجواز استكشافك ونقاط <span dir="ltr">XP</span> والأوسمة.</li>
+              <li>مراجعة اقتراحات الأماكن الجديدة وبلاغات تعديل البيانات في لوحة الإدارة، وتمكينك من متابعة حالة طلبك برقم التتبع.</li>
+              <li>الرد على أسئلتك ومشاكلك في شات الدعم الفني المباشر، وحماية المجتمع من السبام والمحتوى المسيء.</li>
+              <li>إرسال إشعارات باقتراحات أو تحديثات فقط لو إنت فعلت الإشعارات بنفسك.</li>
+            </ul>
+          </section>
+
+          <!-- 3 -->
+          <section class="sp-privacy__card" id="sec-3" aria-labelledby="sec-3-title">
+            <h2 id="sec-3-title"><span class="sp-privacy__num">٣</span>مين بيشوفها</h2>
+            <p>
+              إحنا مش بنبيع بياناتك ولا بنشاركها مع شركات إعلانات نهائيًا. البيانات بتتعامل معاها فقط الجهات والخدمات
+              التقنية اللي الموقع مبني عليها:
+            </p>
+            <ul class="sp-privacy__list">
+              <li>
+                <strong>Supabase (Auth, PostgreSQL Database, Storage, Realtime, Edge Functions):</strong> المزوّد الأساسي
+                اللي بيستضيف قاعدة البيانات، الحسابات، الملفات المرفوعة، الشات الفوري، وإرسال الإشعارات.
+              </li>
+              <li>
+                <strong>OpenStreetMap و Overpass API و Leaflet.js:</strong> لجلب بيانات الأماكن وعرض الخرائط. لما تبحث
+                بموقعك، بيتبعت نطاق الإحداثيات لاستعلام الخريطة فقط من غير اسمك أو إيميلك.
+              </li>
+              <li>
+                <strong>Google Maps:</strong> روابط خارجية بتفتح فقط لو ضغطت على «الاتجاهات».
+              </li>
+              <li>
+                <strong>Google Fonts و jsDelivr و unpkg:</strong> شبكات توصيل لتحميل الخطوط العربية ومكتبات
+                <span dir="ltr">Supabase</span> و <span dir="ltr">Leaflet</span> في متصفحك.
+              </li>
+              <li>
+                <strong>مستخدمو Spotly وإدارة المنصة:</strong> أي زائر بيشوف ملفك العام (الاسم، <span dir="ltr">@username</span>،
+                الصورة الشخصية، النبذة) ومنشوراتك وتقارير الأماكن العامة. أما <strong>إيميلك</strong>،
+                <strong>ذكرياتك الخاصة</strong>، <strong>تذاكر الدعم الفني</strong>، واشتراكات الإشعارات فهي محمية
+                بسياسات أمان (RLS) ومش بتظهر لبقية المستخدمين؛ فريق إدارة Spotly المعتمد بيشوف بس طلبات المراجعة والبلاغات
+                وشات الدعم للرد عليك وحماية المجتمع.
+              </li>
+            </ul>
+          </section>
+
+          <!-- 4 -->
+          <section class="sp-privacy__card" id="sec-4" aria-labelledby="sec-4-title">
+            <h2 id="sec-4-title"><span class="sp-privacy__num">٤</span>المحتوى اللي تنشره</h2>
+            <p>
+              أي منشور أو تعليق أو صورة أو فيديو بتشاركه في المجتمع أو في اقتراح مكان جديد بيكون متاح للعامة على Spotly
+              ومسؤوليتك الشخصية:
+            </p>
+            <ul class="sp-privacy__list">
+              <li>مترفعش صور خاصة لأشخاص تانيين من غير إذنهم، ولا تكتب أرقام تليفون أو عناوين سكن شخصية في البوستات العامة.</li>
+              <li>لما بتربط منشور عام بمكان أو تضيف تقرير لحظي (<span dir="ltr">live_reports</span>)، اسم المكان وموقعه بيظهروا لبقية مستخدمي Spotly.</li>
+              <li>على العكس، قسم <strong>«ذكرياتي الخاصة»</strong> (<span dir="ltr">memories</span> وباكت <span dir="ltr">memories-images</span>) خاص بيك لوحدك وبيتفتح بروابط موقّعة مؤقتة ومحدش غيرك يقدر يشوفه.</li>
+              <li>تقدر تحذف منشوراتك أو ذكرياتك في أي وقت، كما يحق لإدارة Spotly إخفاء أو حذف أي محتوى مسيء أو مخالف.</li>
+            </ul>
+          </section>
+
+          <!-- 5 -->
+          <section class="sp-privacy__card" id="sec-5" aria-labelledby="sec-5-title">
+            <h2 id="sec-5-title"><span class="sp-privacy__num">٥</span>مدة الاحتفاظ</h2>
+            <p>بنحتفظ بالبيانات للمدة المناسبة لطبيعة كل ميزة:</p>
+            <ul class="sp-privacy__list">
+              <li>بيانات حسابك وبروفايلك ومنشوراتك وذكرياتك بتفضل محفوظة طول ما حسابك موجود، ولما تحذف أي منشور أو ذكرى أو صورة بتتمسح من قاعدة البيانات والتخزين السحابي.</li>
+              <li>التحديثات اللحظية للأماكن (<span dir="ltr">live_reports</span>) بتنتهي صلاحيتها تلقائيًا بعد <strong>٣ ساعات</strong>، ودفعات تحديات المكان الغامض بتتجدد كل <strong>٢٤ ساعة</strong>.</li>
+              <li>بيانات <span dir="ltr">localStorage</span> وكاش البحث بتفضل على جهازك لحد ما تمسح بيانات المتصفح، وبيانات وضع الضيف في <span dir="ltr">sessionStorage</span> بتتمسح أول ما تقفل التاب.</li>
+              <li>اشتراك الإشعارات (<span dir="ltr">push_subscriptions</span>) بيتوقف ويتم إلغاؤه فورًا أول ما تقفل الإشعارات من الموقع أو من إعدادات المتصفح.</li>
+            </ul>
+          </section>
+
+          <!-- 6 -->
+          <section class="sp-privacy__card" id="sec-6" aria-labelledby="sec-6-title">
+            <h2 id="sec-6-title"><span class="sp-privacy__num">٦</span>حقوق المستخدم</h2>
+            <p>ليك كامل التحكم في بياناتك داخل Spotly، ومن حقك:</p>
+            <ul class="sp-privacy__list">
+              <li><strong>التعديل والتحديث:</strong> تغيير الاسم المعروض، اسم المستخدم، الصورة الشخصية، والنبذة في أي وقت من صفحة البروفايل.</li>
+              <li><strong>الحذف:</strong> حذف منشوراتك، تعليقاتك، ذكرياتك الخاصة، أو محادثات الدعم الفني اللي بدأت بيها.</li>
+              <li><strong>رفض الأذونات:</strong> تقدر ترفض إذن الموقع الجغرافي (GPS) أو إشعارات المتصفح، وتكمل استخدام Spotly عادي بالاختيار اليدوي للمنطقة.</li>
+              <li><strong>الوصول أو حذف الحساب نهائيًا:</strong> تقدر في أي وقت تطلب نسخة من بياناتك أو حذف حسابك وجميع ملفاتك نهائيًا عن طريق مراسلتنا على إيميل التواصل بالأسفل.</li>
+            </ul>
+          </section>
+
+          <!-- 7 -->
+          <section class="sp-privacy__card" id="sec-7" aria-labelledby="sec-7-title">
+            <h2 id="sec-7-title"><span class="sp-privacy__num">٧</span>الأطفال</h2>
+            <p>
+              منصة Spotly غير موجهة للأطفال اللي سنهم أقل من <strong>١٣ سنة</strong>، وإحنا مش بنجمع بيانات شخصية من
+              الأطفال عن قصد. لو إنت ولي أمر واكتشفت إن طفلك أقل من ١٣ سنة أنشأ حساب أو رفع بيانات على المنصة، ابعتلنا
+              فورًا على إيميل التواصل وهنمسح الحساب والبيانات فورًا.
+            </p>
+          </section>
+
+          <!-- 8 -->
+          <section class="sp-privacy__card" id="sec-8" aria-labelledby="sec-8-title">
+            <h2 id="sec-8-title"><span class="sp-privacy__num">٨</span>التغييرات</h2>
+            <p>
+              ممكن نحدّث سياسة الخصوصية دي من وقت للتاني لو ضفنا مميزات جديدة أو غيّرنا خدمة تقنية بنستخدمها. لما ده يحصل،
+              هنعدّل تاريخ «آخر تحديث» فوق في الصفحة دي، ولو فيه تغيير جوهري في طريقة تعاملنا مع بياناتك هنوضحلك ده جوه
+              التطبيق.
+            </p>
+          </section>
+
+          <!-- 9 -->
+          <section class="sp-privacy__card" id="sec-9" aria-labelledby="sec-9-title">
+            <h2 id="sec-9-title"><span class="sp-privacy__num">٩</span>التواصل</h2>
+            <p>
+              لو عندك أي استفسار عن سياسة الخصوصية، أو عايز تعدل أو تحذف حسابك وبياناتك، تقدر تتواصل مع إدارة Spotly
+              مباشرة على الإيميل التالي، أو تكلمنا من زر «المساعدة» (الدعم الفني) الموجود في الموقع:
+            </p>
+            <a class="sp-privacy__mail" href="mailto:admin@spotly.app">admin@spotly.app</a>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" aria-label="تذييل موقع Spotly">
+      <svg class="site-footer__bg" viewBox="0 0 560 220" fill="none" aria-hidden="true">
+        <path
+          d="M0 190 C 120 120, 210 210, 340 130 C 420 80, 490 120, 560 55"
+          stroke="#19C8E6"
+          stroke-width="2.2"
+          stroke-dasharray="7 9" />
+        <path d="M20 45 C 140 95, 220 35, 360 85 C 440 112, 500 180, 560 175" stroke="#FFFFFF" stroke-width="1.6" />
+        <circle cx="340" cy="130" r="6" fill="#FFC21A" />
+        <circle cx="145" cy="70" r="5" fill="#FF2E93" />
+      </svg>
+
+      <div class="section-shell site-footer__inner">
+        <div class="site-footer__grid">
+          <div>
+            <a class="brand brand--dark" href="main.html" aria-label="Spotly — الرئيسية">
+              <img class="brand__mark" src="img/spotly-mark-dark.svg" alt="" width="38" height="38" />
+              <span class="brand__text" dir="ltr">Spot<span class="brand__accent">ly</span></span>
+            </a>
+            <p class="site-footer__about">
+              منصتك لاكتشاف الأماكن والخروجات في مصر بسهولة، مع خريطة تفاعلية ومجتمع يساعد في تحديث البيانات.
+            </p>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">روابط سريعة</h3>
+            <ul class="site-footer__links">
+              <li><a href="main.html">الرئيسية</a></li>
+              <li><a href="about.html">عن Spotly</a></li>
+              <li><a href="outing.html">اكتشف الأماكن</a></li>
+              <li><a href="community.html">مجتمع Spotly</a></li>
+              <li><a href="challenges.html">تحديات غامضة</a></li>
+              <li><a href="add.html">اقترح مكانًا</a></li>
+              <li><a href="track.html">متابعة طلب</a></li>
+              <li><a href="privacy.html" aria-current="page">سياسة الخصوصية</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">اكتشف الأماكن</h3>
+            <ul class="site-footer__links">
+              <li><a href="outing.html?category=cafe">كافيهات</a></li>
+              <li><a href="outing.html?category=restaurant">مطاعم</a></li>
+              <li><a href="outing.html?category=cinema">سينمات</a></li>
+              <li><a href="outing.html?category=park">حدائق ومتنزهات</a></li>
+              <li><a href="outing.html?category=entertainment">أماكن ترفيهية</a></li>
+              <li><a href="outing.html?category=mall">مولات</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h3 class="site-footer__col-title">معلومات المنصة</h3>
+            <p class="site-footer__note">
+              تعتمد بيانات الأماكن والخرائط على
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+                >OpenStreetMap</a
+              >
+              بجانب الأماكن المضافة بعد المراجعة.
+            </p>
+            <p class="site-footer__note">
+              للاستفسار عن الخصوصية أو حذف الحساب:
+              <a href="mailto:admin@spotly.app" dir="ltr">admin@spotly.app</a>
+            </p>
+          </div>
+        </div>
+
+        <div class="site-footer__bottom">
+          <p>© <span id="footer-year">2026</span> Spotly — جميع الحقوق محفوظة</p>
+          <p class="site-footer__tagline">خروجات أكتر.. حيرة أقل.</p>
+        </div>
+
+        <p class="site-footer__credit" dir="ltr">
+          developed by
+          <a href="https://ahmello-web.vercel.app/" target="_blank" rel="noopener noreferrer">Ahmed|Web</a>
+        </p>
+      </div>
+    </footer>
+
+    <script>
+      const fy = document.getElementById("footer-year");
+      if (fy) fy.textContent = String(new Date().getFullYear());
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/supabase-config.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/nav.js" defer></script>
+    <script src="js/push-client.js" defer></script>
+  </body>
+</html>

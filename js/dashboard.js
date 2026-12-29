@@ -905,9 +905,12 @@
   });
 
   byId("logout-btn")?.addEventListener("click", async () => {
-    await supa.signOutAdmin();
-    byId("login-password").value = "";
-    showGate("login");
+    try {
+      await supa.signOutAdmin();
+    } finally {
+      byId("login-password").value = "";
+      window.location.replace("index.html");
+    }
   });
 
   /* ---------- Init ---------- */

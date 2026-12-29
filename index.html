@@ -180,11 +180,37 @@
             <button type="button" class="auth-link-btn" id="welcome-go-verify-btn" hidden>أدخل كود التأكيد داخل التطبيق</button>
             <p id="welcome-feedback" class="auth-feedback" role="alert" hidden></p>
 
+            <div class="auth-consent" id="welcome-privacy-wrap" hidden>
+              <div class="auth-consent__row" id="welcome-privacy-row">
+                <input
+                  type="checkbox"
+                  id="welcome-privacy-consent"
+                  class="auth-consent__input"
+                  aria-describedby="welcome-privacy-error"
+                  aria-invalid="false" />
+                <label for="welcome-privacy-consent" class="auth-consent__label">
+                  أوافق إني قرأت
+                  <a href="privacy.html" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>
+                </label>
+              </div>
+              <p id="welcome-privacy-error" class="auth-consent__error" role="alert" hidden></p>
+            </div>
+
             <button type="submit" class="auth-submit-btn" id="welcome-submit-btn">تسجيل الدخول</button>
           </form>
         </div>
       </section>
     </main>
+
+    <footer class="spotly-min-footer spotly-min-footer--dark" aria-label="تذييل موقع Spotly">
+      <div class="spotly-min-footer__inner">
+        <span>Spotly — خروجات أكتر.. حيرة أقل.</span>
+        <div class="spotly-min-footer__links">
+          <a href="about.html">عن Spotly</a>
+          <a href="privacy.html">سياسة الخصوصية</a>
+        </div>
+      </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <script src="js/supabase-config.js" defer></script>

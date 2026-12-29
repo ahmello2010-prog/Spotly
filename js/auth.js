@@ -16,6 +16,8 @@
   let initPromise = null;
   let modalEl = null;
   let logoutModalEl = null;
+  let explicitSignOutPending = false;
+  let hasRedirectedToIndex = false;
 
   function setGuestFlag(enabled) {
     try {
@@ -43,6 +45,28 @@
     } catch {
       return `${window.location.origin}/${targetPage}`;
     }
+  }
+
+  function getPrivacyPageUrl() {
+    return /\/pages\//i.test(window.location.pathname || "") ? "../privacy.html" : "privacy.html";
+  }
+
+  function getIndexPageUrl() {
+    return /\/pages\//i.test(window.location.pathname || "") ? "../index.html" : "index.html";
+  }
+
+  function isIndexPage() {
+    const path = String(window.location.pathname || "").toLowerCase();
+    return path === "/" || path.endsWith("/index.html");
+  }
+
+  function redirectToIndex() {
+    if (isIndexPage()) return false;
+    if (!hasRedirectedToIndex) {
+      hasRedirectedToIndex = true;
+      window.location.replace(getIndexPageUrl());
+    }
+    return true;
   }
 
   function getDisplayName(user = state.user, profile = state.profile) {
@@ -78,6 +102,20 @@
     });
   }
 
+  async function syncProfilePrivacyAcceptedAt(user, client) {
+    const acceptedAt = user?.user_metadata?.privacy_accepted_at;
+    if (!client || !user?.id || !acceptedAt) return;
+    try {
+      await client
+        .from("profiles")
+        .update({ privacy_accepted_at: acceptedAt })
+        .eq("user_id", user.id)
+        .is("privacy_accepted_at", null);
+    } catch {
+      // Safe no-op if privacy_accepted_at migration has not been applied yet
+    }
+  }
+
   async function loadUserProfile(user) {
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client || !user?.id) return null;
@@ -92,7 +130,10 @@
         // Table may not exist yet before running 01_profiles_and_auth.sql
         return null;
       }
-      if (data) return data;
+      if (data) {
+        await syncProfilePrivacyAcceptedAt(user, client);
+        return data;
+      }
 
       // Fallback creation if user existed before trigger was installed
       const fallbackName = getDisplayName(user, null);
@@ -116,6 +157,9 @@
         })
         .select("user_id, display_name, username, avatar_url, bio, created_at")
         .maybeSingle();
+      if (inserted) {
+        await syncProfilePrivacyAcceptedAt(user, client);
+      }
       return inserted || null;
     } catch {
       return null;
@@ -162,6 +206,15 @@
       }
 
       client.auth.onAuthStateChange(async (event, session) => {
+        const wasAuthenticated = state.status === "authenticated";
+        if (event === "SIGNED_OUT" && !isIndexPage()) {
+          if (explicitSignOutPending) return;
+          if (wasAuthenticated) {
+            setGuestFlag(false);
+            redirectToIndex();
+            return;
+          }
+        }
         await applySession(session, event);
         if (event === "PASSWORD_RECOVERY" && !document.getElementById("welcome-auth-form")) {
           openAuthModal({
@@ -255,7 +308,16 @@
     return data;
   }
 
-  async function signUpWithEmail({ email, password, displayName = "" }) {
+  async function signUpWithEmail({
+    email,
+    password,
+    displayName = "",
+    privacyAccepted = false,
+    privacyAcceptedAt = "",
+  }) {
+    if (!privacyAccepted) {
+      throw new Error("لازم توافق على سياسة الخصوصية الأول");
+    }
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client) throw new Error("تعذر الاتصال بـ Supabase حاليًا.");
     const cleanEmail = String(email || "").trim();
@@ -266,12 +328,21 @@
     if (String(password).length < 6) {
       throw new Error("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
     }
+    const acceptedAt =
+      privacyAcceptedAt && !Number.isNaN(Date.parse(privacyAcceptedAt))
+        ? new Date(privacyAcceptedAt).toISOString()
+        : new Date().toISOString();
+    const userData = { privacy_accepted_at: acceptedAt };
+    if (cleanName) {
+      userData.full_name = cleanName;
+      userData.display_name = cleanName;
+    }
     const { data, error } = await client.auth.signUp({
       email: cleanEmail,
       password: String(password),
       options: {
         emailRedirectTo: getRedirectUrl("main.html"),
-        data: cleanName ? { full_name: cleanName, display_name: cleanName } : undefined,
+        data: userData,
       },
     });
     if (error) throw new Error(mapAuthError(error));
@@ -427,12 +498,24 @@
   }
 
   async function signOut() {
+    explicitSignOutPending = true;
     const client = supa?.getClient ? supa.getClient() : null;
-    if (client) {
-      await client.auth.signOut();
+    try {
+      if (client) {
+        try {
+          await client.auth.signOut();
+        } catch {
+          await client.auth.signOut({ scope: "local" }).catch(() => {});
+        }
+      }
+    } finally {
+      setGuestFlag(false);
+      const redirected = redirectToIndex();
+      if (!redirected) {
+        await applySession(null, "SIGNED_OUT");
+      }
+      explicitSignOutPending = false;
     }
-    setGuestFlag(false);
-    await applySession(null, "SIGNED_OUT");
   }
 
   function continueAsGuest(targetPage = "main.html") {
@@ -514,6 +597,21 @@
           </div>
           <button type="button" class="auth-link-btn" id="spotly-modal-forgot">نسيت كلمة المرور؟</button>
           <p id="spotly-modal-feedback" class="auth-feedback" hidden></p>
+          <div class="auth-consent" id="spotly-modal-privacy-wrap" hidden>
+            <div class="auth-consent__row" id="spotly-modal-privacy-row">
+              <input
+                type="checkbox"
+                id="spotly-modal-privacy-consent"
+                class="auth-consent__input"
+                aria-describedby="spotly-modal-privacy-error"
+                aria-invalid="false" />
+              <label for="spotly-modal-privacy-consent" class="auth-consent__label">
+                أوافق إني قرأت
+                <a href="${getPrivacyPageUrl()}" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a>
+              </label>
+            </div>
+            <p id="spotly-modal-privacy-error" class="auth-consent__error" role="alert" hidden></p>
+          </div>
           <button type="submit" class="auth-submit-btn" id="spotly-modal-submit">تسجيل الدخول</button>
         </form>
       </div>
@@ -566,7 +664,24 @@
     const submitBtn = modalEl.querySelector("#spotly-modal-submit");
     const forgotBtn = modalEl.querySelector("#spotly-modal-forgot");
     const feedback = modalEl.querySelector("#spotly-modal-feedback");
+    const privacyWrap = modalEl.querySelector("#spotly-modal-privacy-wrap");
+    const privacyRow = modalEl.querySelector("#spotly-modal-privacy-row");
+    const privacyCheckbox = modalEl.querySelector("#spotly-modal-privacy-consent");
+    const privacyError = modalEl.querySelector("#spotly-modal-privacy-error");
     const tabBtns = [...modalEl.querySelectorAll("[data-modal-tab]")];
+
+    function setPrivacyError(text = "") {
+      if (privacyRow) privacyRow.classList.toggle("is-invalid", Boolean(text));
+      if (privacyCheckbox) privacyCheckbox.setAttribute("aria-invalid", text ? "true" : "false");
+      if (!privacyError) return;
+      if (!text) {
+        privacyError.hidden = true;
+        privacyError.textContent = "";
+        return;
+      }
+      privacyError.hidden = false;
+      privacyError.textContent = text;
+    }
 
     function setFeedback(text = "", type = "error") {
       if (!text) {
@@ -622,9 +737,17 @@
       const isSignup = nextMode === "signup";
       nameWrap.hidden = !isSignup;
       forgotBtn.hidden = isSignup;
+      if (privacyWrap) privacyWrap.hidden = !isSignup;
+      setPrivacyError("");
       passInput.autocomplete = isSignup ? "new-password" : "current-password";
       submitBtn.textContent = isSignup ? "إنشاء حساب جديد" : "تسجيل الدخول";
     }
+
+    privacyCheckbox?.addEventListener("change", () => {
+      if (privacyCheckbox.checked) {
+        setPrivacyError("");
+      }
+    });
 
     tabBtns.forEach((btn) => {
       btn.addEventListener("click", () => setMode(btn.dataset.modalTab));
@@ -679,13 +802,21 @@
     modalEl.querySelector("#spotly-modal-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       setFeedback("");
+      setPrivacyError("");
       submitBtn.disabled = true;
       try {
         if (mode === "signup") {
+          if (!privacyCheckbox?.checked) {
+            setPrivacyError("لازم توافق على سياسة الخصوصية الأول");
+            privacyCheckbox?.focus();
+            return;
+          }
           const res = await signUpWithEmail({
             email: emailInput.value,
             password: passInput.value,
             displayName: nameInput.value,
+            privacyAccepted: true,
+            privacyAcceptedAt: new Date().toISOString(),
           });
           if (res?.session) {
             modalEl.close();
@@ -785,8 +916,8 @@
     confirmBtn.addEventListener("click", async () => {
       confirmBtn.disabled = true;
       try {
-        await signOut();
         logoutModalEl.close();
+        await signOut();
       } finally {
         confirmBtn.disabled = false;
       }
