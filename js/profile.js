@@ -541,6 +541,9 @@ import { searchPlaces } from "./search-matching.js";
 
   function getNotificationFallbackLink(item) {
     if (!item) return "";
+    if (item.post_id && item.comment_id) {
+      return `post.html?id=${encodeURIComponent(item.post_id)}&comment=${encodeURIComponent(item.comment_id)}`;
+    }
     if (item.post_id) return `post.html?id=${encodeURIComponent(item.post_id)}`;
     if (item.type === "follow" && item.actor_id) return `profile.html?user=${encodeURIComponent(item.actor_id)}`;
     if (item.type === "place_approved" && item.place_id) return `pages/place.html?id=${encodeURIComponent(item.place_id)}`;
@@ -549,7 +552,7 @@ import { searchPlaces } from "./search-matching.js";
 
   function getNotificationTypeBadgeSvg(type) {
     if (type === "comment") return MSG_SVG;
-    if (type === "like") return HEART_SVG;
+    if (type === "like" || type === "comment_like") return HEART_SVG;
     if (type === "follow") return NOTIF_FOLLOW_SVG;
     if (type === "place_approved") return NOTIF_CHECK_SVG;
     return NOTIF_BELL_EMPTY_SVG;
@@ -585,7 +588,7 @@ import { searchPlaces } from "./search-matching.js";
       els.notifList.innerHTML = `
         <div class="prof-notif-empty">
           ${NOTIF_BELL_EMPTY_SVG}
-          <span>مفيش إشعارات تفاعل دلوقتي — لما حد يعلّق على بوستك، يعجب بكلامك، ينضم لشلتك، أو يتوافق على مكان أضفته هتوصلك هنا فورًا.</span>
+          <span>مفيش إشعارات تفاعل دلوقتي — لما حد يعلّق على بوستك، يعجب بكلامك أو تعليقك، يهتم بصفحتك، أو يتوافق على مكان أضفته هتوصلك هنا وعلى إشعارات جهازك فورًا.</span>
         </div>
       `;
       return;
@@ -593,7 +596,7 @@ import { searchPlaces } from "./search-matching.js";
 
     els.notifList.innerHTML = notificationsList
       .map((item) => {
-        const type = ["comment", "like", "follow", "place_approved"].includes(item.type) ? item.type : "comment";
+        const type = ["comment", "like", "comment_like", "follow", "place_approved"].includes(item.type) ? item.type : "comment";
         const actor = item.actor || {};
         const actorName = actor.display_name || "مستكشف Spotly";
         const actorAvatar = supa?.resolveProfileAvatar
@@ -1748,6 +1751,7 @@ import { searchPlaces } from "./search-matching.js";
             if (error && error.code !== "23505") throw error;
             if (!isFollowingTarget) followersCountVal += 1;
             isFollowingTarget = true;
+            supa?.dispatchInteractionPush?.();
           }
           renderFollowCountsAndButton();
         } catch (err) {

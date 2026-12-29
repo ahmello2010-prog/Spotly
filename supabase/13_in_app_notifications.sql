@@ -3,8 +3,9 @@
 -- Covers:
 --   1) Comments on user's posts (published directly or approved by admin)
 --   2) Likes on user's posts
---   3) New followers / joining user's circle (user_follows)
+--   3) New interested users (user_follows -> اهتم بصفحتك)
 --   4) Approval of a place submitted by the user (place_submissions)
+--   5) Web Push delivery tracking (push_sent_at) + push_subscriptions.user_id link
 -- Safe additive migration: run in Supabase SQL Editor.
 -- =====================================================================
 
@@ -160,7 +161,7 @@ create table if not exists public.user_notifications (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (user_id) on delete cascade,
   actor_id uuid references public.profiles (user_id) on delete cascade,
-  type text not null check (type in ('comment', 'like', 'follow', 'place_approved')),
+  type text not null check (type in ('comment', 'like', 'comment_like', 'follow', 'place_approved')),
   post_id uuid references public.posts (id) on delete cascade,
   comment_id uuid references public.post_comments (id) on delete cascade,
   place_id text,
@@ -170,14 +171,54 @@ create table if not exists public.user_notifications (
   link_url text,
   is_read boolean not null default false,
   read_at timestamptz,
+  push_sent_at timestamptz,
   created_at timestamptz not null default now()
 );
+
+alter table public.user_notifications
+  add column if not exists push_sent_at timestamptz;
 
 create index if not exists idx_user_notifications_user_created
   on public.user_notifications (user_id, created_at desc);
 
 create index if not exists idx_user_notifications_user_unread
   on public.user_notifications (user_id, is_read, created_at desc);
+
+create index if not exists idx_user_notifications_pending_push
+  on public.user_notifications (created_at desc)
+  where push_sent_at is null and is_read = false;
+
+-- Ensure push_subscriptions can be linked to authenticated user_id for targeted Web Push
+alter table public.push_subscriptions
+  add column if not exists user_id uuid references public.profiles (user_id) on delete set null;
+
+create index if not exists idx_push_subs_user_id
+  on public.push_subscriptions (user_id)
+  where user_id is not null;
+
+create or replace function public.link_push_subscription_user(p_client_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_uid uuid := auth.uid();
+begin
+  if v_uid is null or coalesce(btrim(p_client_token), '') = '' then
+    return jsonb_build_object('ok', false);
+  end if;
+
+  update public.push_subscriptions
+  set user_id = v_uid, updated_at = now()
+  where client_token = btrim(p_client_token);
+
+  return jsonb_build_object('ok', true);
+end;
+$$;
+
+revoke all on function public.link_push_subscription_user(text) from public, anon;
+grant execute on function public.link_push_subscription_user(text) to authenticated;
 
 alter table public.user_notifications enable row level security;
 
@@ -408,8 +449,8 @@ begin
     new.following_id,
     new.follower_id,
     'follow',
-    left(v_actor_name, 50) || ' انضم لشلتك وبقى مهتم بحسابك',
-    'اضغط لزيارة حسابه ومتابعة خروجاته على Spotly.',
+    left(v_actor_name, 50) || ' اهتم بصفحتك',
+    'اضغط لعرض صفحته ومشاهدة خروجاته على Spotly.',
     'profile.html?user=' || new.follower_id::text
   );
 

@@ -6,8 +6,11 @@
   const sanitizeUrl = supa?.sanitizeUrl || ((u) => String(u || ""));
   const byId = (id) => document.getElementById(id);
   const PIN_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`;
+  const HEART_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 4.2-5.1 8-8.8 11-3.7-3-8.8-6.8-8.8-11a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/></svg>`;
 
-  const postId = new URLSearchParams(window.location.search).get("id") || "";
+  const urlParams = new URLSearchParams(window.location.search);
+  const postId = urlParams.get("id") || "";
+  const targetCommentId = urlParams.get("comment") || "";
 
   const els = {
     loading: byId("post-loading"),
@@ -35,9 +38,11 @@
 
   let currentPost = null;
   let currentComments = [];
+  const commentLikesMap = new Map();
   let activeReportCommentId = null;
   let editingCommentId = null;
   let deleteConfirmModal = null;
+  let didScrollToTargetComment = false;
 
   function setCommentFeedback(msg = "", type = "error") {
     if (!els.commentFeedback) return;
@@ -326,8 +331,12 @@
           </div>
         `;
 
+        const cLikesSet = commentLikesMap.get(c.id) || new Set();
+        const isCommentLiked = Boolean(currentUid && cLikesSet.has(currentUid));
+        const isTargetComment = Boolean(targetCommentId && targetCommentId === c.id);
+
         return `
-          <div class="comment-item ${c.status === "pending_review" ? "comment-item--pending" : ""}" data-comment-id="${escapeHtml(c.id)}">
+          <div id="comment-${escapeHtml(c.id)}" class="comment-item ${c.status === "pending_review" ? "comment-item--pending" : ""} ${isTargetComment ? "comment-item--target" : ""}" data-comment-id="${escapeHtml(c.id)}">
             <div class="comment-item__head">
               ${
                 cProfileHref
@@ -336,6 +345,11 @@
               }
               <div class="comment-actions">
                 ${statusBadge}
+                ${
+                  c.status === "published"
+                    ? `<button type="button" class="comment-like-btn ${isCommentLiked ? "is-liked" : ""}" data-like-comment="${escapeHtml(c.id)}" aria-label="إعجاب بالتعليق" aria-pressed="${isCommentLiked}">${HEART_SVG}<span data-comment-like-count>${cLikesSet.size}</span></button>`
+                    : ""
+                }
                 ${
                   canEdit
                     ? `<button type="button" class="comment-mini-btn" data-edit-comment="${escapeHtml(c.id)}">تعديل</button>`
@@ -384,7 +398,36 @@
     }
 
     currentComments = Array.isArray(data) ? data : [];
+    const ids = currentComments.map((c) => c.id).filter(Boolean);
+    for (const cid of ids) {
+      if (!commentLikesMap.has(cid)) commentLikesMap.set(cid, new Set());
+    }
+    if (ids.length) {
+      try {
+        const { data: likesRows } = await client
+          .from("comment_likes")
+          .select("comment_id, user_id")
+          .in("comment_id", ids);
+        for (const cid of ids) commentLikesMap.set(cid, new Set());
+        if (Array.isArray(likesRows)) {
+          for (const row of likesRows) {
+            if (!row?.comment_id || !row?.user_id) continue;
+            if (!commentLikesMap.has(row.comment_id)) commentLikesMap.set(row.comment_id, new Set());
+            commentLikesMap.get(row.comment_id).add(row.user_id);
+          }
+        }
+      } catch {
+        // Silently skip if comment_likes table not yet migrated
+      }
+    }
     renderComments(currentComments);
+    if (targetCommentId && !didScrollToTargetComment) {
+      const targetEl = byId(`comment-${targetCommentId}`);
+      if (targetEl) {
+        didScrollToTargetComment = true;
+        setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+      }
+    }
     await refreshQuota();
   }
 
@@ -452,6 +495,9 @@
             data.message || "تم نشر تعليقك بنجاح.",
             data.status === "pending_review" ? "error" : "success",
           );
+          if (data.status === "published") {
+            supa?.dispatchInteractionPush?.();
+          }
           await loadComments();
         } catch (err) {
           setCommentFeedback(err?.message || "حدث خطأ أثناء إرسال التعليق.");
@@ -468,6 +514,47 @@
   });
 
   els.commentsList?.addEventListener("click", (e) => {
+    const likeBtn = e.target.closest("[data-like-comment]");
+    if (likeBtn) {
+      const cid = likeBtn.getAttribute("data-like-comment");
+      auth.requireAuth(
+        async (_session, user) => {
+          const uid = user?.id || auth?.getState()?.user?.id;
+          if (!cid || !uid || likeBtn.disabled) return;
+          if (!commentLikesMap.has(cid)) commentLikesMap.set(cid, new Set());
+          const users = commentLikesMap.get(cid);
+          likeBtn.disabled = true;
+          try {
+            const client = supa.getClient();
+            const wasLiked = users.has(uid);
+            const { error } = wasLiked
+              ? await client.from("comment_likes").delete().eq("comment_id", cid).eq("user_id", uid)
+              : await client.from("comment_likes").insert({ comment_id: cid, user_id: uid });
+            if (error && (wasLiked || error.code !== "23505")) throw error;
+            if (wasLiked) users.delete(uid);
+            else {
+              users.add(uid);
+              supa?.dispatchInteractionPush?.();
+            }
+            const isNowLiked = users.has(uid);
+            likeBtn.classList.toggle("is-liked", isNowLiked);
+            likeBtn.setAttribute("aria-pressed", String(isNowLiked));
+            const cnt = likeBtn.querySelector("[data-comment-like-count]");
+            if (cnt) cnt.textContent = String(users.size);
+          } catch (err) {
+            setCommentFeedback(err?.message || "تعذر حفظ الإعجاب بالتعليق.");
+          } finally {
+            likeBtn.disabled = false;
+          }
+        },
+        {
+          title: "الإعجاب بالتعليق",
+          message: "سجّل الدخول لتتمكن من الإعجاب بتعليقات المجتمع.",
+        },
+      );
+      return;
+    }
+
     const editBtn = e.target.closest("[data-edit-comment]");
     if (editBtn) {
       editingCommentId = editBtn.getAttribute("data-edit-comment");

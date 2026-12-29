@@ -366,6 +366,7 @@
     updatePreferences,
     getCurrentSubscription,
     fetchPublicVapidKey,
+    linkUserSubscription,
   };
 
   /* ---------- First-Visit One-Time Two-Permission Prompt (Map + Push) ---------- */
@@ -526,6 +527,11 @@
   function init() {
     handleArrivalTracking();
     mountFirstVisitPrompt();
+    window.SpotlyAuth?.onAuthStateChange?.((st) => {
+      if (st?.isAuthenticated && st?.user?.id) {
+        linkUserSubscription().catch(() => {});
+      }
+    });
   }
 
   if (document.readyState === "loading") {

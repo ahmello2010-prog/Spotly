@@ -890,6 +890,18 @@
   line-height: 1.35;
 }
 
+.comm-social-panel .comment-like-btn {
+  min-height: 24px;
+  padding: 2px 7px;
+  font-size: 0.71rem;
+  gap: 3px;
+}
+
+.comm-social-panel .comment-like-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
 .comm-social-panel .comment-mini-btn--primary {
   background: var(--navy, #14224a);
   border-color: var(--navy, #14224a);
@@ -1026,8 +1038,63 @@
 
 .comment-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.comment-like-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(20, 34, 74, 0.14);
+  background: #ffffff;
+  color: #5b678c;
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.comment-like-btn svg {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  fill: none;
+  flex: none;
+}
+
+.comment-like-btn:hover:not(:disabled) {
+  color: #d52b67;
+  border-color: rgba(213, 43, 103, 0.35);
+  background: #fff5f9;
+  transform: translateY(-1px);
+}
+
+.comment-like-btn.is-liked {
+  color: #d52b67;
+  border-color: rgba(213, 43, 103, 0.4);
+  background: #fff0f6;
+}
+
+.comment-like-btn.is-liked svg {
+  fill: currentColor;
+}
+
+.comment-like-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.comment-item--target {
+  border-color: rgba(213, 43, 103, 0.45);
+  box-shadow: 0 0 0 3px rgba(213, 43, 103, 0.12);
 }
 
 .comment-mini-btn {

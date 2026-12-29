@@ -269,6 +269,9 @@
         p_note: null,
       });
       if (error) throw error;
+      if (action === "publish") {
+        supa?.dispatchInteractionPush?.();
+      }
       showToast("تم تنفيذ إجراء المراجعة وتحديث حالة التعليق.");
       await loadModerationData();
     } catch (err) {

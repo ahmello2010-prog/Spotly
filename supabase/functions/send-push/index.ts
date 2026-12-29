@@ -1,10 +1,12 @@
 // Spotly — Supabase Edge Function: send-push
 // Handles:
-//  - action: "send_now"          (Admin JWT required)
-//  - action: "test_admin_device" (Admin JWT required)
-//  - action: "dispatch_campaign" (Admin JWT required)
-//  - action: "run_scheduler"     (x-cron-secret required — invoked by pg_cron every 15 min)
-//  - action: "get_public_key"    (Public — returns only VAPID_PUBLIC_KEY)
+//  - action: "send_now"                    (Admin JWT required)
+//  - action: "test_admin_device"           (Admin JWT required)
+//  - action: "dispatch_campaign"           (Admin JWT required)
+//  - action: "dispatch_actor_notifications"(Authenticated User JWT required — delivers pending user_notifications)
+//  - action: "dispatch_notification" / DB Webhook INSERT (x-cron-secret required)
+//  - action: "run_scheduler"               (x-cron-secret required — invoked by pg_cron every 15 min)
+//  - action: "get_public_key"              (Public — returns only VAPID_PUBLIC_KEY)
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
@@ -41,6 +43,19 @@ interface CampaignRow {
   target_url: string;
   expires_at: string;
   status: string;
+}
+
+interface UserNotificationRow {
+  id: string;
+  user_id: string;
+  actor_id: string | null;
+  type: string;
+  title: string;
+  body: string | null;
+  link_url: string | null;
+  is_read?: boolean;
+  push_sent_at?: string | null;
+  created_at?: string;
 }
 
 function getEnv(name: string): string {
@@ -261,11 +276,136 @@ async function dispatchCampaignToTargets(
   };
 }
 
-async function verifyAdminUser(
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function defaultUserNotificationBody(type: string): string {
+  switch (type) {
+    case "comment":
+      return "اضغط لقراءة التعليق والرد عليه على Spotly.";
+    case "like":
+      return "اضغط لمشاهدة منشورك وتفاعلات المجتمع على Spotly.";
+    case "comment_like":
+      return "اضغط لمشاهدة تعليقك وتفاعلات المجتمع على Spotly.";
+    case "follow":
+      return "اضغط لعرض صفحته ومشاهدة خروجاته على Spotly.";
+    case "place_approved":
+      return "تم نشر المكان وأصبح ظاهرًا للجميع على Spotly.";
+    default:
+      return "لديك إشعار تفاعل جديد على Spotly.";
+  }
+}
+
+async function dispatchPendingUserNotifications(
+  supabaseAdmin: ReturnType<typeof createClient>,
+  vapid: VapidConfig,
+  rows: UserNotificationRow[],
+) {
+  let claimedCount = 0;
+  let acceptedCount = 0;
+  let failedCount = 0;
+  let expiredCleanedCount = 0;
+
+  for (const row of rows) {
+    if (!row?.id || !row?.user_id || !UUID_RE.test(String(row.user_id))) continue;
+    const nowIso = new Date().toISOString();
+
+    // Atomically claim notification so concurrent client/webhook/cron calls never double-send
+    const { data: claimed } = await supabaseAdmin
+      .from("user_notifications")
+      .update({ push_sent_at: nowIso })
+      .eq("id", row.id)
+      .is("push_sent_at", null)
+      .select("id")
+      .maybeSingle();
+
+    if (!claimed) continue;
+    claimedCount++;
+
+    const uid = String(row.user_id);
+    const { data: subs, error: subsErr } = await supabaseAdmin
+      .from("push_subscriptions")
+      .select("*")
+      .eq("is_active", true)
+      .or(`user_id.eq.${uid},and(is_admin_device.eq.true,admin_user_id.eq.${uid})`);
+
+    if (subsErr || !Array.isArray(subs) || subs.length === 0) continue;
+
+    // Deduplicate subscriptions by endpoint/id
+    const seenEndpoints = new Set<string>();
+    const targets: SubRow[] = [];
+    for (const sub of subs as SubRow[]) {
+      if (!sub?.endpoint || seenEndpoints.has(sub.endpoint)) continue;
+      if (sub.preferences && sub.preferences.interactions === false) continue;
+      seenEndpoints.add(sub.endpoint);
+      targets.push(sub);
+    }
+
+    if (!targets.length) continue;
+
+    const payload = {
+      title: String(row.title || "Spotly").trim().slice(0, 80) || "Spotly",
+      body: String(row.body || defaultUserNotificationBody(row.type)).trim().slice(0, 260),
+      url: sanitizeSpotlyUrl(row.link_url || "profile.html"),
+      tag: `spotly-user-${String(row.type || "notif").slice(0, 20)}-${String(row.id).slice(0, 8)}`,
+    };
+
+    for (const sub of targets) {
+      const result = await sendWebPush(
+        { endpoint: sub.endpoint, p256dh: sub.p256dh, auth: sub.auth },
+        payload,
+        vapid,
+      );
+
+      if (result.ok) {
+        acceptedCount++;
+        await supabaseAdmin
+          .from("push_subscriptions")
+          .update({
+            last_sent_at: nowIso,
+            fail_count: 0,
+            last_error: null,
+            updated_at: nowIso,
+          })
+          .eq("id", sub.id);
+      } else if (result.expired) {
+        expiredCleanedCount++;
+        await supabaseAdmin
+          .from("push_subscriptions")
+          .update({
+            is_active: false,
+            last_error: result.error || `HTTP ${result.status}`,
+            updated_at: nowIso,
+          })
+          .eq("id", sub.id);
+      } else {
+        failedCount++;
+        const nextFails = (sub.fail_count || 0) + 1;
+        await supabaseAdmin
+          .from("push_subscriptions")
+          .update({
+            fail_count: nextFails,
+            is_active: nextFails >= 5 ? false : true,
+            last_error: result.error || `HTTP ${result.status}`,
+            updated_at: nowIso,
+          })
+          .eq("id", sub.id);
+      }
+    }
+  }
+
+  return {
+    claimed_count: claimedCount,
+    accepted_count: acceptedCount,
+    failed_count: failedCount,
+    expired_cleaned_count: expiredCleanedCount,
+  };
+}
+
+async function verifyAuthenticatedUser(
   supabaseUrl: string,
   anonKey: string,
   authHeader: string | null,
-): Promise<{ id: string; email?: string } | null> {
+): Promise<{ id: string; email?: string; isAdmin: boolean } | null> {
   if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
   const userClient = createClient(supabaseUrl, anonKey, {
     global: { headers: { Authorization: authHeader } },
@@ -273,9 +413,18 @@ async function verifyAdminUser(
   });
   const { data: userData, error: userErr } = await userClient.auth.getUser();
   if (userErr || !userData?.user) return null;
-  const { data: isAdmin, error: adminErr } = await userClient.rpc("is_admin");
-  if (adminErr || !isAdmin) return null;
-  return { id: userData.user.id, email: userData.user.email };
+  const { data: isAdmin } = await userClient.rpc("is_admin");
+  return { id: userData.user.id, email: userData.user.email, isAdmin: Boolean(isAdmin) };
+}
+
+async function verifyAdminUser(
+  supabaseUrl: string,
+  anonKey: string,
+  authHeader: string | null,
+): Promise<{ id: string; email?: string } | null> {
+  const user = await verifyAuthenticatedUser(supabaseUrl, anonKey, authHeader);
+  if (!user || !user.isAdmin) return null;
+  return { id: user.id, email: user.email };
 }
 
 Deno.serve(async (req: Request) => {
@@ -584,14 +733,109 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // E) Safety sweep: deliver Web Push for any unread user interaction notifications not yet pushed
+    let userNotifSummary: Record<string, number> | null = null;
+    try {
+      const sixHoursAgoIso = new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString();
+      const { data: pendingUserNotifs, error: userNotifErr } = await supabaseAdmin
+        .from("user_notifications")
+        .select("id, user_id, actor_id, type, title, body, link_url, is_read, push_sent_at, created_at")
+        .is("push_sent_at", null)
+        .eq("is_read", false)
+        .gte("created_at", sixHoursAgoIso)
+        .order("created_at", { ascending: true })
+        .limit(50);
+
+      if (userNotifErr) {
+        errors.push(`user_notifications: ${userNotifErr.message}`);
+      } else if (pendingUserNotifs && pendingUserNotifs.length > 0) {
+        userNotifSummary = await dispatchPendingUserNotifications(
+          supabaseAdmin,
+          vapid,
+          pendingUserNotifs as UserNotificationRow[],
+        );
+      }
+    } catch (unErr) {
+      errors.push(`user_notifications: ${unErr instanceof Error ? unErr.message : String(unErr)}`);
+    }
+
     return jsonResponse({
       ok: errors.length === 0,
       local_time: local,
       quiet_hours: inQuietHours,
       expired_campaigns: expiredRows?.length || 0,
       dispatched: results,
+      user_notifications: userNotifSummary,
       errors,
     });
+  }
+
+  // ---- 1b) Direct Webhook / Cron Dispatch for a Single User Notification ----
+  const isWebhookInsert =
+    String(body.type || "").toUpperCase() === "INSERT" &&
+    String(body.table || "") === "user_notifications" &&
+    Boolean((body.record as Record<string, unknown> | undefined)?.id);
+
+  if (action === "dispatch_notification" || isWebhookInsert) {
+    const reqSecret = (req.headers.get("x-cron-secret") || "").replace(/\s+/g, "");
+    if (!cronSecret || !constantTimeEqual(reqSecret, cronSecret)) {
+      return jsonResponse({ ok: false, error: "Unauthorized notification dispatch call" }, 401);
+    }
+
+    let rows: UserNotificationRow[] = [];
+    if (isWebhookInsert) {
+      rows = [body.record as unknown as UserNotificationRow];
+    } else {
+      const notifId = String(body.notification_id || "").trim();
+      if (!UUID_RE.test(notifId)) {
+        return jsonResponse({ ok: false, error: "Valid notification_id required" }, 400);
+      }
+      const { data: row } = await supabaseAdmin
+        .from("user_notifications")
+        .select("id, user_id, actor_id, type, title, body, link_url, is_read, push_sent_at, created_at")
+        .eq("id", notifId)
+        .maybeSingle();
+      if (row) rows = [row as UserNotificationRow];
+    }
+
+    const summary = await dispatchPendingUserNotifications(supabaseAdmin, vapid, rows);
+    return jsonResponse({ ok: true, ...summary });
+  }
+
+  // ---- 1c) Authenticated User Instant Trigger for Recent Interaction Notifications ----
+  if (action === "dispatch_actor_notifications") {
+    const caller = await verifyAuthenticatedUser(supabaseUrl, anonKey, req.headers.get("Authorization"));
+    if (!caller) {
+      return jsonResponse({ ok: false, error: "Authentication required" }, 401);
+    }
+
+    const sinceIso = new Date(Date.now() - 10 * 60 * 1000).toISOString();
+    let query = supabaseAdmin
+      .from("user_notifications")
+      .select("id, user_id, actor_id, type, title, body, link_url, is_read, push_sent_at, created_at")
+      .is("push_sent_at", null)
+      .eq("is_read", false)
+      .gte("created_at", sinceIso)
+      .order("created_at", { ascending: false })
+      .limit(20);
+
+    if (caller.isAdmin) {
+      query = query.or(`actor_id.eq.${caller.id},type.in.(place_approved,comment)`);
+    } else {
+      query = query.eq("actor_id", caller.id);
+    }
+
+    const { data: rows, error: rowsErr } = await query;
+    if (rowsErr) {
+      return jsonResponse({ ok: false, error: rowsErr.message }, 500);
+    }
+
+    const summary = await dispatchPendingUserNotifications(
+      supabaseAdmin,
+      vapid,
+      (rows || []) as UserNotificationRow[],
+    );
+    return jsonResponse({ ok: true, ...summary });
   }
 
   // ---- 2) Admin-Protected Actions ----

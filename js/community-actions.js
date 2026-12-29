@@ -4,12 +4,14 @@
   const heart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.6c0 4.2-5.1 8-8.8 11-3.7-3-8.8-6.8-8.8-11a4.6 4.6 0 0 1 8.8-1.9 4.6 4.6 0 0 1 8.8 1.9Z"/></svg>';
   const message = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.7a8.5 8.5 0 1 1 16.1-3.8Z"/></svg>';
   const postLikes = new Map();
+  const commentLikes = new Map();
   const posts = new Map();
   let active = null;
   let expandedDialog = null;
 
   const userId = () => window.SpotlyAuth?.getState()?.user?.id;
   const liked = (id) => Boolean(userId() && postLikes.get(id)?.has(userId()));
+  const commentLiked = (cid) => Boolean(userId() && commentLikes.get(cid)?.has(userId()));
 
   function formatDateAr(iso) {
     const ms = Date.parse(iso);
@@ -80,6 +82,13 @@
                 ? '<span class="comment-status-badge">قيد المراجعة</span>'
                 : "";
 
+            const cLikesSet = commentLikes.get(c.id) || new Set();
+            const isCommentLiked = Boolean(currentUid && cLikesSet.has(currentUid));
+            const likeBtnHtml =
+              c.status === "published"
+                ? `<button type="button" class="comment-like-btn ${isCommentLiked ? "is-liked" : ""}" data-social-comment-like="${escape(c.id)}" aria-label="إعجاب بالتعليق" aria-pressed="${isCommentLiked}">${heart}<span data-comment-like-count>${cLikesSet.size}</span></button>`
+                : "";
+
             const actionsHtml = isOwner
               ? isConfirmingDel
                 ? `<button type="button" class="comment-mini-btn comment-mini-btn--warn" data-social-del-confirm="${escape(c.id)}">تأكيد الحذف</button>
@@ -109,6 +118,7 @@
                   }
                   <div class="comment-actions">
                     ${statusBadge}
+                    ${likeBtnHtml}
                     ${actionsHtml}
                   </div>
                 </div>
@@ -149,6 +159,28 @@
         c.status === "published" ||
         (c.status === "pending_review" && c.user_id === userId()),
     );
+    const commentIds = state.comments.map((c) => c.id).filter(Boolean);
+    for (const cid of commentIds) {
+      if (!commentLikes.has(cid)) commentLikes.set(cid, new Set());
+    }
+    if (commentIds.length) {
+      try {
+        const { data: likesRows } = await client
+          .from("comment_likes")
+          .select("comment_id, user_id")
+          .in("comment_id", commentIds);
+        for (const cid of commentIds) commentLikes.set(cid, new Set());
+        if (Array.isArray(likesRows)) {
+          for (const row of likesRows) {
+            if (!row?.comment_id || !row?.user_id) continue;
+            if (!commentLikes.has(row.comment_id)) commentLikes.set(row.comment_id, new Set());
+            commentLikes.get(row.comment_id).add(row.user_id);
+          }
+        }
+      } catch {
+        // Silently skip if comment_likes table not yet migrated
+      }
+    }
     if (posts.has(state.id)) {
       posts.get(state.id).post_comments = state.comments.map((c) => ({ id: c.id, status: c.status }));
     }
@@ -233,7 +265,10 @@
           : await client.from("post_likes").insert({ post_id: id, user_id: uid });
         if (error && (wasLiked || error.code !== "23505")) throw error;
         if (wasLiked) users.delete(uid);
-        else users.add(uid);
+        else {
+          users.add(uid);
+          window.SpotlySupabase?.dispatchInteractionPush?.();
+        }
         posts.get(id).post_likes = [...users].map((user_id) => ({ user_id }));
         button.classList.toggle("is-liked", users.has(uid));
         button.setAttribute("aria-pressed", String(users.has(uid)));
@@ -246,12 +281,48 @@
     }, { title: "الإعجاب بالمنشور", message: "سجّل الدخول لتتمكن من الإعجاب بالمنشورات." });
   }
 
+  async function toggleCommentLike(button) {
+    await window.SpotlyAuth.requireAuth(async () => {
+      const cid = button.getAttribute("data-social-comment-like");
+      const uid = userId();
+      if (!cid || !uid || button.disabled) return;
+      if (!commentLikes.has(cid)) commentLikes.set(cid, new Set());
+      const users = commentLikes.get(cid);
+      const feedback = active?.panel?.querySelector("[data-social-feedback]");
+      if (feedback) feedback.textContent = "";
+      button.disabled = true;
+      try {
+        const client = window.SpotlySupabase.getClient();
+        const wasLiked = users.has(uid);
+        const { error } = wasLiked
+          ? await client.from("comment_likes").delete().eq("comment_id", cid).eq("user_id", uid)
+          : await client.from("comment_likes").insert({ comment_id: cid, user_id: uid });
+        if (error && (wasLiked || error.code !== "23505")) throw error;
+        if (wasLiked) users.delete(uid);
+        else {
+          users.add(uid);
+          window.SpotlySupabase?.dispatchInteractionPush?.();
+        }
+        button.classList.toggle("is-liked", commentLiked(cid));
+        button.setAttribute("aria-pressed", String(commentLiked(cid)));
+        const countEl = button.querySelector("[data-comment-like-count]");
+        if (countEl) countEl.textContent = String(users.size);
+      } catch {
+        if (feedback) feedback.textContent = "تعذر حفظ الإعجاب بالتعليق. حاول مرة أخرى.";
+      } finally {
+        button.disabled = false;
+      }
+    }, { title: "الإعجاب بالتعليق", message: "سجّل الدخول لتتمكن من الإعجاب بالتعليقات." });
+  }
+
   document.addEventListener("click", async (e) => {
     const button = e.target.closest("button");
     if (!button) return;
     const host = button.closest("[data-social-id]");
     if (button.hasAttribute("data-social-like") && host) {
       toggleLike(button, host);
+    } else if (button.hasAttribute("data-social-comment-like")) {
+      toggleCommentLike(button);
     } else if (button.hasAttribute("data-social-open") && host) {
       open(host, button);
     } else if (button.hasAttribute("data-social-close")) {
@@ -345,6 +416,9 @@
         if (error || !data?.ok) throw new Error(data?.message || error?.message || "تعذر نشر التعليق.");
         form.elements.body.value = "";
         feedback.textContent = data.message || "تم إرسال التعليق.";
+        if (data.status === "published") {
+          window.SpotlySupabase?.dispatchInteractionPush?.();
+        }
         await loadComments(state);
       } catch (error) { feedback.textContent = error.message || "تعذر نشر التعليق."; }
       finally { submit.disabled = false; }

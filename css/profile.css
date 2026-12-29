@@ -2634,7 +2634,8 @@
   background: #0891b2;
 }
 
-.prof-notif-item__type-badge--like {
+.prof-notif-item__type-badge--like,
+.prof-notif-item__type-badge--comment_like {
   background: #e11d74;
 }
 

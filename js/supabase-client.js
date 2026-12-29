@@ -517,6 +517,27 @@
     return Array.isArray(data) ? data : [];
   }
 
+  async function dispatchInteractionPush() {
+    try {
+      const cfg = getConfig();
+      const session = await getSession();
+      if (!cfg?.url || !cfg?.anonKey || !session?.access_token) return false;
+      const res = await fetch(`${cfg.url}/functions/v1/send-push`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: cfg.anonKey,
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ action: "dispatch_actor_notifications" }),
+        keepalive: true,
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   async function adminApproveSubmission(submissionId, adminNote = "") {
     const client = getClient();
     if (!client) throw new Error("لم يتم ربط Supabase بعد.");
@@ -526,6 +547,9 @@
     });
     if (error) throw error;
     invalidatePublicCache();
+    if (data?.ok) {
+      dispatchInteractionPush().catch(() => {});
+    }
     return data;
   }
 
@@ -737,5 +761,6 @@
     adminReplySupportTicket,
     adminCloseSupportTicket,
     adminDeleteSupportTicket,
+    dispatchInteractionPush,
   };
 })();
