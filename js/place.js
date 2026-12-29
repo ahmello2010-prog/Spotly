@@ -8,7 +8,7 @@
     loading: document.getElementById("detail-loading"),
     error: document.getElementById("detail-error"),
     errorMsg: document.getElementById("detail-error-msg"),
-    card: document.getElementById("detail-card"),
+    card: document.getElementById("detail-card")
   };
 
   function buildCanonicalPlaceUrl(place, currentHref) {
@@ -42,39 +42,39 @@
         id: "whatsapp",
         label: "واتساب",
         href: `https://wa.me/?text=${encodeURIComponent(shareMessage)}`,
-        external: true,
+        external: true
       },
       {
         id: "telegram",
         label: "تيليجرام",
         href: `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`,
-        external: true,
+        external: true
       },
       {
         id: "facebook",
         label: "فيسبوك",
         href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
-        external: true,
+        external: true
       },
       {
         id: "x",
         label: "X",
         href: `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
-        external: true,
+        external: true
       },
       {
         id: "sms",
         label: "رسالة SMS",
         href: `sms:?&body=${encodeURIComponent(shareMessage)}`,
-        external: false,
-      },
+        external: false
+      }
     ];
     return { url, placeName, locationLine, title, text, apps };
   }
 
   window.WTPPlaceShare = {
     buildCanonicalPlaceUrl,
-    buildPlaceShareData,
+    buildPlaceShareData
   };
 
   async function copyShareLinkToClipboard(url) {
@@ -182,7 +182,7 @@
                     <span class="detail-share-app__icon">${getShareAppIconSvg(app.id)}</span>
                     <span class="detail-share-app__label">${escapeHtml(app.label)}</span>
                   </a>
-                `,
+                `
               )
               .join("")}
           </div>
@@ -215,7 +215,7 @@
         await navigator.share({
           title: share.title,
           text: share.text,
-          url: share.url,
+          url: share.url
         });
       } catch (err) {
         if (err && err.name === "AbortError") return;
@@ -372,7 +372,7 @@
     if (!window.L || typeof place.lat !== "number" || typeof place.lng !== "number") {
       const searchUrl = safeUrl(
         place.quality?.googleMapsReviewUrl ||
-        (api.buildGoogleMapsReviewUrl ? api.buildGoogleMapsReviewUrl(place) : null),
+          (api.buildGoogleMapsReviewUrl ? api.buildGoogleMapsReviewUrl(place) : null)
       );
       mapEl.innerHTML = `<p class="detail-map-fallback">${
         place.coordinateNote
@@ -386,21 +386,18 @@
       return;
     }
 
-    const map = window.L.map(mapEl, { scrollWheelZoom: false }).setView(
-      [place.lat, place.lng],
-      16,
-    );
+    const map = window.L.map(mapEl, { scrollWheelZoom: false }).setView([place.lat, place.lng], 16);
     const streetLayer = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
     }).addTo(map);
     const satelliteLayer = window.L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       {
         maxZoom: 19,
-        attribution: "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics",
-      },
+        attribution: "Tiles &copy; Esri — Source: Esri, Maxar, Earthstar Geographics"
+      }
     );
 
     const toggleBtns = [...document.querySelectorAll("[data-map-mode]")];
@@ -428,33 +425,27 @@
       html: `<span class="wtp-marker__pin" style="background:${catColor}"></span>`,
       iconSize: [26, 26],
       iconAnchor: [13, 13],
-      popupAnchor: [0, -14],
+      popupAnchor: [0, -14]
     });
     window.L.marker([place.lat, place.lng], { icon: placeIcon })
       .addTo(map)
       .bindPopup(`<strong>${escapeHtml(place.name)}</strong>`)
       .openPopup();
 
-    if (
-      userLocation &&
-      typeof userLocation.lat === "number" &&
-      typeof userLocation.lng === "number"
-    ) {
+    if (userLocation && typeof userLocation.lat === "number" && typeof userLocation.lng === "number") {
       const userIcon = window.L.divIcon({
         className: "wtp-user-marker",
         html: `<span class="wtp-user-dot"></span><span class="wtp-user-pulse"></span>`,
         iconSize: [24, 24],
-        iconAnchor: [12, 12],
+        iconAnchor: [12, 12]
       });
-      window.L.marker([userLocation.lat, userLocation.lng], { icon: userIcon })
-        .addTo(map)
-        .bindPopup("موقعك الحالي");
+      window.L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(map).bindPopup("موقعك الحالي");
       window.L.polyline(
         [
           [userLocation.lat, userLocation.lng],
-          [place.lat, place.lng],
+          [place.lat, place.lng]
         ],
-        { color: "#0fb6da", weight: 3, dashArray: "6 8", opacity: 0.85 },
+        { color: "#0fb6da", weight: 3, dashArray: "6 8", opacity: 0.85 }
       ).addTo(map);
       bounds.push([userLocation.lat, userLocation.lng]);
       map.fitBounds(bounds, { padding: [44, 44], maxZoom: 15 });
@@ -478,7 +469,9 @@
     if (!ii || !PHOTO_MIME_RE.test(ii.mime || "")) return null;
     const thumb = safeUrl(ii.thumburl || ii.url);
     const full = safeUrl(ii.url || ii.thumburl);
-    const pageUrl = safeUrl(ii.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title || "")}`);
+    const pageUrl = safeUrl(
+      ii.descriptionurl || `https://commons.wikimedia.org/wiki/${encodeURIComponent(page.title || "")}`
+    );
     if (!thumb || !full) return null;
     const coord = page.coordinates?.[0];
     const distKm =
@@ -493,7 +486,7 @@
       title: cleanPhotoTitle(page.title),
       distKm: typeof distKm === "number" ? distKm : null,
       sourceLabel,
-      license,
+      license
     };
   }
 
@@ -520,7 +513,7 @@
       iiprop: "url|mime|extmetadata",
       iiurlwidth: "640",
       format: "json",
-      origin: "*",
+      origin: "*"
     });
     const data = await fetchJsonWithTimeout(`${COMMONS_API}?${params.toString()}`);
     const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
@@ -539,7 +532,7 @@
       iiprop: "url|mime|extmetadata",
       iiurlwidth: "640",
       format: "json",
-      origin: "*",
+      origin: "*"
     });
     const data = await fetchJsonWithTimeout(`${COMMONS_API}?${params.toString()}`);
     const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
@@ -563,7 +556,7 @@
     "Q1616075", // department store chain
     "Q12334901", // bakery chain
     "Q112026586", // pizza chain
-    "Q108699639", // ice cream parlor chain
+    "Q108699639" // ice cream parlor chain
   ]);
 
   const COMPANY_ORG_P31 = new Set([
@@ -582,12 +575,13 @@
     "Q6500733", // corporation
     "Q210167", // limited liability company
     "Q1345691", // LLC
-    "Q155076", // juridical person
+    "Q155076" // juridical person
   ]);
 
   const BRAND_DESC_EN_RE = /\b(chain|brand|trademark|franchise|multinational|corporation|company|enterprise)\b/i;
   const BRAND_DESC_AR_RE = /(سلسلة|علامة تجارية|شركة|مؤسسة تجارية)/;
-  const BRAND_P31_LABEL_RE = /\b(chain|brand|trademark|franchise|company|corporation|enterprise|business|organization)\b/i;
+  const BRAND_P31_LABEL_RE =
+    /\b(chain|brand|trademark|franchise|company|corporation|enterprise|business|organization)\b/i;
 
   async function isBrandOrChainWikidataEntity(entity, place) {
     if (!entity || entity.missing !== undefined) return true;
@@ -635,7 +629,7 @@
 
     if (!hasMatchingCoords && p31Ids.length > 0) {
       const p31Data = await fetchJsonWithTimeout(
-        `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(p31Ids.slice(0, 10).join("|"))}&props=labels&languages=en&format=json&origin=*`,
+        `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(p31Ids.slice(0, 10).join("|"))}&props=labels&languages=en&format=json&origin=*`
       );
       const p31Entities = p31Data?.entities ? Object.values(p31Data.entities) : [];
       if (p31Entities.some((e) => BRAND_P31_LABEL_RE.test(String(e?.labels?.en?.value || "")))) {
@@ -653,7 +647,7 @@
       return [];
     }
     const data = await fetchJsonWithTimeout(
-      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(id)}&props=claims|descriptions&languages=en|ar&format=json&origin=*`,
+      `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${encodeURIComponent(id)}&props=claims|descriptions&languages=en|ar&format=json&origin=*`
     );
     const entity = data?.entities?.[id];
     if (await isBrandOrChainWikidataEntity(entity, place)) {
@@ -680,7 +674,7 @@
       iiprop: "url|mime|extmetadata",
       iiurlwidth: "640",
       format: "json",
-      origin: "*",
+      origin: "*"
     });
     const data = await fetchJsonWithTimeout(`${COMMONS_API}?${params.toString()}`);
     const pages = data?.query?.pages ? Object.values(data.query.pages) : [];
@@ -716,8 +710,8 @@
             title: place.name,
             distKm: 0,
             sourceLabel: "صورة مسجّلة على OpenStreetMap",
-            license: null,
-          },
+            license: null
+          }
         ]);
       } else if (/^File:/i.test(rawOsmImage)) {
         tasks.push(fetchCommonsByTitles([rawOsmImage], place, "صورة مسجّلة على OpenStreetMap"));
@@ -810,7 +804,7 @@
               <span>${escapeHtml(captionBuilder(photo))}</span>
             </span>
           </button>
-        `,
+        `
       )
       .join("");
     gridEl.hidden = false;
@@ -839,12 +833,9 @@
       return;
     }
 
-    statusEl.textContent =
-      "صور من محيط الإحداثيات على Wikimedia Commons (ليست صورًا للمكان نفسه — اضغط للتكبير):";
+    statusEl.textContent = "صور من محيط الإحداثيات على Wikimedia Commons (ليست صورًا للمكان نفسه — اضغط للتكبير):";
     renderPhotoGrid(gridEl, nearby, (photo) =>
-      typeof photo.distKm === "number"
-        ? `على بُعد ${api.formatDistance(photo.distKm)}`
-        : photo.sourceLabel,
+      typeof photo.distKm === "number" ? `على بُعد ${api.formatDistance(photo.distKm)}` : photo.sourceLabel
     );
     sectionEl.hidden = false;
   }
@@ -855,9 +846,7 @@
     const emptyIconEl = document.getElementById("gps-photos-empty-icon");
 
     const excludeUrls = new Set(
-      Array.isArray(place.images)
-        ? place.images.filter((u) => /^https?:\/\//i.test(String(u || "")))
-        : [],
+      Array.isArray(place.images) ? place.images.filter((u) => /^https?:\/\//i.test(String(u || ""))) : []
     );
 
     if (gridEl && statusEl) {
@@ -885,8 +874,7 @@
     const gpsLocation = api.getSessionGpsLocation ? api.getSessionGpsLocation() : null;
     const searchLocation = api.getSessionUserLocation();
     const isDifferentArea =
-      Boolean(searchLocation) &&
-      (!gpsLocation || api.haversineKm(gpsLocation, searchLocation) > 1);
+      Boolean(searchLocation) && (!gpsLocation || api.haversineKm(gpsLocation, searchLocation) > 1);
     const localDistKm =
       typeof place.distance_km === "number"
         ? place.distance_km
@@ -907,30 +895,27 @@
     const rows = [];
     if (isDifferentArea && gpsDistText) {
       rows.push(
-        `<div class="detail-row"><dt>من موقعك الحالي</dt><dd>~${escapeHtml(gpsDistText)} (خط مستقيم) — اضغط زر الاتجاهات لحساب عدد الساعات والمسار الفعلي على Google Maps.</dd></div>`,
+        `<div class="detail-row"><dt>من موقعك الحالي</dt><dd>~${escapeHtml(gpsDistText)} (خط مستقيم) — اضغط زر الاتجاهات لحساب عدد الساعات والمسار الفعلي على Google Maps.</dd></div>`
       );
     }
     if (distText) {
       rows.push(
-        `<div class="detail-row"><dt>${isDifferentArea ? "داخل المنطقة" : "المسافة منك"}</dt><dd>${escapeHtml(distText)}</dd></div>`,
+        `<div class="detail-row"><dt>${isDifferentArea ? "داخل المنطقة" : "المسافة منك"}</dt><dd>${escapeHtml(distText)}</dd></div>`
       );
     }
     rows.push(
-      `<div class="detail-row"><dt>العنوان</dt><dd>${escapeHtml(place.address || "غير متاح على OpenStreetMap")}</dd></div>`,
+      `<div class="detail-row"><dt>العنوان</dt><dd>${escapeHtml(place.address || "غير متاح على OpenStreetMap")}</dd></div>`
     );
     rows.push(
-      `<div class="detail-row"><dt>مواعيد العمل</dt><dd>${escapeHtml(place.opening_hours || "غير متاحة من المصدر")}</dd></div>`,
+      `<div class="detail-row"><dt>مواعيد العمل</dt><dd>${escapeHtml(place.opening_hours || "غير متاحة من المصدر")}</dd></div>`
     );
     rows.push(
-      `<div class="detail-row"><dt>الأسعار والتقييم</dt><dd>${escapeHtml(place.source === "Curated Directory" ? "غير متوفرين من الدليل (لا نعرض أي معلومات غير مؤكدة)." : "غير متوفرين من OpenStreetMap (لا نعرض أي معلومات غير مؤكدة).")}</dd></div>`,
+      `<div class="detail-row"><dt>الأسعار والتقييم</dt><dd>${escapeHtml(place.source === "Curated Directory" ? "غير متوفرين من الدليل (لا نعرض أي معلومات غير مؤكدة)." : "غير متوفرين من OpenStreetMap (لا نعرض أي معلومات غير مؤكدة).")}</dd></div>`
     );
     const validatedPhones = parseValidatedPhones(place.phone);
     if (validatedPhones.length > 0) {
       const phoneLinksHtml = validatedPhones
-        .map(
-          (item) =>
-            `<a href="tel:${escapeHtml(item.tel)}" dir="ltr">${escapeHtml(item.display)}</a>`,
-        )
+        .map((item) => `<a href="tel:${escapeHtml(item.tel)}" dir="ltr">${escapeHtml(item.display)}</a>`)
         .join(" · ");
       rows.push(`<div class="detail-row"><dt>التليفون</dt><dd>${phoneLinksHtml}</dd></div>`);
     }
@@ -938,15 +923,19 @@
       rows.push(`<div class="detail-row"><dt>نوع الأكل</dt><dd>${escapeHtml(place.cuisine)}</dd></div>`);
     }
     if (place.access_private) {
-      rows.push(`<div class="detail-row"><dt>ملاحظة</dt><dd>هذا المكان مسجل كدخول خاص (private) على الخريطة.</dd></div>`);
+      rows.push(
+        `<div class="detail-row"><dt>ملاحظة</dt><dd>هذا المكان مسجل كدخول خاص (private) على الخريطة.</dd></div>`
+      );
     }
     if (place.parentPlaceId && place.parentPlaceName) {
       rows.push(
-        `<div class="detail-row"><dt>يقع داخل</dt><dd><a href="place.html?id=${encodeURIComponent(place.parentPlaceId)}" style="color:#087a90;font-weight:800;text-decoration:underline">${escapeHtml(place.parentPlaceName)}</a></dd></div>`,
+        `<div class="detail-row"><dt>يقع داخل</dt><dd><a href="place.html?id=${encodeURIComponent(place.parentPlaceId)}" style="color:#087a90;font-weight:800;text-decoration:underline">${escapeHtml(place.parentPlaceName)}</a></dd></div>`
       );
     }
     if (place.postalCode) {
-      rows.push(`<div class="detail-row"><dt>الرمز البريدي</dt><dd dir="ltr">${escapeHtml(place.postalCode)}</dd></div>`);
+      rows.push(
+        `<div class="detail-row"><dt>الرمز البريدي</dt><dd dir="ltr">${escapeHtml(place.postalCode)}</dd></div>`
+      );
     }
     if (Array.isArray(place.containedVenues) && place.containedVenues.length) {
       const linksHtml = place.containedVenues
@@ -957,13 +946,13 @@
         })
         .join("");
       rows.push(
-        `<div class="detail-row"><dt>أماكن داخل المجمع</dt><dd><ul style="margin:0;padding-inline-start:18px;display:grid;gap:4px">${linksHtml}</ul></dd></div>`,
+        `<div class="detail-row"><dt>أماكن داخل المجمع</dt><dd><ul style="margin:0;padding-inline-start:18px;display:grid;gap:4px">${linksHtml}</ul></dd></div>`
       );
     }
 
     const q = place.quality;
     const manualReviewUrl = safeUrl(
-      q?.googleMapsReviewUrl || (api.buildGoogleMapsReviewUrl ? api.buildGoogleMapsReviewUrl(place) : null),
+      q?.googleMapsReviewUrl || (api.buildGoogleMapsReviewUrl ? api.buildGoogleMapsReviewUrl(place) : null)
     );
 
     const reportCount = reportsApi?.getReportCount ? reportsApi.getReportCount(place.id) : 0;
@@ -1032,7 +1021,8 @@
                   ${place.images
                     .filter((u) => /^https?:\/\//i.test(String(u || "")))
                     .map(
-                      (u, idx) => `<a class="gps-photo-card" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(u)}" alt="${escapeHtml(place.name)} - صورة ${idx + 1}" loading="lazy"></a>`,
+                      (u, idx) =>
+                        `<a class="gps-photo-card" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer"><img src="${escapeHtml(u)}" alt="${escapeHtml(place.name)} - صورة ${idx + 1}" loading="lazy"></a>`
                     )
                     .join("")}
                 </div>
@@ -1076,7 +1066,7 @@
         <div class="detail-actions">
           <button type="button" id="detail-post-visit-btn" class="btn-secondary-detail" style="background:#fff6d6;border-color:#ffc21a;color:#74500a;font-weight:800;display:inline-flex;align-items:center;gap:6px;">
             <svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-            <span>شارك خروجتك بالمكان وسجّل زيارتك (+XP)</span>
+            <span>شارك خروجتك في المجتع +50XP</span>
           </button>
           ${
             dirUrl
@@ -1140,7 +1130,7 @@
         placeName: place.name || "",
         placeCategory: place.category || "",
         placeAddress: place.address || "",
-        onSubmitted: () => renderPlace(place),
+        onSubmitted: () => renderPlace(place)
       });
     });
 
@@ -1156,7 +1146,7 @@
             placeAddress: String(place.address || place.district || place.city || ""),
             placeArea: String(place.district || place.city || ""),
             govName: String(place.governorateName || ""),
-            placeHours: String(place.openingHours || ""),
+            placeHours: String(place.openingHours || "")
           });
           if (Number.isFinite(Number(place.lat)) && Number.isFinite(Number(place.lng))) {
             q.set("placeLat", String(place.lat));
@@ -1166,8 +1156,8 @@
         },
         {
           title: "شارك خروجتك وسجّل زيارتك",
-          message: "سجّل دخولك لنشر تجربتك بهذا المكان وكسب +50 نقطة XP أو حفظها كذكرى خاصة.",
-        },
+          message: "سجّل دخولك لنشر تجربتك بهذا المكان وكسب +50 نقطة XP أو حفظها كذكرى خاصة."
+        }
       );
     });
 
