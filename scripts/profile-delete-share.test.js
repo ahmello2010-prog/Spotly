@@ -211,7 +211,7 @@ test("4. profile.html sidebar has Account Settings with geolocation/notification
   const modalHtml = modalMatch[0];
   assert.match(modalHtml, /حسابك/);
   assert.match(modalHtml, /نشاطك|منشوراتك/);
-  assert.match(modalHtml, /المتابعة|تتابع/);
+  assert.match(modalHtml, /المتابعة|تتابع|الاهتمام|مهتم/);
   assert.match(modalHtml, /id="prof-delete-confirm-btn"/);
 });
 

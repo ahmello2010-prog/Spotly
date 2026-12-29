@@ -1239,3 +1239,150 @@
   flex: none;
 }
 
+/* ===== 3D Flip Mystery Challenge Cards ===== */
+.chal-flip-card {
+  perspective: 1200px;
+  min-width: 0;
+}
+
+.chal-flip-card.is-locked {
+  opacity: 0.56;
+  filter: grayscale(0.35);
+}
+
+.chal-flip-card__inner {
+  display: grid;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.chal-flip-card.is-flipped .chal-flip-card__inner {
+  transform: rotateY(180deg);
+}
+
+.chal-flip-card__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  height: 100%;
+  box-sizing: border-box;
+  align-content: space-between;
+}
+
+.chal-flip-card__face--front {
+  transform: rotateY(0deg);
+}
+
+.chal-flip-card.is-flipped .chal-flip-card__face--front {
+  pointer-events: none;
+}
+
+.chal-flip-card__face--back {
+  transform: rotateY(180deg);
+  pointer-events: none;
+  background: linear-gradient(155deg, #ffffff 0%, #eefbfe 56%, #fff9e8 100%);
+  border-color: rgba(15, 182, 218, 0.45);
+  box-shadow: 0 14px 32px rgba(15, 182, 218, 0.14);
+}
+
+.chal-flip-card.is-flipped .chal-flip-card__face--back {
+  pointer-events: auto;
+}
+
+.chal-card-title {
+  margin: 0;
+  font-size: 1.08rem;
+  font-weight: 900;
+  line-height: 1.45;
+  color: var(--navy, #14224a);
+}
+
+.chal-type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 12px;
+  border-radius: 10px;
+  background: #eaf8fd;
+  border: 1px solid rgba(15, 182, 218, 0.35);
+  color: #08687b;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.chal-activity-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8fbff;
+  border: 1px solid rgba(20, 34, 74, 0.09);
+  display: grid;
+  gap: 5px;
+}
+
+.chal-activity-box__label {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #5b678c;
+}
+
+.chal-activity-box__text {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  font-weight: 700;
+  color: var(--navy, #14224a);
+}
+
+.chal-back-quote {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 182, 218, 0.3);
+  color: var(--navy, #14224a);
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.65;
+}
+
+.chal-coords-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid rgba(20, 34, 74, 0.14);
+  color: #08687b;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.chal-back-actions {
+  display: grid;
+  gap: 9px;
+}
+
+.chal-back-actions .comm-btn {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+
+.chal-expire-warning {
+  margin: 2px 0 0;
+  color: #c81e3a;
+  font-size: 0.79rem;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chal-flip-card__inner {
+    transition: none;
+  }
+}

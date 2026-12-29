@@ -122,6 +122,13 @@ import { searchPlaces } from "./search-matching.js";
     followSheetTitle: byId("prof-follow-sheet-title"),
     followSheetClose: byId("prof-follow-sheet-close"),
     followSheetBody: byId("prof-follow-sheet-body"),
+    notifBellWrap: byId("prof-notif-bell-wrap"),
+    notifBellBtn: byId("prof-notif-bell-btn"),
+    notifBadge: byId("prof-notif-badge"),
+    notifPanel: byId("prof-notif-panel"),
+    notifUnreadPill: byId("prof-notif-unread-pill"),
+    notifMarkAllBtn: byId("prof-notif-mark-all-btn"),
+    notifList: byId("prof-notif-list"),
   };
 
   let cachedPosts = [];
@@ -143,6 +150,11 @@ import { searchPlaces } from "./search-matching.js";
   let searchIndexPromise = null;
   let deleteConfirmModal = null;
   let handledInitialAction = false;
+  let notificationsList = [];
+  let notifUnreadCount = 0;
+  let notifPanelOpen = false;
+  let notifRealtimeChannel = null;
+  let notifSubscribedUserId = null;
 
   function isVideoUrl(url) {
     return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(String(url || ""));
@@ -498,6 +510,245 @@ import { searchPlaces } from "./search-matching.js";
     }
   }
 
+  /* ---------- In-App Interaction Notifications Bell ---------- */
+  const NOTIF_BELL_EMPTY_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
+  const NOTIF_FOLLOW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`;
+  const NOTIF_CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+  function formatRelativeTimeAr(iso) {
+    const ms = Date.parse(iso);
+    if (!Number.isFinite(ms)) return "";
+    const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+    if (diffSec < 60) return "الآن";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return diffMin === 1 ? "منذ دقيقة" : diffMin === 2 ? "منذ دقيقتين" : `منذ ${diffMin} دقيقة`;
+    const diffHours = Math.floor(diffMin / 60);
+    if (diffHours < 24) return diffHours === 1 ? "منذ ساعة" : diffHours === 2 ? "منذ ساعتين" : `منذ ${diffHours} ساعة`;
+    const diffDays = Math.floor(diffHours / 24);
+    if (diffDays === 1) return "أمس";
+    if (diffDays < 7) return `منذ ${diffDays} أيام`;
+    return formatDateAr(iso);
+  }
+
+  function sanitizeNotificationLink(rawUrl) {
+    const val = String(rawUrl || "").trim();
+    if (!val) return "";
+    if (/^(post\.html\?id=|profile\.html\?(user|u)=|pages\/place\.html\?id=)/i.test(val)) {
+      return val;
+    }
+    return "";
+  }
+
+  function getNotificationFallbackLink(item) {
+    if (!item) return "";
+    if (item.post_id) return `post.html?id=${encodeURIComponent(item.post_id)}`;
+    if (item.type === "follow" && item.actor_id) return `profile.html?user=${encodeURIComponent(item.actor_id)}`;
+    if (item.type === "place_approved" && item.place_id) return `pages/place.html?id=${encodeURIComponent(item.place_id)}`;
+    return "";
+  }
+
+  function getNotificationTypeBadgeSvg(type) {
+    if (type === "comment") return MSG_SVG;
+    if (type === "like") return HEART_SVG;
+    if (type === "follow") return NOTIF_FOLLOW_SVG;
+    if (type === "place_approved") return NOTIF_CHECK_SVG;
+    return NOTIF_BELL_EMPTY_SVG;
+  }
+
+  function updateNotificationBadgeUi() {
+    notifUnreadCount = notificationsList.reduce((acc, item) => acc + (item.is_read ? 0 : 1), 0);
+    if (els.notifBadge) {
+      els.notifBadge.hidden = notifUnreadCount <= 0;
+      els.notifBadge.textContent = notifUnreadCount > 99 ? "99+" : String(notifUnreadCount);
+    }
+    if (els.notifBellBtn) {
+      els.notifBellBtn.classList.toggle("has-unread", notifUnreadCount > 0);
+      els.notifBellBtn.setAttribute(
+        "aria-label",
+        notifUnreadCount > 0 ? `إشعارات التفاعل (${notifUnreadCount} غير مقروء)` : "إشعارات التفاعل",
+      );
+    }
+    if (els.notifUnreadPill) {
+      els.notifUnreadPill.hidden = notifUnreadCount <= 0;
+      els.notifUnreadPill.textContent = `${notifUnreadCount} جديد`;
+    }
+    if (els.notifMarkAllBtn) {
+      els.notifMarkAllBtn.hidden = notifUnreadCount <= 0;
+    }
+  }
+
+  function renderNotificationsList() {
+    updateNotificationBadgeUi();
+    if (!els.notifList) return;
+
+    if (!notificationsList.length) {
+      els.notifList.innerHTML = `
+        <div class="prof-notif-empty">
+          ${NOTIF_BELL_EMPTY_SVG}
+          <span>مفيش إشعارات تفاعل دلوقتي — لما حد يعلّق على بوستك، يعجب بكلامك، ينضم لشلتك، أو يتوافق على مكان أضفته هتوصلك هنا فورًا.</span>
+        </div>
+      `;
+      return;
+    }
+
+    els.notifList.innerHTML = notificationsList
+      .map((item) => {
+        const type = ["comment", "like", "follow", "place_approved"].includes(item.type) ? item.type : "comment";
+        const actor = item.actor || {};
+        const actorName = actor.display_name || "مستكشف Spotly";
+        const actorAvatar = supa?.resolveProfileAvatar
+          ? supa.resolveProfileAvatar(actor)
+          : sanitizeUrl(actor.avatar_url || "");
+        const actorInitial = escapeHtml((actorName || "S").trim().charAt(0).toUpperCase());
+
+        const avatarHtml =
+          type === "place_approved"
+            ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--place">${PIN_SVG}</div>`
+            : actorAvatar
+              ? `<img class="prof-notif-item__avatar" src="${escapeHtml(actorAvatar)}" alt="${escapeHtml(actorName)}" loading="lazy" />`
+              : `<div class="prof-notif-item__avatar">${actorInitial}</div>`;
+
+        const typeBadgeHtml = `<span class="prof-notif-item__type-badge prof-notif-item__type-badge--${type}">${getNotificationTypeBadgeSvg(type)}</span>`;
+
+        return `
+          <button
+            type="button"
+            class="prof-notif-item ${item.is_read ? "" : "is-unread"}"
+            data-notif-id="${escapeHtml(item.id)}">
+            <div class="prof-notif-item__avatar-wrap">
+              ${avatarHtml}
+              ${typeBadgeHtml}
+            </div>
+            <div class="prof-notif-item__content">
+              <p class="prof-notif-item__title">${escapeHtml(item.title || "إشعار جديد")}</p>
+              ${item.body ? `<p class="prof-notif-item__body">${escapeHtml(item.body)}</p>` : ""}
+              <span class="prof-notif-item__time">${escapeHtml(formatRelativeTimeAr(item.created_at))}</span>
+            </div>
+            ${item.is_read ? "<span></span>" : `<span class="prof-notif-item__dot" aria-label="غير مقروء"></span>`}
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  function closeNotificationsPanel() {
+    notifPanelOpen = false;
+    if (els.notifPanel) els.notifPanel.hidden = true;
+    els.notifBellBtn?.setAttribute("aria-expanded", "false");
+  }
+
+  function openNotificationsPanel() {
+    if (!els.notifPanel || !els.notifBellBtn) return;
+    notifPanelOpen = true;
+    els.notifPanel.hidden = false;
+    els.notifBellBtn.setAttribute("aria-expanded", "true");
+    const uid = auth?.getState?.()?.user?.id;
+    if (uid) loadMyNotifications(uid);
+  }
+
+  async function cleanupNotificationsRealtime() {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (notifRealtimeChannel && client?.removeChannel) {
+      try {
+        await client.removeChannel(notifRealtimeChannel);
+      } catch {
+        // Ignore cleanup errors
+      }
+    }
+    notifRealtimeChannel = null;
+    notifSubscribedUserId = null;
+  }
+
+  function subscribeNotificationsRealtime(userId) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !userId || typeof client.channel !== "function") return;
+    if (notifSubscribedUserId === userId && notifRealtimeChannel) return;
+    cleanupNotificationsRealtime();
+    notifSubscribedUserId = userId;
+    notifRealtimeChannel = client
+      .channel(`prof-notifications-${userId}`)
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "user_notifications", filter: `user_id=eq.${userId}` },
+        () => {
+          loadMyNotifications(userId);
+        },
+      )
+      .subscribe();
+  }
+
+  async function loadMyNotifications(userId) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !userId) return;
+
+    let { data, error } = await client
+      .from("user_notifications")
+      .select(
+        "id, actor_id, type, post_id, comment_id, place_id, submission_id, title, body, link_url, is_read, created_at, actor:profiles!user_notifications_actor_id_fkey(display_name, username, avatar_url)",
+      )
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(30);
+
+    if (error && (error.code === "PGRST200" || /profiles/i.test(error.message || ""))) {
+      const fallback = await client
+        .from("user_notifications")
+        .select("id, actor_id, type, post_id, comment_id, place_id, submission_id, title, body, link_url, is_read, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(30);
+      data = fallback.data;
+      error = fallback.error;
+    }
+
+    if (error) {
+      if (error.code === "PGRST205" || /user_notifications|does not exist/i.test(error.message || "")) {
+        notificationsList = [];
+        renderNotificationsList();
+      }
+      return;
+    }
+
+    notificationsList = Array.isArray(data) ? data : [];
+    renderNotificationsList();
+  }
+
+  async function markNotificationRead(notifId) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    const uid = auth?.getState?.()?.user?.id;
+    if (!client || !uid || !notifId) return;
+
+    notificationsList = notificationsList.map((n) => (n.id === notifId ? { ...n, is_read: true } : n));
+    renderNotificationsList();
+
+    const { error } = await client.rpc("mark_my_notifications_read", { p_notification_id: notifId });
+    if (error) {
+      await client
+        .from("user_notifications")
+        .update({ is_read: true, read_at: new Date().toISOString() })
+        .eq("id", notifId)
+        .eq("user_id", uid);
+    }
+  }
+
+  async function markAllNotificationsRead() {
+    const client = supa?.getClient ? supa.getClient() : null;
+    const uid = auth?.getState?.()?.user?.id;
+    if (!client || !uid) return;
+
+    notificationsList = notificationsList.map((n) => ({ ...n, is_read: true }));
+    renderNotificationsList();
+
+    const { error } = await client.rpc("mark_my_notifications_read", { p_notification_id: null });
+    if (error) {
+      await client
+        .from("user_notifications")
+        .update({ is_read: true, read_at: new Date().toISOString() })
+        .eq("user_id", uid)
+        .eq("is_read", false);
+    }
+  }
+
   /* ---------- Post Composer Helpers ---------- */
   function isValidCoordPair(lat, lng) {
     if (lat === null || lat === undefined || lng === null || lng === undefined) return false;
@@ -843,7 +1094,9 @@ import { searchPlaces } from "./search-matching.js";
       activeChallenge = { ...options.challenge };
       if (els.postChallengeBanner) els.postChallengeBanner.hidden = false;
       if (els.postChallengeTitle) {
-        els.postChallengeTitle.textContent = `تحدي المكان الغامض: ${activeChallenge.placeName || ""} (+100 نقطة XP)`;
+        els.postChallengeTitle.textContent = activeChallenge.placeName
+          ? `تحدي المكان الغامض: ${activeChallenge.placeName} (+100 نقطة XP)`
+          : "تحدي المكان الغامض (+100 نقطة XP)";
       }
       if (els.postComposerTitle) els.postComposerTitle.textContent = "نشر صور تحدي المكان الغامض";
     }
@@ -1297,6 +1550,12 @@ import { searchPlaces } from "./search-matching.js";
       if (isViewingOther) {
         switchView("posts", false);
         closePostSheet();
+        closeNotificationsPanel();
+        if (els.notifBellWrap) els.notifBellWrap.hidden = true;
+        cleanupNotificationsRealtime();
+      } else if (els.notifBellWrap) {
+        els.notifBellWrap.hidden = false;
+        subscribeNotificationsRealtime(targetProfile.user_id);
       }
 
       renderProfileHeader(st, targetProfile);
@@ -1307,6 +1566,7 @@ import { searchPlaces } from "./search-matching.js";
           profileName: targetProfile.display_name || "",
         }),
         !isViewingOther ? window.SpotlyPassport?.load?.(targetProfile.user_id) : Promise.resolve(),
+        !isViewingOther ? loadMyNotifications(targetProfile.user_id) : Promise.resolve(),
       ]);
       if (!isViewingOther) {
         document.dispatchEvent(new CustomEvent("spotly:profile-ready", { detail: { posts: cachedPosts } }));
@@ -1320,6 +1580,10 @@ import { searchPlaces } from "./search-matching.js";
       els.shell.hidden = true;
       els.sidebarToggle.hidden = true;
       els.guestGate.hidden = false;
+      if (els.notifBellWrap) els.notifBellWrap.hidden = true;
+      notificationsList = [];
+      closeNotificationsPanel();
+      cleanupNotificationsRealtime();
       closeSidebar();
       return;
     }
@@ -1328,12 +1592,15 @@ import { searchPlaces } from "./search-matching.js";
     els.guestGate.hidden = true;
     els.shell.hidden = false;
     els.sidebarToggle.hidden = false;
+    if (els.notifBellWrap) els.notifBellWrap.hidden = false;
+    subscribeNotificationsRealtime(st.user.id);
     renderProfileHeader(st, null);
 
     await Promise.all([
       loadFollowStats(st.user.id, st.user.id),
       loadUserPosts(st.user.id, { readOnly: false }),
       window.SpotlyPassport?.load?.(st.user.id),
+      loadMyNotifications(st.user.id),
     ]);
     document.dispatchEvent(new CustomEvent("spotly:profile-ready", { detail: { posts: cachedPosts } }));
 
@@ -1410,8 +1677,46 @@ import { searchPlaces } from "./search-matching.js";
   els.followingBtn?.addEventListener("click", () => openFollowSheet("following"));
   els.followSheetClose?.addEventListener("click", closeFollowSheet);
   els.followSheetBackdrop?.addEventListener("click", closeFollowSheet);
+
+  els.notifBellBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (notifPanelOpen) closeNotificationsPanel();
+    else openNotificationsPanel();
+  });
+
+  els.notifMarkAllBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    markAllNotificationsRead();
+  });
+
+  els.notifList?.addEventListener("click", async (e) => {
+    const itemBtn = e.target.closest("[data-notif-id]");
+    if (!itemBtn) return;
+    const notifId = itemBtn.getAttribute("data-notif-id");
+    const item = notificationsList.find((n) => String(n.id) === String(notifId));
+    if (!item) return;
+
+    if (!item.is_read) {
+      await markNotificationRead(item.id);
+    }
+
+    const safeHref = sanitizeNotificationLink(item.link_url) || getNotificationFallbackLink(item);
+    closeNotificationsPanel();
+    if (safeHref) {
+      window.location.href = safeHref;
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!notifPanelOpen || !els.notifBellWrap) return;
+    if (!els.notifBellWrap.contains(e.target)) {
+      closeNotificationsPanel();
+    }
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (notifPanelOpen) closeNotificationsPanel();
     if (els.followSheet && !els.followSheet.hidden) closeFollowSheet();
     if (els.postComposer && !els.postComposer.hidden && !isPublishingPost) {
       resetPostComposer();

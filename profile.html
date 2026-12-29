@@ -215,8 +215,52 @@
         <!-- VIEW 1 (Default): Clean flowing identity + Posts only -->
         <section id="panel-prof-posts" class="prof-view">
           <div class="prof-flow-identity">
-            <div class="prof-avatar-wrap">
-              <div id="prof-avatar-box" class="prof-avatar">S</div>
+            <div class="prof-identity-hero-row">
+              <div class="prof-identity-spacer" aria-hidden="true"></div>
+              <div class="prof-avatar-wrap">
+                <div id="prof-avatar-box" class="prof-avatar">S</div>
+              </div>
+              <div class="prof-notif-slot" id="prof-notif-bell-wrap" hidden>
+                <button
+                  type="button"
+                  class="prof-notif-bell-btn"
+                  id="prof-notif-bell-btn"
+                  aria-label="إشعارات التفاعل"
+                  aria-expanded="false"
+                  aria-controls="prof-notif-panel"
+                  title="إشعارات التفاعل">
+                  <svg
+                    class="sp-svg-ic"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true">
+                    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+                  </svg>
+                  <span class="prof-notif-badge" id="prof-notif-badge" hidden>0</span>
+                </button>
+                <div
+                  class="prof-notif-panel"
+                  id="prof-notif-panel"
+                  role="region"
+                  aria-label="قائمة إشعارات التفاعل"
+                  hidden>
+                  <div class="prof-notif-panel__head">
+                    <div class="prof-notif-panel__title-wrap">
+                      <strong>الإشعارات</strong>
+                      <span class="prof-notif-panel__unread-pill" id="prof-notif-unread-pill" hidden>0 جديد</span>
+                    </div>
+                    <button type="button" class="prof-notif-panel__mark-all" id="prof-notif-mark-all-btn" hidden>
+                      تحديد الكل كمقروء
+                    </button>
+                  </div>
+                  <div class="prof-notif-panel__body" id="prof-notif-list"></div>
+                </div>
+              </div>
             </div>
             <div class="prof-name-row">
               <h1 class="prof-name" id="prof-display-name">مستكشف Spotly</h1>
