@@ -9,10 +9,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, "..");
 
-const HTML_PAGES = [
+const FOOTER_PRIVACY_PAGES = [
   "index.html",
-  "main.html",
   "about.html",
+  "privacy.html",
+];
+
+const OTHER_HTML_PAGES = [
+  "main.html",
   "community.html",
   "outing.html",
   "track.html",
@@ -23,7 +27,6 @@ const HTML_PAGES = [
   "profile.html",
   "search.html",
   "dashboard.html",
-  "privacy.html",
   "pages/place.html",
 ];
 
@@ -49,17 +52,26 @@ test("privacy.html exists with RTL, 9 sections, real services, and contact email
   assert.match(html, /admin@spotly\.app/);
 });
 
-test("every HTML page footer has a working سياسة الخصوصية link", () => {
-  for (const relPath of HTML_PAGES) {
+test("only index.html and about.html footers (plus privacy.html) have سياسة الخصوصية link", () => {
+  for (const relPath of FOOTER_PRIVACY_PAGES) {
     const fullPath = path.join(rootDir, relPath);
     const html = fs.readFileSync(fullPath, "utf8");
     const footerMatch = html.match(/<footer\b[\s\S]*?<\/footer>/i);
     assert.ok(footerMatch, `${relPath} must have a <footer>`);
-    const expectedHref = relPath.startsWith("pages/") ? "../privacy.html" : "privacy.html";
     assert.match(
       footerMatch[0],
-      new RegExp(`<a[^>]+href="${expectedHref.replace(".", "\\.")}"[^>]*>سياسة الخصوصية<\\/a>`),
-      `${relPath} footer must link to ${expectedHref}`,
+      /<a[^>]+href="privacy\.html"[^>]*>سياسة الخصوصية<\/a>/,
+      `${relPath} footer must link to privacy.html`,
+    );
+  }
+
+  for (const relPath of OTHER_HTML_PAGES) {
+    const fullPath = path.join(rootDir, relPath);
+    const html = fs.readFileSync(fullPath, "utf8");
+    assert.equal(
+      /privacy\.html|spotly-min-footer|site-footer__privacy/i.test(html),
+      false,
+      `${relPath} must not have extra privacy footer links or spotly-min-footer`,
     );
   }
 });
