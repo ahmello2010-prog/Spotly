@@ -350,6 +350,8 @@ import { searchPlaces } from "./search-matching.js";
   }
 
   function renderFollowCountsAndButton() {
+    const followersLabel = byId("prof-followers-label");
+    if (followersLabel) followersLabel.textContent = isViewingOther ? "مهتمين بيه" : "مهتمين بيك";
     if (els.followersCount) els.followersCount.textContent = String(followersCountVal);
     if (els.followingCount) els.followingCount.textContent = String(followingCountVal);
     if (els.followActionWrap) {
@@ -359,7 +361,7 @@ import { searchPlaces } from "./search-matching.js";
       els.followBtn.classList.toggle("is-following", isFollowingTarget);
       els.followBtn.classList.toggle("comm-btn--primary", !isFollowingTarget);
       els.followBtn.classList.toggle("comm-btn--ghost", isFollowingTarget);
-      els.followBtn.textContent = isFollowingTarget ? "تتابع ✓" : "متابعة";
+      els.followBtn.textContent = isFollowingTarget ? "مهتم ✓" : "اهتم";
     }
   }
 
@@ -413,7 +415,7 @@ import { searchPlaces } from "./search-matching.js";
   async function openFollowSheet(kind) {
     if (!els.followSheet || !viewedProfileUserId) return;
     const isFollowers = kind === "followers";
-    els.followSheetTitle.textContent = isFollowers ? "المتابعون" : "يتابع";
+    els.followSheetTitle.textContent = isFollowers ? (isViewingOther ? "مهتمين بيه" : "مهتمين بيك") : "مهتم بيهم";
     els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">جاري التحميل…</div>`;
     els.followSheetBackdrop.hidden = false;
     els.followSheet.hidden = false;
@@ -440,7 +442,7 @@ import { searchPlaces } from "./search-matching.js";
 
       if (error) {
         if (error.code === "PGRST205" || /user_follows|does not exist/i.test(error.message || "")) {
-          els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد متابعون بعد." : "لا يتابع أي حساب بعد."}</div>`;
+          els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد مهتمون بهذا الحساب بعد." : "لا توجد حسابات مهتم بها بعد."}</div>`;
           return;
         }
         throw error;
@@ -448,7 +450,7 @@ import { searchPlaces } from "./search-matching.js";
 
       const ids = [...new Set((rows || []).map((r) => r[col]).filter(Boolean))];
       if (!ids.length) {
-        els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد متابعون بعد." : "لا يتابع أي حساب بعد."}</div>`;
+        els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد مهتمون بهذا الحساب بعد." : "لا توجد حسابات مهتم بها بعد."}</div>`;
         return;
       }
 
@@ -462,7 +464,7 @@ import { searchPlaces } from "./search-matching.js";
       const ordered = ids.map((id) => byUid.get(id)).filter(Boolean);
 
       if (!ordered.length) {
-        els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد متابعون بعد." : "لا يتابع أي حساب بعد."}</div>`;
+        els.followSheetBody.innerHTML = `<div class="prof-sheet__empty">${isFollowers ? "لا يوجد مهتمون بهذا الحساب بعد." : "لا توجد حسابات مهتم بها بعد."}</div>`;
         return;
       }
 
@@ -1450,8 +1452,8 @@ import { searchPlaces } from "./search-matching.js";
         }
       },
       {
-        title: "متابعة المستخدم",
-        message: "سجّل دخولك أو أنشئ حسابًا لمتابعة مستكشفي Spotly.",
+        title: "الاهتمام بالحساب",
+        message: "سجّل دخولك أو أنشئ حسابًا لإبداء اهتمامك بحسابات مستكشفي Spotly.",
       },
     );
   });

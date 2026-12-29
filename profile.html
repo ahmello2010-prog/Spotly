@@ -227,18 +227,18 @@
 
             <div class="prof-follow-stats" id="prof-follow-stats">
               <button type="button" class="prof-follow-stat" id="prof-followers-btn">
-                <span>متابعين</span>
+                <span id="prof-followers-label">مهتمين بيك</span>
                 <strong id="prof-followers-count">0</strong>
               </button>
               <button type="button" class="prof-follow-stat" id="prof-following-btn">
-                <span>يتابع</span>
+                <span>مهتم بيهم</span>
                 <strong id="prof-following-count">0</strong>
               </button>
             </div>
 
             <div class="prof-follow-action-wrap" id="prof-follow-action-wrap" hidden>
               <button type="button" class="comm-btn comm-btn--primary prof-follow-btn" id="prof-follow-btn">
-                متابعة
+                اهتم
               </button>
               <a class="comm-btn comm-btn--ghost" href="community.html">العودة للمجتمع</a>
             </div>
@@ -837,7 +837,7 @@
       <ul class="prof-delete-dialog__list">
         <li>سيُحذف حسابك بالكامل وملفك الشخصي وصورتك وذكرياتك الخاصة وجواز الاستكشاف ونقاطك نهائيًا.</li>
         <li>سيختفي كل نشاطك تمامًا من التطبيق، بما في ذلك جميع منشوراتك وتعليقاتك وإعجاباتك وبلاغاتك.</li>
-        <li>سيختفي حسابك عند جميع المستخدمين، ولو كنت تتابع أي حساب أو كان هناك من يتابعك ستُزال المتابعة تلقائيًا.</li>
+        <li>سيختفي حسابك عند جميع المستخدمين، ولو كنت مهتمًا بأي حساب أو كان هناك من يهتم بحسابك ستُزال علاقات الاهتمام تلقائيًا.</li>
       </ul>
       <p id="prof-delete-error" class="auth-feedback auth-feedback--error" role="alert" hidden></p>
       <div class="spotly-confirm-actions">
@@ -859,7 +859,7 @@
       hidden>
       <div class="prof-sheet__handle" aria-hidden="true"></div>
       <div class="prof-sheet__head">
-        <h2 id="prof-follow-sheet-title">المتابعون</h2>
+        <h2 id="prof-follow-sheet-title">مهتمين بيك</h2>
         <button type="button" class="prof-sheet__close" id="prof-follow-sheet-close" aria-label="إغلاق">×</button>
       </div>
       <div id="prof-follow-sheet-body" class="prof-sheet__body"></div>
