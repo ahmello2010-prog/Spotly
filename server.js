@@ -2,6 +2,7 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { createPostPlaceService } from "./lib/post-place-service.js";
+import { createGeocodeService } from "./lib/geocode-service.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -15,8 +16,38 @@ export function createApp(serviceOptions = {}) {
     rootDir: __dirname,
     ...serviceOptions,
   });
+  const geocodeService = serviceOptions.geocodeService || createGeocodeService(serviceOptions.geocodeOptions);
 
   app.use(express.json({ limit: "1mb" }));
+
+  // Geocode Egyptian street/landmark address for Add Place map
+  app.get("/api/geocode", async (req, res) => {
+    try {
+      const address = String(req.query.address || "");
+      const area = String(req.query.area || "");
+      const governorate = String(req.query.governorate || "");
+      const bbox = req.query.bbox ? String(req.query.bbox) : null;
+      const anchorLat = req.query.lat !== undefined ? Number(req.query.lat) : NaN;
+      const anchorLng = req.query.lng !== undefined ? Number(req.query.lng) : NaN;
+
+      const result = await geocodeService.geocodeAddress({
+        address,
+        area,
+        governorate,
+        bbox,
+        anchorLat,
+        anchorLng,
+      });
+      res.setHeader("Cache-Control", "no-store");
+      res.status(result.status || 200).json(result);
+    } catch {
+      res.status(502).json({
+        ok: false,
+        found: false,
+        message: "تعذر الاتصال بخدمة الخرائط حاليًا. تقدر تحرك الخريطة وتضع الدبوس يدويًا.",
+      });
+    }
+  });
 
   // Authoritative Place Search API (Local Index + Curated Places + Active Community Places)
   app.get("/api/places/search", async (req, res) => {

@@ -29,7 +29,15 @@
 .field-error:empty { display: none; }
 .map-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .add-secondary, .add-primary, .photo-action { font-family: var(--font); font-weight: 800; cursor: pointer; }
-.add-secondary, .photo-action { padding: 8px 12px; border: 1px solid var(--add-line); border-radius: 9px; background: #fff; color: var(--navy); }
+.add-secondary, .photo-action { padding: 8px 12px; border: 1px solid var(--add-line); border-radius: 9px; background: #fff; color: var(--navy); transition: background-color .16s ease, color .16s ease, border-color .16s ease; }
+.address-search-bar { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 4px; }
+.address-search-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 10px; border-color: #9ed5e0; background: #f2fbfd; color: #076477; font-size: .92rem; }
+.address-search-btn svg { flex-shrink: 0; }
+.address-search-btn:focus-visible { outline: 3px solid #b9eaf3; border-color: #087a90; }
+.address-search-btn:disabled { opacity: .68; cursor: wait; background: #eef4f6; color: var(--add-muted); border-color: var(--add-line); }
+.address-search-status { margin: 0; font-size: .84rem; font-weight: 700; line-height: 1.6; color: #0b5d6e; }
+.address-search-status[data-tone="area"] { color: #7a4b00; }
+.address-search-status[data-tone="error"] { color: #a51b4f; }
 #add-map { height: clamp(220px, 36vw, 340px); border: 1px solid var(--add-line); border-radius: 12px; overflow: hidden; background: #e9f1f4; isolation: isolate; }
 .field-hint { margin: 0; font-size: .8rem; color: var(--add-muted); }
 .upload-zone { display: flex; align-items: center; flex-direction: column; gap: 5px; padding: 26px 12px; border: 2px dashed #a7cbd3; border-radius: 12px; background: #f3fafb; color: var(--navy); cursor: pointer; text-align: center; }
