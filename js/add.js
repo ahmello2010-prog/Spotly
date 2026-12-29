@@ -11,6 +11,7 @@
   const addressInput = byId("address");
   const locateAddressBtn = byId("locate-address-btn");
   const addressSearchStatus = byId("address-search-status");
+  const addressSearchCandidates = byId("address-search-candidates");
   let map = null;
   let marker = null;
   let searchGuideLayer = null;
@@ -29,12 +30,37 @@
     }
   }
 
+  function renderAddressCandidates(candidates = [], activeIdx = 0, onPick = null) {
+    if (!addressSearchCandidates) return;
+    addressSearchCandidates.replaceChildren();
+    if (!Array.isArray(candidates) || candidates.length <= 1) {
+      addressSearchCandidates.hidden = true;
+      return;
+    }
+    const heading = document.createElement("span");
+    heading.className = "address-candidates__label";
+    heading.textContent = "نتائج قريبة مطابقة لما كتبت:";
+    addressSearchCandidates.append(heading);
+    candidates.forEach((cand, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `address-candidate-btn${idx === activeIdx ? " is-active" : ""}`;
+      btn.textContent = formatShortLocationLabel(cand.displayName, `نتيجة ${idx + 1}`);
+      btn.addEventListener("click", () => {
+        if (typeof onPick === "function") onPick(cand, idx);
+      });
+      addressSearchCandidates.append(btn);
+    });
+    addressSearchCandidates.hidden = false;
+  }
+
   function setSearchStatus(message = "", tone = "exact") {
     if (!addressSearchStatus) return;
     if (!message) {
       addressSearchStatus.textContent = "";
       addressSearchStatus.hidden = true;
       delete addressSearchStatus.dataset.tone;
+      renderAddressCandidates([]);
       return;
     }
     addressSearchStatus.dataset.tone = tone;
@@ -134,46 +160,158 @@
     return compact.length > 90 ? `${compact.slice(0, 87)}…` : compact;
   }
 
-  function cleanArabicStreetFallback(rawAddress) {
+  function normalizeArabicClient(text) {
+    return String(text || "")
+      .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[أإآٱ]/g, "ا")
+      .replace(/ى/g, "ي")
+      .replace(/ة/g, "ه")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/[^\u0621-\u064Aa-z0-9\s]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const CLIENT_STOPWORDS = new Set([
+    "شارع", "ش", "طريق", "محور", "ميدان", "م", "كورنيش", "بجوار", "بجانب", "امام", "خلف", "ورا",
+    "وراء", "قرب", "بالقرب", "من", "ناصيه", "ناصية", "تقاطع", "مقابل", "قبال", "فوق", "تحت", "داخل",
+    "اول", "اخر", "عند", "الي", "على", "في", "عماره", "عمارة", "عقار", "برج", "فيلا", "قطعه", "قطعة",
+    "بلوك", "منزل", "بيت", "دور", "الدور", "طابق", "شقه", "شقة", "محل", "مبني", "مبنى", "بوابه", "بوابة",
+    "رقم", "حي", "مدينه", "مدينة", "منطقه", "منطقة", "محافظه", "محافظة", "مصر", "egypt", "st", "street",
+  ]);
+
+  function extractWrittenTokensClient(text) {
+    const words = normalizeArabicClient(text).split(" ").filter(Boolean);
+    const out = words.filter((w) => {
+      if (w.length < 2 || /^\d+$/.test(w) || CLIENT_STOPWORDS.has(w)) return false;
+      const bare = w.startsWith("ال") && w.length > 4 ? w.slice(2) : w;
+      return !CLIENT_STOPWORDS.has(bare);
+    });
+    return [...new Set(out)];
+  }
+
+  function extractWrittenPhrasesClient(rawAddress, govName = "") {
     let text = String(rawAddress || "")
       .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
-      .replace(/\s+/g, " ")
-      .trim();
-    text = text.replace(
-      /(?:^|\s)(?:بجوار|بجانب|أمام|امام|خلف|ورا|وراء|قرب|بالقرب من|ناصية|تقاطع|مقابل|قبال|فوق|تحت|داخل)\s+.+$/i,
-      "",
-    );
-    text = text
-      .replace(/(?:^|\s)(?:عمارة|عقار|برج|فيلا|قطعة|بلوك|دور|الدور|طابق|شقة|محل|مبنى|بوابة)\s*[\d\w\u0621-\u064A/-]{1,16}/gi, " ")
       .replace(/(?:^|\s)(?:ش|ش\.)(?=\s|$)/g, " شارع ")
       .replace(/(?:^|\s)(?:م|م\.)(?=\s|$)/g, " ميدان ")
-      .replace(/^\d+[\s\-\/,]*/g, " ")
       .replace(/\s+/g, " ")
       .trim();
-    return text;
+
+    const stripNoise = (part) =>
+      String(part || "")
+        .replace(/(?:^|\s)(?:عمارة|عماره|عقار|برج|فيلا|قطعة|قطعه|بلوك|دور|الدور|طابق|شقة|شقه|محل|مبنى|مبني|بوابة|بوابه|رقم)\s*[\d\w\u0621-\u064A/-]{1,16}/gi, " ")
+        .replace(/^\d+[\s\-\/,]*/g, " ")
+        .replace(/[،,؛;|]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+    const landmarkMatch = text.match(
+      /(?:^|\s)(?:بجوار|بجانب|أمام|امام|خلف|ورا|وراء|قرب|بالقرب من|ناصية|ناصيه|تقاطع|مقابل|قبال|فوق|تحت|داخل|عند)\s+(.+)$/i,
+    );
+    const mainStreet = stripNoise(landmarkMatch ? text.slice(0, landmarkMatch.index) : text);
+    const landmark = landmarkMatch ? stripNoise(landmarkMatch[1]) : "";
+    const clauses = text
+      .split(/[،,\n؛;|]+|(?:\s-\s)/)
+      .map(stripNoise)
+      .filter((c) => c.length >= 3);
+
+    const queries = [];
+    const seen = new Set();
+    const push = (precision, base, withGov) => {
+      if (!base || extractWrittenTokensClient(base).length === 0) return;
+      const q = withGov && govName && !normalizeArabicClient(base).includes(normalizeArabicClient(govName))
+        ? `${base}, ${govName}`
+        : base;
+      const key = normalizeArabicClient(q);
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      queries.push({ precision, query: q });
+    };
+
+    if (mainStreet) {
+      push("exact", mainStreet, true);
+      push("street", mainStreet, false);
+    }
+    for (const c of clauses) {
+      push("street", c, true);
+      push("street", c, false);
+    }
+    if (landmark) {
+      push("street", landmark, true);
+      push("street", landmark, false);
+    }
+    push("exact", text, true);
+    push("exact", text, false);
+    return queries.slice(0, 7);
+  }
+
+  function scoreWrittenCandidateClient(cand, writtenTokens, govObj, anchorLat, anchorLng) {
+    if (!cand || !Number.isFinite(cand.lat) || !Number.isFinite(cand.lng)) return null;
+    if (cand.lat < 21.5 || cand.lat > 31.9 || cand.lng < 24.5 || cand.lng > 37.2) return null;
+
+    const primaryNorm = normalizeArabicClient([cand.primaryName, cand.streetName].filter(Boolean).join(" "));
+    const fullNorm = normalizeArabicClient([cand.primaryName, cand.streetName, cand.displayName].filter(Boolean).join(" "));
+    const words = new Set(fullNorm.split(" ").filter(Boolean));
+    const pWords = new Set(primaryNorm.split(" ").filter(Boolean));
+
+    let matchedCount = 0;
+    let primaryMatchedCount = 0;
+    for (const tok of writtenTokens) {
+      const alt = tok.startsWith("ال") && tok.length > 4 ? tok.slice(2) : `ال${tok}`;
+      if (words.has(tok) || words.has(alt) || (tok.length >= 4 && fullNorm.includes(tok))) {
+        matchedCount += 1;
+        if (pWords.has(tok) || pWords.has(alt) || (tok.length >= 4 && primaryNorm.includes(tok))) {
+          primaryMatchedCount += 1;
+        }
+      }
+    }
+    if (writtenTokens.length > 0 && matchedCount === 0) return null;
+
+    let insideBox = 0;
+    if (govObj?.bbox?.length === 4) {
+      const [s, w, n, e] = govObj.bbox;
+      if (cand.lat >= s && cand.lat <= n && cand.lng >= w && cand.lng <= e) insideBox = 1;
+    }
+    const d2 = Number.isFinite(anchorLat) && Number.isFinite(anchorLng)
+      ? (cand.lat - anchorLat) ** 2 + (cand.lng - anchorLng) ** 2
+      : 100;
+    const prox = 1 / (1 + d2 * 25);
+    const isPoiOrRoad = Boolean(cand.streetName) || ["highway", "building", "amenity", "shop", "tourism", "leisure"].includes(cand.class);
+    const score = primaryMatchedCount * 12 + matchedCount * 6 + (isPoiOrRoad ? 4 : 0) + insideBox * 2.5 + prox * 2;
+    return { ...cand, matchedCount, primaryMatchedCount, score };
   }
 
   async function geocodeDirectlyFromBrowser({ addressText, govObj, areaObj }) {
-    const areaName = areaObj?.name || "";
     const govName = govObj?.name || "";
     const anchorLat = areaObj?.lat ?? govObj?.lat ?? 30.0444;
     const anchorLng = areaObj?.lng ?? govObj?.lng ?? 31.2357;
-    const suffix = [areaName, govName, "مصر"].filter(Boolean).join(", ");
-    const cleanedStreet = cleanArabicStreetFallback(addressText);
-    const steps = [{ precision: "exact", query: [addressText, suffix].filter(Boolean).join(", ") }];
-    if (cleanedStreet && cleanedStreet.length >= 3 && cleanedStreet !== addressText) {
-      steps.push({ precision: "street", query: [cleanedStreet, suffix].filter(Boolean).join(", ") });
-    }
-    if (areaName || govName) {
-      steps.push({ precision: "area", query: suffix });
-    }
+    const writtenTokens = extractWrittenTokensClient(addressText);
+    const steps = extractWrittenPhrasesClient(addressText, govName);
+
+    const pool = [];
+    const seenCoords = new Set();
+    const collect = (rawList, stepPrecision) => {
+      for (const cand of rawList) {
+        const scored = scoreWrittenCandidateClient(cand, writtenTokens, govObj, anchorLat, anchorLng);
+        if (!scored) continue;
+        const key = `${scored.lat.toFixed(4)},${scored.lng.toFixed(4)}`;
+        if (seenCoords.has(key)) continue;
+        seenCoords.add(key);
+        pool.push({ ...scored, stepPrecision });
+      }
+    };
 
     for (const step of steps) {
-      try {
+      const nomReq = (async () => {
         const nomParams = new URLSearchParams({
           q: step.query,
           format: "jsonv2",
-          limit: "3",
+          addressdetails: "1",
+          limit: "6",
           countrycodes: "eg",
           "accept-language": "ar",
         });
@@ -182,83 +320,89 @@
         }
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 4500);
-        const nomRes = await fetch(`https://nominatim.openstreetmap.org/search?${nomParams.toString()}`, {
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?${nomParams.toString()}`, {
           headers: { Accept: "application/json" },
           signal: ctrl.signal,
         }).finally(() => clearTimeout(timer));
-        if (nomRes.ok) {
-          const items = await nomRes.json();
-          const hit = Array.isArray(items)
-            ? items.find((i) => {
-                const lat = Number(i.lat);
-                const lng = Number(i.lon);
-                return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 21.5 && lat <= 31.9 && lng >= 24.5 && lng <= 37.2;
-              })
-            : null;
-          if (hit) {
-            return {
-              ok: true,
-              found: true,
-              precision: step.precision,
-              lat: Number(hit.lat),
-              lng: Number(hit.lon),
-              zoom: step.precision === "area" ? 14 : step.precision === "exact" ? 17 : 16,
-              displayName: hit.display_name || step.query,
-            };
-          }
-        }
-      } catch {
-        // Ignore network/CORS error and try Photon fallback
-      }
+        if (!res.ok) return [];
+        const items = await res.json();
+        return Array.isArray(items)
+          ? items.map((i) => {
+              const a = i.address || {};
+              const streetName = a.road || a.pedestrian || a.neighbourhood || "";
+              return {
+                lat: Number(i.lat),
+                lng: Number(i.lon),
+                primaryName: String(i.name || a.amenity || a.shop || streetName || a.suburb || "").trim(),
+                streetName: String(streetName).trim(),
+                displayName: String(i.display_name || "").trim(),
+                class: i.class || i.category || "",
+                type: i.type || "",
+              };
+            })
+          : [];
+      })().catch(() => []);
 
-      try {
+      const photonReq = (async () => {
         const phParams = new URLSearchParams({
           q: step.query,
-          limit: "3",
+          limit: "6",
           lat: String(anchorLat),
           lon: String(anchorLng),
+          location_bias_scale: "0.35",
+          bbox: "24.5,21.5,37.2,31.9",
         });
         const ctrl = new AbortController();
         const timer = setTimeout(() => ctrl.abort(), 4500);
-        const phRes = await fetch(`https://photon.komoot.io/api/?${phParams.toString()}`, {
+        const res = await fetch(`https://photon.komoot.io/api/?${phParams.toString()}`, {
           headers: { Accept: "application/json" },
           signal: ctrl.signal,
         }).finally(() => clearTimeout(timer));
-        if (phRes.ok) {
-          const payload = await phRes.json();
-          const feat = (payload?.features || []).find((f) => {
-            const c = f?.geometry?.coordinates;
-            return Array.isArray(c) && Number(c[1]) >= 21.5 && Number(c[1]) <= 31.9 && Number(c[0]) >= 24.5 && Number(c[0]) <= 37.2;
-          });
-          if (feat) {
-            const [lng, lat] = feat.geometry.coordinates;
-            const p = feat.properties || {};
-            return {
-              ok: true,
-              found: true,
-              precision: step.precision,
-              lat: Number(lat),
-              lng: Number(lng),
-              zoom: step.precision === "area" ? 14 : 16,
-              displayName: [p.name, p.street, p.district || p.city, p.state].filter(Boolean).join("، ") || step.query,
-            };
-          }
-        }
-      } catch {
-        // Continue to next fallback step
+        if (!res.ok) return [];
+        const payload = await res.json();
+        return (payload?.features || []).map((f) => {
+          const [lng, lat] = f?.geometry?.coordinates || [];
+          const p = f?.properties || {};
+          return {
+            lat: Number(lat),
+            lng: Number(lng),
+            primaryName: String(p.name || p.street || p.district || "").trim(),
+            streetName: String(p.street || "").trim(),
+            displayName: [p.name, p.street, p.district || p.city, p.state].filter(Boolean).join("، "),
+            class: p.osm_key || "",
+            type: p.osm_value || "",
+          };
+        });
+      })().catch(() => []);
+
+      const [nomHits, phHits] = await Promise.all([nomReq, photonReq]);
+      collect([...nomHits, ...phHits], step.precision);
+
+      const bestSoFar = [...pool].sort((a, b) => b.score - a.score)[0];
+      if (bestSoFar && bestSoFar.primaryMatchedCount >= Math.min(2, writtenTokens.length)) {
+        break;
       }
     }
 
-    if (areaObj || govObj) {
-      const target = areaObj || govObj;
+    pool.sort((a, b) => b.score - a.score);
+    const best = pool[0];
+    if (best) {
+      const candidates = pool.slice(0, 3).map((item) => ({
+        lat: Number(item.lat.toFixed(6)),
+        lng: Number(item.lng.toFixed(6)),
+        zoom: item.class === "building" || item.class === "amenity" ? 17 : 16,
+        precision: item.stepPrecision === "exact" && (item.class === "building" || item.class === "amenity") ? "exact" : "street",
+        displayName: item.displayName || item.primaryName || addressText,
+      }));
       return {
         ok: true,
         found: true,
-        precision: "area",
-        lat: target.lat,
-        lng: target.lng,
-        zoom: areaObj ? 14 : 12,
-        displayName: [areaName, govName].filter(Boolean).join("، "),
+        precision: candidates[0].precision,
+        lat: candidates[0].lat,
+        lng: candidates[0].lng,
+        zoom: candidates[0].zoom,
+        displayName: candidates[0].displayName,
+        candidates,
       };
     }
 
@@ -266,8 +410,32 @@
       ok: true,
       found: false,
       precision: "none",
-      message: "تعذر تحديد موقع هذا العنوان تلقائيًا. حرّك الخريطة واضغط لتثبيت الدبوس يدويًا.",
+      message: `لم نجد شارعًا أو معلمًا مطابقًا لـ «${addressText.slice(0, 60)}». جرّب كتابة اسم الشارع الرئيسي أو أقرب معلم مشهور، أو حرّك الخريطة واضغط لتثبيت الدبوس يدويًا.`,
     };
+  }
+
+  function applyLocatedScope(target, allCandidates, activeIdx) {
+    const lat = Number(target.lat);
+    const lng = Number(target.lng);
+    const zoom = Number(target.zoom) || 16;
+    const label = formatShortLocationLabel(target.displayName, addressInput?.value?.trim() || "الموقع المقرّب");
+
+    if (map) {
+      map.setView([lat, lng], zoom, { animate: true });
+    }
+    clearPoint("تم تقريب الخريطة لنطاق العنوان المكتوب — اضغط على النقطة الدقيقة لتثبيت الدبوس.");
+    showSearchGuide(lat, lng, target.precision === "exact" ? 110 : 180);
+    error("map");
+
+    if (target.precision === "exact") {
+      setSearchStatus(`تم تقريب الخريطة إلى (${label}). اضغط على الخريطة لتثبيت الدبوس في الموقع الدقيق.`, "exact");
+    } else {
+      setSearchStatus(`تم تحديد نطاق العنوان حول (${label}) — اضغط على الخريطة لتثبيت الدبوس في الموقع الدقيق.`, "street");
+    }
+
+    renderAddressCandidates(allCandidates, activeIdx, (picked, pickedIdx) => {
+      applyLocatedScope(picked, allCandidates, pickedIdx);
+    });
   }
 
   async function locateAddressOnMap() {
@@ -286,9 +454,10 @@
     const btnSpan = locateAddressBtn?.querySelector("span");
     if (locateAddressBtn) {
       locateAddressBtn.disabled = true;
-      if (btnSpan) btnSpan.textContent = "جاري البحث على الخريطة…";
+      if (btnSpan) btnSpan.textContent = "جاري قراءة العنوان والبحث…";
     }
-    setSearchStatus("جاري تحديد أقرب موقع للعنوان على الخريطة…", "exact");
+    renderAddressCandidates([]);
+    setSearchStatus("جاري قراءة العنوان المكتوب والبحث في النطاق المحيط…", "exact");
     error("address");
 
     try {
@@ -306,7 +475,7 @@
       let data = null;
       try {
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 5500);
+        const timer = setTimeout(() => ctrl.abort(), 6500);
         const res = await fetch(`/api/geocode?${params.toString()}`, {
           headers: { Accept: "application/json" },
           signal: ctrl.signal,
@@ -327,35 +496,17 @@
 
       if (!data?.found || !Number.isFinite(Number(data.lat)) || !Number.isFinite(Number(data.lng))) {
         setSearchStatus(
-          data?.message || "لم نجد موقعًا دقيقًا لهذا العنوان. حرّك الخريطة واضغط لتثبيت الدبوس يدويًا.",
+          data?.message || "لم نجد موقعًا مطابقًا للعنوان المكتوب. حرّك الخريطة واضغط لتثبيت الدبوس يدويًا.",
           "error",
         );
         return;
       }
 
-      const lat = Number(data.lat);
-      const lng = Number(data.lng);
-      const zoom = Number(data.zoom) || (data.precision === "area" ? 14 : 16);
-      const label = formatShortLocationLabel(data.displayName, [areaObj?.name, govObj?.name].filter(Boolean).join("، "));
+      const candidates = Array.isArray(data.candidates) && data.candidates.length
+        ? data.candidates
+        : [{ lat: data.lat, lng: data.lng, zoom: data.zoom, precision: data.precision, displayName: data.displayName }];
 
-      if (map) {
-        map.setView([lat, lng], zoom, { animate: true });
-      }
-      clearPoint("تم تقريب الخريطة — اضغط على النقطة الدقيقة لتثبيت الدبوس.");
-      showSearchGuide(lat, lng, data.precision === "area" ? 420 : 120);
-      error("map");
-
-      if (data.precision === "exact") {
-        setSearchStatus(`تم تقريب الخريطة إلى (${label}). اضغط على الخريطة لتثبيت الدبوس في الموقع الدقيق.`, "exact");
-      } else if (data.precision === "street") {
-        setSearchStatus(`تم التقريب لأقرب شارع أو معلم قريب (${label}) — اضغط على الخريطة لضبط الدبوس بدقة.`, "street");
-      } else {
-        setSearchStatus(
-          `لم يتطابق رقم العقار بدقة، فتم تقريب الخريطة إلى (${label}) — حرّك الخريطة واضغط لتثبيت الدبوس يدويًا.`,
-          "area",
-        );
-      }
-
+      applyLocatedScope(candidates[0], candidates, 0);
       byId("add-map")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     } catch {
       if (seq === activeSearchSeq) {
