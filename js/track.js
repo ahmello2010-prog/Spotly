@@ -94,13 +94,7 @@
     resultBox.hidden = false;
   }
 
-  async function lookup(code) {
-    const clean = String(code || "").trim().toUpperCase();
-    if (!clean) {
-      showError("أدخل رقم التتبع أولًا.");
-      return;
-    }
-
+  async function runLookup(clean) {
     const supa = window.SpotlySupabase;
     if (!supa?.isConfigured?.()) {
       showError("الاتصال بـ Supabase غير مفعّل بعد. أضف بيانات المشروع في js/supabase-config.js.");
@@ -122,6 +116,27 @@
       submitBtn.disabled = false;
       submitBtn.textContent = "بحث";
     }
+  }
+
+  async function lookup(code) {
+    const clean = String(code || "").trim().toUpperCase();
+    if (!clean) {
+      showError("أدخل رقم التتبع أولًا.");
+      return;
+    }
+
+    const auth = window.SpotlyAuth;
+    if (auth?.requireAuth) {
+      await auth.requireAuth(() => runLookup(clean), {
+        mode: "login",
+        title: "سجّل دخولك أو أنشئ حسابًا لمتابعة الطلب",
+        message: "لمتابعة حالة طلب إضافة المكان ومعرفة نتيجة المراجعة، سجّل دخولك أو أنشئ حسابًا الآن وستظهر النتيجة تلقائيًا.",
+        continueAfterAuth: true,
+      });
+      return;
+    }
+
+    await runLookup(clean);
   }
 
   form?.addEventListener("submit", (e) => {

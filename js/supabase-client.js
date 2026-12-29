@@ -509,12 +509,76 @@
   async function adminGetSubmissions() {
     const client = getClient();
     if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+
+    const rpcRes = await client.rpc("admin_list_place_submissions");
+    if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+      return rpcRes.data;
+    }
+
+    const rpcMsg = String(rpcRes.error?.message || "");
+    const isMissingRpc =
+      rpcRes.error?.code === "PGRST202" ||
+      rpcRes.error?.code === "42883" ||
+      /admin_list_place_submissions|PGRST202|does not exist/i.test(rpcMsg);
+    if (rpcRes.error && !isMissingRpc) {
+      throw rpcRes.error;
+    }
+
     const { data, error } = await client
       .from("place_submissions")
       .select("*")
       .order("created_at", { ascending: false });
     if (error) throw error;
-    return Array.isArray(data) ? data : [];
+    const rows = Array.isArray(data) ? data : [];
+
+    const approvedByUser = new Map();
+    const userIds = new Set();
+    for (const row of rows) {
+      if (!row?.submitted_by) continue;
+      userIds.add(row.submitted_by);
+      if (row.status === "approved") {
+        approvedByUser.set(row.submitted_by, (approvedByUser.get(row.submitted_by) || 0) + 1);
+      }
+    }
+
+    const profileMap = new Map();
+    if (userIds.size) {
+      try {
+        const { data: profiles } = await client
+          .from("profiles")
+          .select("user_id, display_name, username, avatar_url")
+          .in("user_id", [...userIds]);
+        if (Array.isArray(profiles)) {
+          for (const pr of profiles) {
+            if (pr?.user_id) profileMap.set(pr.user_id, pr);
+          }
+        }
+      } catch {
+        // Ignore fallback profile fetch failures
+      }
+    }
+
+    return rows.map((row) => {
+      const pr = row?.submitted_by ? profileMap.get(row.submitted_by) : null;
+      return {
+        ...row,
+        submitter_display_name: pr?.display_name || null,
+        submitter_username: pr?.username || null,
+        submitter_avatar_url: pr?.avatar_url || null,
+        submitter_approved_count: row?.submitted_by ? approvedByUser.get(row.submitted_by) || 0 : 0,
+        ambassador_message_sent: false,
+      };
+    });
+  }
+
+  async function adminSendAmbassadorSupportMessage(userId) {
+    const client = getClient();
+    if (!client) throw new Error("لم يتم ربط Supabase بعد.");
+    const { data, error } = await client.rpc("admin_send_ambassador_support_message", {
+      p_user_id: userId,
+    });
+    if (error) throw error;
+    return data;
   }
 
   async function dispatchInteractionPush() {
@@ -749,6 +813,7 @@
     adminPermanentDeletePlace,
     adminEmptyTrash,
     adminGetSubmissions,
+    adminSendAmbassadorSupportMessage,
     adminApproveSubmission,
     adminRejectSubmission,
     adminListSupportTeam,

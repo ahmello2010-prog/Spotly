@@ -677,6 +677,7 @@
 
     let mode = "login";
     let pendingModalEmail = "";
+    let pendingOnSuccess = null;
     const titleEl = modalEl.querySelector("#spotly-auth-modal-title");
     const msgEl = modalEl.querySelector("#spotly-auth-modal-msg");
     const mainWrap = modalEl.querySelector("#spotly-auth-modal-main");
@@ -788,6 +789,15 @@
     modalEl.addEventListener("click", (e) => {
       if (e.target === modalEl) modalEl.close();
     });
+    modalEl.addEventListener("close", () => {
+      const fn = pendingOnSuccess;
+      pendingOnSuccess = null;
+      if (fn && state.status === "authenticated" && state.session) {
+        Promise.resolve(fn(state.session, state.user, state.profile)).catch((err) => {
+          console.warn("[SpotlyAuth] Post-auth action error:", err);
+        });
+      }
+    });
 
     forgotBtn.addEventListener("click", async () => {
       setFeedback("");
@@ -883,9 +893,10 @@
       }
     });
 
-    modalEl._setOptions = ({ title, message, mode: nextMode = "login" }) => {
+    modalEl._setOptions = ({ title, message, mode: nextMode = "login", onSuccess = null }) => {
       titleEl.textContent = title || "أنشئ حساب Spotly";
       msgEl.textContent = message || "سجّل دخولك للاستفادة من جميع ميزات Spotly.";
+      pendingOnSuccess = typeof onSuccess === "function" ? onSuccess : null;
       setMode(nextMode);
     };
 
@@ -908,7 +919,11 @@
       }
       return true;
     }
-    openAuthModal(promptOptions);
+    const modalOptions = { ...promptOptions };
+    if (promptOptions?.continueAfterAuth && typeof actionFn === "function" && !modalOptions.onSuccess) {
+      modalOptions.onSuccess = actionFn;
+    }
+    openAuthModal(modalOptions);
     return false;
   }
 

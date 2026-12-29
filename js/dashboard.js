@@ -375,7 +375,15 @@
         if (statusFilter !== "all" && s.status !== statusFilter) return false;
         if (!query) return true;
         const hay = [
-          s.name_ar, s.name_en, s.tracking_code, s.governorate_name, s.area_name, s.address, s.phone,
+          s.name_ar,
+          s.name_en,
+          s.tracking_code,
+          s.governorate_name,
+          s.area_name,
+          s.address,
+          s.phone,
+          s.submitter_display_name,
+          s.submitter_username,
         ].filter(Boolean).join(" ").toLowerCase();
         return hay.includes(query);
       }),
@@ -393,6 +401,25 @@
       const website = sanitizeUrl(s.website);
       const mapId = `sub-map-${s.id}`;
 
+      const hasSubmitter = Boolean(s.submitted_by);
+      const submitterUsername = s.submitter_username ? String(s.submitter_username).trim() : "";
+      const submitterDisplayName =
+        s.submitter_display_name ||
+        (submitterUsername ? `@${submitterUsername}` : hasSubmitter ? "مستخدم Spotly" : "طلب بدون حساب");
+      const resolvedAvatar = hasSubmitter
+        ? sanitizeUrl(
+            supa?.resolveProfileAvatar
+              ? supa.resolveProfileAvatar({ username: submitterUsername, avatar_url: s.submitter_avatar_url })
+              : s.submitter_avatar_url,
+          )
+        : "";
+      const avatarInitial = escapeHtml(String(submitterDisplayName || "S").trim().charAt(0).toUpperCase() || "S");
+      const approvedCount = Math.max(0, Number(s.submitter_approved_count || 0));
+      const isAmbassadorEligible = hasSubmitter && approvedCount >= 20;
+      const isAmbassadorSent = Boolean(s.ambassador_message_sent);
+      const canSendAmbassador = isAmbassadorEligible && !isAmbassadorSent;
+      const submitterProfileUrl = hasSubmitter ? `profile.html?user=${encodeURIComponent(s.submitted_by)}` : "";
+
       return `
         <article class="dash-card">
           <div class="dash-card__head">
@@ -406,6 +433,53 @@
             <div class="dash-pill-row">
               <span class="dash-pill dash-pill--navy">${escapeHtml(getCategoryLabel(s.category))}</span>
               <span class="dash-pill ${escapeHtml(st.cls)}">${escapeHtml(st.label)}</span>
+            </div>
+          </div>
+
+          <div class="dash-submitter-bar">
+            <div class="dash-submitter-bar__user">
+              ${
+                resolvedAvatar
+                  ? `<img class="dash-submitter-bar__avatar" src="${escapeHtml(resolvedAvatar)}" alt="${escapeHtml(submitterDisplayName)}" width="42" height="42" loading="lazy" />`
+                  : `<span class="dash-submitter-bar__avatar dash-submitter-bar__avatar--fallback" aria-hidden="true">${avatarInitial}</span>`
+              }
+              <div class="dash-submitter-bar__meta">
+                <div class="dash-submitter-bar__name-row">
+                  ${
+                    submitterProfileUrl
+                      ? `<a class="dash-submitter-bar__name" href="${escapeHtml(submitterProfileUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(submitterDisplayName)}</a>`
+                      : `<strong class="dash-submitter-bar__name">${escapeHtml(submitterDisplayName)}</strong>`
+                  }
+                  ${submitterUsername ? `<span class="dash-pill dash-pill--navy" dir="ltr">@${escapeHtml(submitterUsername)}</span>` : ""}
+                </div>
+                <span class="dash-submitter-bar__hint">حساب صاحب الطلب</span>
+              </div>
+            </div>
+            <div class="dash-submitter-bar__reward">
+              <span class="dash-submitter-counter ${isAmbassadorEligible ? "is-ready" : ""}" title="عداد الأماكن المقبولة لهذا المستخدم">
+                الأماكن المقبولة: <strong>${approvedCount}</strong> / 20
+              </span>
+              <button
+                type="button"
+                class="dash-btn ${canSendAmbassador ? "dash-btn--yellow" : isAmbassadorSent ? "dash-btn--cyan" : "dash-btn--outline"} dash-ambassador-btn"
+                ${hasSubmitter ? `data-send-ambassador-msg="${escapeHtml(s.submitted_by)}"` : ""}
+                data-submitter-name="${escapeHtml(submitterDisplayName)}"
+                ${canSendAmbassador ? "" : "disabled"}
+                title="${escapeHtml(
+                  isAmbassadorSent
+                    ? "تم إرسال رسالة سفير Spotly لهذا المستخدم إلى الدعم الفني"
+                    : isAmbassadorEligible
+                      ? "اضغط لإرسال رسالة تهنئة سفير Spotly إلى رسائل الدعم الفني"
+                      : "يُفعّل هذا الزر تلقائيًا عند إتمام 20 مكانًا مقبولًا لهذا المستخدم",
+                )}">
+                ${
+                  isAmbassadorSent
+                    ? "تم إرسال رسالة السفير ✓"
+                    : isAmbassadorEligible
+                      ? "إرسال رسالة سفير Spotly"
+                      : "مكافأة السفير (20 مكان)"
+                }
+              </button>
             </div>
           </div>
 
@@ -724,10 +798,36 @@
     }
   });
 
-  byId("submissions-list")?.addEventListener("click", (e) => {
+  byId("submissions-list")?.addEventListener("click", async (e) => {
     const imgBtn = e.target.closest("[data-lightbox]");
     if (imgBtn) {
       openLightbox(imgBtn.getAttribute("data-lightbox"));
+      return;
+    }
+
+    const ambBtn = e.target.closest("[data-send-ambassador-msg]");
+    if (ambBtn && !ambBtn.disabled) {
+      const userId = ambBtn.getAttribute("data-send-ambassador-msg");
+      if (!userId) return;
+      const origText = ambBtn.textContent;
+      ambBtn.disabled = true;
+      ambBtn.textContent = "جاري الإرسال…";
+      try {
+        const res = await supa.adminSendAmbassadorSupportMessage(userId);
+        if (res && res.ok === false) {
+          throw new Error(res.message || "تعذر إرسال رسالة سفير Spotly.");
+        }
+        state.submissions = state.submissions.map((item) =>
+          item.submitted_by === userId ? { ...item, ambassador_message_sent: true } : item,
+        );
+        renderSubmissions();
+        document.dispatchEvent(new CustomEvent("spotly:admin-refresh"));
+        showToast(res?.message || "تم إرسال رسالة سفير Spotly إلى الدعم الفني للمستخدم بنجاح.");
+      } catch (err) {
+        ambBtn.disabled = false;
+        ambBtn.textContent = origText;
+        showToast(err?.message || "تعذر إرسال رسالة سفير Spotly.");
+      }
       return;
     }
 

@@ -16,6 +16,7 @@ import { searchPlaces } from "./search-matching.js";
   const EXPAND_DASHED_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg>`;
   const MINUS_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
   const VIDEO_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="2.5"/><path d="m16 10 5.5-3.2v10.4L16 14z"/></svg>`;
+  const AWARD_SVG = `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`;
 
   const CATEGORY_LABELS = {
     cafe: "كافيه ومشروبات",
@@ -60,6 +61,7 @@ import { searchPlaces } from "./search-matching.js";
     avatarHelp: byId("prof-avatar-help"),
     displayName: byId("prof-display-name"),
     staffBadge: byId("prof-staff-badge"),
+    rankBadges: byId("prof-rank-badges"),
     username: byId("prof-username"),
     bioDisplay: byId("prof-bio"),
     followersBtn: byId("prof-followers-btn"),
@@ -361,6 +363,50 @@ import { searchPlaces } from "./search-matching.js";
     }
   }
 
+  async function loadProfileHeaderBadges(userId) {
+    if (!els.rankBadges) return;
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client || !userId) {
+      els.rankBadges.hidden = true;
+      els.rankBadges.innerHTML = "";
+      return;
+    }
+
+    const { data, error } = await client
+      .from("user_badges")
+      .select("badge_id")
+      .eq("user_id", userId)
+      .in("badge_id", ["spotly_partner", "spotly_ambassador"]);
+
+    if (error || !Array.isArray(data) || !data.length) {
+      els.rankBadges.hidden = true;
+      els.rankBadges.innerHTML = "";
+      return;
+    }
+
+    const earnedIds = new Set(data.map((r) => r.badge_id));
+    const pills = [];
+    if (earnedIds.has("spotly_ambassador")) {
+      pills.push(
+        `<span class="prof-rank-badge prof-rank-badge--ambassador" title="مبروك بقيت سفير رسمي للمنصة">${AWARD_SVG}<span>سفير Spotly</span></span>`,
+      );
+    }
+    if (earnedIds.has("spotly_partner")) {
+      pills.push(
+        `<span class="prof-rank-badge prof-rank-badge--partner" title="مبروك بقى ليك بصمة معانا">${AWARD_SVG}<span>شريك Spotly</span></span>`,
+      );
+    }
+
+    if (!pills.length) {
+      els.rankBadges.hidden = true;
+      els.rankBadges.innerHTML = "";
+      return;
+    }
+
+    els.rankBadges.innerHTML = pills.join("");
+    els.rankBadges.hidden = false;
+  }
+
   function renderFollowCountsAndButton() {
     const followersLabel = byId("prof-followers-label");
     if (followersLabel) followersLabel.textContent = isViewingOther ? "مهتمين بيه" : "مهتمين بيك";
@@ -533,7 +579,7 @@ import { searchPlaces } from "./search-matching.js";
   function sanitizeNotificationLink(rawUrl) {
     const val = String(rawUrl || "").trim();
     if (!val) return "";
-    if (/^(post\.html\?id=|profile\.html\?(user|u)=|pages\/place\.html\?id=)/i.test(val)) {
+    if (/^(post\.html\?id=|profile\.html\?((user|u)=|tab=(passport|premium))|pages\/place\.html\?id=)/i.test(val)) {
       return val;
     }
     return "";
@@ -546,6 +592,7 @@ import { searchPlaces } from "./search-matching.js";
     }
     if (item.post_id) return `post.html?id=${encodeURIComponent(item.post_id)}`;
     if (item.type === "follow" && item.actor_id) return `profile.html?user=${encodeURIComponent(item.actor_id)}`;
+    if (item.type === "badge_earned") return "profile.html?tab=passport";
     if (item.type === "place_approved" && item.place_id) return `pages/place.html?id=${encodeURIComponent(item.place_id)}`;
     return "";
   }
@@ -555,6 +602,7 @@ import { searchPlaces } from "./search-matching.js";
     if (type === "like" || type === "comment_like") return HEART_SVG;
     if (type === "follow") return NOTIF_FOLLOW_SVG;
     if (type === "place_approved") return NOTIF_CHECK_SVG;
+    if (type === "badge_earned") return AWARD_SVG;
     return NOTIF_BELL_EMPTY_SVG;
   }
 
@@ -596,7 +644,9 @@ import { searchPlaces } from "./search-matching.js";
 
     els.notifList.innerHTML = notificationsList
       .map((item) => {
-        const type = ["comment", "like", "comment_like", "follow", "place_approved"].includes(item.type) ? item.type : "comment";
+        const type = ["comment", "like", "comment_like", "follow", "place_approved", "badge_earned"].includes(item.type)
+          ? item.type
+          : "comment";
         const actor = item.actor || {};
         const actorName = actor.display_name || "مستكشف Spotly";
         const actorAvatar = supa?.resolveProfileAvatar
@@ -605,11 +655,13 @@ import { searchPlaces } from "./search-matching.js";
         const actorInitial = escapeHtml((actorName || "S").trim().charAt(0).toUpperCase());
 
         const avatarHtml =
-          type === "place_approved"
-            ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--place">${PIN_SVG}</div>`
-            : actorAvatar
-              ? `<img class="prof-notif-item__avatar" src="${escapeHtml(actorAvatar)}" alt="${escapeHtml(actorName)}" loading="lazy" />`
-              : `<div class="prof-notif-item__avatar">${actorInitial}</div>`;
+          type === "badge_earned"
+            ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--badge">${AWARD_SVG}</div>`
+            : type === "place_approved"
+              ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--place">${PIN_SVG}</div>`
+              : actorAvatar
+                ? `<img class="prof-notif-item__avatar" src="${escapeHtml(actorAvatar)}" alt="${escapeHtml(actorName)}" loading="lazy" />`
+                : `<div class="prof-notif-item__avatar">${actorInitial}</div>`;
 
         const typeBadgeHtml = `<span class="prof-notif-item__type-badge prof-notif-item__type-badge--${type}">${getNotificationTypeBadgeSvg(type)}</span>`;
 
@@ -1564,6 +1616,7 @@ import { searchPlaces } from "./search-matching.js";
       renderProfileHeader(st, targetProfile);
       await Promise.all([
         loadFollowStats(targetProfile.user_id, st.user?.id || null),
+        loadProfileHeaderBadges(targetProfile.user_id),
         loadUserPosts(targetProfile.user_id, {
           readOnly: isViewingOther,
           profileName: targetProfile.display_name || "",
@@ -1601,6 +1654,7 @@ import { searchPlaces } from "./search-matching.js";
 
     await Promise.all([
       loadFollowStats(st.user.id, st.user.id),
+      loadProfileHeaderBadges(st.user.id),
       loadUserPosts(st.user.id, { readOnly: false }),
       window.SpotlyPassport?.load?.(st.user.id),
       loadMyNotifications(st.user.id),

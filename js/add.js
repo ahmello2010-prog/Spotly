@@ -692,62 +692,78 @@
     const govObj = locations.find((item) => item.id === value("governorate"));
     const areaObj = govObj?.areas?.find((item) => item.id === value("area"));
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "جاري رفع الصور وإرسال الطلب…";
+    const executeSubmission = async () => {
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري رفع الصور وإرسال الطلب…";
 
-    try {
-      const uploadedUrls = await supa.uploadSubmissionPhotos(images.map((item) => item.file));
-      const res = await supa.submitPlaceRequest({
-        nameAr: value("name-ar"),
-        nameEn: value("name-en"),
-        category: value("category"),
-        governorateId: value("governorate"),
-        governorateName: govObj?.name || value("governorate"),
-        areaId: value("area"),
-        areaName: areaObj?.name || value("area"),
-        address: value("address"),
-        lat: point.lat,
-        lng: point.lng,
-        phone: value("phone"),
-        website: value("website"),
-        openingHours: value("hours"),
-        images: uploadedUrls,
-      });
+      try {
+        const uploadedUrls = await supa.uploadSubmissionPhotos(images.map((item) => item.file));
+        const res = await supa.submitPlaceRequest({
+          nameAr: value("name-ar"),
+          nameEn: value("name-en"),
+          category: value("category"),
+          governorateId: value("governorate"),
+          governorateName: govObj?.name || value("governorate"),
+          areaId: value("area"),
+          areaName: areaObj?.name || value("area"),
+          address: value("address"),
+          lat: point.lat,
+          lng: point.lng,
+          phone: value("phone"),
+          website: value("website"),
+          openingHours: value("hours"),
+          images: uploadedUrls,
+        });
 
-      if (!res.ok) {
+        if (!res.ok) {
+          renderResultMessage({
+            type: "error",
+            title: "تعذر إرسال الطلب",
+            message: res.message || "حدث خطأ غير متوقع أثناء حفظ الطلب.",
+          });
+          return;
+        }
+
+        renderResultMessage({
+          type: "success",
+          title: "تم استلام طلبك بنجاح!",
+          message: `تم إرسال مكان «${value("name-ar")}» لمراجعة الإدارة. احتفظ برقم التتبع التالي لمتابعة حالة الطلب عبر حسابك في Spotly.`,
+          trackingCode: res.tracking_code,
+        });
+
+        form.reset();
+        area.replaceChildren(new Option("اختار المحافظة أولًا", ""));
+        area.disabled = true;
+        clearSearchGuide();
+        clearPoint();
+        setSearchStatus("");
+        images.forEach((img) => URL.revokeObjectURL(img.url));
+        images = [];
+        renderImages();
+      } catch (err) {
         renderResultMessage({
           type: "error",
-          title: "تعذر إرسال الطلب",
-          message: res.message || "حدث خطأ غير متوقع أثناء حفظ الطلب.",
+          title: "حدث خطأ أثناء الإرسال",
+          message: err?.message || "تأكد من اتصالك بالإنترنت وصلاحيات التخزين في Supabase.",
         });
-        return;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "إرسال الطلب للمراجعة";
       }
+    };
 
-      renderResultMessage({
-        type: "success",
-        title: "تم استلام طلبك بنجاح!",
-        message: `تم إرسال مكان «${value("name-ar")}» لمراجعة الإدارة. احتفظ برقم التتبع التالي لمتابعة حالة الطلب من أي جهاز بدون حساب.`,
-        trackingCode: res.tracking_code,
+    const auth = window.SpotlyAuth;
+    if (auth?.requireAuth) {
+      await auth.requireAuth(executeSubmission, {
+        mode: "login",
+        title: "سجّل دخولك أو أنشئ حسابًا لإرسال المكان",
+        message:
+          "لربط المكان بحسابك واحتسابه في عداد الأماكن وأوسمة شريك وسفير Spotly، سجّل دخولك أو أنشئ حسابًا الآن وسيُرسل طلبك تلقائيًا.",
+        continueAfterAuth: true,
       });
-
-      form.reset();
-      area.replaceChildren(new Option("اختار المحافظة أولًا", ""));
-      area.disabled = true;
-      clearSearchGuide();
-      clearPoint();
-      setSearchStatus("");
-      images.forEach((img) => URL.revokeObjectURL(img.url));
-      images = [];
-      renderImages();
-    } catch (err) {
-      renderResultMessage({
-        type: "error",
-        title: "حدث خطأ أثناء الإرسال",
-        message: err?.message || "تأكد من اتصالك بالإنترنت وصلاحيات التخزين في Supabase.",
-      });
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "إرسال الطلب للمراجعة";
+      return;
     }
+
+    await executeSubmission();
   });
 })();
