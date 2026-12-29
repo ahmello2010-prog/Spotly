@@ -1180,6 +1180,11 @@
           label: "موقعك الحالي",
         };
         state.gpsLocation = gps;
+        try {
+          if (switchToGps) localStorage.setItem("spotly_geo_enabled_v1", "true");
+        } catch {
+          // Ignore storage errors
+        }
         if (api.saveSessionGpsLocation) api.saveSessionGpsLocation(gps);
 
         const userAlreadyChoseManual =
@@ -1505,6 +1510,14 @@
     }
   })();
 
+  const isGeoDisabledInSettings = (() => {
+    try {
+      return localStorage.getItem("spotly_geo_enabled_v1") === "false";
+    } catch {
+      return false;
+    }
+  })();
+
   if (restoredLocation) {
     applyLocation(
       savedPrefs.userLocation.lat,
@@ -1512,8 +1525,9 @@
       savedPrefs.userLocation.label || "موقعك المحفوظ",
       Boolean(savedPrefs.userLocation.isManual),
     );
-    // تحديث موقع الـ GPS في الخلفية بصمت فقط إذا كان الإذن ممنوحًا دون المساس بالاختيار المحفوظ
+    // تحديث موقع الـ GPS في الخلفية بصمت فقط إذا كان الإذن ممنوحًا ولم يغلقه المستخدم من الإعدادات
     if (
+      !isGeoDisabledInSettings &&
       savedPrefs.userLocation.isManual &&
       navigator.permissions &&
       navigator.permissions.query
@@ -1527,6 +1541,11 @@
         })
         .catch(() => {});
     }
+  } else if (isGeoDisabledInSettings) {
+    setLocationStatus(
+      "أذونات الموقع الجغرافي مغلقة من إعدادات حسابك — يمكنك اختيار المحافظة يدويًا أو إعادة تفعيلها من إعدادات حسابي.",
+      "warn",
+    );
   } else if (navigator.permissions && navigator.permissions.query) {
     // Trigger Geolocation politely on load if browser supports it and user hasn't explicitly denied before
     navigator.permissions

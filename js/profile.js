@@ -83,6 +83,11 @@ import { searchPlaces } from "./search-matching.js";
     deleteModal: byId("prof-delete-modal"),
     deleteConfirmBtn: byId("prof-delete-confirm-btn"),
     deleteError: byId("prof-delete-error"),
+    geoToggle: byId("prof-geo-toggle"),
+    geoStatusText: byId("prof-geo-status-text"),
+    notifToggle: byId("prof-notif-toggle"),
+    notifStatusText: byId("prof-notif-status-text"),
+    settingsFeedback: byId("prof-settings-feedback"),
     postsHead: byId("prof-posts-head"),
     postsHeading: byId("prof-posts-heading"),
     newPostBtn: byId("prof-new-post-btn"),
@@ -170,7 +175,9 @@ import { searchPlaces } from "./search-matching.js";
     }, 240);
   }
 
-  const profileViews = ["posts", "edit", "memories", "passport", "premium"];
+  const GEO_ENABLED_KEY = "spotly_geo_enabled_v1";
+  const OUTING_PREFS_KEY = "wtp_user_selection_v1";
+  const profileViews = ["posts", "edit", "memories", "passport", "premium", "settings"];
 
   function viewFromUrl() {
     const params = new URLSearchParams(window.location.search);
@@ -182,7 +189,7 @@ import { searchPlaces } from "./search-matching.js";
   }
 
   function switchView(viewName, updateUrl = true) {
-    const valid = ["posts", "edit", "memories", "passport", "premium"].includes(viewName) ? viewName : "posts";
+    const valid = profileViews.includes(viewName) ? viewName : "posts";
     document.querySelectorAll("[data-profile-view]").forEach((btn) => {
       btn.classList.toggle("is-active", btn.getAttribute("data-profile-view") === valid);
     });
@@ -192,6 +199,11 @@ import { searchPlaces } from "./search-matching.js";
     byId("panel-prof-passport").hidden = valid !== "passport";
     const premiumEl = byId("panel-prof-premium");
     if (premiumEl) premiumEl.hidden = valid !== "premium";
+    const settingsEl = byId("panel-prof-settings");
+    if (settingsEl) settingsEl.hidden = valid !== "settings";
+    if (valid === "settings") {
+      refreshAccountSettingsState();
+    }
     if (updateUrl) {
       const url = new URL(window.location.href);
       if (valid === "posts") url.searchParams.delete("tab");
@@ -2020,6 +2032,228 @@ import { searchPlaces } from "./search-matching.js";
     item.classList.toggle("is-open", willOpen);
     btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
     panel.hidden = !willOpen;
+  });
+
+  /* Account Settings: Geolocation & Notifications Permission Switches */
+  function setSettingsFeedback(msg = "", type = "success") {
+    if (!els.settingsFeedback) return;
+    if (!msg) {
+      els.settingsFeedback.hidden = true;
+      els.settingsFeedback.textContent = "";
+      return;
+    }
+    els.settingsFeedback.hidden = false;
+    els.settingsFeedback.className = `auth-feedback auth-feedback--${type}`;
+    els.settingsFeedback.textContent = msg;
+  }
+
+  function setStatusBadge(el, text, variant = "") {
+    if (!el) return;
+    el.textContent = text;
+    el.className = "prof-setting-row__status" + (variant ? ` is-${variant}` : "");
+  }
+
+  function readGeoPrefDisabled() {
+    try {
+      return localStorage.getItem(GEO_ENABLED_KEY) === "false";
+    } catch {
+      return false;
+    }
+  }
+
+  function writeGeoPref(enabled) {
+    try {
+      localStorage.setItem(GEO_ENABLED_KEY, enabled ? "true" : "false");
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function saveOrClearOutingGpsLocation(coords = null) {
+    try {
+      const raw = localStorage.getItem(OUTING_PREFS_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const next = parsed && typeof parsed === "object" ? parsed : {};
+      if (coords && Number.isFinite(coords.lat) && Number.isFinite(coords.lng)) {
+        next.gpsLocation = { lat: coords.lat, lng: coords.lng, label: "موقعك الحالي" };
+        if (!next.userLocation || !next.userLocation.isManual) {
+          next.userLocation = { lat: coords.lat, lng: coords.lng, label: "موقعك الحالي", isManual: false };
+        }
+        window.dispatchEvent(new CustomEvent("spotly:location-ready", { detail: { lat: coords.lat, lng: coords.lng } }));
+      } else {
+        delete next.gpsLocation;
+        if (next.userLocation && !next.userLocation.isManual) {
+          delete next.userLocation;
+        }
+      }
+      localStorage.setItem(OUTING_PREFS_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  async function refreshAccountSettingsState() {
+    if (els.geoToggle && els.geoStatusText) {
+      if (!("geolocation" in navigator)) {
+        els.geoToggle.checked = false;
+        els.geoToggle.disabled = true;
+        setStatusBadge(els.geoStatusText, "المتصفح الحالي لا يدعم تحديد الموقع الجغرافي.", "warn");
+      } else {
+        let permState = "prompt";
+        if (navigator.permissions?.query) {
+          try {
+            const perm = await navigator.permissions.query({ name: "geolocation" });
+            permState = perm.state;
+          } catch {
+            permState = "prompt";
+          }
+        }
+        const disabledInApp = readGeoPrefDisabled();
+        if (permState === "denied") {
+          els.geoToggle.checked = false;
+          els.geoToggle.disabled = false;
+          setStatusBadge(
+            els.geoStatusText,
+            "محظور من المتصفح — فعّل إذن الموقع من أيقونة القفل بجانب الرابط ثم شغّل المفتاح.",
+            "warn",
+          );
+        } else if (disabledInApp) {
+          els.geoToggle.checked = false;
+          els.geoToggle.disabled = false;
+          setStatusBadge(els.geoStatusText, "مغلق في Spotly — يمكنك تشغيله في أي وقت.");
+        } else if (permState === "granted") {
+          els.geoToggle.checked = true;
+          els.geoToggle.disabled = false;
+          setStatusBadge(els.geoStatusText, "مفعّل — يتم استخدام موقعك لعرض أقرب الأماكن.", "on");
+        } else {
+          let hasSavedGps = false;
+          try {
+            const raw = localStorage.getItem(OUTING_PREFS_KEY);
+            const parsed = raw ? JSON.parse(raw) : null;
+            hasSavedGps = Boolean(parsed?.gpsLocation && localStorage.getItem(GEO_ENABLED_KEY) === "true");
+          } catch {
+            hasSavedGps = false;
+          }
+          els.geoToggle.checked = hasSavedGps;
+          els.geoToggle.disabled = false;
+          setStatusBadge(
+            els.geoStatusText,
+            hasSavedGps
+              ? "مفعّل — تم حفظ آخر موقع جغرافي لك."
+              : "غير مفعّل بعد — شغّل المفتاح للسماح بتحديد موقعك.",
+            hasSavedGps ? "on" : "",
+          );
+        }
+      }
+    }
+
+    if (els.notifToggle && els.notifStatusText) {
+      const pushApi = window.SpotlyPush;
+      const device = pushApi?.detectDeviceInfo ? pushApi.detectDeviceInfo() : { isIOS: false, isStandalone: false };
+      if (!pushApi?.isPushSupported?.()) {
+        els.notifToggle.checked = false;
+        els.notifToggle.disabled = true;
+        setStatusBadge(
+          els.notifStatusText,
+          device.isIOS && !device.isStandalone
+            ? "على iPhone أضف التطبيق للشاشة الرئيسية أولًا لتفعيل الإشعارات."
+            : "المتصفح الحالي لا يدعم إشعارات الموقع.",
+          "warn",
+        );
+      } else if (Notification.permission === "denied") {
+        els.notifToggle.checked = false;
+        els.notifToggle.disabled = false;
+        setStatusBadge(
+          els.notifStatusText,
+          "محظورة من المتصفح — اسمح بالإشعارات من أيقونة القفل بجانب الرابط ثم أعد المحاولة.",
+          "warn",
+        );
+      } else {
+        const sub = await pushApi.getCurrentSubscription();
+        const isActive = Notification.permission === "granted" && Boolean(sub);
+        els.notifToggle.checked = isActive;
+        els.notifToggle.disabled = false;
+        setStatusBadge(
+          els.notifStatusText,
+          isActive
+            ? "مفعّلة — ستصلك تنبيهات الخروجات والأماكن الجديدة."
+            : "متوقفة — شغّل المفتاح لتصلك تنبيهات الخروجات.",
+          isActive ? "on" : "",
+        );
+      }
+    }
+  }
+
+  els.geoToggle?.addEventListener("change", () => {
+    setSettingsFeedback("");
+    if (!els.geoToggle) return;
+    if (els.geoToggle.checked) {
+      if (!("geolocation" in navigator)) {
+        els.geoToggle.checked = false;
+        setSettingsFeedback("المتصفح الحالي لا يدعم تحديد الموقع الجغرافي.", "error");
+        return;
+      }
+      els.geoToggle.disabled = true;
+      setStatusBadge(els.geoStatusText, "جاري طلب إذن الموقع الجغرافي…");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          writeGeoPref(true);
+          saveOrClearOutingGpsLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+          setSettingsFeedback("تم تفعيل أذونات الموقع الجغرافي بنجاح.", "success");
+          refreshAccountSettingsState();
+        },
+        (err) => {
+          writeGeoPref(false);
+          saveOrClearOutingGpsLocation(null);
+          els.geoToggle.checked = false;
+          const msg =
+            err?.code === 1
+              ? "تم رفض إذن الموقع من المتصفح. يمكنك السماح له من أيقونة القفل بجانب الرابط."
+              : "تعذر تحديد موقعك حاليًا. حاول مجددًا بعد قليل.";
+          setSettingsFeedback(msg, "error");
+          refreshAccountSettingsState();
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 },
+      );
+    } else {
+      writeGeoPref(false);
+      saveOrClearOutingGpsLocation(null);
+      setSettingsFeedback(
+        "تم إغلاق أذونات الموقع الجغرافي داخل Spotly. لن يتم تحديد موقعك تلقائيًا ويمكنك اختيار المحافظة يدويًا.",
+        "success",
+      );
+      refreshAccountSettingsState();
+    }
+  });
+
+  els.notifToggle?.addEventListener("change", async () => {
+    setSettingsFeedback("");
+    if (!els.notifToggle) return;
+    const pushApi = window.SpotlyPush;
+    if (!pushApi) {
+      els.notifToggle.checked = false;
+      setSettingsFeedback("خدمة الإشعارات غير جاهزة حاليًا.", "error");
+      return;
+    }
+
+    const wantEnable = els.notifToggle.checked;
+    els.notifToggle.disabled = true;
+    try {
+      if (wantEnable) {
+        setStatusBadge(els.notifStatusText, "جاري تفعيل الإشعارات…");
+        await pushApi.subscribeCurrentDevice({ prefs: pushApi.DEFAULT_PREFS, markAdminDevice: false });
+        setSettingsFeedback("تم تفعيل الإشعارات على هذا الجهاز بنجاح.", "success");
+      } else {
+        setStatusBadge(els.notifStatusText, "جاري إيقاف الإشعارات…");
+        await pushApi.unsubscribeCurrentDevice();
+        setSettingsFeedback("تم إيقاف الإشعارات على هذا الجهاز.", "success");
+      }
+    } catch (err) {
+      els.notifToggle.checked = !wantEnable;
+      setSettingsFeedback(err?.message || "تعذر تحديث حالة الإشعارات.", "error");
+    } finally {
+      await refreshAccountSettingsState();
+    }
   });
 
   async function init() {

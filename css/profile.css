@@ -2030,26 +2030,197 @@
   flex: none;
 }
 
+/* ===== Account Settings (Geolocation + Notifications Toggles) ===== */
+.prof-settings-card {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.prof-settings-list {
+  display: grid;
+  gap: 12px;
+}
+
+.prof-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  border: 1px solid rgba(20, 34, 74, 0.1);
+  background: #fcfdff;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.prof-setting-row:hover {
+  border-color: rgba(15, 182, 218, 0.35);
+}
+
+.prof-setting-row__main {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.prof-setting-row__icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: #eaf9fd;
+  color: #087a90;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.prof-setting-row__icon--notif {
+  background: #fff7df;
+  color: #9a6500;
+}
+
+.prof-setting-row__icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.prof-setting-row__copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.prof-setting-row__title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--navy, #14224a);
+  cursor: pointer;
+}
+
+.prof-setting-row__desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #4a567a;
+  line-height: 1.55;
+}
+
+.prof-setting-row__status {
+  display: inline-block;
+  width: fit-content;
+  margin-top: 2px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef2fa;
+  color: #3a4670;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.prof-setting-row__status.is-on {
+  background: #e8fbee;
+  color: #0a6845;
+}
+
+.prof-setting-row__status.is-warn {
+  background: #fff3f5;
+  color: #b91c1c;
+}
+
+.prof-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  cursor: pointer;
+}
+
+.prof-switch__input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.prof-switch__track {
+  position: relative;
+  width: 54px;
+  height: 30px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  box-sizing: border-box;
+}
+
+.prof-switch__thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(14, 24, 54, 0.22);
+  transform: translateX(0);
+  transition: transform 0.18s ease;
+}
+
+.prof-switch__input:checked + .prof-switch__track {
+  background: #0fb6da;
+}
+
+.prof-switch__input:checked + .prof-switch__track .prof-switch__thumb {
+  transform: translateX(-24px);
+}
+
+.prof-switch__input:focus-visible + .prof-switch__track {
+  box-shadow: 0 0 0 4px rgba(15, 182, 218, 0.24);
+}
+
+.prof-switch__input:disabled + .prof-switch__track {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .prof-setting-row {
+    padding: 14px 12px;
+    gap: 12px;
+  }
+
+  .prof-setting-row__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .prof-sheet {
+  .prof-sheet,
+  .prof-switch__track,
+  .prof-switch__thumb {
     transition: none;
   }
 }
 
-/* ===== Full-Bleed Red Zone (Edit Profile -> Delete Account) ===== */
+/* ===== Full-Bleed Red Zone (Account Settings -> Delete Account) ===== */
 .outing-body:has(#prof-delete-zone) {
   overflow-x: clip;
 }
 
-.prof-page:has(#panel-prof-edit:not([hidden])) {
+.prof-page:has(#panel-prof-settings:not([hidden])) {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   padding-bottom: 0;
 }
 
-.prof-page:has(#panel-prof-edit:not([hidden])) .prof-shell,
-#panel-prof-edit:not([hidden]) {
+.prof-page:has(#panel-prof-settings:not([hidden])) .prof-shell,
+#panel-prof-settings:not([hidden]) {
   flex: 1 0 auto;
   display: flex;
   flex-direction: column;

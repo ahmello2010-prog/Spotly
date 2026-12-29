@@ -391,7 +391,13 @@
 
     const existingSub = pushPossible ? await getCurrentSubscription() : null;
     const needsPush = pushPossible && (notifState === "default" || (notifState === "granted" && !existingSub));
-    const needsGeo = geoState === "prompt";
+    let geoDisabledInApp = false;
+    try {
+      geoDisabledInApp = localStorage.getItem("spotly_geo_enabled_v1") === "false";
+    } catch {
+      geoDisabledInApp = false;
+    }
+    const needsGeo = !geoDisabledInApp && geoState === "prompt";
 
     // If neither permission can/needs to be asked, silently mark handled and do not show modal
     if (!needsPush && !needsGeo) {

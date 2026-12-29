@@ -181,20 +181,32 @@ test("3. SpotlyAuth.deleteAccount reports missing RPC (PGRST202) clearly without
   assert.deepEqual(ctx.redirects, []);
 });
 
-test("4. profile.html Edit Profile ends with Red Zone and warning modal covering profile, activity, and mutual follows", () => {
+test("4. profile.html sidebar has Account Settings with geolocation/notification toggles and Red Zone moved to bottom", () => {
   const html = readFileSync(path.join(ROOT, "profile.html"), "utf8");
+  assert.match(html, /data-profile-view="settings"[\s\S]*?إعدادات حسابي/);
+
   const editSectionMatch = /<section id="panel-prof-edit"[\s\S]*?<\/section>/.exec(html);
   assert.ok(editSectionMatch, "Expected #panel-prof-edit section in profile.html");
+  assert.equal(
+    editSectionMatch[0].includes('id="prof-delete-zone"'),
+    false,
+    "Red Zone must be moved out of #panel-prof-edit",
+  );
 
-  const editHtml = editSectionMatch[0];
-  const formEndIdx = editHtml.indexOf("</form>");
-  const dangerIdx = editHtml.indexOf('id="prof-delete-zone"');
-  assert.ok(formEndIdx !== -1 && dangerIdx > formEndIdx, "Red Zone must appear at bottom of Edit Profile after edit form");
-  assert.doesNotMatch(editHtml, /class="prof-card[^"]*prof-danger-zone/);
-  assert.match(editHtml, /الريد زون/);
-  assert.match(editHtml, /id="prof-delete-account-btn"[\s\S]*?حذف الحساب نهائيًا/);
+  const settingsSectionMatch = /<section id="panel-prof-settings"[\s\S]*?<\/section>/.exec(html);
+  assert.ok(settingsSectionMatch, "Expected #panel-prof-settings section in profile.html");
 
-  const modalMatch = /<dialog id="prof-delete-modal"[\s\S]*?<\/dialog>/.exec(html);
+  const settingsHtml = settingsSectionMatch[0];
+  const geoIdx = settingsHtml.indexOf('id="prof-geo-toggle"');
+  const notifIdx = settingsHtml.indexOf('id="prof-notif-toggle"');
+  const dangerIdx = settingsHtml.indexOf('id="prof-delete-zone"');
+  assert.ok(geoIdx !== -1 && notifIdx > geoIdx, "Expected geolocation and notification toggles in #panel-prof-settings");
+  assert.ok(dangerIdx > notifIdx, "Red Zone must appear at bottom of Account Settings after toggles");
+  assert.doesNotMatch(settingsHtml, /class="prof-card[^"]*prof-danger-zone/);
+  assert.match(settingsHtml, /الريد زون/);
+  assert.match(settingsHtml, /id="prof-delete-account-btn"[\s\S]*?حذف الحساب نهائيًا/);
+
+  const modalMatch = /<dialog[\s\S]*?id="prof-delete-modal"[\s\S]*?<\/dialog>/.exec(html);
   assert.ok(modalMatch, "Expected #prof-delete-modal confirmation dialog in profile.html");
   const modalHtml = modalMatch[0];
   assert.match(modalHtml, /حسابك/);

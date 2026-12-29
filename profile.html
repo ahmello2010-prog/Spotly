@@ -163,6 +163,22 @@
             </svg>
             <span>باقة بريميوم (Spotly Premium)</span>
           </button>
+          <button type="button" class="prof-sidebar__link" data-profile-view="settings">
+            <svg
+              class="sp-svg-ic"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+            </svg>
+            <span>إعدادات حسابي</span>
+          </button>
         </nav>
       </div>
 
@@ -311,17 +327,6 @@
               </div>
             </form>
           </article>
-
-          <aside class="prof-danger-zone" id="prof-delete-zone" aria-labelledby="prof-delete-zone-title">
-            <div class="prof-danger-zone__inner">
-              <div class="prof-danger-zone__copy">
-                <span class="prof-danger-zone__label">الريد زون</span>
-                <h3 id="prof-delete-zone-title">منطقة الخطر — حذف الحساب نهائيًا</h3>
-                <p>حذف حسابك إجراء نهائي لا يمكن التراجع عنه؛ سيؤدي إلى مسح بياناتك وكل نشاطك من Spotly.</p>
-              </div>
-              <button type="button" class="prof-danger-btn" id="prof-delete-account-btn">حذف الحساب نهائيًا</button>
-            </div>
-          </aside>
         </section>
 
         <!-- VIEW 3: Private Memories (only shown when selected from Sidebar) -->
@@ -708,6 +713,103 @@
             </div>
           </article>
         </section>
+
+        <!-- VIEW 6: Account Settings (Permissions + Red Zone at bottom) -->
+        <section id="panel-prof-settings" class="prof-view" hidden>
+          <div class="prof-posts-head">
+            <h2>إعدادات حسابي</h2>
+            <button type="button" class="comm-btn comm-btn--ghost" data-profile-view="posts">العودة لمنشوراتي</button>
+          </div>
+
+          <article class="prof-card prof-settings-card" aria-label="أذونات وتفضيلات الحساب">
+            <div class="prof-settings-list">
+              <div class="prof-setting-row">
+                <div class="prof-setting-row__main">
+                  <span class="prof-setting-row__icon" aria-hidden="true">
+                    <svg
+                      class="sp-svg-ic"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <div class="prof-setting-row__copy">
+                    <label class="prof-setting-row__title" for="prof-geo-toggle">أذونات الموقع الجغرافي</label>
+                    <p class="prof-setting-row__desc">
+                      السماح لـ Spotly باستخدام موقعك لعرض أقرب الكافيهات والمطاعم والخروجات تلقائيًا.
+                    </p>
+                    <span class="prof-setting-row__status" id="prof-geo-status-text">جاري التحقق من حالة الإذن…</span>
+                  </div>
+                </div>
+                <label class="prof-switch" aria-label="تفعيل أو إغلاق أذونات الموقع الجغرافي">
+                  <input
+                    type="checkbox"
+                    id="prof-geo-toggle"
+                    class="prof-switch__input"
+                    role="switch"
+                    aria-describedby="prof-geo-status-text" />
+                  <span class="prof-switch__track" aria-hidden="true">
+                    <span class="prof-switch__thumb"></span>
+                  </span>
+                </label>
+              </div>
+
+              <div class="prof-setting-row">
+                <div class="prof-setting-row__main">
+                  <span class="prof-setting-row__icon prof-setting-row__icon--notif" aria-hidden="true">
+                    <svg
+                      class="sp-svg-ic"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                  </span>
+                  <div class="prof-setting-row__copy">
+                    <label class="prof-setting-row__title" for="prof-notif-toggle">الإشعارات</label>
+                    <p class="prof-setting-row__desc">
+                      استقبال إشعارات اقتراحات الخروجات والويك إند والأماكن الجديدة على جهازك.
+                    </p>
+                    <span class="prof-setting-row__status" id="prof-notif-status-text">جاري التحقق من حالة الإشعارات…</span>
+                  </div>
+                </div>
+                <label class="prof-switch" aria-label="تفعيل أو إيقاف الإشعارات">
+                  <input
+                    type="checkbox"
+                    id="prof-notif-toggle"
+                    class="prof-switch__input"
+                    role="switch"
+                    aria-describedby="prof-notif-status-text" />
+                  <span class="prof-switch__track" aria-hidden="true">
+                    <span class="prof-switch__thumb"></span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <p id="prof-settings-feedback" class="auth-feedback" role="status" hidden></p>
+          </article>
+
+          <aside class="prof-danger-zone" id="prof-delete-zone" aria-labelledby="prof-delete-zone-title">
+            <div class="prof-danger-zone__inner">
+              <div class="prof-danger-zone__copy">
+                <span class="prof-danger-zone__label">الريد زون</span>
+                <h3 id="prof-delete-zone-title">منطقة الخطر — حذف الحساب نهائيًا</h3>
+                <p>حذف حسابك إجراء نهائي لا يمكن التراجع عنه؛ سيؤدي إلى مسح بياناتك وكل نشاطك من Spotly.</p>
+              </div>
+              <button type="button" class="prof-danger-btn" id="prof-delete-account-btn">حذف الحساب نهائيًا</button>
+            </div>
+          </aside>
+        </section>
       </div>
     </main>
 
@@ -926,6 +1028,7 @@
     <script src="js/nav.js" defer></script>
     <script src="js/passport.js" defer></script>
     <script src="js/media-carousel.js" defer></script>
+    <script src="js/push-client.js" defer></script>
     <script type="module" src="js/profile.js"></script>
     <script type="module" src="js/memories.js"></script>
     <script src="js/tutorial-video.js" defer></script>
