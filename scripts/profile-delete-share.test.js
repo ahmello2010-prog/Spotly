@@ -190,6 +190,8 @@ test("4. profile.html Edit Profile ends with Red Zone and warning modal covering
   const formEndIdx = editHtml.indexOf("</form>");
   const dangerIdx = editHtml.indexOf('id="prof-delete-zone"');
   assert.ok(formEndIdx !== -1 && dangerIdx > formEndIdx, "Red Zone must appear at bottom of Edit Profile after edit form");
+  assert.doesNotMatch(editHtml, /class="prof-card[^"]*prof-danger-zone/);
+  assert.match(editHtml, /الريد زون/);
   assert.match(editHtml, /id="prof-delete-account-btn"[\s\S]*?حذف الحساب نهائيًا/);
 
   const modalMatch = /<dialog id="prof-delete-modal"[\s\S]*?<\/dialog>/.exec(html);
