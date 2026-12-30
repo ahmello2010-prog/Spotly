@@ -290,6 +290,8 @@ function defaultUserNotificationBody(type: string): string {
       return "اضغط لعرض صفحته ومشاهدة خروجاته على Spotly.";
     case "place_approved":
       return "تم نشر المكان وأصبح ظاهرًا للجميع على Spotly.";
+    case "place_rejected":
+      return "تم رفض طلب إضافة المكان. اضغط لمشاهدة سبب الرفض وتفاصيل الطلب.";
     case "badge_earned":
       return "مبروك! حصلت على وسام جديد في جواز الاستكشاف على Spotly.";
     default:
@@ -822,7 +824,7 @@ Deno.serve(async (req: Request) => {
       .limit(20);
 
     if (caller.isAdmin) {
-      query = query.or(`actor_id.eq.${caller.id},type.in.(place_approved,comment,badge_earned)`);
+      query = query.or(`actor_id.eq.${caller.id},type.in.(place_approved,place_rejected,comment,badge_earned)`);
     } else {
       query = query.eq("actor_id", caller.id);
     }

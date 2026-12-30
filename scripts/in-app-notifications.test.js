@@ -124,3 +124,29 @@ test("5. comment_likes SQL, compact heart buttons, and comment_like notification
   const edgeSrc = readFileSync(path.join(ROOT, "supabase", "functions", "send-push", "index.ts"), "utf8");
   assert.match(edgeSrc, /case "comment_like":/);
 });
+
+test("6. place_rejected SQL trigger, profile notifications UI, and push dispatch include admin rejection reason", () => {
+  const sql17 = readFileSync(path.join(ROOT, "supabase", "17_place_rejection_notifications.sql"), "utf8");
+  assert.match(sql17, /'place_rejected'/);
+  assert.match(sql17, /create or replace function public\._notify_on_place_rejected\(\)/i);
+  assert.match(sql17, /create trigger trg_notify_place_rejected/i);
+  assert.match(sql17, /new\.rejection_reason/);
+  assert.match(sql17, /'سبب الرفض: ' \|\| v_reason/);
+
+  const supaSrc = readFileSync(path.join(ROOT, "js", "supabase-client.js"), "utf8");
+  assert.match(supaSrc, /adminRejectSubmission[\s\S]*?dispatchInteractionPush/);
+
+  const profileJs = readFileSync(path.join(ROOT, "js", "profile.js"), "utf8");
+  assert.match(profileJs, /"place_rejected"/);
+  assert.match(profileJs, /track\\\.html/);
+  assert.match(profileJs, /prof-notif-item__body--full/);
+
+  const profileCss = readFileSync(path.join(ROOT, "css", "profile.css"), "utf8");
+  assert.match(profileCss, /\.prof-notif-item__type-badge--place_rejected/);
+  assert.match(profileCss, /\.prof-notif-item__avatar--rejected/);
+  assert.match(profileCss, /\.prof-notif-item__body--full/);
+
+  const edgeSrc = readFileSync(path.join(ROOT, "supabase", "functions", "send-push", "index.ts"), "utf8");
+  assert.match(edgeSrc, /case "place_rejected":/);
+  assert.match(edgeSrc, /place_approved,place_rejected,comment,badge_earned/);
+});

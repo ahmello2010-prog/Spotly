@@ -2773,6 +2773,21 @@
   background: #0a6850;
 }
 
+.prof-notif-item__avatar--rejected {
+  background: #fff1f4;
+  color: #b41d46;
+  border: 1px solid rgba(180, 29, 70, 0.28);
+}
+
+.prof-notif-item__avatar--rejected svg {
+  width: 19px;
+  height: 19px;
+}
+
+.prof-notif-item__type-badge--place_rejected {
+  background: #c81e3a;
+}
+
 .prof-notif-item__avatar--badge {
   background: linear-gradient(135deg, #fff3c4, #ffe182);
   color: #74500a;
@@ -2812,6 +2827,14 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: break-word;
+}
+
+.prof-notif-item__body--full {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+  color: #2f3b5c;
+  font-weight: 600;
 }
 
 .prof-notif-item__time {

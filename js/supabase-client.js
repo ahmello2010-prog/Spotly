@@ -625,6 +625,9 @@
       p_rejection_reason: rejectionReason,
     });
     if (error) throw error;
+    if (data?.ok) {
+      dispatchInteractionPush().catch(() => {});
+    }
     return data;
   }
 

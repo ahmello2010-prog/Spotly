@@ -62,5 +62,5 @@ test("3. profile.html, js/profile.js, css/profile.css, and send-push support ran
 
   const edgeSrc = readFileSync(path.join(ROOT, "supabase", "functions", "send-push", "index.ts"), "utf8");
   assert.match(edgeSrc, /case "badge_earned":/);
-  assert.match(edgeSrc, /place_approved,comment,badge_earned/);
+  assert.match(edgeSrc, /place_approved,.*badge_earned/);
 });

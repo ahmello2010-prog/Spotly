@@ -560,6 +560,7 @@ import { searchPlaces } from "./search-matching.js";
   const NOTIF_BELL_EMPTY_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>`;
   const NOTIF_FOLLOW_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>`;
   const NOTIF_CHECK_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const NOTIF_REJECT_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 
   function formatRelativeTimeAr(iso) {
     const ms = Date.parse(iso);
@@ -579,7 +580,11 @@ import { searchPlaces } from "./search-matching.js";
   function sanitizeNotificationLink(rawUrl) {
     const val = String(rawUrl || "").trim();
     if (!val) return "";
-    if (/^(post\.html\?id=|profile\.html\?((user|u)=|tab=(passport|premium))|pages\/place\.html\?id=)/i.test(val)) {
+    if (
+      /^(post\.html\?id=|profile\.html\?((user|u)=|tab=(passport|premium))|pages\/place\.html\?id=|track\.html(\?code=[^#\s]*)?$)/i.test(
+        val,
+      )
+    ) {
       return val;
     }
     return "";
@@ -593,6 +598,7 @@ import { searchPlaces } from "./search-matching.js";
     if (item.post_id) return `post.html?id=${encodeURIComponent(item.post_id)}`;
     if (item.type === "follow" && item.actor_id) return `profile.html?user=${encodeURIComponent(item.actor_id)}`;
     if (item.type === "badge_earned") return "profile.html?tab=passport";
+    if (item.type === "place_rejected") return "track.html";
     if (item.type === "place_approved" && item.place_id) return `pages/place.html?id=${encodeURIComponent(item.place_id)}`;
     return "";
   }
@@ -602,6 +608,7 @@ import { searchPlaces } from "./search-matching.js";
     if (type === "like" || type === "comment_like") return HEART_SVG;
     if (type === "follow") return NOTIF_FOLLOW_SVG;
     if (type === "place_approved") return NOTIF_CHECK_SVG;
+    if (type === "place_rejected") return NOTIF_REJECT_SVG;
     if (type === "badge_earned") return AWARD_SVG;
     return NOTIF_BELL_EMPTY_SVG;
   }
@@ -636,7 +643,7 @@ import { searchPlaces } from "./search-matching.js";
       els.notifList.innerHTML = `
         <div class="prof-notif-empty">
           ${NOTIF_BELL_EMPTY_SVG}
-          <span>مفيش إشعارات تفاعل دلوقتي — لما حد يعلّق على بوستك، يعجب بكلامك أو تعليقك، يهتم بصفحتك، أو يتوافق على مكان أضفته هتوصلك هنا وعلى إشعارات جهازك فورًا.</span>
+          <span>مفيش إشعارات تفاعل دلوقتي — لما حد يعلّق على بوستك، يعجب بكلامك أو تعليقك، يهتم بصفحتك، أو يتم قبول أو رفض مكان أضفته هتوصلك هنا وعلى إشعارات جهازك فورًا.</span>
         </div>
       `;
       return;
@@ -644,7 +651,7 @@ import { searchPlaces } from "./search-matching.js";
 
     els.notifList.innerHTML = notificationsList
       .map((item) => {
-        const type = ["comment", "like", "comment_like", "follow", "place_approved", "badge_earned"].includes(item.type)
+        const type = ["comment", "like", "comment_like", "follow", "place_approved", "place_rejected", "badge_earned"].includes(item.type)
           ? item.type
           : "comment";
         const actor = item.actor || {};
@@ -657,13 +664,16 @@ import { searchPlaces } from "./search-matching.js";
         const avatarHtml =
           type === "badge_earned"
             ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--badge">${AWARD_SVG}</div>`
-            : type === "place_approved"
-              ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--place">${PIN_SVG}</div>`
-              : actorAvatar
-                ? `<img class="prof-notif-item__avatar" src="${escapeHtml(actorAvatar)}" alt="${escapeHtml(actorName)}" loading="lazy" />`
-                : `<div class="prof-notif-item__avatar">${actorInitial}</div>`;
+            : type === "place_rejected"
+              ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--rejected">${PIN_SVG}</div>`
+              : type === "place_approved"
+                ? `<div class="prof-notif-item__avatar prof-notif-item__avatar--place">${PIN_SVG}</div>`
+                : actorAvatar
+                  ? `<img class="prof-notif-item__avatar" src="${escapeHtml(actorAvatar)}" alt="${escapeHtml(actorName)}" loading="lazy" />`
+                  : `<div class="prof-notif-item__avatar">${actorInitial}</div>`;
 
         const typeBadgeHtml = `<span class="prof-notif-item__type-badge prof-notif-item__type-badge--${type}">${getNotificationTypeBadgeSvg(type)}</span>`;
+        const fullBodyClass = type === "place_rejected" || type === "badge_earned" ? " prof-notif-item__body--full" : "";
 
         return `
           <button
@@ -676,7 +686,7 @@ import { searchPlaces } from "./search-matching.js";
             </div>
             <div class="prof-notif-item__content">
               <p class="prof-notif-item__title">${escapeHtml(item.title || "إشعار جديد")}</p>
-              ${item.body ? `<p class="prof-notif-item__body">${escapeHtml(item.body)}</p>` : ""}
+              ${item.body ? `<p class="prof-notif-item__body${fullBodyClass}">${escapeHtml(item.body)}</p>` : ""}
               <span class="prof-notif-item__time">${escapeHtml(formatRelativeTimeAr(item.created_at))}</span>
             </div>
             ${item.is_read ? "<span></span>" : `<span class="prof-notif-item__dot" aria-label="غير مقروء"></span>`}
