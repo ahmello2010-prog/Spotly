@@ -864,8 +864,10 @@
       const passportIds = [];
       if (client) {
         const [hidRes, visRes] = await Promise.all([
-          client.rpc("get_public_hidden_place_ids").catch(() => ({ data: null })),
-          client.from("passport_visits").select("place_id").eq("user_id", user.id).limit(1000).catch(() => ({ data: null })),
+          Promise.resolve(client.rpc("get_public_hidden_place_ids")).catch(() => ({ data: null })),
+          Promise.resolve(
+            client.from("passport_visits").select("place_id").eq("user_id", user.id).limit(1000),
+          ).catch(() => ({ data: null })),
         ]);
         for (const r of hidRes?.data || []) {
           if (r?.place_id) hiddenIds.add(String(r.place_id));
