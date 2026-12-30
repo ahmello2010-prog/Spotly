@@ -126,7 +126,11 @@ export function createApp(serviceOptions = {}) {
     try {
       const authHeader = String(req.headers.authorization || "");
       const token = authHeader.replace(/^Bearer\s+/i, "").trim();
-      const result = await mysteryChallengeService.activateBatch({ accessToken: token });
+      const result = await mysteryChallengeService.activateBatch({
+        accessToken: token,
+        lat: req.body?.lat,
+        lng: req.body?.lng,
+      });
       res.setHeader("Cache-Control", "no-store");
       res.status(result.status).json(result.body);
     } catch (err) {

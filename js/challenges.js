@@ -425,6 +425,44 @@
     };
   }
 
+  function resolveGovernorateFromCoordsClient(lat, lng) {
+    const govs = window.WTPEgyptLocations?.GOVERNORATES || [];
+    if (!isWithinEgyptClient(lat, lng) || !govs.length) return null;
+    let bestGov = null;
+    let bestDist = Infinity;
+    for (const gov of govs) {
+      const areas = Array.isArray(gov.areas) ? gov.areas : [];
+      for (const area of areas) {
+        const d = haversineKmClient(lat, lng, Number(area.lat), Number(area.lng));
+        if (d < bestDist) {
+          bestDist = d;
+          bestGov = gov;
+        }
+      }
+      if (!areas.length) {
+        const d = haversineKmClient(lat, lng, Number(gov.lat), Number(gov.lng));
+        if (d < bestDist) {
+          bestDist = d;
+          bestGov = gov;
+        }
+      }
+    }
+    if (bestGov && Array.isArray(bestGov.bbox)) {
+      const [s, w, n, e] = bestGov.bbox;
+      if (!(lat >= s && lat <= n && lng >= w && lng <= e)) {
+        const insideGov = govs.find((g) => {
+          if (!Array.isArray(g.bbox)) return false;
+          const [gs, gw, gn, ge] = g.bbox;
+          return lat >= gs && lat <= gn && lng >= gw && lng <= ge;
+        });
+        if (insideGov && bestDist > 12) {
+          bestGov = insideGov;
+        }
+      }
+    }
+    return bestGov;
+  }
+
   function isWithinEgyptClient(lat, lng) {
     return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 21.5 && lat <= 31.9 && lng >= 24.5 && lng <= 37.2;
   }
@@ -582,12 +620,41 @@
     }
   }
 
-  async function buildClientVerifiedPool(hiddenIds) {
+  const GOV_OVERPASS_CACHE_PREFIX = "spotly_osm_gov_pool_v1:";
+
+  function bboxesOverlap(a, b) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length < 4 || b.length < 4) return false;
+    return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1];
+  }
+
+  function readGovOverpassCache(govId) {
+    if (!govId) return [];
+    try {
+      const raw = localStorage.getItem(`${GOV_OVERPASS_CACHE_PREFIX}${govId}`);
+      const parsed = raw ? JSON.parse(raw) : null;
+      return Array.isArray(parsed?.places) ? parsed.places : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeGovOverpassCache(govId, placesList) {
+    if (!govId || !Array.isArray(placesList)) return;
+    try {
+      localStorage.setItem(
+        `${GOV_OVERPASS_CACHE_PREFIX}${govId}`,
+        JSON.stringify({ updatedAt: Date.now(), places: placesList.slice(0, 1200) }),
+      );
+    } catch {
+      // Ignore storage quota
+    }
+  }
+
+  async function buildClientVerifiedPool(hiddenIds, targetGov) {
     const overpass = window.WTPOverpass;
-    const govs = window.WTPEgyptLocations?.GOVERNORATES || [];
     const byId = new Map();
 
-    // 1. Sample random local tiles from data/local/manifest.json + curated places
+    // 1. Load ALL local tiles belonging to user's governorate (no arbitrary cap) + curated places
     const rawOsm = [];
     const curatedAdded = [];
     const [manifestRes, curatedRes] = await Promise.all([
@@ -596,16 +663,25 @@
     ]);
 
     if (manifestRes?.tiles && typeof manifestRes.tiles === "object") {
-      const tileEntries = Object.entries(manifestRes.tiles).filter(([, meta]) => Number(meta?.count || 0) > 0 && meta?.file);
-      // Randomly sample up to 16 non-empty tiles across all governorates
-      const sampled = [];
-      const poolCopy = tileEntries.slice();
-      while (sampled.length < 16 && poolCopy.length > 0) {
-        const idx = Math.floor(cryptoRandomFloatClient() * poolCopy.length);
-        sampled.push(poolCopy.splice(idx, 1)[0][1].file);
+      const tileFilesSet = new Set();
+      const govEntry = Array.isArray(manifestRes.governorates)
+        ? manifestRes.governorates.find((g) => g.id === targetGov.id || g.name === targetGov.name)
+        : null;
+      for (const tileKey of govEntry?.tiles || []) {
+        const meta = manifestRes.tiles[tileKey];
+        if (meta?.file && Number(meta.count || 0) > 0) tileFilesSet.add(meta.file);
+      }
+      if (Array.isArray(targetGov.bbox)) {
+        for (const [, meta] of Object.entries(manifestRes.tiles)) {
+          if (meta?.file && Number(meta.count || 0) > 0 && bboxesOverlap(meta.bbox, targetGov.bbox)) {
+            tileFilesSet.add(meta.file);
+          }
+        }
       }
       const tilePayloads = await Promise.all(
-        sampled.map((file) => fetch(`data/local/${file}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)),
+        [...tileFilesSet].map((file) =>
+          fetch(`data/local/${file}`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+        ),
       );
       for (const tile of tilePayloads) {
         for (const p of tile?.places || []) {
@@ -614,41 +690,36 @@
       }
     }
 
-    // 2. Live OpenStreetMap Overpass query for 2 random Egyptian areas
-    if (overpass?.buildOverpassQuery && overpass?.postOverpass && overpass?.processElements && govs.length) {
-      const allAreas = [];
-      for (const gov of govs) {
-        for (const area of gov.areas || []) {
-          allAreas.push({ gov, area });
-        }
+    // 2. Include cached & live OpenStreetMap Overpass queries across 4 random areas inside targetGov
+    const cachedGovPlaces = readGovOverpassCache(targetGov.id);
+    for (const cached of cachedGovPlaces) {
+      if (cached?.id && !hiddenIds.has(cached.id) && String(cached.governorateName || "") === targetGov.name) {
+        byId.set(cached.id, cached);
       }
+    }
+
+    if (overpass?.buildOverpassQuery && overpass?.postOverpass && overpass?.processElements && Array.isArray(targetGov.areas) && targetGov.areas.length) {
+      const areaPool = targetGov.areas.slice();
       const pickedAreas = [];
-      const seenKeys = new Set();
-      let tries = 0;
-      while (pickedAreas.length < 2 && allAreas.length && tries < 10) {
-        tries++;
-        const cand = allAreas[Math.floor(cryptoRandomFloatClient() * allAreas.length)];
-        const key = `${cand.gov.name}:${cand.area.name}`;
-        if (!seenKeys.has(key)) {
-          seenKeys.add(key);
-          pickedAreas.push(cand);
-        }
+      while (pickedAreas.length < 4 && areaPool.length > 0) {
+        const idx = Math.floor(cryptoRandomFloatClient() * areaPool.length);
+        pickedAreas.push(areaPool.splice(idx, 1)[0]);
       }
       await Promise.all(
-        pickedAreas.map(async (pick) => {
+        pickedAreas.map(async (area) => {
           try {
-            const q = overpass.buildOverpassQuery(pick.area.lat, pick.area.lng, 7500);
+            const q = overpass.buildOverpassQuery(area.lat, area.lng, 7500);
             const json = await overpass.postOverpass(q, { timeoutMs: 4500, maxConcurrent: 1 });
             if (Array.isArray(json?.elements)) {
-              const processed = overpass.processElements(json.elements, { lat: pick.area.lat, lng: pick.area.lng });
+              const processed = overpass.processElements(json.elements, { lat: area.lat, lng: area.lng });
               for (const p of processed?.places || []) {
                 if (p?.id && !hiddenIds.has(String(p.id))) {
-                  rawOsm.push({ ...p, governorateName: pick.gov.name, district: p.district || pick.area.name });
+                  rawOsm.push({ ...p, governorateName: targetGov.name, district: p.district || area.name, _fromLiveOverpass: true });
                 }
               }
             }
           } catch {
-            // Non-blocking: local tiles + curated + Supabase still guarantee verified results
+            // Non-blocking: local tiles + curated + Supabase + cache guarantee verified results
           }
         }),
       );
@@ -659,14 +730,16 @@
       ? await overpass.applySourceVerification(rawOsm)
       : rawOsm;
 
+    const liveOsmDiscovered = [];
     for (const p of evaluatedOsm) {
       const id = String(p?.id || "").trim();
       if (!id || hiddenIds.has(id) || byId.has(id)) continue;
       const lat = Number(p.lat);
       const lng = Number(p.lng);
       const loc = resolveGovAndAreaClient(lat, lng, p.governorateName, p.district || p.city);
+      if (loc.governorateName !== targetGov.name) continue;
       if (!isVerifiedSafePlaceClient(p, loc.nearestAreaDistKm)) continue;
-      byId.set(id, {
+      const entry = {
         id,
         name: String(p.name || p.name_ar || p.name_en).trim(),
         category: String(p.category).toLowerCase(),
@@ -677,10 +750,18 @@
         address: String(p.address || "").trim() || [loc.areaName, loc.governorateName].filter(Boolean).join("، "),
         difficulty: inferDifficultyClient(p),
         source: p.source || "OpenStreetMap",
-      });
+      };
+      byId.set(id, entry);
+      if (p._fromLiveOverpass) liveOsmDiscovered.push(entry);
     }
 
-    // 3. Curated verified places
+    if (liveOsmDiscovered.length > 0) {
+      const mergedCacheMap = new Map(cachedGovPlaces.map((pl) => [pl.id, pl]));
+      for (const pl of liveOsmDiscovered) mergedCacheMap.set(pl.id, pl);
+      writeGovOverpassCache(targetGov.id, [...mergedCacheMap.values()]);
+    }
+
+    // 3. Curated verified places in targetGov
     const curatedList = Array.isArray(curatedRes) ? curatedRes : Array.isArray(curatedRes?.places) ? curatedRes.places : [];
     for (const c of curatedList) {
       const id = String(c?.id || "").trim();
@@ -688,6 +769,7 @@
       const lat = Number(c.lat);
       const lng = Number(c.lng);
       const loc = resolveGovAndAreaClient(lat, lng, c.governorateName, c.district || c.city);
+      if (loc.governorateName !== targetGov.name) continue;
       if (!isVerifiedSafePlaceClient(c, loc.nearestAreaDistKm)) continue;
       curatedAdded.push({
         id,
@@ -704,7 +786,7 @@
     }
     for (const c of curatedAdded) byId.set(c.id, c);
 
-    // 4. Community verified places from Supabase
+    // 4. Community verified places from Supabase in targetGov
     const client = supa?.getClient ? supa.getClient() : null;
     if (client) {
       try {
@@ -720,6 +802,7 @@
           const lng = Number(r.lng);
           if (!id || !name || hiddenIds.has(id) || byId.has(id)) continue;
           const loc = resolveGovAndAreaClient(lat, lng, r.governorate_name, r.area_name);
+          if (loc.governorateName !== targetGov.name) continue;
           const cand = {
             id,
             name,
@@ -859,6 +942,21 @@
         };
       }
 
+      const nLat = body?.lat === null || body?.lat === undefined || body?.lat === "" ? NaN : Number(body.lat);
+      const nLng = body?.lng === null || body?.lng === undefined || body?.lng === "" ? NaN : Number(body.lng);
+      const userGov = resolveGovernorateFromCoordsClient(nLat, nLng);
+      if (!userGov) {
+        return {
+          status: 400,
+          ok: false,
+          data: {
+            ok: false,
+            code: "location_required",
+            message: "لازم تسمح بتحديد موقعك الجغرافي داخل مصر علشان نعرف محافظتك ونختار لك 4 خروجات فيها.",
+          },
+        };
+      }
+
       const client = supa?.getClient ? supa.getClient() : null;
       const hiddenIds = new Set();
       const passportIds = [];
@@ -877,9 +975,9 @@
         }
       }
 
-      const pool = await buildClientVerifiedPool(hiddenIds);
+      const pool = await buildClientVerifiedPool(hiddenIds, userGov);
       if (!pool.length) {
-        throw new Error("لا توجد أماكن موثقة متاحة حاليًا، أعد المحاولة بعد قليل.");
+        throw new Error(`لا توجد أماكن موثقة متاحة حاليًا في محافظة ${userGov.name}، أعد المحاولة بعد قليل.`);
       }
 
       let seenLocal = [];
@@ -906,6 +1004,7 @@
       const batch = {
         id: makeUuidClient(),
         user_id: user.id,
+        governorate_name: userGov.name,
         status: "active",
         chosen_challenge_id: null,
         completion_post_id: null,
@@ -933,8 +1032,10 @@
         data: {
           ok: true,
           retry_after_hours: 24,
+          governorate_name: userGov.name,
+          verified_pool_size: pool.length,
           active_batch: formatted,
-          message: `تم اختيار 4 أماكن موثقة عشوائيًا من بين ${pool.length.toLocaleString("en-US")} مكان! اختر المكان الذي يناسبك.`,
+          message: `تم تحديد محافظتك (${userGov.name}) واختيار 4 أماكن موثقة عشوائيًا في نطاق المحافظة من بين ${pool.length.toLocaleString("en-US")} مكان!`,
         },
       };
     }
@@ -1055,14 +1156,86 @@
     }
   }
 
+  async function requestUserLocationCoords() {
+    const readSessionRealGps = () => {
+      try {
+        const raw = sessionStorage.getItem("wtp_real_gps_session");
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (
+          parsed &&
+          Number.isFinite(Number(parsed.lat)) &&
+          Number.isFinite(Number(parsed.lng)) &&
+          (!parsed.ts || Date.now() - Number(parsed.ts) < 30 * 60 * 1000) &&
+          isWithinEgyptClient(Number(parsed.lat), Number(parsed.lng))
+        ) {
+          return { lat: Number(parsed.lat), lng: Number(parsed.lng) };
+        }
+      } catch {
+        // Ignore sessionStorage error
+      }
+      return null;
+    };
+
+    if (!navigator.geolocation?.getCurrentPosition) {
+      const cached = readSessionRealGps();
+      if (cached) return cached;
+      throw new Error("متصفحك لا يدعم تحديد الموقع الجغرافي. يرجى استخدام متصفح يدعم GPS لتحديد محافظتك.");
+    }
+
+    return new Promise((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = Number(pos?.coords?.latitude);
+          const lng = Number(pos?.coords?.longitude);
+          if (!isWithinEgyptClient(lat, lng)) {
+            reject(new Error("موقعك الحالي خارج نطاق محافظات مصر المتاحة للتحديات حاليًا."));
+            return;
+          }
+          try {
+            sessionStorage.setItem("wtp_real_gps_session", JSON.stringify({ lat, lng, ts: Date.now() }));
+          } catch {
+            // Ignore sessionStorage quota
+          }
+          resolve({ lat, lng });
+        },
+        (err) => {
+          if (err?.code === 1) {
+            reject(
+              new Error(
+                "لازم تسمح بتحديد موقعك الجغرافي علشان نعرف محافظتك فقط ونختار لك 4 خروجات عشوائية جواها.",
+              ),
+            );
+            return;
+          }
+          const cached = readSessionRealGps();
+          if (cached) {
+            resolve(cached);
+            return;
+          }
+          reject(
+            new Error(
+              "تعذر تحديد موقعك الجغرافي حاليًا. تأكد من تشغيل خدمة الموقع (GPS) وحاول مرة أخرى.",
+            ),
+          );
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 5 * 60 * 1000 },
+      );
+    });
+  }
+
   els.activateBtn?.addEventListener("click", async () => {
     setFeedback("");
     await auth.requireAuth(
       async () => {
         els.activateBtn.disabled = true;
-        els.activateBtn.textContent = "جاري اختيار 4 أماكن موثقة عشوائيًا…";
+        els.activateBtn.textContent = "جاري تحديد محافظتك من الموقع الجغرافي…";
         try {
-          const { data } = await callChallengeApi("/api/challenges/activate", { method: "POST", body: {} });
+          const coords = await requestUserLocationCoords();
+          els.activateBtn.textContent = "جاري اختيار 4 أماكن موثقة عشوائيًا في محافظتك…";
+          const { data } = await callChallengeApi("/api/challenges/activate", {
+            method: "POST",
+            body: { lat: coords.lat, lng: coords.lng },
+          });
           if (data?.active_batch) {
             currentState = {
               authenticated: true,
@@ -1077,12 +1250,12 @@
           setFeedback(data?.message || "تم التفعيل!", data?.ok ? "success" : "error");
         } catch (err) {
           setFeedback(err?.message || "تعذر تفعيل التحدي.", "error");
-          await loadState();
+          updateActivateControl(currentState || {});
         }
       },
       {
         title: "تفعيل تحدي الأماكن الغامضة",
-        message: "سجّل دخولك أولًا للحصول على 4 خروجات غامضة موثقة كل 24 ساعة.",
+        message: "سجّل دخولك أولًا للحصول على 4 خروجات غامضة موثقة داخل محافظتك كل 24 ساعة.",
         continueAfterAuth: true,
       },
     );

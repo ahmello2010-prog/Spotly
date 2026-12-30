@@ -206,23 +206,36 @@ test("API flow: /api/challenges/activate hides place names/coords before choose,
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
+    const noLocRes = await fetch(`${baseUrl}/api/challenges/activate`, {
+      method: "POST",
+      headers: { Authorization: "Bearer valid-jwt", "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    assert.equal(noLocRes.status, 400);
+    const noLocJson = await noLocRes.json();
+    assert.equal(noLocJson.code, "location_required");
+
+    // Pass Giza coordinates (Dokki, Giza) -> must return 4 places strictly inside الجيزة
     const actRes = await fetch(`${baseUrl}/api/challenges/activate`, {
       method: "POST",
-      headers: { Authorization: "Bearer valid-jwt" },
+      headers: { Authorization: "Bearer valid-jwt", "Content-Type": "application/json" },
+      body: JSON.stringify({ lat: 30.0385, lng: 31.2122 }),
     });
     assert.equal(actRes.status, 200);
     const actJson = await actRes.json();
     assert.equal(actJson.ok, true);
-    assert.ok(actJson.verified_pool_size >= 5000);
+    assert.equal(actJson.governorate_name, "الجيزة");
+    assert.ok(actJson.verified_pool_size >= 700, `Expected full Giza pool (>=700), got ${actJson.verified_pool_size}`);
     assert.equal(actJson.active_batch.challenges.length, 4);
 
-    // Before choosing: NO card may leak place_name, address, or coordinates
+    // Before choosing: NO card may leak place_name, address, or coordinates, and all belong to الجيزة
     for (const ch of actJson.active_batch.challenges) {
       assert.equal(ch.revealed, null);
       assert.equal(ch.place_name, undefined);
       assert.equal(ch.lat, undefined);
       assert.equal(ch.lng, undefined);
-      assert.ok(ch.governorate_name && ch.area_name && ch.category);
+      assert.equal(ch.governorate_name, "الجيزة");
+      assert.ok(ch.area_name && ch.category);
     }
 
     const chosenId = actJson.active_batch.challenges[0].id;
