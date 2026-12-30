@@ -2203,7 +2203,23 @@ import { searchPlaces } from "./search-matching.js";
         }
 
         if (usedClientFallback) {
-          const verifiedPlace = normalizeVerifiedPlace(selectedPlace);
+          let verifiedPlace = normalizeVerifiedPlace(selectedPlace);
+          if (!verifiedPlace && activeChallenge?.challengeId) {
+            try {
+              const rawChosen = localStorage.getItem("spotly_mystery_chosen_place_v1");
+              const parsedChosen = rawChosen ? JSON.parse(rawChosen) : null;
+              if (
+                parsedChosen &&
+                parsedChosen.userId === user.id &&
+                String(parsedChosen.challengeId || "") === String(activeChallenge.challengeId || "") &&
+                (!activeChallenge.batchId || String(parsedChosen.batchId || "") === String(activeChallenge.batchId))
+              ) {
+                verifiedPlace = normalizeVerifiedPlace(parsedChosen.place);
+              }
+            } catch {
+              // Ignore storage parse issues
+            }
+          }
           const placesToSave = verifiedPlace ? [verifiedPlace] : [];
           let { data: created, error } = await client
             .from("posts")
@@ -2282,6 +2298,23 @@ import { searchPlaces } from "./search-matching.js";
             if (!rewardErr && rewardRes?.ok) {
               totalXp = Math.max(0, Math.min(activeChallenge ? 100 : 50, Number(rewardRes.xp_awarded || 0)));
               if (Array.isArray(rewardRes.new_badges)) allBadges.push(...rewardRes.new_badges);
+              if (activeChallenge?.challengeId) {
+                try {
+                  const batchKey = `spotly_mystery_batch_v1:${user.id}`;
+                  const rawBatch = localStorage.getItem(batchKey);
+                  if (rawBatch) {
+                    const localBatch = JSON.parse(rawBatch);
+                    if (localBatch && (!activeChallenge.batchId || localBatch.id === activeChallenge.batchId)) {
+                      localBatch.status = "completed";
+                      localBatch.completion_post_id = created.id;
+                      localBatch.completed_at = new Date().toISOString();
+                      localStorage.setItem(batchKey, JSON.stringify(localBatch));
+                    }
+                  }
+                } catch {
+                  // Ignore local storage errors
+                }
+              }
             }
           } else {
             try {

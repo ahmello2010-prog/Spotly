@@ -347,6 +347,622 @@
     }
   }
 
+  const BATCH_STORAGE_PREFIX = "spotly_mystery_batch_v1:";
+  const SEEN_STORAGE_PREFIX = "spotly_mystery_seen_v1:";
+  const CHOSEN_PLACE_STORAGE_KEY = "spotly_mystery_chosen_place_v1";
+  const FALLBACK_REPEAT_PROBABILITY = 0.01;
+  const FALLBACK_BATCH_DURATION_MS = 24 * 60 * 60 * 1000;
+  const SUPPORTED_CATEGORIES = new Set([
+    "cafe",
+    "cafe_complex",
+    "restaurant",
+    "park",
+    "attraction",
+    "entertainment",
+    "cinema",
+    "theater",
+    "mall",
+    "sports",
+  ]);
+  const GENERIC_UNSUITABLE_RE =
+    /^(?:مطعم|كافيه|كافية|مقهى|مقهي|قهوة|قهوه|ملعب(?:\s*تدريب)?(?:\s*\d+)?|مركز\s*شباب|نادي\s*رياضي|حديقة|حديقه|سوق|مول|سينما|مسرح|حالة\s*\d*|test|unnamed|cafe|coffee|coffee\s*shop|restaurant|cafeteria|snack\s*bar|pool\s*bar|beach\s*bar|main\s*restaurant|lobby\s*bar|bakery|small\s*shop|small\s*cafe|local\s*market|open\s*market|shopping\s*center|shopping\s*centre|juice\s*bar|gym|health\s*club(?:\s*&\s*gym)?|olympic\s*swimming\s*pool|egyptian\s*cafe|italian\s*restaurant|chinese\s*restaurant|grill\s*restaurant|fast\s*food|kids\s*area|swimming\s*pool|bar|lounge)$/i;
+  const OFFSHORE_HAZARD_RE =
+    /(?:\bdive\s*(?:site|spot|cent(?:re|er)|club)\b|\bdivers\b|\bwreck\b|\breef\b|\bdugong\b|\bshaab\b|\babu\s*dabab\b|\bgotta\s*abu\s*ramada\b|\belphinstone\b|\bras\s*bob\b|موقع\s*الغوص)/i;
+  const HARD_EXCLUDED_RE =
+    /(صرف|محطة\s*محولات|مدفن|مقابر|مخر\s*سيل|سحارة|ماسورة|مزلقان|سفارة|قنصلية|\bembassy\b|\bconsulate\b|\bhospital\b|مستشفى|مستشفي|ديوان\s*محافظة|قسم\s*شرطة|مرور|محكمة|نيابة|إسمنت|خضروات|فواكه|لحوم|بيع\s*الحيوانات)/i;
+  const HOTEL_ONLY_RE = /^(?:hotel|resort|فندق|منتجع)\b|\b(?:hotel|resort)\s*$/i;
+
+  function cryptoRandomFloatClient() {
+    if (window.crypto?.getRandomValues) {
+      const arr = new Uint32Array(1);
+      window.crypto.getRandomValues(arr);
+      return arr[0] / 4294967296;
+    }
+    return Math.random();
+  }
+
+  function makeUuidClient() {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+      const r = Math.floor(cryptoRandomFloatClient() * 16);
+      const v = c === "x" ? r : (r & 0x3) | 0x8;
+      return v.toString(16);
+    });
+  }
+
+  function haversineKmClient(lat1, lng1, lat2, lng2) {
+    if (![lat1, lng1, lat2, lng2].every(Number.isFinite)) return Infinity;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const s1 = Math.sin(dLat / 2);
+    const s2 = Math.sin(dLng / 2);
+    const h = s1 * s1 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * s2 * s2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+
+  function resolveGovAndAreaClient(lat, lng, existingGov = "", existingArea = "") {
+    const govs = window.WTPEgyptLocations?.GOVERNORATES || [];
+    let bestGov = null;
+    let bestArea = null;
+    let bestDist = Infinity;
+    for (const gov of govs) {
+      const areas = Array.isArray(gov.areas) ? gov.areas : [];
+      for (const area of areas) {
+        const d = haversineKmClient(lat, lng, Number(area.lat), Number(area.lng));
+        if (d < bestDist) {
+          bestDist = d;
+          bestArea = area;
+          bestGov = gov;
+        }
+      }
+    }
+    return {
+      governorateName: String(existingGov || "").trim() || bestGov?.name || "مصر",
+      areaName: String(existingArea || "").trim() || bestArea?.name || bestGov?.name || "وسط المدينة",
+      nearestAreaDistKm: bestDist,
+    };
+  }
+
+  function isWithinEgyptClient(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 21.5 && lat <= 31.9 && lng >= 24.5 && lng <= 37.2;
+  }
+
+  function isVerifiedSafePlaceClient(place, nearestAreaDistKm = 0) {
+    if (!place || typeof place !== "object") return false;
+    const id = String(place.id || "").trim();
+    const name = String(place.name || place.name_ar || place.name_en || "").trim();
+    const lat = Number(place.lat);
+    const lng = Number(place.lng);
+    const category = String(place.category || "").trim().toLowerCase();
+    if (!id || id.toLowerCase().startsWith("custom:")) return false;
+    if (!name || name.length < 3) return false;
+    if (!SUPPORTED_CATEGORIES.has(category)) return false;
+    if (!isWithinEgyptClient(lat, lng) || nearestAreaDistKm > 30) return false;
+    if (place.access_private === true || place.verification?.hardRejected === true) return false;
+
+    const allNames = [place.name, place.name_ar, place.name_en].filter(Boolean).join(" ").trim();
+    if (GENERIC_UNSUITABLE_RE.test(name) || /^nice\s+view\s+towards\b/i.test(name)) return false;
+    if (OFFSHORE_HAZARD_RE.test(allNames) || HARD_EXCLUDED_RE.test(allNames)) return false;
+
+    const tags = place.osm_tags || {};
+    if (
+      tags.amenity === "dive_centre" ||
+      ((tags.tourism === "hotel" || tags.tourism === "resort" || HOTEL_ONLY_RE.test(name)) && category !== "entertainment")
+    ) {
+      return false;
+    }
+
+    if (
+      place.sourceType === "verified-curated" ||
+      (String(place.source || "").toLowerCase().includes("curated") && place.coordinatesVerified === true)
+    ) {
+      return place.coordinatesVerified === true;
+    }
+    if (place.source === "community") return true;
+
+    const status = place.quality?.status;
+    if (status !== "verified" && status !== "limited_data") return false;
+    if (place.quality?.suitableForOuting !== true) return false;
+    if (place.quality?.existenceConfidence?.level === "low") return false;
+    const visitStatus = place.quality?.visitability?.status;
+    if (visitStatus === "closed" || visitStatus === "restricted") return false;
+    if (status !== "verified" && visitStatus === "unknown") {
+      const hasDetail = Boolean(
+        place.address ||
+          place.website ||
+          place.phone ||
+          place.opening_hours ||
+          tags.check_date ||
+          tags.historic ||
+          tags.tourism === "museum" ||
+          tags.tourism === "viewpoint",
+      );
+      if (!hasDetail) return false;
+    }
+    return true;
+  }
+
+  function inferDifficultyClient(place) {
+    const cat = String(place?.category || "").toLowerCase();
+    if (cat === "attraction" || cat === "sports" || cat === "park") {
+      return place?.verification?.reasons?.includes("wikidata") ? "medium" : "hard";
+    }
+    if (cat === "cafe" || cat === "restaurant") return "easy";
+    return "medium";
+  }
+
+  function formatFallbackBatchForClient(batch) {
+    if (!batch) return null;
+    const remHours = Math.max(1, Math.ceil(Math.max(0, Date.parse(batch.expires_at) - Date.now()) / (60 * 60 * 1000)));
+    return {
+      id: batch.id,
+      status: batch.status,
+      chosen_challenge_id: batch.chosen_challenge_id || null,
+      completion_post_id: batch.completion_post_id || null,
+      activated_at: batch.activated_at,
+      expires_at: batch.expires_at,
+      retry_after_hours: remHours,
+      challenges: (batch.items || []).map((item) => {
+        const isChosen = batch.chosen_challenge_id === item.id;
+        const isLocked = Boolean(batch.chosen_challenge_id && batch.chosen_challenge_id !== item.id);
+        const isCompleted = batch.status === "completed" && isChosen;
+        return {
+          id: item.id,
+          category: item.category,
+          area_name: item.area_name,
+          governorate_name: item.governorate_name,
+          difficulty: item.difficulty,
+          xp_reward: 100,
+          is_chosen: isChosen,
+          is_locked: isLocked,
+          is_completed: isCompleted,
+          revealed: isChosen
+            ? {
+                place_id: item.place_id,
+                lat: item.lat,
+                lng: item.lng,
+              }
+            : null,
+        };
+      }),
+    };
+  }
+
+  function readLocalBatch(userId) {
+    if (!userId) return null;
+    try {
+      const raw = localStorage.getItem(`${BATCH_STORAGE_PREFIX}${userId}`);
+      if (!raw) return null;
+      const batch = JSON.parse(raw);
+      if (!batch || Date.parse(batch.expires_at) <= Date.now()) return null;
+      return batch;
+    } catch {
+      return null;
+    }
+  }
+
+  function writeLocalBatch(userId, batch) {
+    if (!userId || !batch) return;
+    try {
+      localStorage.setItem(`${BATCH_STORAGE_PREFIX}${userId}`, JSON.stringify(batch));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+
+  function persistChosenChallengePlace(userId, batch, item) {
+    if (!userId || !batch || !item) return;
+    try {
+      localStorage.setItem(
+        CHOSEN_PLACE_STORAGE_KEY,
+        JSON.stringify({
+          userId,
+          batchId: batch.id,
+          challengeId: item.id,
+          expiresAt: batch.expires_at,
+          place: {
+            id: item.place_id,
+            name: item.place_name,
+            address: item.address || [item.area_name, item.governorate_name].filter(Boolean).join("، "),
+            lat: item.lat,
+            lng: item.lng,
+            category: item.category,
+            subcategory: item.category,
+            area: item.area_name,
+            governorateName: item.governorate_name,
+            source: item.source || "OpenStreetMap",
+            verified: true,
+          },
+        }),
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  async function buildClientVerifiedPool(hiddenIds) {
+    const overpass = window.WTPOverpass;
+    const govs = window.WTPEgyptLocations?.GOVERNORATES || [];
+    const byId = new Map();
+
+    // 1. Sample random local tiles from data/local/manifest.json + curated places
+    const rawOsm = [];
+    const curatedAdded = [];
+    const [manifestRes, curatedRes] = await Promise.all([
+      fetch("data/local/manifest.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      fetch("data/curated-places.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+
+    if (manifestRes?.tiles && typeof manifestRes.tiles === "object") {
+      const tileEntries = Object.entries(manifestRes.tiles).filter(([, meta]) => Number(meta?.count || 0) > 0 && meta?.file);
+      // Randomly sample up to 16 non-empty tiles across all governorates
+      const sampled = [];
+      const poolCopy = tileEntries.slice();
+      while (sampled.length < 16 && poolCopy.length > 0) {
+        const idx = Math.floor(cryptoRandomFloatClient() * poolCopy.length);
+        sampled.push(poolCopy.splice(idx, 1)[0][1].file);
+      }
+      const tilePayloads = await Promise.all(
+        sampled.map((file) => fetch(`data/local/${file}`).then((r) => (r.ok ? r.json() : null)).catch(() => null)),
+      );
+      for (const tile of tilePayloads) {
+        for (const p of tile?.places || []) {
+          if (p?.id && !hiddenIds.has(String(p.id))) rawOsm.push(p);
+        }
+      }
+    }
+
+    // 2. Live OpenStreetMap Overpass query for 2 random Egyptian areas
+    if (overpass?.buildOverpassQuery && overpass?.postOverpass && overpass?.processElements && govs.length) {
+      const allAreas = [];
+      for (const gov of govs) {
+        for (const area of gov.areas || []) {
+          allAreas.push({ gov, area });
+        }
+      }
+      const pickedAreas = [];
+      const seenKeys = new Set();
+      let tries = 0;
+      while (pickedAreas.length < 2 && allAreas.length && tries < 10) {
+        tries++;
+        const cand = allAreas[Math.floor(cryptoRandomFloatClient() * allAreas.length)];
+        const key = `${cand.gov.name}:${cand.area.name}`;
+        if (!seenKeys.has(key)) {
+          seenKeys.add(key);
+          pickedAreas.push(cand);
+        }
+      }
+      await Promise.all(
+        pickedAreas.map(async (pick) => {
+          try {
+            const q = overpass.buildOverpassQuery(pick.area.lat, pick.area.lng, 7500);
+            const json = await overpass.postOverpass(q, { timeoutMs: 4500, maxConcurrent: 1 });
+            if (Array.isArray(json?.elements)) {
+              const processed = overpass.processElements(json.elements, { lat: pick.area.lat, lng: pick.area.lng });
+              for (const p of processed?.places || []) {
+                if (p?.id && !hiddenIds.has(String(p.id))) {
+                  rawOsm.push({ ...p, governorateName: pick.gov.name, district: p.district || pick.area.name });
+                }
+              }
+            }
+          } catch {
+            // Non-blocking: local tiles + curated + Supabase still guarantee verified results
+          }
+        }),
+      );
+    }
+
+    // Apply Spotly source verification to OSM places
+    const evaluatedOsm = overpass?.applySourceVerification
+      ? await overpass.applySourceVerification(rawOsm)
+      : rawOsm;
+
+    for (const p of evaluatedOsm) {
+      const id = String(p?.id || "").trim();
+      if (!id || hiddenIds.has(id) || byId.has(id)) continue;
+      const lat = Number(p.lat);
+      const lng = Number(p.lng);
+      const loc = resolveGovAndAreaClient(lat, lng, p.governorateName, p.district || p.city);
+      if (!isVerifiedSafePlaceClient(p, loc.nearestAreaDistKm)) continue;
+      byId.set(id, {
+        id,
+        name: String(p.name || p.name_ar || p.name_en).trim(),
+        category: String(p.category).toLowerCase(),
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+        governorateName: loc.governorateName,
+        areaName: loc.areaName,
+        address: String(p.address || "").trim() || [loc.areaName, loc.governorateName].filter(Boolean).join("، "),
+        difficulty: inferDifficultyClient(p),
+        source: p.source || "OpenStreetMap",
+      });
+    }
+
+    // 3. Curated verified places
+    const curatedList = Array.isArray(curatedRes) ? curatedRes : Array.isArray(curatedRes?.places) ? curatedRes.places : [];
+    for (const c of curatedList) {
+      const id = String(c?.id || "").trim();
+      if (!id || hiddenIds.has(id) || byId.has(id) || c.coordinatesVerified !== true) continue;
+      const lat = Number(c.lat);
+      const lng = Number(c.lng);
+      const loc = resolveGovAndAreaClient(lat, lng, c.governorateName, c.district || c.city);
+      if (!isVerifiedSafePlaceClient(c, loc.nearestAreaDistKm)) continue;
+      curatedAdded.push({
+        id,
+        name: String(c.name || c.name_ar || c.name_en).trim(),
+        category: String(c.category).toLowerCase(),
+        lat: Number(lat.toFixed(6)),
+        lng: Number(lng.toFixed(6)),
+        governorateName: loc.governorateName,
+        areaName: loc.areaName,
+        address: String(c.address || "").trim() || [loc.areaName, loc.governorateName].filter(Boolean).join("، "),
+        difficulty: inferDifficultyClient(c),
+        source: "Curated Directory",
+      });
+    }
+    for (const c of curatedAdded) byId.set(c.id, c);
+
+    // 4. Community verified places from Supabase
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (client) {
+      try {
+        const { data: rows } = await client
+          .from("places")
+          .select("id,name_ar,name_en,category,governorate_name,area_name,address,lat,lng")
+          .eq("is_trashed", false)
+          .limit(300);
+        for (const r of rows || []) {
+          const id = String(r.id || "").trim();
+          const name = String(r.name_ar || r.name_en || "").trim();
+          const lat = Number(r.lat);
+          const lng = Number(r.lng);
+          if (!id || !name || hiddenIds.has(id) || byId.has(id)) continue;
+          const loc = resolveGovAndAreaClient(lat, lng, r.governorate_name, r.area_name);
+          const cand = {
+            id,
+            name,
+            name_ar: r.name_ar,
+            name_en: r.name_en,
+            category: String(r.category || "").toLowerCase(),
+            lat,
+            lng,
+            source: "community",
+          };
+          if (!isVerifiedSafePlaceClient(cand, loc.nearestAreaDistKm)) continue;
+          byId.set(id, {
+            id,
+            name,
+            category: cand.category,
+            lat: Number(lat.toFixed(6)),
+            lng: Number(lng.toFixed(6)),
+            governorateName: loc.governorateName,
+            areaName: loc.areaName,
+            address: String(r.address || "").trim() || [loc.areaName, loc.governorateName].filter(Boolean).join("، "),
+            difficulty: inferDifficultyClient(cand),
+            source: "community",
+          });
+        }
+      } catch {
+        // Optional enrichment
+      }
+    }
+
+    return [...byId.values()];
+  }
+
+  function pickClientRandomPlaces(pool, seenSet, count = 4) {
+    const unseen = [];
+    const seen = [];
+    for (const pl of pool) {
+      if (seenSet.has(pl.id)) seen.push(pl);
+      else unseen.push(pl);
+    }
+    const picked = [];
+    const pickedIds = new Set();
+    const target = Math.min(count, pool.length);
+    for (let i = 0; i < target; i++) {
+      const roll = cryptoRandomFloatClient();
+      let arr = null;
+      if (unseen.length > 0 && (seen.length === 0 || roll >= FALLBACK_REPEAT_PROBABILITY)) {
+        arr = unseen;
+      } else if (seen.length > 0) {
+        arr = seen;
+      } else if (unseen.length > 0) {
+        arr = unseen;
+      }
+      if (!arr || !arr.length) break;
+      const idx = Math.floor(cryptoRandomFloatClient() * arr.length);
+      const chosen = arr.splice(Math.min(idx, arr.length - 1), 1)[0];
+      if (chosen && !pickedIds.has(chosen.id)) {
+        pickedIds.add(chosen.id);
+        picked.push(chosen);
+      }
+    }
+    return picked;
+  }
+
+  async function runClientChallengeFallback(endpoint, body = {}) {
+    const user = supa?.getUser ? await supa.getUser() : null;
+    if (!user?.id) {
+      if (endpoint === "/api/challenges/state") {
+        return {
+          status: 200,
+          ok: true,
+          data: { authenticated: false, can_activate: true, retry_after_hours: 0, active_batch: null },
+        };
+      }
+      return {
+        status: 401,
+        ok: false,
+        data: { ok: false, code: "unauthenticated", message: "سجّل دخولك أولًا." },
+      };
+    }
+
+    if (endpoint === "/api/challenges/state") {
+      const batch = readLocalBatch(user.id);
+      if (!batch) {
+        return {
+          status: 200,
+          ok: true,
+          data: { authenticated: true, can_activate: true, retry_after_hours: 0, active_batch: null },
+        };
+      }
+      const formatted = formatFallbackBatchForClient(batch);
+      return {
+        status: 200,
+        ok: true,
+        data: {
+          authenticated: true,
+          can_activate: false,
+          retry_after_hours: formatted.retry_after_hours,
+          active_batch: formatted,
+        },
+      };
+    }
+
+    if (endpoint === "/api/challenges/activate") {
+      const existing = readLocalBatch(user.id);
+      if (existing) {
+        const formatted = formatFallbackBatchForClient(existing);
+        return {
+          status: 200,
+          ok: true,
+          data: {
+            ok: false,
+            code: "cooldown",
+            retry_after_hours: formatted.retry_after_hours,
+            active_batch: formatted,
+            message: `أعد المحاولة بعد ${formatted.retry_after_hours} ساعة.`,
+          },
+        };
+      }
+
+      const client = supa?.getClient ? supa.getClient() : null;
+      const hiddenIds = new Set();
+      const passportIds = [];
+      if (client) {
+        const [hidRes, visRes] = await Promise.all([
+          client.rpc("get_public_hidden_place_ids").catch(() => ({ data: null })),
+          client.from("passport_visits").select("place_id").eq("user_id", user.id).limit(1000).catch(() => ({ data: null })),
+        ]);
+        for (const r of hidRes?.data || []) {
+          if (r?.place_id) hiddenIds.add(String(r.place_id));
+        }
+        for (const r of visRes?.data || []) {
+          if (r?.place_id) passportIds.push(String(r.place_id));
+        }
+      }
+
+      const pool = await buildClientVerifiedPool(hiddenIds);
+      if (!pool.length) {
+        throw new Error("لا توجد أماكن موثقة متاحة حاليًا، أعد المحاولة بعد قليل.");
+      }
+
+      let seenLocal = [];
+      try {
+        const rawSeen = localStorage.getItem(`${SEEN_STORAGE_PREFIX}${user.id}`);
+        if (rawSeen) seenLocal = JSON.parse(rawSeen) || [];
+      } catch {
+        seenLocal = [];
+      }
+      const seenSet = new Set([...seenLocal, ...passportIds]);
+      const picked = pickClientRandomPlaces(pool, seenSet, 4);
+      if (!picked.length) {
+        throw new Error("تعذر اختيار أماكن عشوائية موثقة حاليًا.");
+      }
+
+      for (const p of picked) seenSet.add(p.id);
+      try {
+        localStorage.setItem(`${SEEN_STORAGE_PREFIX}${user.id}`, JSON.stringify([...seenSet].slice(-2500)));
+      } catch {
+        // Ignore storage quota
+      }
+
+      const nowMs = Date.now();
+      const batch = {
+        id: makeUuidClient(),
+        user_id: user.id,
+        status: "active",
+        chosen_challenge_id: null,
+        completion_post_id: null,
+        activated_at: new Date(nowMs).toISOString(),
+        expires_at: new Date(nowMs + FALLBACK_BATCH_DURATION_MS).toISOString(),
+        items: picked.map((p) => ({
+          id: makeUuidClient(),
+          place_id: p.id,
+          place_name: p.name,
+          category: p.category,
+          area_name: p.areaName,
+          governorate_name: p.governorateName,
+          address: p.address,
+          lat: p.lat,
+          lng: p.lng,
+          difficulty: p.difficulty,
+          source: p.source,
+        })),
+      };
+      writeLocalBatch(user.id, batch);
+      const formatted = formatFallbackBatchForClient(batch);
+      return {
+        status: 200,
+        ok: true,
+        data: {
+          ok: true,
+          retry_after_hours: 24,
+          active_batch: formatted,
+          message: `تم اختيار 4 أماكن موثقة عشوائيًا من بين ${pool.length.toLocaleString("en-US")} مكان! اختر المكان الذي يناسبك.`,
+        },
+      };
+    }
+
+    if (endpoint === "/api/challenges/choose") {
+      const batch = readLocalBatch(user.id);
+      if (!batch || (body?.batchId && batch.id !== String(body.batchId).trim())) {
+        return {
+          status: 404,
+          ok: false,
+          data: { ok: false, message: "انتهت مدة هذه التشكيلة أو غير موجودة. فعّل تحديًا جديدًا." },
+        };
+      }
+      const targetId = String(body?.challengeId || "").trim();
+      const targetItem = (batch.items || []).find((it) => it.id === targetId);
+      if (!targetItem) {
+        return {
+          status: 400,
+          ok: false,
+          data: { ok: false, message: "هذا المكان لا ينتمي للتشكيلة الحالية." },
+        };
+      }
+      if (batch.chosen_challenge_id && batch.chosen_challenge_id !== targetId) {
+        return {
+          status: 409,
+          ok: false,
+          data: { ok: false, message: "تم قفل باقي الأماكن بعد اختيارك الأول حتى انتهاء الـ 24 ساعة." },
+        };
+      }
+      if (!batch.chosen_challenge_id) {
+        batch.chosen_challenge_id = targetId;
+        batch.status = "chosen";
+        batch.chosen_at = new Date().toISOString();
+        writeLocalBatch(user.id, batch);
+      }
+      persistChosenChallengePlace(user.id, batch, targetItem);
+      return {
+        status: 200,
+        ok: true,
+        data: {
+          ok: true,
+          active_batch: formatFallbackBatchForClient(batch),
+          message: "تم كشف الإحداثيات وإغلاق باقي الأماكن! زُره وانشر صوره في بوست جديد لكسب +100 نقطة.",
+        },
+      };
+    }
+
+    throw new Error("تعذر الاتصال بخادم التحديات حاليًا.");
+  }
+
   async function getAccessToken(forceRefresh = false) {
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client) return "";
@@ -370,16 +986,28 @@
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
 
-    let res = await makeRequest(token);
-    if (res.status === 401) {
-      const refreshedToken = await getAccessToken(true);
-      if (refreshedToken && refreshedToken !== token) {
-        res = await makeRequest(refreshedToken);
+    let res = null;
+    try {
+      res = await makeRequest(token);
+      if (res.status === 401) {
+        const refreshedToken = await getAccessToken(true);
+        if (refreshedToken && refreshedToken !== token) {
+          res = await makeRequest(refreshedToken);
+        }
       }
+    } catch {
+      res = null;
     }
-    const payload = await res.json().catch(() => null);
+
+    // If /api/challenges/* backend isn't mounted (e.g. static deployment on Vercel/GitHub Pages), use verified client fallback
+    if (!res || res.status === 404 || res.status === 405 || res.status === 501 || res.status >= 502) {
+      return runClientChallengeFallback(endpoint, body);
+    }
+
+    const ct = String(res.headers?.get?.("content-type") || "").toLowerCase();
+    const payload = ct.includes("application/json") ? await res.json().catch(() => null) : null;
     if (!payload) {
-      throw new Error("تعذر الاتصال بخادم التحديات حاليًا.");
+      return runClientChallengeFallback(endpoint, body);
     }
     if (!res.ok && res.status >= 500) {
       throw new Error(payload.message || "حدث خطأ غير متوقع في التحديات.");
