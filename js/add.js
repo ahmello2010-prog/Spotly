@@ -611,6 +611,57 @@
       .replace(/'/g, "&#39;");
   }
 
+  function resetAddForm() {
+    form.reset();
+    area.replaceChildren(new Option("اختار المحافظة أولًا", ""));
+    area.disabled = true;
+    clearSearchGuide();
+    clearPoint();
+    setSearchStatus("");
+    images.forEach((img) => URL.revokeObjectURL(img.url));
+    images = [];
+    renderImages();
+    ["name-ar", "name-en", "category", "phone", "governorate", "area", "address", "map", "photos", "website"].forEach((id) => error(id, ""));
+  }
+
+  function resolvePlaceCardUrl(match) {
+    if (match?.placeUrl) return match.placeUrl;
+    const id = String(match?.id || "").trim();
+    if (!id) return "main.html";
+    if (id.startsWith("spotly/") || id.startsWith("curated/")) {
+      return `pages/place.html?id=${encodeURIComponent(id)}`;
+    }
+    return `pages/place.html?id=${encodeURIComponent(id)}&source=directory`;
+  }
+
+  function renderDuplicateRejected(match) {
+    const placeUrl = resolvePlaceCardUrl(match);
+    const placeLabel = [match?.name, match?.area || match?.address].filter(Boolean).join(" — ");
+
+    result.style.background = "#fff1f4";
+    result.style.color = "#a51b4f";
+    result.style.border = "1px solid #f7bfd0";
+    result.innerHTML = `
+      <div class="duplicate-alert">
+        <p class="duplicate-alert__title">المكان متضاف اصلا قبل كدة يا صديقي</p>
+        ${placeLabel ? `<p class="duplicate-alert__place">المكان المسجل: ${escapeHtml(placeLabel)}</p>` : ""}
+        <div class="duplicate-alert__actions">
+          <a href="${escapeHtml(placeUrl)}" id="duplicate-place-card-link" class="duplicate-place-btn">عرض كارت المكان</a>
+          <button type="button" id="duplicate-reset-btn" class="duplicate-reset-btn">إعادة ملء بيانات جديدة</button>
+        </div>
+        <p class="duplicate-alert__prompt">تم رفض الطلب لأن هذا المكان موجود بالفعل على Spotly. من فضلك أعد ملء بيانات مكان جديد غير مضاف مسبقًا.</p>
+      </div>
+    `;
+    result.hidden = false;
+    result.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+    byId("duplicate-reset-btn")?.addEventListener("click", () => {
+      resetAddForm();
+      result.hidden = true;
+      byId("name-ar")?.focus();
+    });
+  }
+
   function renderResultMessage({ type, title, message, trackingCode = "" }) {
     const isErr = type === "error";
     result.style.background = isErr ? "#fff1f4" : "#eaf8fb";
@@ -694,28 +745,45 @@
 
     const executeSubmission = async () => {
       submitBtn.disabled = true;
-      submitBtn.textContent = "جاري رفع الصور وإرسال الطلب…";
+      submitBtn.textContent = "جاري التحقق من بيانات المكان…";
+
+      const placeInput = {
+        nameAr: value("name-ar"),
+        nameEn: value("name-en"),
+        category: value("category"),
+        governorateId: value("governorate"),
+        governorateName: govObj?.name || value("governorate"),
+        areaId: value("area"),
+        areaName: areaObj?.name || value("area"),
+        address: value("address"),
+        lat: point.lat,
+        lng: point.lng,
+        phone: value("phone"),
+        website: value("website"),
+        openingHours: value("hours"),
+      };
 
       try {
+        if (typeof supa.checkDuplicatePlace === "function") {
+          const dupCheck = await supa.checkDuplicatePlace(placeInput);
+          if (dupCheck?.isDuplicate && dupCheck.match) {
+            renderDuplicateRejected(dupCheck.match);
+            return;
+          }
+        }
+
+        submitBtn.textContent = "جاري رفع الصور وإرسال الطلب…";
         const uploadedUrls = await supa.uploadSubmissionPhotos(images.map((item) => item.file));
         const res = await supa.submitPlaceRequest({
-          nameAr: value("name-ar"),
-          nameEn: value("name-en"),
-          category: value("category"),
-          governorateId: value("governorate"),
-          governorateName: govObj?.name || value("governorate"),
-          areaId: value("area"),
-          areaName: areaObj?.name || value("area"),
-          address: value("address"),
-          lat: point.lat,
-          lng: point.lng,
-          phone: value("phone"),
-          website: value("website"),
-          openingHours: value("hours"),
+          ...placeInput,
           images: uploadedUrls,
         });
 
         if (!res.ok) {
+          if (res.code === "duplicate_place" && res.match) {
+            renderDuplicateRejected(res.match);
+            return;
+          }
           renderResultMessage({
             type: "error",
             title: "تعذر إرسال الطلب",
@@ -727,19 +795,11 @@
         renderResultMessage({
           type: "success",
           title: "تم استلام طلبك بنجاح!",
-          message: `تم إرسال مكان «${value("name-ar")}» لمراجعة الإدارة. احتفظ برقم التتبع التالي لمتابعة حالة الطلب عبر حسابك في Spotly.`,
+          message: `تم إرسال مكان «${placeInput.nameAr}» لمراجعة الإدارة. احتفظ برقم التتبع التالي لمتابعة حالة الطلب عبر حسابك في Spotly.`,
           trackingCode: res.tracking_code,
         });
 
-        form.reset();
-        area.replaceChildren(new Option("اختار المحافظة أولًا", ""));
-        area.disabled = true;
-        clearSearchGuide();
-        clearPoint();
-        setSearchStatus("");
-        images.forEach((img) => URL.revokeObjectURL(img.url));
-        images = [];
-        renderImages();
+        resetAddForm();
       } catch (err) {
         renderResultMessage({
           type: "error",

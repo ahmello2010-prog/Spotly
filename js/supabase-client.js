@@ -320,6 +320,85 @@
     return uploadedUrls;
   }
 
+  async function checkDuplicatePlace(payload = {}) {
+    try {
+      const res = await fetch("/api/places/check-duplicate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        cache: "no-store",
+        body: JSON.stringify(payload || {}),
+      });
+      const ct = res.headers.get("content-type") || "";
+      if (res.ok && ct.includes("application/json")) {
+        const data = await res.json();
+        if (data && typeof data.isDuplicate === "boolean") {
+          return data;
+        }
+      }
+    } catch {
+      // Fallback below if /api endpoint is temporarily unavailable
+    }
+
+    try {
+      const norm = (val) =>
+        String(val || "")
+          .toLowerCase()
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+          .replace(/[أإآٱ]/g, "ا")
+          .replace(/ة/g, "ه")
+          .replace(/ى/g, "ي")
+          .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
+          .replace(/[^\p{L}\p{N}]+/gu, " ")
+          .trim()
+          .replace(/\s+/g, " ");
+      const phoneDigits = (val) => {
+        let d = String(val || "").replace(/[٠-٩]/g, (c) => String("٠١٢٣٤٥٦٧٨٩".indexOf(c))).replace(/\D/g, "");
+        if (d.startsWith("0020")) d = d.slice(4);
+        else if (d.startsWith("20") && d.length >= 11) d = d.slice(2);
+        if (/^1[0125]\d{8}$/.test(d)) d = `0${d}`;
+        return d;
+      };
+      const community = await fetchActiveCommunityPlaces();
+      const subNames = [norm(payload.nameAr), norm(payload.nameEn)].filter((v) => v.length >= 2);
+      const subPhone = phoneDigits(payload.phone);
+      const subLat = Number(payload.lat);
+      const subLng = Number(payload.lng);
+      for (const pl of community || []) {
+        const candNames = [norm(pl.name), norm(pl.name_ar), norm(pl.name_en)].filter((v) => v.length >= 2);
+        const nameHit = subNames.some((s) => candNames.includes(s));
+        const candPhone = phoneDigits(pl.phone);
+        const phoneHit = Boolean(subPhone.length >= 8 && candPhone && subPhone === candPhone);
+        const distApprox =
+          Number.isFinite(subLat) && Number.isFinite(subLng) && Number.isFinite(Number(pl.lat)) && Number.isFinite(Number(pl.lng))
+            ? Math.hypot((subLat - Number(pl.lat)) * 111320, (subLng - Number(pl.lng)) * 96400)
+            : null;
+        if ((nameHit && (distApprox === null || distApprox <= 1200)) || phoneHit) {
+          return {
+            ok: true,
+            isDuplicate: true,
+            match: {
+              id: pl.id,
+              name: pl.name || pl.name_ar || pl.name_en || "",
+              category: pl.category || "",
+              area: pl.district || pl.city || "",
+              governorateName: pl.governorateName || "",
+              address: pl.address || "",
+              source: "community",
+              placeUrl: `pages/place.html?id=${encodeURIComponent(pl.id)}`,
+            },
+          };
+        }
+      }
+    } catch {
+      // Ignore fallback failure
+    }
+
+    return { ok: true, isDuplicate: false, match: null };
+  }
+
   async function submitPlaceRequest(payload) {
     const client = getClient();
     if (!client) {
@@ -800,6 +879,7 @@
     invalidatePublicCache,
     submitReport,
     uploadSubmissionPhotos,
+    checkDuplicatePlace,
     submitPlaceRequest,
     trackPlaceRequest,
     getSession,

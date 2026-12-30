@@ -62,6 +62,22 @@ export function createApp(serviceOptions = {}) {
     }
   });
 
+  // Authoritative Duplicate Place Check API (Tiles + Curated + Active Community Places)
+  app.post("/api/places/check-duplicate", async (req, res) => {
+    try {
+      const result = await postPlaceService.checkDuplicatePlace(req.body || {});
+      res.setHeader("Cache-Control", "no-store");
+      res.json(result);
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        isDuplicate: false,
+        match: null,
+        message: err?.message || "تعذر التحقق من تكرار المكان حاليًا.",
+      });
+    }
+  });
+
   // Authoritative Post Publish & Verified-Place XP Endpoint
   app.post("/api/posts/publish", async (req, res) => {
     try {
