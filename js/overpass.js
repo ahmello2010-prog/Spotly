@@ -34,6 +34,9 @@
   let localManifestPromise = null;
   let curatedPlacesPromise = null;
   const localTileCache = new Map();
+  const GEMINI_FILTER_CACHE_KEY = "wtp_gemini_outing_decisions_v1";
+  const geminiDecisionCache = new Map();
+  let geminiCacheHydrated = false;
 
   // مرايا Overpass API المجانية مرتبة حسب السرعة والتوافق (الأسرع والأحدث أولًا)
   const OVERPASS_MIRRORS = [
@@ -329,7 +332,7 @@
       "amenity", "leisure", "tourism", "shop", "building", "historic",
       "landuse", "access", "office", "museum", "operator:type", "operator",
       "fee", "check_date", "place", "addr:housenumber", "addr:street",
-      "healthcare", "religion",
+      "healthcare", "religion", "junction", "highway",
     ];
     const out = {};
     for (const key of keys) {
@@ -582,6 +585,22 @@
       } else if (isNonOutingInfra && !hasExternalEvidence) {
         exclusionType = "infrastructure";
         reasons.push("بنية تحتية أو موقع غير مخصص للخروج مصنّف بالخطأ كمعلم");
+      } else if (
+        (isParkOrGarden || place.category === "attraction") &&
+        !hasExternalEvidence &&
+        (String(t.junction || "").toLowerCase() === "roundabout" ||
+          String(t.junction || "").toLowerCase() === "circular" ||
+          String(t.highway || "").toLowerCase() === "turning_circle" ||
+          ((String(t.landuse || "").toLowerCase() === "grass" ||
+            String(t.landuse || "").toLowerCase() === "village_green") &&
+            !t.tourism &&
+            !t.amenity) ||
+          /(?:^|\s)(?:دوار|صيني[ةه]|صينيه|مسطح\s*أخضر|جزير[ةه]\s*خضراء|roundabout|traffic\s*(?:circle|island)|green\s*median)(?:\s|$)/i.test(
+            nameText,
+          ))
+      ) {
+        exclusionType = "infrastructure";
+        reasons.push("ميدان أو دائرة خضراء سكنية غير مخصصة للخروج");
       } else if (isNumberedResidential && !hasStrongPublicEvidence && !hasPublicOutingCategory) {
         exclusionType = "residential";
         reasons.push("نمط وحدة سكنية/عمارة مرقّمة بدون أدلة وصول عام");
@@ -1826,7 +1845,8 @@
 
     matched.sort((a, b) => (a.distance_km ?? 9999) - (b.distance_km ?? 9999));
     const verifiedPlaces = await applySourceVerification(matched);
-    const mergedPlaces = await mergeCuratedPlaces(verifiedPlaces, userLocation, radiusKm);
+    const geminiFilteredPlaces = await filterPlacesWithGemini(verifiedPlaces, { signal });
+    const mergedPlaces = await mergeCuratedPlaces(geminiFilteredPlaces, userLocation, radiusKm);
     const tsRaw = manifest.snapshotTimestamp || manifest.generatedAt || null;
     const parsedTs = tsRaw ? Date.parse(tsRaw) : NaN;
 
@@ -1836,6 +1856,128 @@
       fetchedAt: Number.isFinite(parsedTs) ? parsedTs : null,
       tilesLoaded: neededKeys.length,
     };
+  }
+
+  function hydrateGeminiDecisionCache() {
+    if (geminiCacheHydrated) return;
+    geminiCacheHydrated = true;
+    try {
+      const raw = sessionStorage.getItem(GEMINI_FILTER_CACHE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        for (const [id, approved] of Object.entries(parsed)) {
+          if (typeof approved === "boolean") geminiDecisionCache.set(id, approved);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function persistGeminiDecisionCache() {
+    try {
+      const entries = [...geminiDecisionCache.entries()].slice(-1500);
+      sessionStorage.setItem(GEMINI_FILTER_CACHE_KEY, JSON.stringify(Object.fromEntries(entries)));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  async function filterPlacesWithGemini(places, options = {}) {
+    const list = Array.isArray(places) ? places : [];
+    if (!list.length) return list;
+
+    const { signal = null, timeoutMs = 12000, maxPlaces = 150, forceApi = false } = options;
+    const isBrowserHttp =
+      typeof window !== "undefined" &&
+      typeof window.location === "object" &&
+      /^https?:$/i.test(String(window.location.protocol || ""));
+
+    if (!forceApi && !isBrowserHttp) {
+      return list;
+    }
+    if (typeof fetch !== "function" || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+      return list;
+    }
+
+    hydrateGeminiDecisionCache();
+
+    const needsAiCheck = [];
+    for (const p of list) {
+      const id = String(p?.id || "").trim();
+      if (!id) continue;
+      if (id.startsWith("curated/") || id.startsWith("spotly/")) continue;
+      if (p.quality?.suitableForOuting === false || p.quality?.status === "excluded") continue;
+      if (geminiDecisionCache.has(id)) continue;
+      needsAiCheck.push(p);
+    }
+
+    const batchToEvaluate = needsAiCheck.slice(0, maxPlaces);
+    if (batchToEvaluate.length > 0) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const onExternalAbort = () => controller.abort();
+      if (signal && typeof signal.addEventListener === "function") {
+        if (signal.aborted) {
+          clearTimeout(timer);
+          throw createSearchError("تم إلغاء البحث.", "ABORTED");
+        }
+        signal.addEventListener("abort", onExternalAbort, { once: true });
+      }
+
+      try {
+        const endpoint = new URL("/api/places/filter-outing", window.location.origin).href;
+        const compactPayload = batchToEvaluate.map((p) => ({
+          id: String(p.id),
+          name: p.name || p.name_ar || p.name_en || "",
+          name_ar: p.name_ar || undefined,
+          name_en: p.name_en || undefined,
+          category: p.category || "",
+          subcategory: p.subcategory || "",
+          address: p.address || "",
+          district: p.district || p.areaName || "",
+          city: p.city || p.governorateName || "",
+          osm_tags: p.osm_tags || undefined,
+        }));
+
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ places: compactPayload }),
+          signal: controller.signal,
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          if (data?.ok === true && Array.isArray(data.approvedIds)) {
+            const approvedSet = new Set(data.approvedIds.map((id) => String(id).trim()));
+            for (const item of batchToEvaluate) {
+              geminiDecisionCache.set(String(item.id).trim(), approvedSet.has(String(item.id).trim()));
+            }
+            persistGeminiDecisionCache();
+          }
+        }
+      } catch (err) {
+        if (signal?.aborted) throw createSearchError("تم إلغاء البحث.", "ABORTED", err);
+        // Non-blocking: fall back to Spotly's deterministic verification if Gemini is temporarily unavailable
+      } finally {
+        clearTimeout(timer);
+        if (signal && typeof signal.removeEventListener === "function") {
+          signal.removeEventListener("abort", onExternalAbort);
+        }
+      }
+    }
+
+    return list.filter((p) => {
+      const id = String(p?.id || "").trim();
+      if (!id) return false;
+      if (id.startsWith("curated/") || id.startsWith("spotly/")) return true;
+      if (geminiDecisionCache.has(id)) {
+        return geminiDecisionCache.get(id) === true;
+      }
+      return true;
+    });
   }
 
   function saveSessionState(places, userLocation) {
@@ -1907,7 +2049,8 @@
     writeCacheMap(cache);
 
     const verifiedPlaces = await applySourceVerification(places);
-    const mergedPlaces = await mergeCuratedPlaces(verifiedPlaces, userLocation, radiusKm);
+    const geminiFilteredPlaces = await filterPlacesWithGemini(verifiedPlaces, { signal });
+    const mergedPlaces = await mergeCuratedPlaces(geminiFilteredPlaces, userLocation, radiusKm);
     if (signal?.aborted) {
       throw createSearchError("تم إلغاء البحث.", "ABORTED");
     }
@@ -1953,7 +2096,8 @@
         })
         .sort((a, b) => (a.distance_km ?? 9999) - (b.distance_km ?? 9999));
       const verifiedPlaces = await applySourceVerification(places);
-      const mergedPlaces = await mergeCuratedPlaces(verifiedPlaces, userLocation, radiusKm);
+      const geminiFilteredPlaces = await filterPlacesWithGemini(verifiedPlaces, { signal });
+      const mergedPlaces = await mergeCuratedPlaces(geminiFilteredPlaces, userLocation, radiusKm);
       if (signal?.aborted) {
         throw createSearchError("تم إلغاء البحث.", "ABORTED");
       }
@@ -2311,6 +2455,7 @@
     fetchLiveNearbyPlaces,
     fetchLocalPlaces,
     fetchNearbyPlaces,
+    filterPlacesWithGemini,
     fetchPlaceById,
     fetchPlacesByIds,
     loadFavoriteSnapshots,

@@ -1,4 +1,7 @@
 {
   "name": "WHAT'S THE PLAN? — مش عارف تخرج فين؟",
-  "description": "اكتشف أماكن جديدة وتجارب مختلفة، واختار خروجة تناسب ميزانيتك ومزاجك."
+  "description": "اكتشف أماكن جديدة وتجارب مختلفة، واختار خروجة تناسب ميزانيتك ومزاجك.",
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

@@ -750,6 +750,7 @@
         address: String(p.address || "").trim() || [loc.areaName, loc.governorateName].filter(Boolean).join("، "),
         difficulty: inferDifficultyClient(p),
         source: p.source || "OpenStreetMap",
+        ...(p.osm_tags && Object.keys(p.osm_tags).length ? { osm_tags: p.osm_tags } : {}),
       };
       byId.set(id, entry);
       if (p._fromLiveOverpass) liveOsmDiscovered.push(entry);
@@ -988,7 +989,17 @@
         seenLocal = [];
       }
       const seenSet = new Set([...seenLocal, ...passportIds]);
-      const picked = pickClientRandomPlaces(pool, seenSet, 4);
+      let picked = [];
+      if (overpass?.filterPlacesWithGemini) {
+        const candidateBatch = pickClientRandomPlaces(pool, seenSet, 24);
+        const filteredBatch = await overpass.filterPlacesWithGemini(candidateBatch, { maxPlaces: 24 });
+        picked = filteredBatch.slice(0, 4);
+        if (!picked.length) {
+          picked = candidateBatch.slice(0, 4);
+        }
+      } else {
+        picked = pickClientRandomPlaces(pool, seenSet, 4);
+      }
       if (!picked.length) {
         throw new Error("تعذر اختيار أماكن عشوائية موثقة حاليًا.");
       }

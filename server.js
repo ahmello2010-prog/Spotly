@@ -4,6 +4,7 @@ import { fileURLToPath } from "url";
 import { createPostPlaceService } from "./lib/post-place-service.js";
 import { createGeocodeService } from "./lib/geocode-service.js";
 import { createMysteryChallengeService } from "./lib/mystery-challenge-service.js";
+import { createGeminiPlaceFilter } from "./lib/gemini-place-filter.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,8 +14,13 @@ const HOST = "0.0.0.0";
 
 export function createApp(serviceOptions = {}) {
   const app = express();
+  const geminiPlaceFilter = serviceOptions.geminiPlaceFilter || createGeminiPlaceFilter({
+    ...(serviceOptions.geminiFilterOptions || {}),
+    ...(serviceOptions.fetchImpl ? { fetchImpl: serviceOptions.fetchImpl } : {}),
+  });
   const mysteryChallengeService = serviceOptions.mysteryChallengeService || createMysteryChallengeService({
     rootDir: __dirname,
+    geminiPlaceFilter,
     ...(serviceOptions.mysteryChallengeOptions || {}),
     ...(serviceOptions.fetchImpl ? { fetchImpl: serviceOptions.fetchImpl } : {}),
   });
@@ -25,7 +31,7 @@ export function createApp(serviceOptions = {}) {
   });
   const geocodeService = serviceOptions.geocodeService || createGeocodeService(serviceOptions.geocodeOptions);
 
-  app.use(express.json({ limit: "1mb" }));
+  app.use(express.json({ limit: "2mb" }));
 
   // Geocode Egyptian street/landmark address for Add Place map
   app.get("/api/geocode", async (req, res) => {
@@ -156,6 +162,36 @@ export function createApp(serviceOptions = {}) {
       res.status(500).json({
         ok: false,
         message: err?.message || "تعذر اختيار المكان حاليًا.",
+      });
+    }
+  });
+
+  // Gemini 2.5 Flash Outing Quality Filter API (excludes residential roundabouts & non-outing services)
+  app.post("/api/places/filter-outing", async (req, res) => {
+    try {
+      const rawPlaces = req.body?.places;
+      if (!Array.isArray(rawPlaces)) {
+        return res.status(400).json({
+          ok: false,
+          error: "places array is required.",
+        });
+      }
+      const places = rawPlaces.slice(0, 250);
+      const result = await geminiPlaceFilter.filterOutingPlaces(places);
+      res.setHeader("Cache-Control", "no-store");
+      res.json({
+        ok: true,
+        model: result.model,
+        approvedIds: result.approvedIds,
+        cachedCount: result.cachedCount,
+        evaluatedCount: result.evaluatedCount,
+      });
+    } catch (err) {
+      const status = Number(err?.status) >= 400 && Number(err?.status) < 600 ? Number(err.status) : 502;
+      res.setHeader("Cache-Control", "no-store");
+      res.status(status).json({
+        ok: false,
+        error: err?.message || "تعذر تشغيل فلترة Gemini للأماكن حاليًا.",
       });
     }
   });
