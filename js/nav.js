@@ -11,7 +11,7 @@
     if (p.endsWith("/community.html") || p.endsWith("/post.html")) {
       return "community";
     }
-    if (p.endsWith("/profile.html")) {
+    if (p.endsWith("/profile.html") || p.endsWith("/challenges.html") || p.endsWith("/challenges")) {
       return "profile";
     }
     if (p.endsWith("/main.html") || p.endsWith("/") || p.endsWith("/index.html")) {

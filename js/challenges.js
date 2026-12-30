@@ -783,8 +783,28 @@
     return picked;
   }
 
+  async function getCurrentUser() {
+    try {
+      await auth?.init?.();
+    } catch {
+      // Ignore init warning
+    }
+    const authUser = auth?.getState?.()?.user;
+    if (authUser?.id) return authUser;
+
+    const session = supa?.getSession ? await supa.getSession().catch(() => null) : null;
+    if (session?.user?.id) return session.user;
+
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (client?.auth?.getUser) {
+      const { data } = await client.auth.getUser().catch(() => ({ data: null }));
+      if (data?.user?.id) return data.user;
+    }
+    return null;
+  }
+
   async function runClientChallengeFallback(endpoint, body = {}) {
-    const user = supa?.getUser ? await supa.getUser() : null;
+    const user = await getCurrentUser();
     if (!user?.id) {
       if (endpoint === "/api/challenges/state") {
         return {
@@ -1061,6 +1081,7 @@
       {
         title: "تفعيل تحدي الأماكن الغامضة",
         message: "سجّل دخولك أولًا للحصول على 4 خروجات غامضة موثقة كل 24 ساعة.",
+        continueAfterAuth: true,
       },
     );
   });
@@ -1100,15 +1121,23 @@
       {
         title: "اختيار مكان التحدي",
         message: "سجّل دخولك لاختيار التحدي والحصول على إحداثياته.",
+        continueAfterAuth: true,
       },
     );
   });
 
+  let lastAuthUserId = undefined;
+
   async function init() {
-    await auth?.init?.();
+    const st = await auth?.init?.();
+    lastAuthUserId = st?.user?.id || null;
     await loadState();
-    auth?.onAuthStateChange?.(() => {
-      loadState();
+    auth?.onAuthStateChange?.((nextState) => {
+      const nextUid = nextState?.user?.id || null;
+      if (nextUid !== lastAuthUserId) {
+        lastAuthUserId = nextUid;
+        loadState();
+      }
     });
   }
 
