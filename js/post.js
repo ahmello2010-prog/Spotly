@@ -37,6 +37,7 @@
   };
 
   let currentPost = null;
+  let currentPostLevel = null;
   let currentComments = [];
   const commentLikesMap = new Map();
   let activeReportCommentId = null;
@@ -71,6 +72,11 @@
     const authorName = author.display_name || "مستكشف Spotly";
     const authorHandle = author.username ? `@${author.username}` : "";
     const isStaff = supa?.isOfficialAdminUsername?.(author.username);
+    const isAdminAuthor = Boolean(isStaff || currentPostLevel?.isAdmin);
+    const authorLevelHtml =
+      !isAdminAuthor && supa?.renderAuthorLevelBadgeHtml
+        ? supa.renderAuthorLevelBadgeHtml(currentPostLevel || { totalXp: 0, isAdmin: false })
+        : "";
     const staffRoleLabel = /^spotlyadmin1$/i.test(author.username || "") ? "إدارة Spotly" : "دعم Spotly";
     const avatarUrl = supa?.resolveProfileAvatar ? supa.resolveProfileAvatar(author) : sanitizeUrl(author.avatar_url || "");
     const initial = escapeHtml((authorName || "S").trim().charAt(0).toUpperCase());
@@ -96,7 +102,7 @@
       <div>
         <div class="comm-author__name">
           <span>${escapeHtml(authorName)}</span>
-          ${isStaff ? `<span class="comm-staff-badge">${escapeHtml(staffRoleLabel)}</span>` : ""}
+          ${isStaff ? `<span class="comm-staff-badge">${escapeHtml(staffRoleLabel)}</span>` : authorLevelHtml}
         </div>
         <div class="comm-author__meta">
           ${authorHandle ? `<span dir="ltr">${escapeHtml(authorHandle)}</span> · ` : ""}${escapeHtml(formatDateAr(post.created_at))}
@@ -454,6 +460,13 @@
       }
 
       currentPost = post;
+      currentPostLevel = null;
+      if (supa?.fetchUserLevelsMap && post.user_id) {
+        const lvlMap = await supa
+          .fetchUserLevelsMap([{ user_id: post.user_id, username: post.profiles?.username || "" }])
+          .catch(() => new Map());
+        currentPostLevel = lvlMap.get(post.user_id) || null;
+      }
       els.loading.hidden = true;
       renderPostDetail(post);
       els.commentsSection.hidden = false;

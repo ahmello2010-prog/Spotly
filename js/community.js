@@ -21,6 +21,7 @@
   };
 
   let cachedPosts = [];
+  let cachedLevelsMap = new Map();
 
   function formatDateAr(iso) {
     const ms = Date.parse(iso);
@@ -48,6 +49,12 @@
         const authorName = author.display_name || "مستكشف Spotly";
         const authorHandle = author.username ? `@${author.username}` : "";
         const isStaff = supa?.isOfficialAdminUsername?.(author.username);
+        const levelEntry = post.user_id ? cachedLevelsMap.get(post.user_id) : null;
+        const isAdminAuthor = Boolean(isStaff || levelEntry?.isAdmin);
+        const authorLevelHtml =
+          !isAdminAuthor && supa?.renderAuthorLevelBadgeHtml
+            ? supa.renderAuthorLevelBadgeHtml(levelEntry || { totalXp: 0, isAdmin: false })
+            : "";
         const staffRoleLabel = /^spotlyadmin1$/i.test(author.username || "") ? "إدارة Spotly" : "دعم Spotly";
         const avatarUrl = supa?.resolveProfileAvatar ? supa.resolveProfileAvatar(author) : sanitizeUrl(author.avatar_url || "");
         const initial = escapeHtml((authorName || "S").trim().charAt(0).toUpperCase());
@@ -127,7 +134,7 @@
           <div>
             <div class="comm-author__name">
               <span>${escapeHtml(authorName)}</span>
-              ${isStaff ? `<span class="comm-staff-badge">${escapeHtml(staffRoleLabel)}</span>` : ""}
+              ${isStaff ? `<span class="comm-staff-badge">${escapeHtml(staffRoleLabel)}</span>` : authorLevelHtml}
             </div>
             <div class="comm-author__meta">
               ${authorHandle ? `<span dir="ltr">${escapeHtml(authorHandle)}</span> · ` : ""}${escapeHtml(formatDateAr(post.created_at))}
@@ -202,6 +209,15 @@
 
       if (error) throw error;
       cachedPosts = Array.isArray(data) ? data : [];
+      if (supa?.fetchUserLevelsMap && cachedPosts.length) {
+        cachedLevelsMap = await supa
+          .fetchUserLevelsMap(
+            cachedPosts.map((p) => ({ user_id: p.user_id, username: p.profiles?.username || "" })),
+          )
+          .catch(() => new Map());
+      } else {
+        cachedLevelsMap = new Map();
+      }
       renderFeed(cachedPosts);
     } catch (err) {
       console.error("[Community] Feed load error:", err);

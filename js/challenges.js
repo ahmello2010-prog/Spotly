@@ -347,6 +347,46 @@
     }
   }
 
+  async function getAccessToken(forceRefresh = false) {
+    const client = supa?.getClient ? supa.getClient() : null;
+    if (!client) return "";
+    let session = supa?.getSession ? await supa.getSession() : null;
+    if (forceRefresh || (session?.expires_at && session.expires_at * 1000 - Date.now() < 30000)) {
+      const { data: refreshed } = await client.auth.refreshSession().catch(() => ({ data: null }));
+      if (refreshed?.session) session = refreshed.session;
+    }
+    return session?.access_token || "";
+  }
+
+  async function callChallengeApi(endpoint, { method = "GET", body = undefined } = {}) {
+    let token = await getAccessToken(false);
+    const makeRequest = (jwt) =>
+      fetch(endpoint, {
+        method,
+        headers: {
+          ...(jwt ? { Authorization: `Bearer ${jwt}` } : {}),
+          ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+        },
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+      });
+
+    let res = await makeRequest(token);
+    if (res.status === 401) {
+      const refreshedToken = await getAccessToken(true);
+      if (refreshedToken && refreshedToken !== token) {
+        res = await makeRequest(refreshedToken);
+      }
+    }
+    const payload = await res.json().catch(() => null);
+    if (!payload) {
+      throw new Error("تعذر الاتصال بخادم التحديات حاليًا.");
+    }
+    if (!res.ok && res.status >= 500) {
+      throw new Error(payload.message || "حدث خطأ غير متوقع في التحديات.");
+    }
+    return { status: res.status, ok: res.ok, data: payload };
+  }
+
   async function loadState() {
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client) {
@@ -355,8 +395,7 @@
     }
     els.loading.hidden = false;
     try {
-      const { data, error } = await client.rpc("get_mystery_challenge_state");
-      if (error) throw error;
+      const { data } = await callChallengeApi("/api/challenges/state", { method: "GET" });
       currentState = data || {};
       renderBatch(currentState);
     } catch (err) {
@@ -370,12 +409,10 @@
     setFeedback("");
     await auth.requireAuth(
       async () => {
-        const client = supa.getClient();
         els.activateBtn.disabled = true;
-        els.activateBtn.textContent = "جاري اختيار 4 خروجات غامضة…";
+        els.activateBtn.textContent = "جاري اختيار 4 أماكن موثقة عشوائيًا…";
         try {
-          const { data, error } = await client.rpc("activate_mystery_batch");
-          if (error) throw error;
+          const { data } = await callChallengeApi("/api/challenges/activate", { method: "POST", body: {} });
           if (data?.active_batch) {
             currentState = {
               authenticated: true,
@@ -395,7 +432,7 @@
       },
       {
         title: "تفعيل تحدي الأماكن الغامضة",
-        message: "سجّل دخولك أولًا للحصول على 4 خروجات غامضة كل 24 ساعة.",
+        message: "سجّل دخولك أولًا للحصول على 4 خروجات غامضة موثقة كل 24 ساعة.",
       },
     );
   });
@@ -411,12 +448,10 @@
       async () => {
         chooseBtn.disabled = true;
         try {
-          const client = supa.getClient();
-          const { data, error } = await client.rpc("choose_mystery_challenge", {
-            p_batch_id: batchId,
-            p_challenge_id: challengeId,
+          const { data } = await callChallengeApi("/api/challenges/choose", {
+            method: "POST",
+            body: { batchId, challengeId },
           });
-          if (error) throw error;
           if (data?.active_batch) {
             currentState.active_batch = data.active_batch;
             renderBatch(currentState, { animateFlipId: challengeId });

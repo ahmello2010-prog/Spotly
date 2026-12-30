@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { createPostPlaceService } from "./lib/post-place-service.js";
 import { createGeocodeService } from "./lib/geocode-service.js";
+import { createMysteryChallengeService } from "./lib/mystery-challenge-service.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,8 +13,14 @@ const HOST = "0.0.0.0";
 
 export function createApp(serviceOptions = {}) {
   const app = express();
+  const mysteryChallengeService = serviceOptions.mysteryChallengeService || createMysteryChallengeService({
+    rootDir: __dirname,
+    ...(serviceOptions.mysteryChallengeOptions || {}),
+    ...(serviceOptions.fetchImpl ? { fetchImpl: serviceOptions.fetchImpl } : {}),
+  });
   const postPlaceService = serviceOptions.postPlaceService || createPostPlaceService({
     rootDir: __dirname,
+    mysteryChallengeService,
     ...serviceOptions,
   });
   const geocodeService = serviceOptions.geocodeService || createGeocodeService(serviceOptions.geocodeOptions);
@@ -94,6 +101,57 @@ export function createApp(serviceOptions = {}) {
         ok: false,
         xpAwarded: 0,
         message: err?.message || "حدث خطأ غير متوقع أثناء نشر المنشور.",
+      });
+    }
+  });
+
+  // Dynamic Verified Mystery Challenges API (OpenStreetMap + Curated + 1% Repeat Probability)
+  app.get("/api/challenges/state", async (req, res) => {
+    try {
+      const authHeader = String(req.headers.authorization || "");
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const result = await mysteryChallengeService.getChallengeState({ accessToken: token });
+      res.setHeader("Cache-Control", "no-store");
+      res.status(result.status).json(result.body);
+    } catch (err) {
+      res.status(500).json({
+        authenticated: false,
+        can_activate: false,
+        message: err?.message || "تعذر تحميل حالة التحديات حاليًا.",
+      });
+    }
+  });
+
+  app.post("/api/challenges/activate", async (req, res) => {
+    try {
+      const authHeader = String(req.headers.authorization || "");
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const result = await mysteryChallengeService.activateBatch({ accessToken: token });
+      res.setHeader("Cache-Control", "no-store");
+      res.status(result.status).json(result.body);
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        message: err?.message || "تعذر تفعيل التحدي حاليًا.",
+      });
+    }
+  });
+
+  app.post("/api/challenges/choose", async (req, res) => {
+    try {
+      const authHeader = String(req.headers.authorization || "");
+      const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+      const result = await mysteryChallengeService.chooseChallenge({
+        accessToken: token,
+        batchId: req.body?.batchId,
+        challengeId: req.body?.challengeId,
+      });
+      res.setHeader("Cache-Control", "no-store");
+      res.status(result.status).json(result.body);
+    } catch (err) {
+      res.status(500).json({
+        ok: false,
+        message: err?.message || "تعذر اختيار المكان حاليًا.",
       });
     }
   });

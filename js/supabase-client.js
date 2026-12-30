@@ -111,6 +111,144 @@
     return String(profile?.bio || "").trim();
   }
 
+  const SPOTLY_LEVELS = [
+    { level: 1, name: "مبتدئ", minXp: 0 },
+    { level: 2, name: "مستكشف", minXp: 200 },
+    { level: 3, name: "هاوي خروجات", minXp: 500 },
+    { level: 4, name: "اجتماعي", minXp: 950 },
+    { level: 5, name: "صانع ذكريات", minXp: 1550 },
+    { level: 6, name: "خبير أماكن", minXp: 2300 },
+    { level: 7, name: "مكتشف المدينة", minXp: 3200 },
+    { level: 8, name: "نجم Spotly", minXp: 4250 },
+    { level: 9, name: "ملهم الخروجات", minXp: 5450 },
+    { level: 10, name: "قائد المجتمع", minXp: 6800 },
+    { level: 11, name: "مستكشف أول", minXp: 8300 },
+    { level: 12, name: "أيقونة Spotly", minXp: 10000, isTopRank: true },
+  ];
+
+  const TOP_EXPLORER_CREST_SVG = `<svg class="sp-crest-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.9 7.6 21 6.5 18.6 14.5H5.4L3 6.5 9.1 7.6 12 2ZM5.5 17h13a1.5 1.5 0 0 1 0 3h-13a1.5 1.5 0 0 1 0-3Z"/></svg>`;
+  const LEVEL_STAR_SVG = `<svg class="sp-lvl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>`;
+
+  const userLevelsCache = new Map();
+  let hasBatchLevelsRpc = true;
+
+  function resolveSpotlyLevel(xp) {
+    const totalXp = Math.max(0, Math.floor(Number(xp || 0)));
+    let currentIndex = 0;
+    for (let i = 0; i < SPOTLY_LEVELS.length; i++) {
+      if (totalXp >= SPOTLY_LEVELS[i].minXp) {
+        currentIndex = i;
+      }
+    }
+    const current = SPOTLY_LEVELS[currentIndex];
+    const next = currentIndex < SPOTLY_LEVELS.length - 1 ? SPOTLY_LEVELS[currentIndex + 1] : null;
+    const remainingToNext = next ? Math.max(0, next.minXp - totalXp) : 0;
+    const span = next ? Math.max(1, next.minXp - current.minXp) : 1;
+    const progressPct = next ? Math.min(100, Math.max(0, Math.round(((totalXp - current.minXp) / span) * 100))) : 100;
+
+    return {
+      current,
+      next,
+      index: currentIndex,
+      totalXp,
+      remainingToNext,
+      progressPct,
+    };
+  }
+
+  function renderAuthorLevelBadgeHtml(levelEntry) {
+    if (!levelEntry || levelEntry.isAdmin) return "";
+    const resolved = levelEntry.current ? levelEntry : resolveSpotlyLevel(levelEntry.totalXp ?? 0);
+    const cur = resolved.current;
+    if (!cur) return "";
+    if (cur.level === 12) {
+      return `<span class="comm-level-badge comm-level-badge--top" title="أعلى مستوى في Spotly (${cur.minXp.toLocaleString("en-US")}+ XP)">${TOP_EXPLORER_CREST_SVG}<span>${escapeHtml(cur.name)}</span></span>`;
+    }
+    return `<span class="comm-level-badge" title="المستوى ${cur.level} من 12">${LEVEL_STAR_SVG}<span>${escapeHtml(cur.name)}</span></span>`;
+  }
+
+  async function fetchUserLevelsMap(authors = []) {
+    const client = getClient();
+    const out = new Map();
+    if (!client || !Array.isArray(authors) || !authors.length) return out;
+
+    const now = Date.now();
+    const missingIds = [];
+    const seen = new Set();
+
+    for (const item of authors) {
+      const uid = typeof item === "string" ? item : item?.user_id;
+      const username = typeof item === "object" ? item?.username : "";
+      if (!uid || seen.has(uid)) continue;
+      seen.add(uid);
+
+      if (isOfficialAdminUsername(username)) {
+        out.set(uid, { totalXp: 0, isAdmin: true, ...resolveSpotlyLevel(0) });
+        continue;
+      }
+
+      const cached = userLevelsCache.get(uid);
+      if (cached && now - cached.at < 3 * 60 * 1000) {
+        out.set(uid, cached.value);
+      } else {
+        missingIds.push(uid);
+      }
+    }
+
+    if (!missingIds.length) return out;
+
+    let handledByBatch = false;
+    if (hasBatchLevelsRpc) {
+      try {
+        const { data, error } = await client.rpc("get_users_public_levels", {
+          p_user_ids: missingIds,
+        });
+        if (!error && Array.isArray(data)) {
+          handledByBatch = true;
+          const byId = new Map(data.map((r) => [r.user_id, r]));
+          for (const uid of missingIds) {
+            const row = byId.get(uid) || {};
+            const totalXp = Math.max(0, Number(row.total_xp || 0));
+            const val = {
+              totalXp,
+              isAdmin: Boolean(row.is_admin),
+              ...resolveSpotlyLevel(totalXp),
+            };
+            userLevelsCache.set(uid, { at: now, value: val });
+            out.set(uid, val);
+          }
+        } else if (error && (error.code === "PGRST202" || /get_users_public_levels/i.test(error.message || ""))) {
+          hasBatchLevelsRpc = false;
+        }
+      } catch {
+        hasBatchLevelsRpc = false;
+      }
+    }
+
+    if (!handledByBatch) {
+      await Promise.all(
+        missingIds.map(async (uid) => {
+          try {
+            const { data } = await client.rpc("get_user_passport_summary", { p_user_id: uid });
+            const totalXp = Math.max(0, Number(data?.total_xp || 0));
+            const val = {
+              totalXp,
+              isAdmin: false,
+              ...resolveSpotlyLevel(totalXp),
+            };
+            userLevelsCache.set(uid, { at: now, value: val });
+            out.set(uid, val);
+          } catch {
+            const val = { totalXp: 0, isAdmin: false, ...resolveSpotlyLevel(0) };
+            out.set(uid, val);
+          }
+        }),
+      );
+    }
+
+    return out;
+  }
+
   function normalizeCategory(cat) {
     const raw = String(cat || "").trim().toLowerCase();
     return raw === "theatre" ? "theater" : raw;
@@ -864,6 +1002,11 @@
     isReservedAdminUsername,
     resolveProfileAvatar,
     resolveProfileBio,
+    SPOTLY_LEVELS,
+    TOP_EXPLORER_CREST_SVG,
+    resolveSpotlyLevel,
+    renderAuthorLevelBadgeHtml,
+    fetchUserLevelsMap,
     getConfig,
     isConfigured,
     getClient,

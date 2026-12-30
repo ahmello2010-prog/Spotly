@@ -830,6 +830,45 @@
   border-color: rgba(15, 182, 218, 0.35);
 }
 
+.prof-stat--interactive {
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.prof-stat--interactive:hover {
+  transform: translateY(-1px);
+  border-color: rgba(15, 182, 218, 0.65);
+  box-shadow: 0 8px 20px rgba(15, 182, 218, 0.14);
+}
+
+.prof-stat__hint {
+  font-size: clamp(0.62rem, 2vw, 0.72rem);
+  color: #087a90;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.prof-stat--top-explorer {
+  background: linear-gradient(135deg, #fff6d6 0%, #ffe48d 100%);
+  border-color: rgba(183, 121, 31, 0.55);
+}
+
+.prof-top-rank-inline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #6b4706;
+}
+
+.prof-top-rank-inline svg {
+  width: 16px;
+  height: 16px;
+  color: #9a6500;
+  flex: none;
+}
+
 @media (min-width: 640px) {
   .prof-stats {
     gap: 12px;
@@ -2849,5 +2888,261 @@
   border-radius: 50%;
   background: #ff2e93;
   margin-top: 6px;
+}
+
+/* ===== 90% Bottom Sheet: Connected 12-Level Progression List ===== */
+.prof-levels-sheet {
+  width: min(620px, 100%);
+}
+
+.prof-levels-sheet__body {
+  gap: 14px;
+  padding-top: 12px;
+}
+
+.prof-levels-summary {
+  flex: none;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #eefbfe 0%, #fff9e6 100%);
+  border: 1px solid rgba(15, 182, 218, 0.28);
+  display: grid;
+  gap: 8px;
+}
+
+.prof-levels-summary__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.prof-levels-summary__label {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #087a90;
+}
+
+.prof-levels-summary__title {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--navy, #14224a);
+}
+
+.prof-levels-summary__xp {
+  font-size: 0.94rem;
+  font-weight: 900;
+  color: var(--navy, #14224a);
+  white-space: nowrap;
+}
+
+.prof-levels-summary__bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(20, 34, 74, 0.12);
+  overflow: hidden;
+}
+
+.prof-levels-summary__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0fb6da, #ffc21a);
+}
+
+.prof-levels-summary__hint {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #3a4670;
+  font-weight: 700;
+}
+
+/* Flush connected list (no gaps or floating cards between rows, crisp divider lines) */
+.prof-levels-list {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: #ffffff;
+  border-top: 1px solid rgba(20, 34, 74, 0.1);
+  border-bottom: 1px solid rgba(20, 34, 74, 0.1);
+}
+
+.prof-levels-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  background: #ffffff;
+  color: var(--navy, #14224a);
+  border-bottom: 1px solid rgba(20, 34, 74, 0.1);
+}
+
+.prof-levels-row:last-child {
+  border-bottom: 0;
+}
+
+.prof-levels-row.is-current {
+  background: var(--navy, #14224a);
+  color: #ffffff;
+  border-radius: 14px;
+  border-bottom-color: transparent;
+}
+
+.prof-levels-row__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.prof-levels-row__num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(20, 34, 74, 0.08);
+  color: var(--navy, #14224a);
+  font-size: 0.82rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.prof-levels-row.is-reached:not(.is-current) .prof-levels-row__num {
+  background: #e6f9fd;
+  color: #087a90;
+}
+
+.prof-levels-row.is-current .prof-levels-row__num {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.prof-levels-row__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prof-levels-row__text strong {
+  font-size: 0.96rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.prof-levels-row__text span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5b678c;
+}
+
+.prof-levels-row.is-current .prof-levels-row__text span {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.prof-levels-row__status {
+  flex: none;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5b678c;
+  white-space: nowrap;
+}
+
+.prof-levels-row.is-reached:not(.is-current) .prof-levels-row__status {
+  color: #066172;
+}
+
+.prof-levels-row.is-current .prof-levels-row__status {
+  color: #ffe182;
+}
+
+/* Distinguished Level 12 Crest Styling (مستكشف أول) */
+.prof-levels-row--top {
+  background: linear-gradient(90deg, rgba(255, 243, 196, 0.52) 0%, #ffffff 70%);
+}
+
+.prof-levels-row--top.is-current {
+  background: linear-gradient(135deg, #14224a 0%, #2b3c6e 100%);
+}
+
+.prof-levels-row__num.is-crest {
+  background: linear-gradient(135deg, #fff3c4, #ffd55a);
+  color: #7a4f00;
+  border: 1px solid rgba(183, 121, 31, 0.5);
+}
+
+.prof-levels-row__num.is-crest svg {
+  width: 15px;
+  height: 15px;
+}
+
+.prof-levels-row--top .prof-levels-row__text strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.prof-top-rank-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff3c4, #ffe07d);
+  border: 1px solid rgba(183, 121, 31, 0.45);
+  color: #6b4706;
+  font-size: 0.68rem;
+  font-weight: 900;
+}
+
+.prof-levels-summary.is-top-rank {
+  background: linear-gradient(135deg, #fff7d6 0%, #ffe694 100%);
+  border-color: rgba(183, 121, 31, 0.48);
+}
+
+.prof-top-rank-crest {
+  display: inline-flex;
+  vertical-align: middle;
+  color: #9a6500;
+  margin-left: 4px;
+}
+
+.prof-top-rank-crest svg {
+  width: 18px;
+  height: 18px;
+}
+
+.prof-levels-notes {
+  flex: none;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8fbff;
+  border: 1px solid rgba(20, 34, 74, 0.09);
+  display: grid;
+  gap: 6px;
+}
+
+.prof-levels-notes h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: var(--navy, #14224a);
+}
+
+.prof-levels-notes ul {
+  margin: 0;
+  padding: 0 18px 0 0;
+  display: grid;
+  gap: 5px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #3a4670;
+  font-weight: 700;
 }
 

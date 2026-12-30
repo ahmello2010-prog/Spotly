@@ -1,8 +1,65 @@
-/* ===== SPOTLY — Exploration Passport, XP & Badges ===== */
+/* ===== SPOTLY — Exploration Passport, 12 Levels & Badges ===== */
 (() => {
   const supa = window.SpotlySupabase;
   const escapeHtml = supa?.escapeHtml || ((v) => String(v ?? ""));
   const byId = (id) => document.getElementById(id);
+
+  const TOP_EXPLORER_CREST_SVG =
+    supa?.TOP_EXPLORER_CREST_SVG ||
+    `<svg class="sp-crest-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 14.9 7.6 21 6.5 18.6 14.5H5.4L3 6.5 9.1 7.6 12 2ZM5.5 17h13a1.5 1.5 0 0 1 0 3h-13a1.5 1.5 0 0 1 0-3Z"/></svg>`;
+
+  const SPOTLY_LEVELS = supa?.SPOTLY_LEVELS || [
+    { level: 1, name: "مبتدئ", minXp: 0 },
+    { level: 2, name: "مستكشف", minXp: 200 },
+    { level: 3, name: "هاوي خروجات", minXp: 500 },
+    { level: 4, name: "اجتماعي", minXp: 950 },
+    { level: 5, name: "صانع ذكريات", minXp: 1550 },
+    { level: 6, name: "خبير أماكن", minXp: 2300 },
+    { level: 7, name: "مكتشف المدينة", minXp: 3200 },
+    { level: 8, name: "نجم Spotly", minXp: 4250 },
+    { level: 9, name: "ملهم الخروجات", minXp: 5450 },
+    { level: 10, name: "قائد المجتمع", minXp: 6800 },
+    { level: 11, name: "مستكشف أول", minXp: 8300 },
+    { level: 12, name: "أيقونة Spotly", minXp: 10000, isTopRank: true },
+  ];
+
+  const LEVEL_NOTES = [
+    "إجمالي الحد الأقصى للمستويات: 10,000 نقطة.",
+    "النقاط تراكمية ولا تُصفّر عند الانتقال لمستوى جديد.",
+    "يتم احتساب جميع مصادر النقاط ضمن التقدم، سواء نشر بوستات الخروجات أو إكمال التحديات والمهام.",
+    "كل مستوى يتطلب نقاطًا أكثر من المستوى السابق، لضمان تدرج الصعوبة وقيمة الوصول للمستويات العليا.",
+  ];
+
+  let latestTotalXp = 0;
+
+  function formatXpNumber(val) {
+    const n = Math.max(0, Math.floor(Number(val || 0)));
+    return n.toLocaleString("en-US");
+  }
+
+  function resolveSpotlyLevel(xp) {
+    const totalXp = Math.max(0, Math.floor(Number(xp || 0)));
+    let currentIndex = 0;
+    for (let i = 0; i < SPOTLY_LEVELS.length; i++) {
+      if (totalXp >= SPOTLY_LEVELS[i].minXp) {
+        currentIndex = i;
+      }
+    }
+    const current = SPOTLY_LEVELS[currentIndex];
+    const next = currentIndex < SPOTLY_LEVELS.length - 1 ? SPOTLY_LEVELS[currentIndex + 1] : null;
+    const remainingToNext = next ? Math.max(0, next.minXp - totalXp) : 0;
+    const span = next ? Math.max(1, next.minXp - current.minXp) : 1;
+    const progressPct = next ? Math.min(100, Math.max(0, Math.round(((totalXp - current.minXp) / span) * 100))) : 100;
+
+    return {
+      current,
+      next,
+      index: currentIndex,
+      totalXp,
+      remainingToNext,
+      progressPct,
+    };
+  }
 
   const SVG_ICONS = {
     pin: `<svg class="sp-svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
@@ -101,24 +158,148 @@
     }
   }
 
+  function renderLevelsSheet(xpVal) {
+    const body = byId("prof-levels-sheet-body");
+    if (!body) return;
+
+    const info = resolveSpotlyLevel(xpVal);
+    const nextHint = info.next
+      ? `متبقي <strong>${formatXpNumber(info.remainingToNext)} نقطة</strong> للوصول إلى <strong>${escapeHtml(info.next.name)}</strong>`
+      : `وصلت إلى أعلى مستوى في Spotly!`;
+
+    const rowsHtml = SPOTLY_LEVELS.map((lvl, idx) => {
+      const isCurrent = idx === info.index;
+      const isReached = info.totalXp >= lvl.minXp;
+      const isTopRank = lvl.level === 12;
+      const stateClass = `${isCurrent ? "is-current" : isReached ? "is-reached" : "is-upcoming"}${
+        isTopRank ? " prof-levels-row--top" : ""
+      }`;
+      const badgeText = isCurrent
+        ? "مستواك الحالي"
+        : isReached
+          ? "تم الوصول"
+          : `${formatXpNumber(lvl.minXp)} نقطة`;
+
+      return `
+        <div class="prof-levels-row ${stateClass}">
+          <div class="prof-levels-row__main">
+            <span class="prof-levels-row__num${isTopRank ? " is-crest" : ""}" aria-hidden="true">${
+              isTopRank ? TOP_EXPLORER_CREST_SVG : lvl.level
+            }</span>
+            <div class="prof-levels-row__text">
+              <strong>
+                ${escapeHtml(lvl.name)}
+                ${isTopRank ? `<span class="prof-top-rank-tag">شارة القمة</span>` : ""}
+              </strong>
+              <span>بداية من ${formatXpNumber(lvl.minXp)} نقطة</span>
+            </div>
+          </div>
+          <span class="prof-levels-row__status">${badgeText}</span>
+        </div>
+      `;
+    }).join("");
+
+    const notesHtml = LEVEL_NOTES.map((note) => `<li>${escapeHtml(note)}</li>`).join("");
+
+    body.innerHTML = `
+      <div class="prof-levels-summary${info.current.level === 12 ? " is-top-rank" : ""}">
+        <div class="prof-levels-summary__top">
+          <div>
+            <span class="prof-levels-summary__label">المستوى ${info.current.level} من 12</span>
+            <strong class="prof-levels-summary__title">
+              ${info.current.level === 12 ? `<span class="prof-top-rank-crest">${TOP_EXPLORER_CREST_SVG}</span>` : ""}
+              ${escapeHtml(info.current.name)}
+            </strong>
+          </div>
+          <span class="prof-levels-summary__xp">${formatXpNumber(info.totalXp)} XP</span>
+        </div>
+        <div class="prof-levels-summary__bar" aria-hidden="true">
+          <span class="prof-levels-summary__fill" style="width:${info.progressPct}%"></span>
+        </div>
+        <p class="prof-levels-summary__hint">${nextHint}</p>
+      </div>
+
+      <div class="prof-levels-list" role="list" aria-label="قائمة مستويات Spotly الـ 12">
+        ${rowsHtml}
+      </div>
+
+      <div class="prof-levels-notes">
+        <h3>ملاحظات نظام المستويات</h3>
+        <ul>${notesHtml}</ul>
+      </div>
+    `;
+  }
+
+  function closeLevelsSheet() {
+    const sheet = byId("prof-levels-sheet");
+    const backdrop = byId("prof-levels-sheet-backdrop");
+    if (!sheet) return;
+    sheet.classList.remove("is-open");
+    if (backdrop) backdrop.hidden = true;
+    document.body.style.overflow = "";
+    setTimeout(() => {
+      if (!sheet.classList.contains("is-open")) {
+        sheet.hidden = true;
+      }
+    }, 260);
+  }
+
+  function openLevelsSheet() {
+    const sheet = byId("prof-levels-sheet");
+    const backdrop = byId("prof-levels-sheet-backdrop");
+    if (!sheet) return;
+    const domXp = Number(byId("prof-total-xp")?.textContent?.replace(/,/g, "") || latestTotalXp || 0);
+    renderLevelsSheet(Number.isFinite(domXp) ? domXp : latestTotalXp);
+    if (backdrop) backdrop.hidden = false;
+    sheet.hidden = false;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      sheet.classList.add("is-open");
+    });
+  }
+
+  function initLevelsSheetEvents() {
+    const triggerBtn = byId("prof-level-card-btn");
+    const closeBtn = byId("prof-levels-sheet-close");
+    const backdrop = byId("prof-levels-sheet-backdrop");
+    if (triggerBtn && !triggerBtn.dataset.boundLevels) {
+      triggerBtn.dataset.boundLevels = "1";
+      triggerBtn.addEventListener("click", openLevelsSheet);
+    }
+    if (closeBtn && !closeBtn.dataset.boundLevels) {
+      closeBtn.dataset.boundLevels = "1";
+      closeBtn.addEventListener("click", closeLevelsSheet);
+    }
+    if (backdrop && !backdrop.dataset.boundLevels) {
+      backdrop.dataset.boundLevels = "1";
+      backdrop.addEventListener("click", closeLevelsSheet);
+    }
+    if (!document.documentElement.dataset.boundLevelsEsc) {
+      document.documentElement.dataset.boundLevelsEsc = "1";
+      document.addEventListener("keydown", (e) => {
+        const sheet = byId("prof-levels-sheet");
+        if (e.key === "Escape" && sheet && !sheet.hidden) {
+          closeLevelsSheet();
+        }
+      });
+    }
+  }
+
   async function loadPassport(userId) {
+    initLevelsSheetEvents();
     const client = supa?.getClient ? supa.getClient() : null;
     if (!client || !userId) return;
 
-    const [summaryRes, badgesRes, earnedRes, visitsRes, xpRes] = await Promise.all([
+    const [summaryRes, badgesRes, earnedRes] = await Promise.all([
       client.rpc("get_user_passport_summary", { p_user_id: userId }),
       client.from("badges").select("*").order("level_rank", { ascending: true }),
       client.from("user_badges").select("badge_id, earned_at").eq("user_id", userId),
-      client.from("passport_visits").select("*").eq("user_id", userId).order("visited_at", { ascending: false }),
-      client.from("xp_transactions").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(30),
     ]);
 
     const summary = summaryRes.data || {};
     const badges = mergeBadgesList(badgesRes.data || []);
     let earnedRows = earnedRes.data || [];
     let earnedMap = new Map(earnedRows.map((b) => [b.badge_id, b.earned_at]));
-    const visits = visitsRes.data || [];
-    const xpLogs = xpRes.data || [];
     const approvedPlacesCount = Number(summary.approved_places_count ?? 0);
 
     // Ensure server-side earned badges stay synced if user already has approved places
@@ -141,12 +322,22 @@
     const hasAmbassador = Boolean(summary.has_ambassador_reward || earnedMap.has("spotly_ambassador"));
     updatePremiumAmbassadorBanner({ hasAmbassador, approvedPlacesCount });
 
-    if (byId("prof-level-name")) byId("prof-level-name").textContent = summary.level_name || "مستكشف جديد";
-    if (byId("prof-total-xp")) byId("prof-total-xp").textContent = String(summary.total_xp ?? 0);
+    latestTotalXp = Math.max(0, Number(summary.total_xp ?? 0));
+    const levelInfo = resolveSpotlyLevel(latestTotalXp);
+    const levelCardBtn = byId("prof-level-card-btn");
+    const levelNameEl = byId("prof-level-name");
+    if (levelCardBtn) {
+      levelCardBtn.classList.toggle("prof-stat--top-explorer", levelInfo.current.level === 12);
+    }
+    if (levelNameEl) {
+      levelNameEl.innerHTML =
+        levelInfo.current.level === 12
+          ? `<span class="prof-top-rank-inline">${TOP_EXPLORER_CREST_SVG}<span>${escapeHtml(levelInfo.current.name)}</span></span>`
+          : escapeHtml(levelInfo.current.name);
+    }
+    if (byId("prof-total-xp")) byId("prof-total-xp").textContent = formatXpNumber(latestTotalXp);
     if (byId("prof-visits-count")) byId("prof-visits-count").textContent = String(summary.visits_count ?? 0);
     if (byId("prof-badges-count")) byId("prof-badges-count").textContent = String(earnedMap.size);
-    if (byId("passport-areas-count")) byId("passport-areas-count").textContent = String(summary.areas_count ?? 0);
-    if (byId("passport-hidden-count")) byId("passport-hidden-count").textContent = String(summary.hidden_count ?? 0);
 
     const badgesGrid = byId("passport-badges-grid");
     if (badgesGrid) {
@@ -203,55 +394,17 @@
         })
         .join("");
     }
-
-    const visitsList = byId("passport-visits-list");
-    if (visitsList) {
-      if (!visits.length) {
-        visitsList.innerHTML = `<p style="margin:0;color:#5b678c;font-weight:700;">لم تسجّل أي زيارات في جوازك بعد. أضف منشورًا بخروجة ومكان جديد من صفحتك لتسجيل الزيارة وكسب نقاط XP!</p>`;
-      } else {
-        visitsList.innerHTML = visits
-          .map(
-            (v) => `
-              <div class="passport-row">
-                <div>
-                  <a href="pages/place.html?id=${encodeURIComponent(v.place_id)}" style="font-weight:800;color:var(--navy);text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
-                    ${v.is_hidden_spot ? SVG_ICONS.key : SVG_ICONS.pin}<span>${escapeHtml(v.place_name)}</span>
-                  </a>
-                  <div style="font-size:0.82rem;color:#5b678c;">
-                    ${v.area_name ? `${escapeHtml(v.area_name)} · ` : ""}${escapeHtml(formatDateAr(v.visited_at))}
-                  </div>
-                </div>
-                <span class="passport-xp-pill">+${Number(v.xp_awarded || 0)} XP</span>
-              </div>
-            `,
-          )
-          .join("");
-      }
-    }
-
-    const xpList = byId("passport-xp-list");
-    if (xpList) {
-      if (!xpLogs.length) {
-        xpList.innerHTML = `<p style="margin:0;color:#5b678c;font-weight:700;">لا توجد نقاط خبرة مسجّلة حتى الآن.</p>`;
-      } else {
-        xpList.innerHTML = xpLogs
-          .map(
-            (x) => `
-              <div class="passport-row">
-                <div>
-                  <strong>${escapeHtml(x.description)}</strong>
-                  <div style="font-size:0.8rem;color:#5b678c;">${escapeHtml(formatDateAr(x.created_at))}</div>
-                </div>
-                <span class="passport-xp-pill">+${Number(x.xp_amount || 0)} XP</span>
-              </div>
-            `,
-          )
-          .join("");
-      }
-    }
   }
 
-  window.SpotlyPassport = { load: loadPassport };
+  initLevelsSheetEvents();
+
+  window.SpotlyPassport = {
+    load: loadPassport,
+    levels: SPOTLY_LEVELS,
+    resolveLevel: resolveSpotlyLevel,
+    openLevelsSheet,
+    closeLevelsSheet,
+  };
 
   document.addEventListener("spotly:passport-updated", () => {
     const uid = window.SpotlyAuth?.getState()?.user?.id;

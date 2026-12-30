@@ -385,6 +385,37 @@
   font-size: 0.64rem;
 }
 
+.comm-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #eef8fc;
+  border: 1px solid rgba(15, 182, 218, 0.34);
+  color: #085f72;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.comm-level-badge svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.comm-level-badge--top {
+  background: linear-gradient(135deg, #fff3c4 0%, #ffe07d 100%);
+  border-color: rgba(183, 121, 31, 0.58);
+  color: #6b4706;
+  box-shadow: 0 2px 8px rgba(183, 121, 31, 0.16);
+}
+
+.comm-level-badge--top svg {
+  color: #9a6500;
+}
+
 .comm-author__meta {
   font-size: 0.8rem;
   color: #5b678c;

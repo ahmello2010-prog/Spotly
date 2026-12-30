@@ -566,10 +566,16 @@
           </div>
 
           <section class="prof-stats" aria-label="إحصائيات الاستكشاف">
-            <article class="prof-stat prof-stat--accent">
+            <button
+              type="button"
+              id="prof-level-card-btn"
+              class="prof-stat prof-stat--accent prof-stat--interactive"
+              aria-haspopup="dialog"
+              aria-controls="prof-levels-sheet">
               <span>المستوى</span>
-              <strong id="prof-level-name">مستكشف جديد</strong>
-            </article>
+              <strong id="prof-level-name">مبتدئ</strong>
+              <small class="prof-stat__hint">عرض المستويات</small>
+            </button>
             <article class="prof-stat">
               <span>النقاط (XP)</span>
               <strong id="prof-total-xp">0</strong>
@@ -587,19 +593,6 @@
           <article class="prof-card" style="display: grid; gap: 14px">
             <h3 style="margin: 0">أوسمة المستكشفين</h3>
             <div id="passport-badges-grid" class="badges-grid"></div>
-          </article>
-
-          <article class="prof-card" style="display: grid; gap: 12px">
-            <h3 style="margin: 0">
-              الأماكن التي زرتها (<span id="passport-areas-count">0</span> منطقة ·
-              <span id="passport-hidden-count">0</span> أماكن مخفية)
-            </h3>
-            <div id="passport-visits-list" class="passport-list"></div>
-          </article>
-
-          <article class="prof-card" style="display: grid; gap: 12px">
-            <h3 style="margin: 0">سجل نقاط الخبرة (XP)</h3>
-            <div id="passport-xp-list" class="passport-list"></div>
           </article>
         </section>
 
@@ -914,6 +907,23 @@
         <button type="button" class="prof-sheet__close" id="prof-follow-sheet-close" aria-label="إغلاق">×</button>
       </div>
       <div id="prof-follow-sheet-body" class="prof-sheet__body"></div>
+    </section>
+
+    <!-- Slide-up 90% Bottom Sheet Modal for 12 Spotly Levels -->
+    <div id="prof-levels-sheet-backdrop" class="prof-sheet-backdrop" hidden></div>
+    <section
+      id="prof-levels-sheet"
+      class="prof-sheet prof-levels-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="prof-levels-sheet-title"
+      hidden>
+      <div class="prof-sheet__handle" aria-hidden="true"></div>
+      <div class="prof-sheet__head">
+        <h2 id="prof-levels-sheet-title">نظام مستويات Spotly – 12 مستوى</h2>
+        <button type="button" class="prof-sheet__close" id="prof-levels-sheet-close" aria-label="إغلاق">×</button>
+      </div>
+      <div id="prof-levels-sheet-body" class="prof-sheet__body prof-levels-sheet__body"></div>
     </section>
 
     <!-- Slide-up 90% Bottom Sheet Modal for Post Composer -->
