@@ -287,3 +287,40 @@ test("5. Mystery Challenge activateBatch filters out residential green areas via
   assert.equal(geminiCalled, true);
   assert.equal(res.body.active_batch.challenges.length, 4);
 });
+
+test("6. Vercel serverless handler /api/places/filter-outing validates method & payload", async () => {
+  const { default: vercelHandler } = await import("../api/places/filter-outing.js");
+  let statusCode = 0;
+  let body = null;
+  const headers = {};
+
+  const mockRes = {
+    setHeader: (k, v) => {
+      headers[k] = v;
+    },
+    status: (code) => {
+      statusCode = code;
+      return {
+        json: (obj) => {
+          body = obj;
+        },
+      };
+    },
+  };
+
+  await vercelHandler({ method: "GET" }, mockRes);
+  assert.equal(statusCode, 405);
+  assert.equal(body.ok, false);
+
+  await vercelHandler({ method: "POST", body: {} }, mockRes);
+  assert.equal(statusCode, 400);
+  assert.equal(body.ok, false);
+});
+
+test("7. js/challenges.js has zero bare 'overpass.' references outside buildClientVerifiedPool", async () => {
+  const fs = await import("node:fs");
+  const src = fs.readFileSync(path.join(ROOT, "js", "challenges.js"), "utf8");
+  const afterPoolFn = src.split("function pickClientRandomPlaces")[1] || "";
+  assert.equal(/\boverpass\s*\??\./.test(afterPoolFn), false);
+});
+

@@ -491,6 +491,22 @@
     ) {
       return false;
     }
+    if (
+      String(tags.junction || "").toLowerCase() === "roundabout" ||
+      String(tags.junction || "").toLowerCase() === "circular" ||
+      String(tags.highway || "").toLowerCase() === "turning_circle" ||
+      ((String(tags.landuse || "").toLowerCase() === "grass" ||
+        String(tags.landuse || "").toLowerCase() === "village_green") &&
+        !tags.tourism &&
+        !tags.amenity &&
+        !tags.shop) ||
+      (/(?:^|\s)(?:دوار|صيني[ةه]|صينيه|تقاطع|مفترق|جزير[ةه]\s*خضراء|مسطح\s*أخضر|مساح[ةه]\s*خضراء|roundabout|traffic\s*(?:circle|island)|green\s*(?:belt|median|island))(?:\s|$)/i.test(
+        allNames,
+      ) &&
+        !["cafe", "cafe_complex", "restaurant", "mall", "cinema", "theater", "entertainment"].includes(category))
+    ) {
+      return false;
+    }
 
     if (
       place.sourceType === "verified-curated" ||
@@ -988,11 +1004,12 @@
       } catch {
         seenLocal = [];
       }
+      const overpassApi = window.WTPOverpass;
       const seenSet = new Set([...seenLocal, ...passportIds]);
       let picked = [];
-      if (overpass?.filterPlacesWithGemini) {
+      if (overpassApi?.filterPlacesWithGemini) {
         const candidateBatch = pickClientRandomPlaces(pool, seenSet, 24);
-        const filteredBatch = await overpass.filterPlacesWithGemini(candidateBatch, { maxPlaces: 24 });
+        const filteredBatch = await overpassApi.filterPlacesWithGemini(candidateBatch, { maxPlaces: 24 });
         picked = filteredBatch.slice(0, 4);
         if (!picked.length) {
           picked = candidateBatch.slice(0, 4);
