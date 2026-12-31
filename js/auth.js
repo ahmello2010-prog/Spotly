@@ -1,6 +1,8 @@
 /* ===== SPOTLY — Central Auth, Profile & Guest Mode Controller ===== */
 (() => {
   const GUEST_MODE_KEY = "spotly_guest_mode_v1";
+  const NEW_SIGNUP_PENDING_KEY = "spotly_official_follow_pending_v1";
+  const OFFICIAL_BANNER_DISMISSED_PREFIX = "spotly_official_follow_dismissed_v1:";
   const supa = window.SpotlySupabase;
 
   const listeners = new Set();
@@ -18,6 +20,92 @@
   let logoutModalEl = null;
   let explicitSignOutPending = false;
   let hasRedirectedToIndex = false;
+
+  function safeLocalGet(key) {
+    try {
+      return typeof localStorage !== "undefined" ? localStorage.getItem(key) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function safeLocalSet(key, value) {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(key, String(value));
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function safeLocalRemove(key) {
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.removeItem(key);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function markNewSignupPending(email = "", userId = "") {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanUserId = String(userId || "").trim();
+    if (!cleanEmail && !cleanUserId) return;
+    safeLocalSet(
+      NEW_SIGNUP_PENDING_KEY,
+      JSON.stringify({ email: cleanEmail, userId: cleanUserId, ts: Date.now() }),
+    );
+  }
+
+  function hasDismissedOfficialFollowBanner(userId) {
+    if (!userId) return true;
+    return safeLocalGet(`${OFFICIAL_BANNER_DISMISSED_PREFIX}${userId}`) === "1";
+  }
+
+  function dismissOfficialFollowBanner(userId) {
+    if (userId) {
+      safeLocalSet(`${OFFICIAL_BANNER_DISMISSED_PREFIX}${userId}`, "1");
+    }
+    safeLocalRemove(NEW_SIGNUP_PENDING_KEY);
+  }
+
+  function shouldShowOfficialFollowBanner(user) {
+    if (!user?.id) return false;
+    const uname = state.profile?.username || user.user_metadata?.username || "";
+    if (supa?.isOfficialAdminUsername?.(uname)) return false;
+    if (hasDismissedOfficialFollowBanner(user.id)) return false;
+
+    const rawPending = safeLocalGet(NEW_SIGNUP_PENDING_KEY);
+    if (rawPending) {
+      try {
+        const pending = JSON.parse(rawPending);
+        const ageMs = Date.now() - Number(pending?.ts || 0);
+        const userEmail = String(user.email || "").trim().toLowerCase();
+        const matchesUser =
+          (pending?.userId && pending.userId === user.id) ||
+          (pending?.email && userEmail && pending.email === userEmail);
+        if (matchesUser && ageMs >= 0 && ageMs <= 48 * 60 * 60 * 1000) {
+          return true;
+        }
+      } catch {
+        // Ignore malformed pending payload
+      }
+    }
+
+    const createdMs = Date.parse(user.created_at || "");
+    const lastSignInMs = Date.parse(user.last_sign_in_at || user.created_at || "");
+    if (
+      Number.isFinite(createdMs) &&
+      Date.now() - createdMs <= 10 * 60 * 1000 &&
+      (!Number.isFinite(lastSignInMs) || Math.abs(lastSignInMs - createdMs) <= 120 * 1000)
+    ) {
+      return true;
+    }
+
+    return false;
+  }
 
   function setGuestFlag(enabled) {
     try {
@@ -346,6 +434,7 @@
       },
     });
     if (error) throw new Error(mapAuthError(error));
+    markNewSignupPending(cleanEmail, data?.user?.id || "");
     if (data?.session) {
       await applySession(data.session, "SIGNED_IN");
     }
@@ -369,6 +458,7 @@
       type: "signup",
     });
     if (error) throw new Error(mapAuthError(error));
+    markNewSignupPending(cleanEmail, data?.user?.id || "");
     if (data?.session) {
       await applySession(data.session, "SIGNED_IN");
     }
@@ -1002,6 +1092,8 @@
     requireAuth,
     getDisplayName,
     getAvatarUrl,
+    shouldShowOfficialFollowBanner,
+    dismissOfficialFollowBanner,
   };
 
   if (document.readyState === "loading") {
