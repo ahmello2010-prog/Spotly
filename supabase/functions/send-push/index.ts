@@ -408,25 +408,60 @@ async function dispatchPendingUserNotifications(
 async function verifyAuthenticatedUser(
   supabaseUrl: string,
   anonKey: string,
+  supabaseAdmin: ReturnType<typeof createClient>,
   authHeader: string | null,
 ): Promise<{ id: string; email?: string; isAdmin: boolean } | null> {
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  const userClient = createClient(supabaseUrl, anonKey, {
-    global: { headers: { Authorization: authHeader } },
-    auth: { persistSession: false },
-  });
-  const { data: userData, error: userErr } = await userClient.auth.getUser();
-  if (userErr || !userData?.user) return null;
-  const { data: isAdmin } = await userClient.rpc("is_admin");
-  return { id: userData.user.id, email: userData.user.email, isAdmin: Boolean(isAdmin) };
+  if (!authHeader || !/^Bearer\s+/i.test(authHeader)) return null;
+  const jwt = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (!jwt) return null;
+
+  // In stateless Edge Functions (persistSession: false), auth.getUser() without a JWT
+  // returns AuthSessionMissingError; always pass the extracted Bearer JWT explicitly.
+  let user: { id: string; email?: string } | null = null;
+  const { data: adminUserData, error: adminUserErr } = await supabaseAdmin.auth.getUser(jwt);
+  if (!adminUserErr && adminUserData?.user?.id) {
+    user = adminUserData.user;
+  } else {
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: `Bearer ${jwt}` } },
+      auth: { persistSession: false },
+    });
+    const { data: fallbackData, error: fallbackErr } = await userClient.auth.getUser(jwt);
+    if (!fallbackErr && fallbackData?.user?.id) {
+      user = fallbackData.user;
+    }
+  }
+
+  if (!user?.id) return null;
+
+  let isAdmin = false;
+  const { data: adminRow, error: adminRowErr } = await supabaseAdmin
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (!adminRowErr && adminRow?.user_id) {
+    isAdmin = true;
+  } else {
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: `Bearer ${jwt}` } },
+      auth: { persistSession: false },
+    });
+    const { data: rpcIsAdmin } = await userClient.rpc("is_admin");
+    isAdmin = Boolean(rpcIsAdmin);
+  }
+
+  return { id: user.id, email: user.email, isAdmin };
 }
 
 async function verifyAdminUser(
   supabaseUrl: string,
   anonKey: string,
+  supabaseAdmin: ReturnType<typeof createClient>,
   authHeader: string | null,
 ): Promise<{ id: string; email?: string } | null> {
-  const user = await verifyAuthenticatedUser(supabaseUrl, anonKey, authHeader);
+  const user = await verifyAuthenticatedUser(supabaseUrl, anonKey, supabaseAdmin, authHeader);
   if (!user || !user.isAdmin) return null;
   return { id: user.id, email: user.email };
 }
@@ -808,7 +843,7 @@ Deno.serve(async (req: Request) => {
 
   // ---- 1c) Authenticated User Instant Trigger for Recent Interaction Notifications ----
   if (action === "dispatch_actor_notifications") {
-    const caller = await verifyAuthenticatedUser(supabaseUrl, anonKey, req.headers.get("Authorization"));
+    const caller = await verifyAuthenticatedUser(supabaseUrl, anonKey, supabaseAdmin, req.headers.get("Authorization"));
     if (!caller) {
       return jsonResponse({ ok: false, error: "Authentication required" }, 401);
     }
@@ -843,7 +878,7 @@ Deno.serve(async (req: Request) => {
   }
 
   // ---- 2) Admin-Protected Actions ----
-  const admin = await verifyAdminUser(supabaseUrl, anonKey, req.headers.get("Authorization"));
+  const admin = await verifyAdminUser(supabaseUrl, anonKey, supabaseAdmin, req.headers.get("Authorization"));
   if (!admin) {
     return jsonResponse({ ok: false, error: "غير مصرح لك بإرسال الإشعارات" }, 401);
   }

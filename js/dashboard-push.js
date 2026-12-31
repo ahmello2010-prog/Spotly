@@ -92,19 +92,51 @@
     if (byId("pn-preview-url")) byId("pn-preview-url").textContent = `/${target}`;
   }
 
+  async function getFreshAccessToken(forceRefresh = false) {
+    const client = supa.getClient();
+    if (!client) return null;
+    if (forceRefresh) {
+      const { data, error } = await client.auth.refreshSession();
+      if (!error && data?.session?.access_token) {
+        return data.session.access_token;
+      }
+    }
+    const session = await supa.getSession();
+    if (!session?.access_token) return null;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (session.expires_at && session.expires_at - nowSec < 60) {
+      const { data, error } = await client.auth.refreshSession();
+      if (!error && data?.session?.access_token) {
+        return data.session.access_token;
+      }
+    }
+    return session.access_token;
+  }
+
   async function callSendPushEdge(payload) {
     const cfg = supa.getConfig();
-    const session = await supa.getSession();
-    if (!session?.access_token) throw new Error("يجب تسجيل دخول الأدمن أولًا.");
-    const res = await fetch(`${cfg.url}/functions/v1/send-push`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${session.access_token}`,
-        apikey: cfg.anonKey,
-      },
-      body: JSON.stringify(payload),
-    });
+    let token = await getFreshAccessToken(false);
+    if (!token) throw new Error("يجب تسجيل دخول الأدمن أولًا.");
+
+    const sendReq = async (accessToken) =>
+      fetch(`${cfg.url}/functions/v1/send-push`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+          apikey: cfg.anonKey,
+        },
+        body: JSON.stringify(payload),
+      });
+
+    let res = await sendReq(token);
+    if (res.status === 401) {
+      const refreshedToken = await getFreshAccessToken(true);
+      if (refreshedToken && refreshedToken !== token) {
+        res = await sendReq(refreshedToken);
+      }
+    }
+
     const data = await res.json().catch(() => ({}));
     if (!res.ok || !data?.ok) {
       throw new Error(data?.error || `تعذر الاتصال بدالة الإرسال (HTTP ${res.status}). تأكد من نشر send-push Edge Function.`);
