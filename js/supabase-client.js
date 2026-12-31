@@ -546,7 +546,7 @@
         message: "لم يتم ربط Supabase بعد. أضف بيانات المشروع في js/supabase-config.js.",
       };
     }
-    const { data, error } = await client.rpc("submit_place_request", {
+    const rpcParams = {
       p_name_ar: payload.nameAr,
       p_name_en: payload.nameEn || null,
       p_category: normalizeCategory(payload.category),
@@ -557,12 +557,21 @@
       p_address: payload.address,
       p_lat: Number(payload.lat),
       p_lng: Number(payload.lng),
-      p_phone: payload.phone,
+      p_phone: String(payload.phone || "").trim() || null,
       p_website: payload.website || null,
       p_opening_hours: payload.openingHours || null,
       p_images: Array.isArray(payload.images) ? payload.images : [],
       p_client_token: getClientToken(),
-    });
+    };
+    let { data, error } = await client.rpc("submit_place_request", rpcParams);
+    if (error && !rpcParams.p_phone && /استكمال جميع الحقول المطلوبة/i.test(String(error.message || ""))) {
+      const retry = await client.rpc("submit_place_request", {
+        ...rpcParams,
+        p_phone: "-",
+      });
+      data = retry.data;
+      error = retry.error;
+    }
     if (error) {
       return {
         ok: false,

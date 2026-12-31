@@ -486,7 +486,7 @@
           <div class="dash-info-grid">
             <div class="dash-info-cell"><span>المحافظة والمنطقة</span><strong>${escapeHtml(s.governorate_name)} — ${escapeHtml(s.area_name)}</strong></div>
             <div class="dash-info-cell"><span>العنوان</span><strong>${escapeHtml(s.address)}</strong></div>
-            <div class="dash-info-cell"><span>الهاتف</span><strong dir="ltr">${escapeHtml(s.phone)}</strong></div>
+            <div class="dash-info-cell"><span>الهاتف</span>${s.phone && s.phone !== "-" ? `<strong dir="ltr">${escapeHtml(s.phone)}</strong>` : "<strong>غير متوفر</strong>"}</div>
             <div class="dash-info-cell"><span>مواعيد العمل</span><strong>${escapeHtml(s.opening_hours || "غير محددة")}</strong></div>
             <div class="dash-info-cell"><span>الموقع الإلكتروني</span><strong>${website ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener noreferrer" dir="ltr" style="color:#087a90;">فتح الرابط</a>` : "غير متوفر"}</strong></div>
             <div class="dash-info-cell"><span>تاريخ الإرسال</span><strong>${escapeHtml(formatDateAr(s.created_at))}</strong></div>

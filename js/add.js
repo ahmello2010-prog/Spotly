@@ -702,10 +702,14 @@
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const value = (id) => byId(id).value.trim();
+    const phoneVal = value("phone");
     const errors = {
       "name-ar": /[\u0621-\u064A]/.test(value("name-ar")) ? "" : "اكتب اسم المكان بالعربية.",
       category: value("category") ? "" : "اختار تصنيف المكان.",
-      phone: /^\+?[\d\s()-]{8,20}$/.test(value("phone")) && value("phone").replace(/\D/g, "").length >= 8 ? "" : "اكتب رقم تليفون صحيحًا.",
+      phone:
+        !phoneVal || (/^\+?[\d\s()-]{8,20}$/.test(phoneVal) && phoneVal.replace(/\D/g, "").length >= 8)
+          ? ""
+          : "اكتب رقم تليفون صحيحًا.",
       governorate: value("governorate") ? "" : "اختار المحافظة.",
       area: value("area") ? "" : "اختار المدينة أو المنطقة.",
       address: value("address") ? "" : "اكتب العنوان التفصيلي.",

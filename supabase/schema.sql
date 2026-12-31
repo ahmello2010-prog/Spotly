@@ -236,7 +236,7 @@ create table if not exists public.place_submissions (
   address text not null,
   lat double precision not null check (lat between -90 and 90),
   lng double precision not null check (lng between -180 and 180),
-  phone text not null,
+  phone text,
   website text,
   opening_hours text,
   images text[] not null default '{}',
@@ -516,7 +516,7 @@ declare
   v_area_id text := left(btrim(coalesce(p_area_id, '')), 80);
   v_area_name text := left(btrim(coalesce(p_area_name, '')), 100);
   v_address text := left(btrim(coalesce(p_address, '')), 400);
-  v_phone text := left(btrim(coalesce(p_phone, '')), 30);
+  v_phone text := nullif(left(btrim(coalesce(p_phone, '')), 30), '');
   v_website text := nullif(left(btrim(coalesce(p_website, '')), 300), '');
   v_hours text := nullif(left(btrim(coalesce(p_opening_hours, '')), 200), '');
   v_images text[];
@@ -525,7 +525,7 @@ declare
   v_id uuid;
   v_created timestamptz;
 begin
-  if v_name_ar = '' or v_address = '' or v_phone = '' or v_gov_id = '' or v_area_id = '' then
+  if v_name_ar = '' or v_address = '' or v_gov_id = '' or v_area_id = '' then
     raise exception 'يرجى استكمال جميع الحقول المطلوبة';
   end if;
 
