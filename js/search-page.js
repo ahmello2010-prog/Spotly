@@ -1,4 +1,4 @@
-import { searchPlaces, normalizeSearch } from "./search-matching.js";
+import { searchPlaces, normalizeSearch, isBannedSearchPlace } from "./search-matching.js";
 
 const input = document.getElementById("directory-search-input");
 const form = document.getElementById("directory-search-form");
@@ -50,7 +50,7 @@ fetch("data/search-index.json").then(response => {
   return response.json();
 }).then(data => {
   if (!Array.isArray(data.places)) throw new Error("format");
-  places = data.places;
+  places = data.places.filter(place => !isBannedSearchPlace(place));
   render();
 }).catch(() => {
   status.textContent = "تعذر تحميل دليل الأماكن. حدّث الصفحة وحاول تاني.";

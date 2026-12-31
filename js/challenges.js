@@ -483,8 +483,17 @@
     const allNames = [place.name, place.name_ar, place.name_en].filter(Boolean).join(" ").trim();
     if (GENERIC_UNSUITABLE_RE.test(name) || /^nice\s+view\s+towards\b/i.test(name)) return false;
     if (OFFSHORE_HAZARD_RE.test(allNames) || HARD_EXCLUDED_RE.test(allNames)) return false;
+    if (window.WTPOverpass?.isBannedCompanyMarketOrCenter?.(place)) return false;
+    if (
+      /(?:^|[\s\-_/().,،؛"'])(?:ال|ل|ب|ك|و|ف|وال|بال|كال|لل|فلل)?شرك(?:ة|ه|ات|ت[يكنه]?)(?=[\s\-_/().,،؛"']|$)|(?:^|[\s\-_/().,،؛"'])(?:ال|ل|ب|و)?(?:سوق|أسواق|اسواق|سويقة|سويقه|بازار|ماركت|مركز(?:ين)?\s+(?:[\p{L}\p{N}]+\s+){0,2}(?:ال)?تجار[يى]|مراكز\s+(?:[\p{L}\p{N}]+\s+){0,2}(?:ال)?تجاري[ةه]|مجمع\s+(?:[\p{L}\p{N}]+\s+){0,2}(?:ال)?تجار[يى])(?=[\s\-_/().,،؛"']|$)|\b(?:market|markets|marketplace|souk|souq|bazar|bazaar|supermarket|hypermarket|shopping\s*(?:cent(?:re|er)|area|arcade))\b/iu.test(
+        allNames,
+      )
+    ) {
+      return false;
+    }
 
     const tags = place.osm_tags || {};
+    if (tags.amenity === "marketplace" || tags.shop === "department_store" || tags.company) return false;
     if (
       tags.amenity === "dive_centre" ||
       ((tags.tourism === "hotel" || tags.tourism === "resort" || HOTEL_ONLY_RE.test(name)) && category !== "entertainment")

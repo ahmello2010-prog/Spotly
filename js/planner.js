@@ -36,7 +36,7 @@
     park: "حديقة ومتنزه",
     cinema: "سينما",
     theater: "مسرح / مركز ثقافي",
-    mall: "مركز تسوق",
+    mall: "مول",
     entertainment: "ترفيه وألعاب",
     attraction: "معلم سياحي",
     sports: "نشاط رياضي",

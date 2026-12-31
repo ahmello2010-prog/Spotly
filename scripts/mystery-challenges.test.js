@@ -225,7 +225,7 @@ test("API flow: /api/challenges/activate hides place names/coords before choose,
     const actJson = await actRes.json();
     assert.equal(actJson.ok, true);
     assert.equal(actJson.governorate_name, "الجيزة");
-    assert.ok(actJson.verified_pool_size >= 700, `Expected full Giza pool (>=700), got ${actJson.verified_pool_size}`);
+    assert.ok(actJson.verified_pool_size >= 600, `Expected full Giza pool (>=600), got ${actJson.verified_pool_size}`);
     assert.equal(actJson.active_batch.challenges.length, 4);
 
     // Before choosing: NO card may leak place_name, address, or coordinates, and all belong to الجيزة

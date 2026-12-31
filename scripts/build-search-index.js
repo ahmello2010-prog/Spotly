@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isBannedCompanyMarketOrCenter } from "../lib/place-exclusions.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const tileDir = path.join(root, "data/local/tiles");
@@ -8,6 +9,7 @@ const places = new Map();
 function add(place) {
   if (!place?.id || !place.name || place.access_private || place.verification?.hardRejected ||
       place.quality?.suitableForOuting === false || ["excluded", "needs_review"].includes(place.quality?.status)) return;
+  if (isBannedCompanyMarketOrCenter(place)) return;
   const keys = ["id", "name", "name_ar", "name_en", "aliases", "category", "subcategory", "cuisine",
     "address", "district", "city", "governorateName", "lat", "lng", "source", "coordinatesVerified"];
   places.set(place.id, Object.fromEntries(keys.filter(key => place[key] != null).map(key => [key, place[key]])));

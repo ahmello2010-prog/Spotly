@@ -69,7 +69,7 @@
     park: { label: "حدائق ومتنزهات", order: 4, color: "#059669" },
     cinema: { label: "سينما", order: 5, color: "#9b2390" },
     theater: { label: "مسارح", order: 6, color: "#be123c" },
-    mall: { label: "مراكز تسوق", order: 7, color: "#1d4ed8" },
+    mall: { label: "مولات", order: 7, color: "#1d4ed8" },
     entertainment: { label: "أماكن ترفيهية", order: 8, color: "#8a4dff" },
     attraction: { label: "معالم سياحية", order: 9, color: "#db2777" },
     sports: { label: "أنشطة رياضية", order: 10, color: "#0284c7" },
@@ -116,10 +116,10 @@
     const around = `(around:${r},${lat.toFixed(6)},${lng.toFixed(6)})`;
     const named = '[~"^name(:ar|:arz|:en)?$"~"."]';
     const categories = [
-      "[\"amenity\"~\"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|concert_hall|music_venue|food_court|ice_cream|marketplace)$\"]",
+      "[\"amenity\"~\"^(restaurant|fast_food|cafe|cinema|theatre|arts_centre|concert_hall|music_venue|food_court|ice_cream)$\"]",
       "[\"leisure\"~\"^(park|garden|bowling_alley|escape_game|amusement_arcade|sports_centre|fitness_centre|swimming_pool|stadium|water_park|playground)$\"]",
       "[\"tourism\"~\"^(theme_park|attraction|museum|viewpoint|zoo|aquarium)$\"]",
-      "[\"shop\"~\"^(mall|department_store|shopping_centre)$\"]",
+      "[\"shop\"~\"^(mall|shopping_centre)$\"]",
       "[\"building\"~\"^(theatre|retail|commercial)$\"]",
       "[\"historic\"=\"monument\"]",
     ];
@@ -154,7 +154,128 @@
   }
 
   const MALL_BUILDING_NAME_RE =
-    /(مول|بلازا|سنتر|سكوير|جاليري|أوتلت|\bmall\b|\bplaza\b|\bcenter\b|\bcentre\b|\bsquare\b|\bgallery\b|\boutlet\b)/i;
+    /(?:^|[\s\-_/().,،؛"'])(?:ال)?(?:مول|أوتلت|اوتلت)(?=[\s\-_/().,،؛"']|$)|\b(?:mall|outlet)\b/iu;
+
+  const BANNED_COMPANY_AR_RE =
+    /(?:^|[\s\-_/().,،؛"'])(?:ال|ل|ب|ك|و|ف|وال|بال|كال|لل|فلل)?شرك(?:ة|ه|ات|ت[يكنه]?)(?=[\s\-_/().,،؛"']|$)/iu;
+  const BANNED_CORPORATE_AR_RE =
+    /(?:^|[\s\-_/().,،؛"'])(?:ش\.?\s*م\.?\s*م|ذ\.?\s*م\.?\s*م|القابض[ةه]|المساهم[ةه]|للمقاولات|للتوريدات|للاستيراد|للتصدير|للمعدات\s*الكهربائي[ةه]|لخيوط\s*المكرمي[ةه]|للتبريد|لل[إا]سكان\s*والتعمير|للت[أا]مين|تأمينات|مجمع\s*البنوك|بيزنس\s*بارك|بزنس\s*بارك)(?=[\s\-_/().,،؛"']|$)/iu;
+  const BANNED_CORPORATE_EN_RE =
+    /\b(?:companies|corp\.?|corporation|llc|ltd\.?|inc\.?|co\.\s*ltd|holding|holdings|industries|industrial|contracting|business\s*park|dive\s*cent(?:re|er)|divers)\b/i;
+  const BANNED_MARKET_AR_RE =
+    /(?:^|[\s\-_/().,،؛"'])(?:ال|ل|ب|و)?(?:سوق|أسواق|اسواق|سويقة|سويقه|شادر|حلقة|حلقات|بازار|سوبر\s*ماركت|هايبر\s*ماركت|هايبر\s*وان|ماركت|تاجر\s*جملة|تجارة\s*جملة|كارفور|التوحيد\s*والنور|عمر\s*[أا]فندي)(?=[\s\-_/().,،؛"']|$)/iu;
+  const BANNED_MARKET_EN_RE =
+    /\b(?:market|markets|marketplace|souk|souq|bazar|bazaar|supermarket|hypermarket|mini\s*market|minimarket|grocery|wholesale|duty\s*free|soo2\w*)\b/i;
+  const EXPLICIT_MALL_WORD_RE = /(?:^|[\s\-_/().,،؛"'])(?:ال)?مول(?=[\s\-_/().,،؛"']|$)|\bmall\b/iu;
+  const BANNED_COMMERCIAL_CENTER_AR_RE =
+    /(?:^|[\s\-_/().,،؛"'])(?:ال|ل|ب|و)?(?:مركز(?:ين)?\s+(?:[\p{L}\p{N}]+\s+){0,2}(?:ال)?تجار[يى]|مراكز\s+(?:[\p{L}\p{N}]+\s+){0,2}(?:ال)?تجاري[ةه]|مجمع\s+(?:[\p{L}\p{N}]+\s+){0,2}(?:ال)?تجار[يى]|سنتر\s+(?:[\p{L}\p{N}]+\s+){0,2}(?:ال)?تجار[يى]|السوق\s*التجار[يى])(?=[\s\-_/().,،؛"']|$)/iu;
+  const BANNED_COMMERCIAL_CENTER_EN_RE =
+    /\b(?:shopping\s*(?:cent(?:re|er)|area|arcade|street)|commercial\s*(?:cent(?:re|er)|market|complex)|convention\s*cent(?:re|er)|dive\s*cent(?:re|er))\b/i;
+  const LOCAL_CENTER_NAME_RE = /(?:^|[\s\-_/().,،؛"'])(?:ال)?سنتر(?=\s|$|\p{L})|\bcent(?:re|er)\b/iu;
+  const BRANDED_CITY_CENTRE_RE = /(?:سيتي\s*سنتر|city\s*cent(?:re|er))/i;
+  const BANNED_SHOP_TYPES = new Set([
+    "department_store",
+    "supermarket",
+    "convenience",
+    "grocery",
+    "greengrocer",
+    "butcher",
+    "wholesale",
+    "kiosk",
+    "variety_store",
+    "hardware",
+    "furniture",
+    "car",
+    "car_repair",
+    "car_parts",
+    "mobile_phone",
+    "duty_free",
+  ]);
+
+  function collectNameText(placeOrTags) {
+    if (!placeOrTags || typeof placeOrTags !== "object") return "";
+    return [
+      placeOrTags.name,
+      placeOrTags.name_ar,
+      placeOrTags.name_en,
+      placeOrTags["name:ar"],
+      placeOrTags["name:arz"],
+      placeOrTags["name:en"],
+      ...(Array.isArray(placeOrTags.aliases) ? placeOrTags.aliases : []),
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+  }
+
+  function isBannedCompanyName(place, tagsOverride = null) {
+    if (!place || typeof place !== "object") return false;
+    const tags = tagsOverride || place.osm_tags || place.tags || {};
+    const category = String(place.category || "").toLowerCase();
+    if (tags.company) return true;
+    if (tags.office && !tags.amenity && !tags.leisure && tags.tourism !== "museum") return true;
+    if (tags.industrial && !tags.amenity && !tags.leisure && tags.tourism !== "museum") return true;
+    const text = collectNameText(place) || collectNameText(tags);
+    if (!text) return false;
+    if (BANNED_COMPANY_AR_RE.test(text) || BANNED_CORPORATE_AR_RE.test(text)) return true;
+    if (BANNED_CORPORATE_EN_RE.test(text)) return true;
+    if (/\bcompany\b/i.test(text)) {
+      const isCafeChain = category === "cafe" && /\bcoffe+e?\s*shop\s+company\b/i.test(text);
+      if (!isCafeChain) return true;
+    }
+    return false;
+  }
+
+  function isBannedMarketPlace(place, tagsOverride = null) {
+    if (!place || typeof place !== "object") return false;
+    const tags = tagsOverride || place.osm_tags || place.tags || {};
+    const amenity = String(tags.amenity || "").toLowerCase();
+    const shop = String(tags.shop || "").toLowerCase();
+    const building = String(tags.building || "").toLowerCase();
+    const sub = String(place.subcategory || "");
+    const nameText = collectNameText(place) || collectNameText(tags);
+    if (amenity === "marketplace") return true;
+    if (BANNED_SHOP_TYPES.has(shop)) return true;
+    if (building === "supermarket" && !(shop === "mall" && EXPLICIT_MALL_WORD_RE.test(nameText))) return true;
+    if (/سوق|تاجر\s*جملة|متجر\s*كبير/.test(sub)) return true;
+    if (nameText && (BANNED_MARKET_AR_RE.test(nameText) || BANNED_MARKET_EN_RE.test(nameText))) return true;
+    return false;
+  }
+
+  function isBannedCommercialCenter(place, tagsOverride = null) {
+    if (!place || typeof place !== "object") return false;
+    const tags = tagsOverride || place.osm_tags || place.tags || {};
+    const category = String(place.category || "").toLowerCase();
+    const shop = String(tags.shop || "").toLowerCase();
+    const building = String(tags.building || "").toLowerCase();
+    const sub = String(place.subcategory || "");
+    const nameText = collectNameText(place) || collectNameText(tags);
+    if (shop === "department_store") return true;
+    if (/مركز\s*تجاري|مجمع\s*تجاري|متجر\s*كبير/.test(sub)) return true;
+    if (category === "mall" && building === "construction") return true;
+    if (/\bcar\s*parking\s*area\b/i.test(nameText)) return true;
+    if (BANNED_COMMERCIAL_CENTER_AR_RE.test(nameText)) return true;
+    if (BANNED_COMMERCIAL_CENTER_EN_RE.test(nameText) && !EXPLICIT_MALL_WORD_RE.test(nameText)) return true;
+    if (category === "mall") {
+      if (shop === "shopping_centre" && !EXPLICIT_MALL_WORD_RE.test(nameText)) return true;
+      if (
+        LOCAL_CENTER_NAME_RE.test(nameText) &&
+        !EXPLICIT_MALL_WORD_RE.test(nameText) &&
+        !BRANDED_CITY_CENTRE_RE.test(nameText)
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function isBannedCompanyMarketOrCenter(place, tagsOverride = null) {
+    return (
+      isBannedCompanyName(place, tagsOverride) ||
+      isBannedMarketPlace(place, tagsOverride) ||
+      isBannedCommercialCenter(place, tagsOverride)
+    );
+  }
 
   function classifyElement(tags) {
     const amenity = tags.amenity;
@@ -163,6 +284,7 @@
     const shop = tags.shop;
     const historic = tags.historic;
     const building = tags.building;
+    const rawNameText = [tags["name:ar"], tags["name:arz"], tags.name, tags["name:en"]].filter(Boolean).join(" ");
 
     if (amenity === "cafe") return { category: "cafe", subcategory: "كافيه" };
     if (amenity === "ice_cream") return { category: "cafe", subcategory: "آيس كريم / حلويات" };
@@ -226,9 +348,13 @@
       }
       return { category: "theater", subcategory: "مسرح تمثيل وعروض" };
     }
-    if (amenity === "marketplace") return { category: "mall", subcategory: "سوق / مركز تجاري" };
-    if (shop === "mall" || shop === "shopping_centre") return { category: "mall", subcategory: "مول" };
-    if (shop === "department_store") return { category: "mall", subcategory: "متجر كبير / مول" };
+    if (amenity === "marketplace" || shop === "department_store") return null;
+    if (shop === "mall" || (shop === "shopping_centre" && EXPLICIT_MALL_WORD_RE.test(rawNameText))) {
+      if (isBannedCompanyMarketOrCenter({ name: rawNameText, category: "mall", osm_tags: tags }, tags)) {
+        return null;
+      }
+      return { category: "mall", subcategory: "مول" };
+    }
     if (tourism === "theme_park") return { category: "entertainment", subcategory: "ملاهي" };
     if (tourism === "zoo") return { category: "entertainment", subcategory: "حديقة حيوان" };
     if (tourism === "aquarium") return { category: "entertainment", subcategory: "أكواريوم" };
@@ -247,16 +373,15 @@
     if (leisure === "swimming_pool") return { category: "sports", subcategory: "حمام سباحة" };
     if (leisure === "stadium") return { category: "sports", subcategory: "استاد / ملعب" };
 
-    // مباني تجارية مسجّلة في OSM كـ building=retail/commercial باسم مول أو بلازا أو سنتر (بدون خلطها بمعارض السيارات أو المكاتب)
+    // مباني تجارية مسجّلة في OSM كـ building=retail/commercial باسم مول أو أوتلت صريح فقط
     if (
       (building === "retail" || building === "commercial") &&
       !shop &&
       !amenity &&
       !tags.office &&
       !tags.healthcare &&
-      MALL_BUILDING_NAME_RE.test(
-        [tags["name:ar"], tags.name, tags["name:en"]].filter(Boolean).join(" "),
-      )
+      MALL_BUILDING_NAME_RE.test(rawNameText) &&
+      !isBannedCompanyMarketOrCenter({ name: rawNameText, category: "mall", osm_tags: tags }, tags)
     ) {
       return { category: "mall", subcategory: "مول" };
     }
@@ -330,9 +455,10 @@
   function extractCompactOsmTags(tags) {
     const keys = [
       "amenity", "leisure", "tourism", "shop", "building", "historic",
-      "landuse", "access", "office", "museum", "operator:type", "operator",
-      "fee", "check_date", "place", "addr:housenumber", "addr:street",
-      "healthcare", "religion", "junction", "highway",
+      "landuse", "access", "office", "company", "industrial", "museum",
+      "operator:type", "operator", "fee", "check_date", "place",
+      "addr:housenumber", "addr:street", "healthcare", "religion",
+      "junction", "highway",
     ];
     const out = {};
     for (const key of keys) {
@@ -351,7 +477,7 @@
     if (/(gym|fitness|sports|stadium|swimming|club|martial|yoga|crossfit|جيم|رياض|نادي\s*رياضي)/.test(c)) return "sports";
     if (/(cinema|movie|سينما)/.test(c)) return "cinema";
     if (/(theater|theatre|opera|concert|arts_centre|music_venue|performing|مسرح|أوبرا)/.test(c)) return "theater";
-    if (/(mall|shopping|department_store|marketplace|plaza|outlet|مول|سوق|تسوق)/.test(c)) return "mall";
+    if (/(mall|shopping|plaza|outlet|مول)/.test(c)) return "mall";
     if (/(park|garden|playground|beach|حديقة|متنزه)/.test(c)) return "park";
     if (/(museum|monument|attraction|viewpoint|landmark|historic|heritage|gallery|متحف|معلم|سياح)/.test(c)) return "attraction";
     if (/(entertainment|bowling|arcade|escape|theme_park|amusement|zoo|aquarium|water_park|ترفيه|ملاهي)/.test(c)) return "entertainment";
@@ -563,6 +689,15 @@
     if (isHumanRejected || reviewStatus === "excluded") {
       exclusionType = "review_excluded";
       reasons.push(review?.reason || "تم استبعاده بقرار مراجعة موثّق");
+    } else if (isBannedCompanyName(place, t)) {
+      exclusionType = "office";
+      reasons.push("شركة أو كيان إداري/تجاري وليس وجهة خروج عامة");
+    } else if (isBannedMarketPlace(place, t)) {
+      exclusionType = "non_outing";
+      reasons.push("سوق أو متجر بيع وليس مكانًا للخروج");
+    } else if (isBannedCommercialCenter(place, t)) {
+      exclusionType = "non_outing";
+      reasons.push("مركز تجاري أو متجر غير مصنف كمول");
     } else if (!isHumanApproved) {
       if (isAbandonedName) {
         exclusionType = "closed";
@@ -1376,6 +1511,9 @@
 
     const cls = classifyElement(tags);
     if (!cls) return null;
+    if (isBannedCompanyMarketOrCenter({ name, name_ar: cleanText(tags["name:ar"]) || cleanText(tags["name:arz"]), name_en: cleanText(tags["name:en"]), category: cls.category, subcategory: cls.subcategory, osm_tags: tags }, tags)) {
+      return null;
+    }
 
     const verification = evaluateVerification(tags);
     if (verification.hardRejected) return null;
@@ -1909,6 +2047,7 @@
       if (!id) continue;
       if (id.startsWith("curated/") || id.startsWith("spotly/")) continue;
       if (p.quality?.suitableForOuting === false || p.quality?.status === "excluded") continue;
+      if (isBannedCompanyMarketOrCenter(p)) continue;
       if (geminiDecisionCache.has(id)) continue;
       needsAiCheck.push(p);
     }
@@ -1972,6 +2111,7 @@
     return list.filter((p) => {
       const id = String(p?.id || "").trim();
       if (!id) return false;
+      if (isBannedCompanyMarketOrCenter(p)) return false;
       if (id.startsWith("curated/") || id.startsWith("spotly/")) return true;
       if (geminiDecisionCache.has(id)) {
         return geminiDecisionCache.get(id) === true;
@@ -2471,6 +2611,7 @@
     loadHiddenPlaces,
     hidePlace,
     restoreHiddenPlaces,
+    isBannedCompanyMarketOrCenter,
     isAbortError,
   };
 })();
